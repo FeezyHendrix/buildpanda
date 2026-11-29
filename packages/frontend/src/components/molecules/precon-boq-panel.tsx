@@ -1,3 +1,4 @@
+import { displayMeasure, useMeasureProfile } from "@/lib/measure-profile";
 import { ContentText } from "@/components/molecules/rich-content";
 import { useMemo, useState } from "react";
 import { ProgressBar } from "@/components/atoms/progress-bar";
@@ -9,7 +10,7 @@ import { LineDetail } from "@/components/molecules/precon-session/line-detail";
 import { NeedsAttentionQueue, attentionRows, confidentDrafts } from "@/components/molecules/precon-session/needs-attention-queue";
 import { MEASURING_TOOLS, confidenceReasonLabel } from "@/lib/precon-meta";
 import { OpenCommentBadge, useOpenCommentCounts } from "@/components/molecules/precon-sheet-viewer/pins";
-import { RowFocusAvatars } from "@/components/molecules/precon-session/presence-avatars";
+import { RowFocusAvatars, focusByRow } from "@/components/molecules/precon-session/presence-avatars";
 import { usePreconPresence } from "@/hooks/use-precon";
 import { useSession } from "@/stores/auth";
 import type { PreconBoqRow, PreconRowStatus, PreconSnapshot, PresenceUser } from "@/api/precon";
@@ -23,18 +24,6 @@ const STATUS_META: Record<PreconRowStatus, { label: string; mark: string }> = {
 
 const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 });
 const NO_USERS: PresenceUser[] = [];
-
-// WS-M3B: which other users are on which row, so a line can wear their avatar
-function focusByRow(users: PresenceUser[], currentUserId: string | null): Map<string, PresenceUser[]> {
-  const map = new Map<string, PresenceUser[]>();
-  for (const user of users) {
-    if (!user.rowId || user.id === currentUserId) continue;
-    const list = map.get(user.rowId);
-    if (list) list.push(user);
-    else map.set(user.rowId, [user]);
-  }
-  return map;
-}
 
 interface PanelProps {
   sessionId: string;
@@ -82,6 +71,7 @@ function BillRow({
   onSelect: () => void;
   onConflict: (message: string) => void;
 }) {
+  const { plain, lengthUnit } = useMeasureProfile();
   if (row.rowType === "heading" || row.rowType === "work_section") {
     return (
       <li className={cn("px-3 pb-1 pt-3 text-xs font-medium uppercase tracking-wide text-gray-500", row.rowType === "work_section" && "text-gray-400")}>
@@ -106,13 +96,14 @@ function BillRow({
         )}
       >
         <RowStatusDot status={row.status} />
-        <span className="w-14 shrink-0 font-mono text-[10px] text-gray-400">{row.code}</span>
-        <span className={cn("min-w-0 flex-1 truncate text-gray-800", row.status === "rejected" && "line-through")}><ContentText value={row.description} /></span>
-        {reason ? <span className="hidden shrink-0 text-[10px] text-amber-700 xl:inline"><ContentText value={reason} /></span> : null}
+        {plain ? null : <span className="w-14 shrink-0 font-mono text-[10px] text-gray-400">{row.code}</span>}
+        <span className={cn("min-w-0 flex-1 truncate text-gray-800", row.status === "rejected" && "line-through")}><ContentText value={row.description} className="whitespace-nowrap" /></span>
+        {/* the name keeps the row: the engine's reason takes what is left, and is on hover in full */}
+        {reason && !plain ? <span className="hidden min-w-0 max-w-[40%] truncate text-[10px] text-amber-700 xl:inline"><ContentText value={reason} className="whitespace-nowrap" /></span> : null}
         <OpenCommentBadge count={openComments} />
         <RowFocusAvatars users={focusedBy} />
         <span className="shrink-0 tabular-nums text-gray-600">
-          {row.qty ?? "—"} {row.unit ?? ""}
+          {displayMeasure(row.qty, row.unit, lengthUnit)}
         </span>
         <span className="w-20 shrink-0 text-right tabular-nums text-gray-500">{row.amount !== null ? naira.format(row.amount) : "unpriced"}</span>
       </button>
@@ -146,6 +137,7 @@ function ManualEmptyState() {
 ManualEmptyState.displayName = "ManualEmptyState";
 
 export function PreconBoqPanel({ sessionId, snapshot, selectedRowId, onSelectRow }: PanelProps) {
+  const { plain } = useMeasureProfile();
   const [conflictNote, setConflictNote] = useState<string | null>(null);
   const createBill = useCreatePreconBill(sessionId);
   const openComments = useOpenCommentCounts(sessionId);
@@ -177,15 +169,16 @@ export function PreconBoqPanel({ sessionId, snapshot, selectedRowId, onSelectRow
   const showQueue = hasLines && (!manual || attentionRows(snapshot.rows).length > 0 || confidentDrafts(snapshot.rows).length > 0);
 
   return (
-    <aside className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-line bg-white">
+    <aside className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-white">
       <div className="border-b border-line p-3">
-        <div className="mb-2 flex items-baseline justify-between">
-          <h2 className="text-sm font-semibold text-gray-900">Bill of quantities</h2>
+        <div className={cn("flex items-baseline justify-between", !(plain && manual) && "mb-2")}>
+          <h2 className="text-sm font-semibold text-gray-900">{plain ? "Measurements" : "Bill of quantities"}</h2>
           <span className="text-xs text-gray-500">
-            {snapshot.progress.verified}/{snapshot.progress.total} verified
+            {plain && manual ? `${snapshot.progress.total} measured` : `${snapshot.progress.verified}/${snapshot.progress.total} verified`}
           </span>
         </div>
-        <ProgressBar value={snapshot.progress.verified} max={snapshot.progress.total} tone="success" size="md" className="mt-2 bg-gray-100" />
+        {/* someone who draws their own measurements has nothing left to verify */}
+        {plain && manual ? null : <ProgressBar value={snapshot.progress.verified} max={snapshot.progress.total} tone="success" size="md" className="mt-2 bg-gray-100" />}
       </div>
 
       {showQueue ? (
@@ -203,7 +196,9 @@ export function PreconBoqPanel({ sessionId, snapshot, selectedRowId, onSelectRow
         ) : null}
         {snapshot.bills.map((bill) => (
           <section key={bill.id}>
-            <h3 className="sticky top-0 z-10 border-b border-line-hair bg-surface-alt px-3 py-2 text-xs font-medium uppercase text-ink">{bill.title}</h3>
+            {plain && snapshot.bills.length === 1 ? null : (
+              <h3 className="sticky top-0 z-10 border-b border-line-hair bg-surface-alt px-3 py-2 text-xs font-medium uppercase text-ink">{bill.title}</h3>
+            )}
             <ul>
               {(rowsByBill.get(bill.id) ?? []).map((row) => (
                 <BillRow
@@ -221,6 +216,7 @@ export function PreconBoqPanel({ sessionId, snapshot, selectedRowId, onSelectRow
             <PreconRowComposer sessionId={sessionId} billId={bill.id} onError={setConflictNote} />
           </section>
         ))}
+        {plain ? null : (
         <div className="px-3 py-3">
           <Button
             size="sm"
@@ -235,15 +231,18 @@ export function PreconBoqPanel({ sessionId, snapshot, selectedRowId, onSelectRow
             + Add bill
           </Button>
         </div>
+        )}
       </div>
 
       <div className="border-t border-line bg-gray-50 p-3">
         <div className="flex items-baseline justify-between">
-          <span className="text-xs uppercase tracking-wide text-gray-500">Draft total</span>
-          <span className="text-lg font-medium text-gray-900">{naira.format(snapshot.summary.grandTotal)}</span>
+          <span className="text-xs uppercase tracking-wide text-gray-500">{plain ? "Total" : "Draft total"}</span>
+          <span className="text-lg font-medium text-gray-900">{naira.format(plain ? snapshot.summary.measuredTotal : snapshot.summary.grandTotal)}</span>
         </div>
         <p className="text-xs text-gray-400">
-          Incl. prelims {snapshot.settings.prelimsPct}%, contingency {snapshot.settings.contingencyPct}%, VAT {snapshot.settings.vatPct}%
+          {plain
+            ? "Quantities times your rates. No allowances or tax added."
+            : `Incl. prelims ${snapshot.settings.prelimsPct}%, contingency ${snapshot.settings.contingencyPct}%, VAT ${snapshot.settings.vatPct}%`}
         </p>
       </div>
     </aside>

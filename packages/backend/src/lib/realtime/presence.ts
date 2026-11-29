@@ -62,3 +62,24 @@ export class PresenceTracker {
     return this.list(channelId);
   }
 }
+
+/** Where one person's pointer is on a sheet, and the shape they are part-way through drawing. */
+export interface CursorUpdate {
+  sheetId: string;
+  /** Sheet coordinates; null when the pointer left the drawing. */
+  point: [number, number] | null;
+  draft: [number, number][];
+}
+
+const MAX_DRAFT_POINTS = 64;
+const pair = (v: unknown): v is [number, number] =>
+  Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === "number" && Number.isFinite(n));
+
+/** A cursor message from a browser is untrusted: anything off-shape is dropped, never relayed. */
+export function parseCursor(msg: { sheetId?: unknown; point?: unknown; draft?: unknown }): CursorUpdate | null {
+  if (typeof msg.sheetId !== "string" || msg.sheetId.length === 0 || msg.sheetId.length > 100) return null;
+  if (msg.point !== null && !pair(msg.point)) return null;
+  const draft = msg.draft ?? [];
+  if (!Array.isArray(draft) || draft.length > MAX_DRAFT_POINTS || !draft.every(pair)) return null;
+  return { sheetId: msg.sheetId, point: msg.point, draft };
+}

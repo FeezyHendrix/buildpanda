@@ -1,3 +1,4 @@
+import { useMeasureProfile } from "@/lib/measure-profile";
 import type { PreconBoqRow, PreconSheet, SheetViewport } from "@/api/precon";
 import { PRECON_TOOL_BY_KEY, scaleRatioOf, type PreconTool } from "@/lib/precon-meta";
 import { runningTotal } from "./measure-maths";
@@ -47,15 +48,21 @@ export function SheetStatusBar({ sheet, tool, selectedRow, redrawing, onToggleRe
   const meta = PRECON_TOOL_BY_KEY[tool];
   const calibration = sheet.scaleConfidence === 1 ? "scale set by reviewer" : `calibration ${Math.round((sheet.scaleConfidence ?? 0) * 100)}%`;
   const canRedraw = Boolean(meta.measure && selectedRow && drawingEnabled);
-  const total = meta.measure && draft.length > 0 && mmPerPt ? runningTotal(meta.measure, draft, mmPerPt) : null;
+  const { lengthUnit } = useMeasureProfile();
+  const total = meta.measure && draft.length > 0 && mmPerPt ? runningTotal(meta.measure, draft, mmPerPt, lengthUnit) : null;
   const hint = instruction(tool, selectedRow, drawingEnabled);
   // A tool that cannot run has no instruction, so name it plainly rather than
   // leave the bar blank — the unscaled sheet used to state nothing at all.
   const toolLine = hint ?? (tool === "select" ? null : meta.unit ? `${meta.label} · ${meta.unit}` : meta.label);
+  // A scaled sheet at rest has nothing to report: the scale is on the sheet tab.
+  if (sheet.scaleMmPerPt && !viewport && !toolLine && !canRedraw && !notice && !total) return null;
+  // Laid over the top edge of the drawing, not above it: the line comes and
+  // goes with the tool, and the drawing must not jump each time it does.
   return (
-    <p className="flex flex-wrap items-center gap-x-2 border-b border-line-hair px-3 py-1 text-xs text-ink-muted">
-      <span>
-        {sheet.scaleMmPerPt ? `1:${scaleRatioOf(sheet.scaleMmPerPt)} · dims in ${sheet.dimUnit ?? "mm"} · ${calibration}` : "no sheet scale yet — measuring needs one"}
+    <div className="relative z-10 h-0">
+    <p className="absolute left-14 right-0 top-0 lg:left-16 flex flex-wrap items-center gap-x-2 border-b border-line-hair bg-white/95 px-3 py-1 text-xs text-ink-muted">
+      <span title={sheet.scaleMmPerPt ? `1:${scaleRatioOf(sheet.scaleMmPerPt)} · dims in ${sheet.dimUnit ?? "mm"} · ${calibration}` : undefined}>
+        {sheet.scaleMmPerPt ? null : "This drawing has no scale yet. Measuring needs one."}
         {viewport ? (
           <span className="text-ink-subtle">
             {" "}
@@ -78,7 +85,7 @@ export function SheetStatusBar({ sheet, tool, selectedRow, redrawing, onToggleRe
           </button>
         </span>
       ) : toolLine ? (
-        <span className="text-ink-subtle">— {toolLine}</span>
+        <span className="text-ink-subtle">{toolLine}</span>
       ) : null}
       {notice ? (
         <span className="font-medium text-ink">
@@ -92,6 +99,7 @@ export function SheetStatusBar({ sheet, tool, selectedRow, redrawing, onToggleRe
       ) : null}
       {total ? <span className="ml-auto font-semibold tabular-nums text-ink">{total}</span> : null}
     </p>
+    </div>
   );
 }
 SheetStatusBar.displayName = "SheetStatusBar";

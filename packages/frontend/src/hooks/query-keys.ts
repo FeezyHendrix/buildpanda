@@ -342,6 +342,14 @@ export const orgProfileKeys = {
   detail: () => [...orgProfileKeys.all, "detail"] as const,
 };
 
+export const takeoffKeys = {
+  all: ["takeoffs"] as const,
+  list: () => [...takeoffKeys.all, "list"] as const,
+  folder: (id: string) => [...takeoffKeys.all, "folder", id] as const,
+  documents: (id: string) => [...takeoffKeys.all, "documents", id] as const,
+  document: (id: string, documentId: string) => [...takeoffKeys.documents(id), documentId] as const,
+};
+
 export const proposalKeys = {
   all: ["proposals"] as const,
   list: (filters?: { status?: string; limit?: number; offset?: number }) =>

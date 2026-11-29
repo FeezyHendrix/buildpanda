@@ -50,7 +50,7 @@ export function StaleRevisionBanner({ session }: Props) {
         nextId = (await measureDwg.mutateAsync(newerPlan.id)).sessionId ?? null;
       }
       setOpen(false);
-      if (nextId) navigate(`/sales/takeoff/${nextId}`);
+      if (nextId) navigate(`/measure/takeoff/${nextId}`);
       else navigate(`/sales/proposals/${proposalId}?tab=takeoffs`);
     } catch (err) {
       setError(getApiErrorMessage(err, "Could not start measuring the newer revision."));

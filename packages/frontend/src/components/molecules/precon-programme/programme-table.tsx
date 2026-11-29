@@ -15,6 +15,7 @@ import { toast } from "@/lib/toast";
 import { ProgrammeTaskRow, type TaskRowActions } from "./programme-task-row";
 import { INPUT_SM_CLASS } from "@/components/atoms/input";
 import { cn } from "@/lib/utils";
+import { useMeasureProfile } from "@/lib/measure-profile";
 
 const inputClass = cn(INPUT_SM_CLASS, "w-auto");
 
@@ -60,6 +61,7 @@ export function ProgrammeTable({ sessionId, programme, editable, selectedTaskId,
   const remove = useDeletePreconProgrammeTask(sessionId);
   const verify = useVerifyPreconProgrammeTask(sessionId);
   const reject = useRejectPreconProgrammeTask(sessionId);
+  const { plain } = useMeasureProfile();
   const [adding, setAdding] = useState<{ afterTaskId?: string } | null>(null);
   const [deleting, setDeleting] = useState<PreconProgrammeTask | null>(null);
 
@@ -91,7 +93,7 @@ export function ProgrammeTable({ sessionId, programme, editable, selectedTaskId,
         <span>Task</span>
         <span className="text-right">Duration</span>
         <span className="text-right">Start → finish</span>
-        <span className="text-right">Float</span>
+        <span className="text-right">{plain ? "Spare" : "Float"}</span>
         <span className="text-right">Status</span>
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto">

@@ -8,6 +8,7 @@ import { useUpdatePreconProgrammeTask } from "@/hooks/use-precon";
 import { GANTT_ZOOM, SCALES } from "@/pages/project/schedule/schedule-utils";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { toast } from "@/lib/toast";
+import { useMeasureProfile } from "@/lib/measure-profile";
 import {
   GANTT_LINK_TO_DEPENDENCY,
   buildProgrammeGantt,
@@ -63,6 +64,7 @@ const COLUMNS = [
 
 export function ProgrammeChart({ sessionId, programme, editable, onSelectTask }: Props) {
   const qc = useQueryClient();
+  const { plain } = useMeasureProfile();
   const update = useUpdatePreconProgrammeTask(sessionId);
   const tasksRef = useRef<PreconProgrammeTask[]>(programme.tasks);
   tasksRef.current = programme.tasks;
@@ -146,7 +148,7 @@ export function ProgrammeChart({ sessionId, programme, editable, onSelectTask }:
       {editable ? (
         <p className="border-b border-line-hair px-4 py-2 text-xs text-gray-500">
           Drag a bar's edge to change its duration, drag from one bar to another to add a link, and click a link to remove
-          it. Red bars are the critical path.
+          it. {plain ? "A delay to a red bar delays the finish date." : "Red bars are the critical path."}
         </p>
       ) : null}
       <Willow>

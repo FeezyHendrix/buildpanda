@@ -90,7 +90,7 @@ function ActionsCell({ session }: { session: PreconSession }) {
           Retry
         </Button>
       ) : null}
-      <Link to={`/sales/takeoff/${session.id}`}>
+      <Link to={`/measure/takeoff/${session.id}`}>
         <Button size="sm" variant={primary ? "primary" : "ghost"}>
           {primary ? "Review" : "Open"}
         </Button>
@@ -137,7 +137,7 @@ export function TakeoffTable({ sessions, isLoading }: Props) {
       searchPlaceholder="Search take-offs"
       initialSort={{ columnId: "measured", direction: "desc" }}
       isLoading={isLoading}
-      onRowClick={(s) => navigate(`/sales/takeoff/${s.id}`)}
+      onRowClick={(s) => navigate(`/measure/takeoff/${s.id}`)}
       emptyState={
         <EmptyState
           title="No take-offs yet"
