@@ -1,4 +1,5 @@
-import { Eye, EyeOff, MessageSquare, Pencil, Ruler } from "lucide-react";
+import { useState } from "react";
+import { Eye, EyeOff, Layers, MessageSquare, Pencil, Ruler } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // One sheet carries two kinds of work: measurements that became bill lines,
@@ -29,8 +30,27 @@ export function LayerToggles({
   counts: Record<SheetLayer, number>;
   onToggle: (layer: SheetLayer) => void;
 }) {
+  // closed by default: three switches are not worth a corner of the drawing
+  const [open, setOpen] = useState(false);
+  const hidden = SHEET_LAYERS.filter((key) => !layers[key]).length;
   return (
-    <div className="absolute right-3 top-3 z-10 flex flex-col gap-0.5 rounded-lg border border-line bg-white/95 p-1 shadow-sm">
+    <div className="absolute right-3 top-3 z-10 flex flex-col items-end gap-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={hidden > 0 ? `Layers, ${hidden} hidden` : "Layers"}
+        title="Show or hide measurements, pen and comments"
+        onClick={() => setOpen((v) => !v)}
+        className={cn(
+          "flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2 text-xs font-medium shadow-sm hover:bg-gray-50",
+          hidden > 0 ? "text-primary-700" : "text-gray-700",
+        )}
+      >
+        <Layers size={14} aria-hidden="true" />
+        {hidden > 0 ? `${hidden} hidden` : null}
+      </button>
+      {open ? (
+    <div className="flex flex-col gap-0.5 rounded-lg border border-line bg-white p-1 shadow-sm">
       {LAYER_META.map(({ key, label, Icon }) => {
         const on = layers[key];
         const count = counts[key];
@@ -53,6 +73,8 @@ export function LayerToggles({
           </button>
         );
       })}
+    </div>
+      ) : null}
     </div>
   );
 }

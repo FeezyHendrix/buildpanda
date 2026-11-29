@@ -37,6 +37,7 @@ export function homePathFor(accountType: string | null | undefined): string {
   if (accountType === "project_owner") return "/my-build";
   // Company users return to whichever suite they were last in
   const lastSuite = localStorage.getItem(LAST_SUITE_KEY);
+  if (lastSuite === "measure") return "/measure";
   return lastSuite === "sales" ? "/sales" : "/dashboard";
 }
 

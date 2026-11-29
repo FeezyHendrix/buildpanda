@@ -63,6 +63,11 @@ const VerifyEmail = lazy(() => import("@/pages/auth/verify-email"));
 
 const DashboardLayout = lazy(() => import("@/layouts/dashboard-layout"));
 const SalesLayout = lazy(() => import("@/layouts/sales-layout"));
+const MeasureLayout = lazy(() => import("@/layouts/measure-layout"));
+const MeasurePage = lazy(() => import("@/pages/measure/index"));
+const TakeoffFolderPage = lazy(() => import("@/pages/measure/takeoff"));
+const TakeoffDocumentPage = lazy(() => import("@/pages/measure/document"));
+const ProgrammeSheetPage = lazy(() => import("@/pages/measure/programme-sheet"));
 const SalesDashboard = lazy(() => import("@/pages/sales/index"));
 const SalesLeads = lazy(() => import("@/pages/sales/leads"));
 const SalesProposals = lazy(() => import("@/pages/sales/proposals"));
@@ -168,6 +173,12 @@ function pfr(flag: FeatureFlagKey, resource: string, el: ReactElement) {
     </ProjectFeatureFlagGate>
   );
 }
+function TakeoffRedirect() {
+  const { sessionId = "" } = useParams<{ sessionId: string }>();
+  const { search } = useLocation();
+  return <Navigate to={`/measure/takeoff/${sessionId}${search}`} replace />;
+}
+
 function sf(flag: FeatureFlagKey, el: ReactElement) {
   return <SalesFeatureFlagGate flag={flag}>{el}</SalesFeatureFlagGate>;
 }
@@ -232,7 +243,8 @@ export const router = sentryCreateBrowserRouter([
       { path: "leads", element: sf("sales.leads", <SalesLeads />) },
       { path: "proposals", element: sf("sales.proposals", <SalesProposals />) },
       { path: "proposals/:id", element: sf("sales.proposals", <SalesProposalWorkspace />) },
-      { path: "takeoff/:sessionId", element: sf("ai.automatedTakeoff", <SalesPreconSession />) },
+      // the workspace moved to Measure; old links and bookmarks still land on it
+      { path: "takeoff/:sessionId", element: <TakeoffRedirect /> },
       {
         path: "team",
         element: (
@@ -245,6 +257,25 @@ export const router = sentryCreateBrowserRouter([
       { path: "settings/rate-library", element: <SalesRateLibrary /> },
       { path: "settings/compliance-docs", element: <SalesComplianceDocs /> },
       { path: "settings/templates", element: sf("sales.proposals", <SalesProposalTemplates />) },
+    ],
+  },
+  {
+    // Measure: take-offs with or without a proposal. The route needs the
+    // take-off view permission; each write is gated again where it happens.
+    path: "/measure",
+    element: (
+      <RequireCompany>
+        <OrgPermissionGate resource="takeoffs" action="view">
+          <MeasureLayout />
+        </OrgPermissionGate>
+      </RequireCompany>
+    ),
+    children: [
+      { index: true, element: sf("ai.automatedTakeoff", <MeasurePage />) },
+      { path: "takeoff/:sessionId", element: sf("ai.automatedTakeoff", <SalesPreconSession />) },
+      { path: "takeoff/:sessionId/programme", element: sf("ai.automatedTakeoff", <ProgrammeSheetPage />) },
+      { path: ":takeoffId", element: sf("ai.automatedTakeoff", <TakeoffFolderPage />) },
+      { path: ":takeoffId/documents/:documentId", element: sf("ai.automatedTakeoff", <TakeoffDocumentPage />) },
     ],
   },
   {
