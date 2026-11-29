@@ -1,10 +1,10 @@
+import { displayMeasure, useMeasureProfile } from "@/lib/measure-profile";
 import { useState } from "react";
 import { ChevronDown, Eye, EyeOff, ZoomIn } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/atoms/button";
 import type { PreconBoqRow, PreconGeometry } from "@/api/precon";
 import { getElementStyle } from "./element-styles";
-import { formatQty, unitLabel } from "./measure-maths";
 
 export interface LegendEntry {
   /** The element group as written on the rows; "Other" when a row has none. */
@@ -17,7 +17,7 @@ export interface LegendEntry {
 }
 
 /** One entry per element group with geometry on the sheet, alphabetical. */
-export function buildLegendEntries(geometries: PreconGeometry[], rowById: Map<string, PreconBoqRow>): LegendEntry[] {
+export function buildLegendEntries(geometries: PreconGeometry[], rowById: Map<string, PreconBoqRow>, lengthUnit: "m" | "mm" = "m"): LegendEntry[] {
   const byGroup = new Map<string, { color: string; shapes: number; rows: Map<string, PreconBoqRow> }>();
   for (const g of geometries) {
     const row = rowById.get(g.rowId);
@@ -40,7 +40,7 @@ export function buildLegendEntries(geometries: PreconGeometry[], rowById: Map<st
         const unit = row.unit ?? "";
         byUnit.set(unit, (byUnit.get(unit) ?? 0) + row.qty);
       }
-      const total = [...byUnit.entries()].map(([unit, sum]) => `${formatQty(Math.round(sum * 100) / 100)} ${unitLabel(unit)}`.trim()).join(" · ");
+      const total = [...byUnit.entries()].map(([unit, sum]) => displayMeasure(Math.round(sum * 100) / 100, unit, lengthUnit)).join(" · ");
       return { group, color: entry.color, shapes: entry.shapes, total, rowIds: [...entry.rows.keys()] };
     })
     .sort((a, b) => a.group.localeCompare(b.group));
@@ -49,7 +49,7 @@ export function buildLegendEntries(geometries: PreconGeometry[], rowById: Map<st
 export type LegendScope = "sheet" | "selection" | "session";
 
 /** Per-unit totals of the rows in scope; hidden groups still count (hidden is a view state, not an exclusion). */
-export function legendScopeTotal(rows: PreconBoqRow[]): string {
+export function legendScopeTotal(rows: PreconBoqRow[], lengthUnit: "m" | "mm" = "m"): string {
   const byUnit = new Map<string, number>();
   for (const row of rows) {
     if (row.qty === null || row.status === "rejected") continue;
@@ -59,7 +59,7 @@ export function legendScopeTotal(rows: PreconBoqRow[]): string {
   if (byUnit.size === 0) return "—";
   return [...byUnit.entries()]
     .sort((a, b) => a[0].localeCompare(b[0]))
-    .map(([unit, sum]) => `${formatQty(Math.round(sum * 100) / 100)} ${unitLabel(unit)}`.trim())
+    .map(([unit, sum]) => displayMeasure(Math.round(sum * 100) / 100, unit, lengthUnit))
     .join(" · ");
 }
 
@@ -88,6 +88,7 @@ const SCOPES: { id: LegendScope; label: string }[] = [
 
 function ScopeTotals({ entries, allRows, selectionRowIds }: { entries: LegendEntry[]; allRows: PreconBoqRow[]; selectionRowIds: ReadonlySet<string> }) {
   const [scope, setScope] = useState<LegendScope>("sheet");
+  const { lengthUnit } = useMeasureProfile();
   const sheetRowIds = new Set(entries.flatMap((e) => e.rowIds));
   const rows =
     scope === "session" ? allRows : scope === "selection" ? allRows.filter((r) => selectionRowIds.has(r.id)) : allRows.filter((r) => sheetRowIds.has(r.id));
@@ -108,8 +109,8 @@ function ScopeTotals({ entries, allRows, selectionRowIds }: { entries: LegendEnt
           </Button>
         ))}
       </div>
-      <p className="mt-1 text-caption-m tabular-nums text-black-500" data-scope={scope}>
-        {scope === "selection" && selectionRowIds.size === 0 ? "Nothing selected" : legendScopeTotal(rows)}
+      <p className="mt-1 text-caption-m tabular-nums text-ink-subtle" data-scope={scope}>
+        {scope === "selection" && selectionRowIds.size === 0 ? "Nothing selected" : legendScopeTotal(rows, lengthUnit)}
       </p>
     </div>
   );

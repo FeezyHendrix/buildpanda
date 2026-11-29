@@ -42,6 +42,8 @@ interface Props {
   initialMode?: TakeoffMode;
   /** WS-M3B: re-measuring on a newer revision starts from the scope of the take-off it replaces. */
   initialScope?: TakeoffScope;
+  /** For people who do not work in bills of quantities: measuring by hand asks nothing about scope. */
+  plainLanguage?: boolean;
 }
 
 const MODE_OPTIONS: { value: TakeoffMode; label: string; hint: string }[] = [
@@ -128,7 +130,7 @@ function replacedBy(existing: ExistingTakeoff[], kind: TakeoffScopeKind, mode: T
  * be measured by hand and the choice is not shown.
  */
 export function MeasurePlanDialog({
-  open, onOpenChange, plans, submitting, error, onConfirm, jobProfile, existing = [], initialMode = "ai", initialScope,
+  open, onOpenChange, plans, submitting, error, onConfirm, jobProfile, existing = [], initialMode = "ai", initialScope, plainLanguage = false,
 }: Props) {
   const scopes = (jobProfile && SCOPES_FOR_PROFILE[jobProfile]) || DEFAULT_MEASURE_SCOPES;
   const aiCanRead = plans.some((p) => MEASURABLE_PLAN.test(p.fileName));
@@ -141,23 +143,31 @@ export function MeasurePlanDialog({
   const pictureCount = plans.filter((p) => PICTURE_PLAN.test(p.fileName)).length;
   const dwgCount = plans.length - pdfCount - pictureCount;
   const fileLabel = plans.length === 1 ? plans[0]!.fileName : `${plans.length} drawings`;
-  const submitDisabled = kind === "sections" && elements.length === 0;
-  const replaced = replacedBy(existing, kind, mode);
+  // by hand the person draws what they need, so the scope question is noise for them
+  const askScope = !(plainLanguage && mode === "manual");
+  const scopeKind: TakeoffScopeKind = askScope ? kind : "full";
+  const submitDisabled = scopeKind === "sections" && elements.length === 0;
+  const replaced = replacedBy(existing, scopeKind, mode);
 
   return (
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
       title={`Measure ${fileLabel}`}
-      description="Nothing is final. Every line stays editable, and the take-off only reaches the estimate when you bring it in."
+      description={
+        plainLanguage
+          ? "Nothing is final. Every measurement stays editable after you draw it."
+          : "Nothing is final. Every line stays editable, and the take-off only reaches the estimate when you bring it in."
+      }
       submitLabel={SUBMIT_LABEL[mode]}
       submitting={submitting}
       submitDisabled={submitDisabled}
       error={error}
-      onSubmit={() => onConfirm({ kind, elements: kind === "sections" ? elements : [] }, mode)}
+      onSubmit={() => onConfirm({ kind: scopeKind, elements: scopeKind === "sections" ? elements : [] }, mode)}
       className="w-[min(560px,calc(100vw-2rem))]"
     >
       {aiCanRead ? <ModePicker value={mode} onChange={setPickedMode} /> : null}
+      {askScope ? (
       <div className="flex flex-col gap-2">
         <p className="text-xs font-medium uppercase text-ink-muted">What to measure</p>
         {scopes.map((option) => (
@@ -171,7 +181,8 @@ export function MeasurePlanDialog({
           />
         ))}
       </div>
-      {kind === "sections" ? <SectionPicker selected={elements} onChange={setElements} /> : null}
+      ) : null}
+      {askScope && kind === "sections" ? <SectionPicker selected={elements} onChange={setElements} /> : null}
       {replaced.length > 0 ? (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
           {replaced.length === 1

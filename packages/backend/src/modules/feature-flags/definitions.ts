@@ -28,6 +28,7 @@ export const FEATURE_FLAGS = [
       "/proposals/:id/plans/:planId/automated-takeoff",
       "/proposals/:id/automated-takeoff",
       "/precon",
+      "/takeoffs",
     ],
   },
   {

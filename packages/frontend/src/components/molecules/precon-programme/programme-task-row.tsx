@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import type { PreconProgrammeTask, PreconRowStatus, ProgrammeDependency, UpdateProgrammeTaskInput } from "@/api/precon";
 import { ProgrammePredecessorEditor } from "./programme-predecessor-editor";
 import { INPUT_SM_CLASS } from "@/components/atoms/input";
+import { useMeasureProfile } from "@/lib/measure-profile";
 
 const STATUS_META: Record<PreconRowStatus, { label: string; tone: BadgeTone; mark: string }> = {
   ai_generated: { label: "AI draft", tone: "info", mark: "◇" },
@@ -14,6 +15,8 @@ const STATUS_META: Record<PreconRowStatus, { label: string; tone: BadgeTone; mar
   verified: { label: "Verified", tone: "success", mark: "✓" },
   rejected: { label: "Rejected", tone: "danger", mark: "✕" },
 };
+
+const PLAIN_STATUS_LABEL: Record<PreconRowStatus, string> = { ai_generated: "Draft", needs_review: "Check this", verified: "Checked", rejected: "Removed" };
 
 const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" });
 const formatDay = (iso: string) => {
@@ -45,6 +48,7 @@ interface Props {
 }
 
 export function ProgrammeTaskRow({ task, tasks, index, isParent, selected, onSelect, actions }: Props) {
+  const { plain } = useMeasureProfile();
   const [open, setOpen] = useState(false);
   const status = STATUS_META[task.status];
   const canEdit = actions.editable && !actions.busy;
@@ -106,17 +110,17 @@ export function ProgrammeTaskRow({ task, tasks, index, isParent, selected, onSel
         </span>
         <span className="text-right text-caption-m tabular-nums">
           {task.isCritical ? (
-            <span className="font-semibold text-error-500">critical</span>
+            <span className={plain ? "text-ink-subtle" : "font-semibold text-error-500"} title={plain ? "A delay to this task delays the finish date" : undefined}>{plain ? "none" : "critical"}</span>
           ) : task.totalFloatDays === null ? (
             "—"
           ) : (
-            <span className="text-ink-muted">{task.totalFloatDays} d float</span>
+            <span className="text-ink-muted">{task.totalFloatDays} d{plain ? "" : " float"}</span>
           )}
         </span>
         <span className="text-right">
           <Badge tone={status.tone}>
             <span aria-hidden="true">{status.mark}</span>
-            {status.label}
+            {plain ? PLAIN_STATUS_LABEL[task.status] : status.label}
           </Badge>
         </span>
       </div>
@@ -148,7 +152,7 @@ export function ProgrammeTaskRow({ task, tasks, index, isParent, selected, onSel
             </div>
           </div>
           <label className="block text-caption-m text-ink-muted">
-            Basis for the duration
+            {plain ? "Why this long" : "Basis for the duration"}
             <input className={inputClass + " mt-1"} defaultValue={task.basis ?? ""} disabled={!canEdit} placeholder="e.g. 186 m² of blockwork at 12 m²/day, two gangs" onBlur={commitText("basis")} />
           </label>
 
@@ -182,10 +186,10 @@ export function ProgrammeTaskRow({ task, tasks, index, isParent, selected, onSel
             </Button>
             <span className="ml-auto flex items-center gap-1.5">
               <Button size="sm" variant="secondary" disabled={!actions.editable || task.status === "rejected"} onClick={() => actions.reject(task)}>
-                Reject
+                {plain ? "Remove from plan" : "Reject"}
               </Button>
               <Button size="sm" disabled={!actions.editable || task.status === "verified"} onClick={() => actions.verify(task)}>
-                {task.status === "verified" ? "Verified" : "Verify"}
+                {task.status === "verified" ? (plain ? "Checked" : "Verified") : plain ? "Mark as checked" : "Verify"}
               </Button>
             </span>
           </div>

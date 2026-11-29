@@ -20,6 +20,7 @@ import type { SavedEditState } from "./use-saved-edit";
 import type { LayerVisibility } from "./layer-toggles";
 import type { PenStyle } from "./pen-presets";
 import type { DragRect } from "./use-draft";
+import { LiveCursors } from "./live-cursors";
 
 // Everything drawn over the sheet, in one place, so the viewer holds the
 // transform and this holds the stack. Measurements, ink and comments each
@@ -145,6 +146,7 @@ export function SheetLayers(props: SheetLayersProps) {
       ) : null}
       {layers.measurements ? (
         <SheetOverlay
+          cssZoom={sheet.cssZoom}
           widthPx={page.widthPx}
           heightPx={page.heightPx}
           geometries={rows.geometries}
@@ -272,6 +274,7 @@ export function SheetLayers(props: SheetLayersProps) {
       ) : null}
       </>
       )}
+      {sheet.sheetId && page ? <LiveCursors sessionId={sheet.sessionId} sheetId={sheet.sheetId} toPx={sheet.toPx} toPt={sheet.toPt} cssZoom={sheet.cssZoom} draft={draft.vertices} /> : null}
     </>
   );
 }

@@ -44,7 +44,7 @@ export function sessionService({ repo, audit, staleLookup }: Deps) {
       files: { fileName: string; storagePath: string }[],
       proposalId: string | null = null,
       scope: TakeoffScope = FULL_TAKEOFF_SCOPE,
-      origin: { planId?: string | null; takeoffKind?: TakeoffKind } = {},
+      origin: { planId?: string | null; takeoffKind?: TakeoffKind; takeoffId?: string | null } = {},
     ) {
       if (scope.kind === "sections" && scope.elements.length === 0) {
         throw new BadRequestError("Pick at least one section to measure");
@@ -55,6 +55,7 @@ export function sessionService({ repo, audit, staleLookup }: Deps) {
         org_id: orgId,
         project_id: null,
         proposal_id: proposalId,
+        takeoff_id: origin.takeoffId ?? null,
         status: "uploading",
         title,
         error: null,
@@ -95,12 +96,13 @@ export function sessionService({ repo, audit, staleLookup }: Deps) {
 
     // Priced by hand: with no drawings there is nothing to upload or generate,
     // so the session opens directly in review.
-    async createBlankSession(orgId: string, title: string, userId: string, proposalId: string | null = null) {
+    async createBlankSession(orgId: string, title: string, userId: string, proposalId: string | null = null, takeoffId: string | null = null) {
       const session = await repo.insertSession({
         id: generateId("pcs"),
         org_id: orgId,
         project_id: null,
         proposal_id: proposalId,
+        takeoff_id: takeoffId,
         status: "reviewing",
         title,
         error: null,
@@ -121,6 +123,16 @@ export function sessionService({ repo, audit, staleLookup }: Deps) {
       await audit(session.id, null, userId, "session_created", null, { title, origin: "manual" });
       return toSession(session);
     },
+
+    async listSessionsForTakeoff(orgId: string, takeoffId: string, proposalId: string | null) {
+      const rows = await repo.sessionsByTakeoff(orgId, takeoffId, proposalId);
+      const counts = await repo.lineCountsForSessions(rows.map((r: PreconSessionRow) => r.id));
+      const sessions = rows.map((r: PreconSessionRow): PreconSession => ({ ...toSession(r), lines: counts.get(r.id) ?? { total: 0, verified: 0, attention: 0 } }));
+      return withStale(sessions, staleLookup);
+    },
+
+    linkTakeoffToProposal: (takeoffId: string, proposalId: string) => repo.linkTakeoffSessionsToProposal(takeoffId, proposalId),
+    unlinkTakeoffFromProposal: (takeoffId: string) => repo.unlinkTakeoffSessions(takeoffId),
 
     async listSessions(orgId: string, proposalId?: string) {
       const rows = await repo.sessionsByOrg(orgId, proposalId);
