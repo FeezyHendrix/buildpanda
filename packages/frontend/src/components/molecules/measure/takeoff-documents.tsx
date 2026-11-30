@@ -29,14 +29,14 @@ function DocumentRow({ takeoffId, document, canEdit, onUpdate, updating }: { tak
   const meta = [DOCUMENT_KIND_LABEL[document.kind], `${document.lineCount} line${document.lineCount === 1 ? "" : "s"}`, document.total !== null ? naira.format(document.total) : null].filter(Boolean);
   return (
     <li className="flex items-center gap-3 px-4 py-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-50 text-accent-600">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-none bg-accent-50 text-accent-600">
         <FileText className="size-4" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <Link to={`/measure/${takeoffId}/documents/${document.id}`} className="block truncate text-sm font-medium text-gray-900 hover:underline">
+        <Link to={`/measure/${takeoffId}/documents/${document.id}`} className="block truncate text-caption-l font-medium text-ink hover:underline">
           {document.title}
         </Link>
-        <p className="truncate text-xs text-ink-muted">
+        <p className="truncate text-caption-m text-ink-muted">
           {meta.join(" · ")} · made {formatTimeAgo(document.createdAt)}
         </p>
       </div>
@@ -81,15 +81,15 @@ export function TakeoffDocuments({ takeoffId, measured, plain }: Props) {
           <Spinner size="sm" />
         </div>
       ) : isError ? (
-        <p className="rounded-lg border border-line px-4 py-3 text-sm text-ink-muted">Could not load the documents. Refresh the page to try again.</p>
+        <p className="rounded-none border border-line px-4 py-3 text-caption-l text-ink-muted">Could not load the documents. Refresh the page to try again.</p>
       ) : documents.length === 0 && !create.isPending ? (
-        <p className="rounded-lg border border-dashed border-line px-4 py-5 text-center text-sm text-ink-muted">
+        <p className="rounded-none border border-dashed border-line px-4 py-5 text-center text-caption-l text-ink-muted">
           {nothingMeasured ? "Documents appear here once something is measured." : canEdit ? "No documents yet. Ask for one above." : "No documents have been made from this take-off."}
         </p>
       ) : (
-        <ul className="divide-y divide-line-hair rounded-lg border border-line bg-white">
+        <ul className="divide-y divide-line-hair rounded-none border border-line bg-white">
           {create.isPending ? (
-            <li className="flex items-center gap-3 px-4 py-3 text-sm text-ink-muted">
+            <li className="flex items-center gap-3 px-4 py-3 text-caption-l text-ink-muted">
               <Spinner size="xs" />
               Panda is writing “{create.variables}” from your measurements
             </li>

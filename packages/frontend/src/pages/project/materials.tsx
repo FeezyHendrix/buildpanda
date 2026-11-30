@@ -1,233 +1,138 @@
-import { useUrlState } from "@/hooks/use-url-state";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { useMaterialApproval } from "@/hooks/use-material-approvals";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { ReactSVG } from "react-svg";
+import { icons2 } from "@/assets/icons2/icon2";
 import { Button } from "@/components/atoms/button";
-import { CreateButton } from "@/components/molecules/create-button";
-import { SearchInput } from "@/components/atoms/search-input";
-import { ChevronRightIcon } from "@/components/atoms/project-nav-icons";
+import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
+import { Select } from "@/components/atoms/select";
+import { Spinner } from "@/components/atoms/spinner";
+import { TextInput } from "@/components/atoms/text-input";
+import { EmptyState } from "@/components/molecules/empty-state";
 import { ImportBoqDialog } from "@/components/molecules/import-boq-dialog";
-import { PageHeader } from "@/components/molecules/page-header";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
-import { KpiCard } from "@/components/molecules/kpi-card";
-import { SimpleDropdown } from "@/components/molecules/simple-dropdown";
-import { errorMessage, getApiErrorStatus } from "@/lib/api-error";
+import { MetricCard } from "@/components/molecules/metric-card";
 import { toast } from "@/lib/toast";
 import { useProjectContext } from "@/layouts/project-layout";
-import { useStageScope } from "@/contexts/stage-scope-context";
-import { matchesStage } from "@/lib/stage-filter";
-import { useUpdateMaterialOrder } from "@/hooks/use-materials-equipment";
+import { useSetPageTitle } from "@/contexts/page-title-context";
+import {
+  useCreateMaterialOrder,
+  useDeleteMaterialOrder,
+  useMaterialOrders,
+  useUpdateMaterialOrder,
+  type MaterialOrderInput,
+} from "@/hooks/use-materials-equipment";
 import { formatCurrency } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import type { MaterialOrder, MaterialOrderStatus } from "@/lib/project-types";
 import { canResourceAction } from "@/lib/project-types";
-import { useMaterialOrders } from "@/hooks/use-materials-equipment";
-import { MaterialsTable } from "./materials/materials-table";
-import { MaterialOrderDialogs, type OrderDialog } from "./materials/material-order-dialogs";
-import {
-  ALL_SUPPLIERS,
-  LATE_FILTER_OPTIONS,
-  STATUS_FILTER_ITEMS,
-  isClosed,
-  matchesOrderSearch,
-  supplierLabel,
-  supplierOptions,
-  type LateFilter,
-} from "./materials/shared";
+import { MaterialOrderRow } from "./materials/material-order-row";
+import { LifecyclePanel } from "./materials/lifecycle-panel";
+import { MaterialOrderDialog } from "./materials/material-order-dialog";
+import { STATUS_META, STATUS_FILTERS } from "./materials/shared";
 
-/** Cancelled and rejected orders are on file, not on the books. */
-function isLive(order: MaterialOrder): boolean {
-  return order.status !== "Cancelled" && order.status !== "Rejected";
+const PAGE_SIZE = 10;
+
+function pageNumbers(page: number, totalPages: number): (number | "…")[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  const window = [page - 1, page, page + 1].filter((n) => n > 1 && n < totalPages);
+  const pages = new Set([1, totalPages, ...window]);
+  const sorted = [...pages].sort((a, b) => a - b);
+  const out: (number | "…")[] = [];
+  sorted.forEach((n, i) => {
+    if (i > 0 && n - sorted[i - 1]! > 1) out.push("…");
+    out.push(n);
+  });
+  return out;
 }
 
 export default function ProjectMaterials() {
+  useSetPageTitle(
+    "Materials",
+    "Request materials, track deliveries, and connect every order to phases, site activities, receipts, and project cost control.",
+  );
+
   const { project, access } = useProjectContext();
-  const { selectedStageId, setSelectedStageId } = useStageScope();
   const canRequest = canResourceAction(access, "materials", "request");
   const canApprove = canResourceAction(access, "materials", "approve");
-  const canRaisePurchaseOrder = canResourceAction(access, "finances", "manage");
-  // The whole register is fetched once; status, supplier, late and search all
-  // narrow it here so the KPI strip and the "x of y" count stay stable.
-  const { data: allOrders = [], isLoading } = useMaterialOrders(project.id);
-  const orders = allOrders.filter((order) => matchesStage(order.phaseId, selectedStageId));
-
-  const [status, setStatus] = useUrlState<MaterialOrderStatus | "all">("status", "all");
-  const [search, setSearch] = useUrlState<string>("q", "");
-  const [supplier, setSupplier] = useUrlState<string>("supplier", ALL_SUPPLIERS);
-  const [lateFilter, setLateFilter] = useUrlState<LateFilter>("late", "all");
-
+  const [filter, setFilter] = useState<MaterialOrderStatus | "all">("all");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const { data: orders = [], isLoading } = useMaterialOrders(
+    project.id,
+    filter === "all" ? undefined : filter,
+  );
+  const [createOpen, setCreateOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
-  const [dialog, setDialog] = useState<OrderDialog>(null);
-  const advanceOrder = useUpdateMaterialOrder();
+  const [editTarget, setEditTarget] = useState<MaterialOrder | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<MaterialOrder | null>(null);
+  const createOrder = useCreateMaterialOrder();
+  const updateOrder = useUpdateMaterialOrder();
+  const deleteOrder = useDeleteMaterialOrder();
 
-  // "Order this material" on an approved request lands here with its id: the
-  // new order opens filled in from the approval and linked to it.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const fromApprovalId = searchParams.get("fromApproval") ?? undefined;
-  const { data: fromApproval } = useMaterialApproval(project.id, fromApprovalId);
   useEffect(() => {
-    if (!fromApproval || !canRequest) return;
-    setDialog({
-      kind: "create",
-      prefill: {
-        approvalId: fromApproval.id,
-        approvalTitle: fromApproval.title,
-        // The approval's title reads as a request ("Approve 42.5N cement");
-        // the order is for the material itself.
-        title: fromApproval.materialName,
-        materialName: fromApproval.materialName,
-        quantity: fromApproval.quantity,
-        unit: fromApproval.unit,
-        neededBy: fromApproval.neededBy ?? "",
-        phaseId: fromApproval.phaseId,
-        activityId: fromApproval.activityId,
-      },
-    });
-    setSearchParams((params) => {
-      params.delete("fromApproval");
-      return params;
-    }, { replace: true });
-  }, [fromApproval, canRequest, setSearchParams]);
+    setPage(1);
+  }, [filter, search]);
 
-  const committed = orders
-    .filter(isLive)
-    .reduce((sum, order) => sum + order.estimatedCost, 0);
-  const open = orders.filter((order) => isLive(order) && !isClosed(order.status)).length;
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return orders;
+    return orders.filter((order) =>
+      [order.title, order.materialName, order.supplier ?? ""].some((field) =>
+        field.toLowerCase().includes(q),
+      ),
+    );
+  }, [orders, search]);
+
+  const committed = orders.reduce((sum, order) => sum + order.estimatedCost, 0);
   const received = orders.filter((order) => order.status === "Delivered").length;
-  const critical = orders.filter((order) => isLive(order) && order.priority === "Critical").length;
-  const lateCount = orders.filter((order) => order.late).length;
+  const critical = orders.filter((order) => order.priority === "Critical").length;
 
-  const suppliers = useMemo(() => supplierOptions(orders), [orders]);
-  const filtered = orders
-    .filter((order) => status === "all" || order.status === status)
-    .filter((order) => supplier === ALL_SUPPLIERS || supplierLabel(order) === supplier)
-    .filter((order) => lateFilter === "all" || order.late)
-    .filter((order) => matchesOrderSearch(order, search));
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paged = visible.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const showingFrom = visible.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
+  const showingTo = Math.min(safePage * PAGE_SIZE, visible.length);
 
-  const isFiltered =
-    Boolean(selectedStageId) || status !== "all" || supplier !== ALL_SUPPLIERS || lateFilter !== "all" || search.trim() !== "";
-
-  function clearFilters(): void {
-    setSelectedStageId(undefined);
-    setStatus("all");
-    setSupplier(ALL_SUPPLIERS);
-    setLateFilter("all");
-    setSearch("");
-  }
-
-  /**
-   * Moving to Ordered is refused when the material's approval is not in hand.
-   * That 409 is not an error to shout about — it is the "order anyway" prompt.
-   */
-  function advance(order: MaterialOrder, next: MaterialOrderStatus): void {
-    advanceOrder.mutate(
-      { projectId: project.id, orderId: order.id, status: next },
-      {
-        onError: (error) => {
-          if (getApiErrorStatus(error) === 409) {
-            setDialog({ kind: "force", order, message: errorMessage(error) });
-            return;
-          }
-          toast(errorMessage(error));
-        },
-      },
+  function upsert(values: MaterialOrderInput): void {
+    if (editTarget) {
+      updateOrder.mutate(
+        { projectId: project.id, orderId: editTarget.id, ...values },
+        { onSuccess: () => setEditTarget(null) },
+      );
+      return;
+    }
+    createOrder.mutate(
+      { projectId: project.id, ...values },
+      { onSuccess: () => setCreateOpen(false) },
     );
   }
 
   return (
-    <div className="w-full px-4 lg:px-6 pt-4 pb-8 sm:px-10">
-      <PageHeader
-        title="Materials & equipment"
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Link
-              to={`/project/${project.id}/equipment-requests`}
-              className="inline-flex h-[32px] items-center justify-center gap-2.5 rounded-lg bg-surface-alt px-5 py-3 text-sm font-semibold text-gray-900 hover:bg-gray-200"
-            >
-              Equipment requests
-              <ChevronRightIcon className="size-4" />
-            </Link>
-            {canRequest ? (
-              <Button variant="secondary" size="md" onClick={() => setImportOpen(true)}>
-                Import from BoQ
-              </Button>
-            ) : null}
-            {canRequest ? (
-              <CreateButton onClick={() => setDialog({ kind: "create" })}>
-                New material order
-       </CreateButton>
-            ) : null}
-          </div>
-        }
-      />
-
-      <section aria-label="Material summary" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <KpiCard
-          label="Open material orders"
-          value={open.toString()}
-          helper={lateCount > 0 ? `${lateCount} running late` : "Requested through ordered"}
-        />
-        <KpiCard
-          label="Committed material cost"
-          value={formatCurrency(committed, project.currency, { compact: true })}
-          helper="Live orders only — cancelled ones are excluded"
-        />
-        <KpiCard
-          label="Lifecycle health"
-          value={`${received} delivered`}
-          helper={critical ? `${critical} critical priority` : "No critical orders"}
-        />
-      </section>
-
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="w-full max-w-xs rounded-lg border border-line-hair bg-white">
-          <SearchInput
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by material or supplier"
-            aria-label="Search material orders"
-          />
+    <div className="w-full px-4 py-6 lg:px-8">
+      {canRequest && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => setImportOpen(true)}
+          >
+            <Download className="size-4" />
+            Import from BOQ
+          </Button>
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => setCreateOpen(true)}
+          >
+            <ReactSVG
+              src={icons2.plus}
+              className="[&_path]:fill-white [&_svg]:size-3"
+            />
+            New material order
+          </Button>
         </div>
-        <FilterTabs
-          items={STATUS_FILTER_ITEMS}
-          value={status}
-          onChange={setStatus}
-          ariaLabel="Filter material orders by status"
-        />
-        <SimpleDropdown
-          options={suppliers}
-          value={supplier}
-          onChange={setSupplier}
-          ariaLabel="Filter by supplier"
-        />
-        <SimpleDropdown
-          options={LATE_FILTER_OPTIONS}
-          value={lateFilter}
-          onChange={setLateFilter}
-          ariaLabel="Filter late orders"
-        />
-        <span className="ml-auto text-sm text-ink-muted">
-          {filtered.length} of {orders.length} order{orders.length === 1 ? "" : "s"}
-        </span>
-      </div>
-
-      <MaterialsTable
-        orders={filtered}
-        isFiltered={isFiltered}
-        isLoading={isLoading}
-        canRequest={canRequest}
-        canApprove={canApprove}
-        canRaisePurchaseOrder={canRaisePurchaseOrder}
-        onOpen={(order) => setDialog({ kind: "detail", order })}
-        onEdit={(order) => setDialog({ kind: "edit", order })}
-        onDelete={(order) => setDialog({ kind: "delete", order })}
-        onCancel={(order) => setDialog({ kind: "close", order, status: "Cancelled" })}
-        onReject={(order) => setDialog({ kind: "close", order, status: "Rejected" })}
-        onRecordDelivery={(order) => setDialog({ kind: "delivery", order })}
-        onRaisePurchaseOrder={(order) => setDialog({ kind: "purchase-order", order })}
-        onAdvance={advance}
-        onCreate={() => setDialog({ kind: "create" })}
-        onClearFilters={clearFilters}
-      />
+      )}
 
       <ImportBoqDialog
         open={importOpen}
@@ -235,15 +140,215 @@ export default function ProjectMaterials() {
         projectId={project.id}
         currency={project.currency}
         onImported={(count) =>
-          toast(`Added ${count} material${count === 1 ? "" : "s"} from the BoQ.`, "success")
+          toast(
+            `Added ${count} material${count === 1 ? "" : "s"} from the BoQ.`,
+            "success",
+          )
         }
       />
 
-      <MaterialOrderDialogs
+      <section className="mt-6 grid gap-4 md:grid-cols-3">
+        <MetricCard
+          label="Open Material Orders"
+          value={orders.length}
+          helperText="Requests through delivery"
+        />
+        <MetricCard
+          label="Committed Material Cost"
+          value={formatCurrency(committed, project.currency, { compact: true })}
+          helperText="Estimated against finance"
+        />
+        <MetricCard
+          label="Lifecycle Health"
+          value={`${received} delivered`}
+          helperText={
+            critical ? `${critical} critical priority` : "No critical orders"
+          }
+        />
+      </section>
+
+      <section className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          <h2 className="text-[18px] font-bold text-[#1E1E1E]">
+            Orders and Requests
+          </h2>
+
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full sm:max-w-[320px]">
+              <ReactSVG
+                src={icons2.search}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-[18px]"
+              />
+              <TextInput
+                type="search"
+                placeholder="Search Orders and Requests"
+                value={search}
+                onChange={setSearch}
+                aria-label="Search orders and requests"
+                className="h-9 w-full indent-8"
+              />
+            </div>
+            <Select
+              options={STATUS_FILTERS.map((item) => ({
+                value: item,
+                label: item === "all" ? "All Orders" : STATUS_META[item].label,
+              }))}
+              value={filter}
+              onChange={(v) => v && setFilter(v as MaterialOrderStatus | "all")}
+              placeholder="All Orders"
+              className="h-9 shrink-0 sm:w-[160px]"
+            />
+          </div>
+
+          <div className="mt-3">
+            {isLoading ? (
+              <div className="flex justify-center border border-[#EBEBEB] bg-white py-16">
+                <Spinner size="md" />
+              </div>
+            ) : visible.length === 0 ? (
+              <div className="border border-[#EBEBEB] bg-white">
+                <EmptyState
+                  title="No material orders yet"
+                  description="Create the first request and tie it to the phase and site activity it unlocks."
+                  action={
+                    canRequest ? (
+                      <Button
+                        variant="primary"
+                        size="lg"
+                        onClick={() => setCreateOpen(true)}
+                      >
+                        <ReactSVG
+                          src={icons2.plus}
+                          className="[&_path]:fill-white [&_svg]:size-3"
+                        />
+                        Create order
+                      </Button>
+                    ) : undefined
+                  }
+                  className="py-10"
+                />
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-col gap-3">
+                  {paged.map((order) => (
+                    <MaterialOrderRow
+                      key={order.id}
+                      order={order}
+                      canRequest={canRequest}
+                      canApprove={canApprove}
+                      onEdit={() => setEditTarget(order)}
+                      onDelete={() => setDeleteTarget(order)}
+                      onAdvance={(status) =>
+                        updateOrder.mutate({
+                          projectId: project.id,
+                          orderId: order.id,
+                          status,
+                        })
+                      }
+                    />
+                  ))}
+                </div>
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs text-[#767676]">
+                    Showing {showingFrom} to {showingTo} of {visible.length}{" "}
+                    Orders and Requests
+                  </p>
+                  {totalPages > 1 && (
+                    <nav
+                      aria-label="Orders pages"
+                      className="flex items-center gap-1"
+                    >
+                      <button
+                        type="button"
+                        aria-label="Previous page"
+                        disabled={safePage === 1}
+                        onClick={() => setPage(safePage - 1)}
+                        className="flex size-7 items-center justify-center rounded-full text-[#1E1E1E] outline-none transition-colors hover:bg-[#F5F5F5] disabled:cursor-not-allowed disabled:opacity-30"
+                      >
+                        <ChevronLeft className="size-4" />
+                      </button>
+                      {pageNumbers(safePage, totalPages).map((n, i) =>
+                        n === "…" ? (
+                          <span
+                            key={`gap-${i}`}
+                            className="px-1 text-xs text-[#9CA3AF]"
+                          >
+                            …
+                          </span>
+                        ) : (
+                          <button
+                            key={n}
+                            type="button"
+                            aria-label={`Page ${n}`}
+                            aria-current={n === safePage ? "page" : undefined}
+                            onClick={() => setPage(n)}
+                            className={cn(
+                              "flex size-7 items-center justify-center rounded-full text-[13px] font-medium outline-none transition-colors",
+                              n === safePage
+                                ? "bg-[#1E1E1E] text-white"
+                                : "text-[#1E1E1E] hover:bg-[#F5F5F5]",
+                            )}
+                          >
+                            {n}
+                          </button>
+                        ),
+                      )}
+                      <button
+                        type="button"
+                        aria-label="Next page"
+                        disabled={safePage === totalPages}
+                        onClick={() => setPage(safePage + 1)}
+                        className="flex size-7 items-center justify-center rounded-full text-[#1E1E1E] outline-none transition-colors hover:bg-[#F5F5F5] disabled:cursor-not-allowed disabled:opacity-30"
+                      >
+                        <ChevronRight className="size-4" />
+                      </button>
+                    </nav>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        <LifecyclePanel projectId={project.id} orders={orders} />
+      </section>
+
+      <MaterialOrderDialog
+        open={createOpen || editTarget !== null}
+        onOpenChange={(open: boolean) => {
+          if (!open) {
+            setCreateOpen(false);
+            setEditTarget(null);
+          }
+        }}
         projectId={project.id}
+        initial={editTarget}
+        onSubmit={upsert}
+        isSubmitting={createOrder.isPending || updateOrder.isPending}
+        error={
+          editTarget
+            ? ((updateOrder.error as Error | null)?.message ?? null)
+            : ((createOrder.error as Error | null)?.message ?? null)
+        }
         currency={project.currency}
-        dialog={dialog}
-        onClose={() => setDialog(null)}
+      />
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Delete material order?"
+        description="This removes the material request from the lifecycle board. Delivered finance receipts remain in finance history."
+        confirmLabel="Delete"
+        onConfirm={() => {
+          if (deleteTarget) {
+            deleteOrder.mutate(
+              { projectId: project.id, orderId: deleteTarget.id },
+              { onSuccess: () => setDeleteTarget(null) },
+            );
+          }
+        }}
       />
     </div>
   );

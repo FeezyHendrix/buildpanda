@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/atoms/button";
-import { Label } from "@/components/atoms/label";
+import { useEffect, useState } from "react";
+import { Select } from "@/components/atoms/select";
+import { TextInput } from "@/components/atoms/text-input";
 import { ProgressBar } from "@/components/atoms/progress-bar";
 import { Spinner } from "@/components/atoms/spinner";
 import { FormDrawer } from "./form-drawer";
-import { cn } from "@/lib/utils";
+import { MediaDropzone } from "./media-dropzone";
 import type { DocumentCategory, DocumentVisibility, ProjectDocument } from "@/lib/project-types";
-import { INPUT_CLASS } from "@/components/atoms/input";
 
+/** What a submit hands back. The v2 dialog asks only for the file and its category; the rest is null. */
 export interface UploadDocumentInput {
   categoryId: string;
   file: File;
@@ -22,49 +22,61 @@ interface UploadDocumentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   categories: DocumentCategory[];
-  /** Existing documents, so a new revision can name the one it supersedes. */
+  /** Accepted for the shared upload pages; the v2 dialog does not name a superseded document. */
   documents?: ProjectDocument[];
   onSubmit: (input: UploadDocumentInput) => void;
+  onCreateCategory?: (name: string) => string;
   isSubmitting?: boolean;
   progress?: number | null;
   error?: string | null;
 }
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+function formatFileSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+function GoBackButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center gap-1 self-start text-sm font-medium text-[#111827] hover:underline"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M19 12H5" />
+        <path d="M12 19l-7-7 7-7" />
+      </svg>
+      Go Back
+    </button>
+  );
 }
 
 function UploadDocumentDialog({
   open,
   onOpenChange,
   categories,
-  documents = [],
   onSubmit,
+  onCreateCategory,
   isSubmitting = false,
   progress = null,
   error,
 }: UploadDocumentDialogProps) {
+  const [view, setView] = useState<"form" | "addCategory">("form");
   const [categoryId, setCategoryId] = useState<string>("");
   const [file, setFile] = useState<File | null>(null);
-  const [title, setTitle] = useState("");
-  const [revision, setRevision] = useState("");
-  const [supersedesId, setSupersedesId] = useState("");
-  const [visibility, setVisibility] = useState<DocumentVisibility>("internal");
-  const [documentDate, setDocumentDate] = useState("");
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [newCategoryName, setNewCategoryName] = useState("");
 
   useEffect(() => {
     if (!open) {
+      setView("form");
       setCategoryId("");
       setFile(null);
-      setTitle("");
-      setRevision("");
-      setSupersedesId("");
-      setVisibility("internal");
-      setDocumentDate("");
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      setFileError(null);
+      setNewCategoryName("");
     }
   }, [open]);
 
@@ -75,181 +87,139 @@ function UploadDocumentDialog({
     ? "Finalizing…"
     : `Uploading… ${hasPercent ? progress : 0}%`;
 
+  function handleFiles(files: FileList): void {
+    const picked = files[0];
+    if (!picked) return;
+    if (picked.size > MAX_FILE_BYTES) {
+      setFile(null);
+      setFileError("File is too large. Maximum size is 10MB.");
+      return;
+    }
+    setFileError(null);
+    setFile(picked);
+  }
+
   function handleSubmit(): void {
     if (!file || !categoryId) return;
-    onSubmit({
-      categoryId,
-      file,
-      title: title.trim() || null,
-      revision: revision.trim() || null,
-      supersedesId: supersedesId || null,
-      visibility,
-      documentDate: documentDate || null,
-    });
+    onSubmit({ categoryId, file, title: null, revision: null, supersedesId: null, visibility: "internal", documentDate: null });
+  }
+
+  function handleCreateCategory(): void {
+    const name = newCategoryName.trim();
+    if (!name || !onCreateCategory) return;
+    const id = onCreateCategory(name);
+    setCategoryId(id);
+    setNewCategoryName("");
+    setView("form");
+  }
+
+  if (view === "addCategory") {
+    return (
+      <FormDrawer
+        open={open}
+        onOpenChange={onOpenChange}
+        title="Add Category"
+        description=""
+        submitLabel="Save"
+        submitDisabled={!newCategoryName.trim()}
+        onSubmit={handleCreateCategory}
+        footerVariant="stacked"
+      >
+        <GoBackButton onClick={() => setView("form")} />
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[13px] font-medium text-[#1E1E1E]">
+            Category
+          </label>
+          <TextInput
+            value={newCategoryName}
+            onChange={setNewCategoryName}
+            placeholder="Legal"
+            autoFocus
+          />
+        </div>
+      </FormDrawer>
+    );
   }
 
   return (
-    <FormDrawer open={open}
-    onOpenChange={onOpenChange}
-    title="Upload document"
-    description="A register needs more than a filename: give the document a title and a revision so the next issue can supersede it."
-    width="lg"
-    submitLabel="Upload"
-    submitDisabled={!isValid}
-    submitting={isSubmitting}
-    error={error ?? null}
-    onSubmit={handleSubmit}><div className="flex flex-col gap-1.5">
-      <Label htmlFor="document-category">Category</Label>
-      <select
-        id="document-category"
-        value={categoryId}
-        onChange={(e) => setCategoryId(e.target.value)}
-        disabled={isSubmitting}
-        className={INPUT_CLASS}
-      >
-        <option value="">Select a category</option>
-        {categories.map((cat) => (
-          <option key={cat.id} value={cat.id}>
-            {cat.name}
-          </option>
-        ))}
-      </select>
-    </div>
-    
-    <div className="grid grid-cols-2 gap-3">
+    <FormDrawer
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Upload Document"
+      description="Pick a category and choose a file. Size and filename are read automatically."
+      submitLabel="Upload"
+      submitDisabled={!isValid}
+      submitting={isSubmitting}
+      error={error ?? fileError ?? null}
+      onSubmit={handleSubmit}
+      footerVariant="stacked"
+    >
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="document-title">Title</Label>
-        <input
-          id="document-title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          maxLength={300}
-          disabled={isSubmitting}
-          placeholder="e.g. Typical cross-section, ch 0+000 – 1+200"
-          className={INPUT_CLASS}
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="document-revision">Revision</Label>
-        <input
-          id="document-revision"
-          value={revision}
-          onChange={(e) => setRevision(e.target.value)}
-          maxLength={50}
-          disabled={isSubmitting}
-          placeholder="e.g. Rev C"
-          className={INPUT_CLASS}
-        />
-      </div>
-    </div>
-
-    <div className="grid grid-cols-2 gap-3">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="document-date">Date on the document</Label>
-        <input
-          id="document-date"
-          type="date"
-          value={documentDate}
-          onChange={(e) => setDocumentDate(e.target.value)}
-          disabled={isSubmitting}
-          className={INPUT_CLASS}
-        />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="document-visibility">Visibility</Label>
-        <select
-          id="document-visibility"
-          value={visibility}
-          onChange={(e) => setVisibility(e.target.value as DocumentVisibility)}
-          disabled={isSubmitting}
-          className={INPUT_CLASS}
-        >
-          <option value="internal">Internal — the delivery team only</option>
-          <option value="shared">Issued to the client</option>
-        </select>
-      </div>
-    </div>
-
-    {documents.length > 0 ? (
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="document-supersedes">Supersedes</Label>
-        <select
-          id="document-supersedes"
-          value={supersedesId}
-          onChange={(e) => setSupersedesId(e.target.value)}
-          disabled={isSubmitting}
-          className={INPUT_CLASS}
-        >
-          <option value="">Nothing — this is a new document</option>
-          {documents.map((doc) => (
-            <option key={doc.id} value={doc.id}>
-              {doc.title ?? doc.fileName}
-              {doc.revision ? ` · ${doc.revision}` : ""}
-            </option>
-          ))}
-        </select>
-        <p className="text-xs text-gray-500">
-          The superseded document stays on file; the register shows the chain.
-        </p>
-      </div>
-    ) : null}
-
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor="document-file">File</Label>
-      <input
-        ref={fileInputRef}
-        id="document-file"
-        type="file"
-        onChange={(e) => {
-          const picked = e.target.files?.[0] ?? null;
-          setFile(picked);
-        }}
-        className="sr-only"
-      />
-      <div
-        className={cn(
-          "flex items-center justify-between gap-3 rounded-lg border-2 border-dashed border-line bg-surface-alt px-3 py-3",
-          file && "border-primary-500/30 bg-primary-50",
-        )}
-      >
-        <div className="min-w-0">
-          {file ? (
-            <>
-              <p className="truncate text-sm font-medium text-gray-900">
-                {file.name}
-              </p>
-              <p className="text-xs text-gray-500">
-                {formatBytes(file.size)} · {file.type || "Unknown type"}
-              </p>
-            </>
-          ) : (
-            <p className="text-sm text-gray-500">No file selected</p>
+        <div className="flex items-center justify-between">
+          <label htmlFor="document-category" className="text-[13px] font-medium text-[#1E1E1E]">
+            Category
+          </label>
+          {onCreateCategory && (
+            <button
+              type="button"
+              onClick={() => setView("addCategory")}
+              className="text-xs font-medium text-[#004DE7] hover:underline"
+            >
+              + Add Category
+            </button>
           )}
         </div>
-        <Button
-          type="button"
-          variant="secondary"
-          size="md"
-          loading={isSubmitting}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          {file ? "Replace" : "Choose file"}
-        </Button>
+        <Select
+          id="document-category"
+          options={categories.map((c) => ({ value: c.id, label: c.name }))}
+          value={categoryId || null}
+          onChange={(v) => setCategoryId(v ?? "")}
+          placeholder="Select a category"
+          disabled={isSubmitting}
+        />
       </div>
 
-      {isSubmitting && (
-        <div className="flex flex-col gap-2 rounded-lg border border-primary-100 bg-primary-50 px-3 py-3">
-          <div className="flex items-center gap-2.5">
-            <Spinner size="sm" label={statusLabel} />
-            <p className="text-sm font-medium text-gray-900">{statusLabel}</p>
+      <div className="flex flex-col gap-1.5">
+        <p className="text-[13px] font-medium text-[#1E1E1E]">File</p>
+        <MediaDropzone
+          multiple={false}
+          hint="(max. 10MB)"
+          onFiles={handleFiles}
+          disabled={isSubmitting}
+        />
+        {file && (
+          <div className="flex items-center justify-between gap-2 border border-[#EBEBEB] bg-white px-3 py-2">
+            <p className="min-w-0 truncate text-[13px] text-[#1E1E1E]">
+              {file.name}{" "}
+              <span className="text-xs text-[#9CA3AF]">
+                · {formatFileSize(file.size)}
+              </span>
+            </p>
+            <button
+              type="button"
+              onClick={() => setFile(null)}
+              aria-label="Remove selected file"
+              disabled={isSubmitting}
+              className="flex size-6 shrink-0 items-center justify-center rounded-full text-[#9CA3AF] outline-none hover:bg-[#F5F5F5] hover:text-[#1E1E1E] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
           </div>
-          <ProgressBar
-            value={hasPercent ? progress : isFinalizing ? 100 : 0}
-            size="md"
-          />
-        </div>
-      )}
-    </div></FormDrawer>
+        )}
+
+        {isSubmitting && (
+          <div className="flex flex-col gap-2 border border-[#E4E9F5] bg-[#F5F8FF] px-3 py-3">
+            <div className="flex items-center gap-2.5">
+              <Spinner size="sm" label={statusLabel} />
+              <p className="text-sm font-medium text-[#111827]">{statusLabel}</p>
+            </div>
+            <ProgressBar value={hasPercent ? progress : isFinalizing ? 100 : 0} size="md" />
+          </div>
+        )}
+      </div>
+    </FormDrawer>
   );
 }
 

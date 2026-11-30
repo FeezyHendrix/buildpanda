@@ -56,7 +56,7 @@ function EditableText({ value, placeholder, label, canEdit, onSave, className }:
         setDraft(null);
       }}
       className={cn(
-        "-mx-2 w-[calc(100%+1rem)] resize-none rounded-md border border-transparent bg-transparent px-2 py-1 outline-none placeholder:text-gray-400 hover:border-line focus:border-primary-500 print:placeholder:text-transparent",
+        "-mx-2 w-[calc(100%+1rem)] resize-none rounded-none border border-transparent bg-transparent px-2 py-1 outline-none placeholder:text-ink-muted hover:border-line focus:border-primary-500 print:placeholder:text-transparent",
         className,
       )}
     />
@@ -101,7 +101,7 @@ export default function TakeoffDocumentPage() {
     <div className="min-h-full bg-surface-alt pb-16 print:bg-white print:pb-0">
       <div className="sticky top-0 z-10 border-b border-line bg-white print:hidden">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-2 px-6 py-2.5">
-          <Link to={`/measure/${takeoffId}`} className="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:underline">
+          <Link to={`/measure/${takeoffId}`} className="inline-flex items-center gap-1 text-caption-l font-medium text-primary-600 hover:underline">
             <ChevronLeft className="size-4" aria-hidden="true" />
             {folder?.takeoff.title ?? "Take-off"}
           </Link>
@@ -137,13 +137,13 @@ export default function TakeoffDocumentPage() {
       </div>
 
       {!status.upToDate ? (
-        <p className="mx-auto mt-4 max-w-4xl px-6 text-sm text-warning-700 print:hidden">
+        <p className="mx-auto mt-4 max-w-4xl px-6 text-caption-l text-warning-700 print:hidden">
           The measurements moved on after this was made
           {status.added > 0 ? `. ${status.added} new measurement${status.added === 1 ? " is" : "s are"} not in it; ask for a new document to include ${status.added === 1 ? "it" : "them"}` : ""}.
         </p>
       ) : null}
 
-      <article className="mx-auto mt-4 max-w-4xl rounded-lg border border-line bg-white px-10 py-10 shadow-card print:mt-0 print:max-w-none print:border-0 print:p-0 print:shadow-none">
+      <article className="mx-auto mt-4 max-w-4xl rounded-none border border-line bg-white px-10 py-10 shadow-card print:mt-0 print:max-w-none print:border-0 print:p-0 print:shadow-none">
         <header className="border-b border-line pb-5">
           {canEdit ? (
             <input
@@ -158,22 +158,22 @@ export default function TakeoffDocumentPage() {
               onKeyDown={(e) => {
                 if (e.key === "Enter") e.currentTarget.blur();
               }}
-              className="-mx-2 w-[calc(100%+1rem)] rounded-md border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold text-gray-900 outline-none hover:border-line focus:border-primary-500"
+              className="-mx-2 w-[calc(100%+1rem)] rounded-none border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold text-ink outline-none hover:border-line focus:border-primary-500"
             />
           ) : (
-            <h1 className="text-2xl font-semibold text-gray-900">{document.title}</h1>
+            <h1 className="text-2xl font-semibold text-ink">{document.title}</h1>
           )}
-          <p className="mt-1 text-sm text-ink-muted">
+          <p className="mt-1 text-caption-l text-ink-muted">
             {DOCUMENT_KIND_LABEL[document.kind]} · {folder?.takeoff.title ?? "Take-off"} · {formatShortDate(document.refreshedAt)}
           </p>
-          <EditableText value={document.intro} label="Opening note" placeholder="Add an opening note" canEdit={canEdit} onSave={(intro) => save({ intro })} className="mt-4 text-sm text-ink-subtle" />
+          <EditableText value={document.intro} label="Opening note" placeholder="Add an opening note" canEdit={canEdit} onSave={(intro) => save({ intro })} className="mt-4 text-caption-l text-ink-subtle" />
         </header>
 
         {document.sections.map((section) => (
           <section key={section.heading} className="mt-7 break-inside-avoid">
-            <h2 className="text-sm font-semibold text-gray-900">{section.heading}</h2>
+            <h2 className="text-caption-l font-semibold text-ink">{section.heading}</h2>
             {/* fixed columns: the figures line up from one section to the next */}
-            <table className="mt-2 w-full table-fixed text-left text-sm">
+            <table className="mt-2 w-full table-fixed text-left text-caption-l">
               <colgroup>
                 <col />
                 {document.columns.map((column) => (
@@ -181,7 +181,7 @@ export default function TakeoffDocumentPage() {
                 ))}
               </colgroup>
               <thead>
-                <tr className="border-b border-line text-[11px] font-semibold text-ink-muted">
+                <tr className="border-b border-line text-caption-m font-semibold text-ink-muted">
                   <th scope="col" className="py-2 pr-4 font-semibold">Item</th>
                   {document.columns.map((column) => (
                     <th key={column} scope="col" className={cn("py-2 pl-4 font-semibold", column === "drawing" ? "text-left" : "text-right")}>
@@ -193,9 +193,9 @@ export default function TakeoffDocumentPage() {
               <tbody>
                 {section.lines.map((line) => (
                   <tr key={line.rowId} className="border-b border-line-hair">
-                    <td className="py-2.5 pr-4 text-gray-900">{line.description}</td>
+                    <td className="py-2.5 pr-4 text-ink">{line.description}</td>
                     {document.columns.map((column) => (
-                      <td key={column} className={cn("whitespace-nowrap py-2.5 pl-4 tabular-nums", column === "drawing" ? "text-left text-ink-muted" : "text-right text-gray-800", column === "amount" && line.amount === null && "text-ink-muted")}>
+                      <td key={column} className={cn("whitespace-nowrap py-2.5 pl-4 tabular-nums", column === "drawing" ? "text-left text-ink-muted" : "text-right text-ink", column === "amount" && line.amount === null && "text-ink-muted")}>
                         {cellFor(column, line, lengthUnit)}
                       </td>
                     ))}
@@ -205,8 +205,8 @@ export default function TakeoffDocumentPage() {
               {section.subtotal !== null && document.sections.length > 1 ? (
                 <tfoot>
                   <tr>
-                    <td colSpan={document.columns.length} className="py-2 pr-4 text-right text-xs text-ink-muted">Subtotal</td>
-                    <td className="py-2 pl-4 text-right font-medium tabular-nums text-gray-900">{money(section.subtotal)}</td>
+                    <td colSpan={document.columns.length} className="py-2 pr-4 text-right text-caption-m text-ink-muted">Subtotal</td>
+                    <td className="py-2 pl-4 text-right font-medium tabular-nums text-ink">{money(section.subtotal)}</td>
                   </tr>
                 </tfoot>
               ) : null}
@@ -216,20 +216,20 @@ export default function TakeoffDocumentPage() {
 
         {document.total !== null ? (
           <p className="mt-8 flex items-baseline justify-end gap-6 border-t border-gray-900 pt-3">
-            <span className="text-sm font-semibold text-gray-900">Total</span>
-            <span className="text-xl font-semibold tabular-nums text-gray-900">{money(document.total)}</span>
+            <span className="text-caption-l font-semibold text-ink">Total</span>
+            <span className="text-xl font-semibold tabular-nums text-ink">{money(document.total)}</span>
           </p>
         ) : null}
 
-        <EditableText value={document.notes} label="Notes" placeholder="Add notes or terms" canEdit={canEdit} onSave={(notes) => save({ notes })} className="mt-8 text-sm text-ink-subtle" />
+        <EditableText value={document.notes} label="Notes" placeholder="Add notes or terms" canEdit={canEdit} onSave={(notes) => save({ notes })} className="mt-8 text-caption-l text-ink-subtle" />
       </article>
 
       {document.leftOut.length > 0 ? (
-        <p className="mx-auto mt-3 max-w-4xl px-6 text-xs text-warning-700 print:hidden">
+        <p className="mx-auto mt-3 max-w-4xl px-6 text-caption-m text-warning-700 print:hidden">
           Not in this document: {document.leftOut.join(", ")}. Ask for a new document if {document.leftOut.length === 1 ? "it belongs" : "they belong"} here.
         </p>
       ) : null}
-      <p className="mx-auto mt-3 max-w-4xl px-6 text-xs text-ink-muted print:hidden">
+      <p className="mx-auto mt-3 max-w-4xl px-6 text-caption-m text-ink-muted print:hidden">
         Made from this request: “{document.request}”. Every figure comes from the take-off's measurements; edit a measurement, then choose Update figures.
       </p>
 

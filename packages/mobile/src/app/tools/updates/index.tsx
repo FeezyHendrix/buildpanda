@@ -1,5 +1,3 @@
-import { features } from "@/lib/feature-access";
-import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { goBack } from "@/lib/navigation";
 import { router } from "expo-router";
 import { View } from "react-native";
@@ -35,18 +33,17 @@ function UpdatesList({ db, projectId }: { db: Db; projectId: string }) {
   );
 }
 
-function ProjectUpdates() {
+export default function ProjectUpdates() {
   const { projectId } = useFieldSession();
   const { db, ready } = useLocalDb();
 
   return (
     <Page
-      stageScope
       scroll={false}
       title="Updates"
       onBack={() => goBack()}
       rightButtons={
-        <HeaderIconButton permission={features.updates.actions.create} icon="add" label="New update" onPress={() => router.push("/tools/updates/new")} />
+        <HeaderIconButton icon="add" label="New update" onPress={() => router.push("./new")} />
       }
     >
       {ready && db && projectId ? (
@@ -59,5 +56,3 @@ function ProjectUpdates() {
     </Page>
   );
 }
-
-export default withProjectPermission(ProjectUpdates, "/tools/updates");

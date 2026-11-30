@@ -60,6 +60,7 @@ export interface MilestonePayment {
 }
 
 export interface PaymentLedgerEntry {
+  proof?: { fileId: string; fileName: string; verified: false } | null;
   id: string;
   date: string;
   description: string;
@@ -149,6 +150,7 @@ export interface MilestonePaymentRow {
 }
 
 export interface PaymentLedgerRow {
+  proof_file_id?: string | null; proof_file_name?: string | null;
   id: string;
   project_id: string;
   building_id: string;
@@ -241,6 +243,7 @@ export interface NewCashFlowEntryRecord {
 }
 
 export interface FinanceEvent {
+  proof?: { fileId: string; fileName: string; verified: false } | null;
   id: string;
   type: FinanceEventType;
   actor: { id: string | null; name: string };
@@ -251,6 +254,7 @@ export interface FinanceEvent {
 }
 
 export interface FinanceEventRow {
+  proof_file_id?: string | null; proof_file_name?: string | null;
   id: string;
   project_id: string;
   type: FinanceEventType;

@@ -107,6 +107,7 @@ export function appendRevision(
     ...existing,
     {
       version: existing.length + 1,
+      attachmentFileIds: row.attachment_file_ids ?? [],
       costImpact: overrides.costImpact ?? Number(row.cost_impact),
       timeImpactDays: overrides.timeImpactDays ?? row.time_impact_days,
       reason: overrides.reason ?? row.reason ?? null,

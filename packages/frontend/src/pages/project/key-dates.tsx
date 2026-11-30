@@ -1,92 +1,86 @@
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/atoms/badge";
-import { CreateButton } from "@/components/molecules/create-button";
+import { Button } from "@/components/atoms/button";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
-import { CalendarIcon } from "@/components/atoms/project-nav-icons";
-import { SearchInput } from "@/components/atoms/search-input";
 import { Spinner } from "@/components/atoms/spinner";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableEmptyRow,
-  TableHead,
-  TableHeaderCell,
-  TableRow,
-} from "@/components/atoms/table";
-import { PageHeader } from "@/components/molecules/page-header";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
+import { Select } from "@/components/atoms/select";
+import { PlusIcon } from "@/components/atoms/project-nav-icons";
 import { EmptyState } from "@/components/molecules/empty-state";
-import { KpiCard } from "@/components/molecules/kpi-card";
-import { RowActionsMenu } from "@/components/molecules/row-actions-menu";
-import { SimpleDropdown, type DropdownOption } from "@/components/molecules/simple-dropdown";
-import { DateRangeFilter, formatDateRangeLabel } from "@/components/molecules/date-range-filter";
+import { MetricCard } from "@/components/molecules/metric-card";
 import {
   UpsertKeyDateDialog,
   type UpsertKeyDateValues,
 } from "@/components/molecules/upsert-key-date-dialog";
 import { useProjectContext } from "@/layouts/project-layout";
+import { useSetPageTitle } from "@/contexts/page-title-context";
 import { useBuildingScope } from "@/contexts/building-scope-context";
-import { useStageScope } from "@/contexts/stage-scope-context";
-import { matchesStageActivity, stageActivityIds } from "@/lib/stage-filter";
 import {
   useCreateKeyDate,
   useDeleteKeyDate,
   useKeyDates,
   useUpdateKeyDate,
 } from "@/hooks/use-key-dates";
-import { useProjectActivities } from "@/hooks/use-activities";
-import { errorMessage } from "@/lib/api-error";
 import { formatShortDate } from "@/lib/formatters";
-import { CONTRACTUAL_LOCK_HINT } from "@/lib/key-date-meta";
-import { cn } from "@/lib/utils";
-import { icons } from "@/assets/icons/icons";
 import { canResourceAction, type KeyDate, type KeyDateStatus } from "@/lib/project-types";
+import { ReactSVG } from "react-svg";
+import { icons2 } from "@/assets/icons2/icon2";
+import { TextInput } from "@/components/atoms/text-input";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/atoms/dropdown-menu";
 
 function fmt(value: string | null): string {
   return formatShortDate(value) || "—";
 }
 
-function StatusCell({ status }: { status: KeyDateStatus }) {
-  if (status === "Met") return <Badge tone="success" size="sm">Met</Badge>;
-  if (status === "Missed") return <Badge tone="danger" size="sm">Missed</Badge>;
-  return <Badge tone="info" size="sm">In progress</Badge>;
+function StatusBadge({ status }: { status: KeyDateStatus }) {
+  if (status === "Met")
+    return (
+      <Badge tone="success" size="md">
+        Met
+      </Badge>
+    );
+  if (status === "Missed")
+    return (
+      <Badge tone="danger" size="md">
+        Missed
+      </Badge>
+    );
+  if (status === "Upcoming")
+    return (
+      <Badge tone="info" size="md">
+        In progress
+      </Badge>
+    );
+  return (
+    <Badge tone="neutral" variant="outline" size="md">
+      Not Started
+    </Badge>
+  );
 }
 
-// ── Filter option constants ───────────────────────────────────────────────────
+// Map UI filter to backend status
+type StatusFilter = "all" | "upcoming" | "completed" | "in-progress" | "missed" | "not-started";
 
-type StatusFilter = "all" | "met" | "in-progress" | "missed";
-type DateView = "target" | "actual";
-
-const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "met", label: "Met" },
-  { value: "in-progress", label: "In progress" },
+const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
+  { value: "all", label: "All Key dates" },
+  { value: "completed", label: "Completed" },
+  { value: "in-progress", label: "In Progress" },
   { value: "missed", label: "Missed" },
+  { value: "upcoming", label: "Upcoming" },
+  { value: "not-started", label: "Not Started" },
 ];
-
-const DATE_VIEW_OPTIONS: DropdownOption<DateView>[] = [
-  { value: "target", label: "Target dates" },
-  { value: "actual", label: "Actual dates" },
-];
-
-function keyDateFor(kd: KeyDate, view: DateView): string | null {
-  return view === "target" ? kd.targetDate : kd.actualDate;
-}
-
-// ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function ProjectKeyDates() {
+  useSetPageTitle("Key dates", "The milestone dates that matter: target vs actual, so slippage is visible.");
+
   const { project, access } = useProjectContext();
   const { selectedBuildingId } = useBuildingScope();
-  const { selectedStageId } = useStageScope();
   const canManage = Boolean(access && canResourceAction(access, "key-dates", "manage"));
   const { data: keyDates = [], isLoading } = useKeyDates(project.id, selectedBuildingId);
-  // A key date that names no activity can never move with the programme, which
-  // is why "Culverts complete" sat still through a culvert delay (finding F23d).
-  const { data: activities = [] } = useProjectActivities(project.id, selectedBuildingId);
-  const activityNameById = new Map(activities.map((a) => [a.id, a.name]));
-  const activityOptions = activities.map((a) => ({ id: a.id, name: a.name }));
   const createKd = useCreateKeyDate();
   const updateKd = useUpdateKeyDate();
   const deleteKd = useDeleteKeyDate();
@@ -97,176 +91,310 @@ export default function ProjectKeyDates() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [dateView, setDateView] = useState<DateView>("target");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
 
-  const metCount = keyDates.filter((k) => k.status === "Met").length;
+  // KPI counts - map to screenshot: Upcoming, Completed (Met), In progress (Upcoming), Missed
+  const upcomingCount = keyDates.filter((k) => k.status === "Upcoming").length;
+  const completedCount = keyDates.filter((k) => k.status === "Met").length;
   const inProgressCount = keyDates.filter((k) => k.status === "Upcoming").length;
   const missedCount = keyDates.filter((k) => k.status === "Missed").length;
 
-  const dateRangeLabel = useMemo(
-    () =>
-      formatDateRangeLabel(
-        dateFrom,
-        dateTo,
-        keyDates.flatMap((k) => {
-          const d = keyDateFor(k, dateView);
-          return d ? [d] : [];
-        }),
-      ),
-    [keyDates, dateView, dateFrom, dateTo],
-  );
-
   const filtered = useMemo(() => {
-    const stageActivities = stageActivityIds(activities, selectedStageId);
     return keyDates
-      .filter((keyDate) => matchesStageActivity(keyDate.linkedActivityId, selectedStageId, stageActivities))
-      .filter((k) =>
-        statusFilter === "all" ||
-        (statusFilter === "met" && k.status === "Met") ||
-        (statusFilter === "in-progress" && k.status === "Upcoming") ||
-        (statusFilter === "missed" && k.status === "Missed"),
-      )
-      .filter((k) =>
-        !search || k.label.toLowerCase().includes(search.toLowerCase()),
-      )
       .filter((k) => {
-        if (!dateFrom && !dateTo) return true;
-        const dateStr = keyDateFor(k, dateView);
-        if (!dateStr) return false;
-        if (dateFrom && dateStr < dateFrom) return false;
-        if (dateTo && dateStr > dateTo) return false;
+        if (statusFilter === "all") return true;
+        if (statusFilter === "completed") return k.status === "Met";
+        if (statusFilter === "missed") return k.status === "Missed";
+        if (statusFilter === "upcoming" || statusFilter === "in-progress") return k.status === "Upcoming";
+        if (statusFilter === "not-started") return !k.status || k.status === "Upcoming"; // fallback
+        return true;
+      })
+      .filter((k) => !search || k.label.toLowerCase().includes(search.toLowerCase()))
+      .filter((k) => {
+        if (!fromDate && !toDate) return true;
+        const d = k.targetDate;
+        if (!d) return false;
+        if (fromDate && d < fromDate) return false;
+        if (toDate && d > toDate) return false;
         return true;
       });
-  }, [keyDates, statusFilter, search, dateView, dateFrom, dateTo, activities, selectedStageId]);
+  }, [keyDates, statusFilter, search, fromDate, toDate]);
+
+  // Pagination mock - showing 1 to 10 of 20
+  const total = filtered.length;
+  const pageSize = 10;
+  const page = 1;
+  const showingFrom = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const showingTo = Math.min(page * pageSize, total);
 
   function handleCreate(values: UpsertKeyDateValues): void {
-    createKd.mutate(
-      { projectId: project.id, ...values },
-      { onSuccess: () => setCreateOpen(false) },
-    );
+    createKd.mutate({ projectId: project.id, ...values }, { onSuccess: () => setCreateOpen(false) });
   }
-
   function handleEdit(values: UpsertKeyDateValues): void {
     if (!editKd) return;
-    updateKd.mutate(
-      { projectId: project.id, keyDateId: editKd.id, ...values },
-      { onSuccess: () => setEditKd(null) },
-    );
+    updateKd.mutate({ projectId: project.id, keyDateId: editKd.id, ...values }, { onSuccess: () => setEditKd(null) });
   }
 
   return (
-    <div className="w-full px-4 pt-4 pb-8 sm:px-10 lg:px-6">
-      <PageHeader
-        title="Key dates"
-        actions={
-          canManage ? (
-            <CreateButton onClick={() => setCreateOpen(true)}>
-              Add key date
-      </CreateButton>
-          ) : undefined
-        }
-      />
+    <div className="w-full px-4 lg:px-8 py-6">
+      {/* Actions bar: Add button at top right like Figma */}
+      {canManage && (
+        <div className="mt-4 flex justify-end mb-6">
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => setCreateOpen(true)}
+            className="gap-1.5"
+          >
+            <PlusIcon className="size-6" />
+            Add Key Date
+          </Button>
+        </div>
+      )}
 
-      {keyDates.length > 0 ? (
-        <section aria-label="Key date summary" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <KpiCard label="Total key dates" icon={icons.calendarSearch} value={keyDates.length} />
-          <KpiCard label="Met" icon={icons.verifiedCheck} value={metCount} />
-          <KpiCard label="In progress" icon={icons.penSquare} value={inProgressCount} />
-          <KpiCard label="Missed" icon={icons.penSquare} value={missedCount} />
-        </section>
-      ) : null}
+      {/* KPI cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard label="Upcoming" value={upcomingCount} helperText="Milestones ahead" />
+        <MetricCard label="Completed" value={completedCount} helperText="Milestones Completed" />
+        <MetricCard label="In progress" value={inProgressCount} helperText="Milestones in progress" />
+        <MetricCard label="Missed" value={missedCount} helperText="Milestones delayed" />
+      </div>
 
+      {/* Search + filters */}
       <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0 flex-1 rounded-lg border border-line-hair bg-white lg:max-w-md">
-          <SearchInput
+        <div className="relative w-full max-w-[320px]">
+          <ReactSVG
+            src={icons2.search}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-[18px]"
+          />
+          <TextInput
+            type="search"
+            placeholder="Search key dates..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search key dates"
+            onChange={setSearch}
             aria-label="Search key dates"
+            className="h-10 w-full indent-8"
           />
         </div>
+
         <div className="flex flex-wrap items-center gap-2">
-          <FilterTabs items={STATUS_FILTERS} value={statusFilter} onChange={setStatusFilter} ariaLabel="Filter key dates" />
-          <SimpleDropdown options={DATE_VIEW_OPTIONS} value={dateView} onChange={setDateView} ariaLabel="Date view" />
-          <DateRangeFilter
-            from={dateFrom}
-            to={dateTo}
-            label={dateRangeLabel}
-            onApply={(f, t) => { setDateFrom(f); setDateTo(t); }}
-            onClear={() => { setDateFrom(""); setDateTo(""); }}
+          <Select
+            options={STATUS_OPTIONS}
+            value={statusFilter}
+            onChange={(v) => v && setStatusFilter(v as StatusFilter)}
+            placeholder="All Key dates"
+            className="w-[160px] h-10"
           />
+
+          {/* Date range */}
+          <div className="flex items-center gap-2">
+            <div
+              className="relative"
+              onClick={(e) =>
+                (
+                  e.currentTarget.querySelector(
+                    "input",
+                  ) as HTMLInputElement | null
+                )?.showPicker?.()
+              }
+            >
+              <TextInput
+                type="date"
+                placeholder="DD/MM/YY"
+                value={fromDate}
+                onChange={setFromDate}
+                aria-label="From date"
+                className="h-10 w-[140px] cursor-pointer pr-9 [&::-webkit-calendar-picker-indicator]:hidden"
+                onClick={(e) =>
+                  (e.currentTarget as HTMLInputElement).showPicker?.()
+                }
+              />
+              <ReactSVG
+                src={icons2.calendar}
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-[16px]"
+              />
+            </div>
+            <span className="text-xs text-[#9CA3AF]">—</span>
+            <div
+              className="relative"
+              onClick={(e) =>
+                (
+                  e.currentTarget.querySelector(
+                    "input",
+                  ) as HTMLInputElement | null
+                )?.showPicker?.()
+              }
+            >
+              <TextInput
+                type="date"
+                placeholder="DD/MM/YY"
+                value={toDate}
+                onChange={setToDate}
+                aria-label="To date"
+                className="h-10 w-[140px] cursor-pointer pr-9 [&::-webkit-calendar-picker-indicator]:hidden"
+                onClick={(e) =>
+                  (e.currentTarget as HTMLInputElement).showPicker?.()
+                }
+              />
+              <ReactSVG
+                src={icons2.calendar}
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-[16px]"
+              />
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-lg border border-line-hair bg-white">
-        <Table className="min-w-[600px]">
-          <TableHead>
-            <tr>
-              <TableHeaderCell className="w-10" />
-              <TableHeaderCell>Milestone</TableHeaderCell>
-              <TableHeaderCell>Status</TableHeaderCell>
-              <TableHeaderCell className={cn(dateView === "target" && "text-black-500")}>Target date</TableHeaderCell>
-              <TableHeaderCell className={cn(dateView === "actual" && "text-black-500")}>Actual date</TableHeaderCell>
-              <TableHeaderCell className="w-10" />
-            </tr>
-          </TableHead>
-          <TableBody>
-            {isLoading ? (
-              <TableEmptyRow colSpan={6}>
-                <div className="flex justify-center py-10">
-                  <Spinner size="md" />
-                </div>
-              </TableEmptyRow>
-            ) : filtered.length === 0 ? (
-              <TableEmptyRow colSpan={6}>
-                <EmptyState
-                  variant="inline"
-                  icon={<CalendarIcon />}
-                  title={keyDates.length === 0 ? "No key dates yet" : "No key dates match your filters"}
-                  description={keyDates.length === 0 ? "Add the milestones you want to track." : "Try clearing the search or status filter."}
-                />
-              </TableEmptyRow>
-            ) : (
-              filtered.map((kd, idx) => (
-                <KeyDateRow
-                  key={kd.id}
-                  kd={kd}
-                  index={idx}
-                  dateView={dateView}
-                  canManage={canManage}
-                  activityName={
-                    kd.linkedActivityId ? (activityNameById.get(kd.linkedActivityId) ?? null) : null
-                  }
-                  onEdit={() => setEditKd(kd)}
-                  onDelete={() => setDeleteId(kd.id)}
-                />
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      {/* Content */}
+      {isLoading ? (
+        <div className="mt-4 flex justify-center border-[0.5px] border-[#EBEBEB] bg-white py-16">
+          <Spinner size="md" />
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="mt-20 lg:mt-28 flex flex-col items-center justify-center py-16">
+          <EmptyState
+            title={
+              keyDates.length === 0
+                ? "No key dates yet"
+                : "No matching key dates"
+            }
+            description={
+              keyDates.length === 0
+                ? "Add the milestones you want to track — target vs actual dates will be visible here."
+                : "No key dates match your search or filters."
+            }
+            action={
+              canManage && keyDates.length === 0 ? (
+                <Button
+                  variant="primary"
+                  size="lg"
+                  onClick={() => setCreateOpen(true)}
+                >
+                  <PlusIcon className="size-4" />
+                  Add Key Date
+                </Button>
+              ) : undefined
+            }
+          />
+        </div>
+      ) : (
+        <div className="mt-4 overflow-hidden border-[0.5px] border-[#EBEBEB] bg-white">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] table-fixed text-left border-[0.5px] border-border">
+              <colgroup>
+                <col className="w-10" />
+                <col className="w-[22%]" />
+                <col className="w-[16%]" />
+                <col className="w-[16%]" />
+                <col className="w-[16%]" />
+                <col className="w-20" />
+              </colgroup>
+              <thead className="bg-grey-50">
+                <tr className="border-b-[0.5px] border-border text-caption-m text-[#606060] font-semibold">
+                  <th className="px-2 py-3 text-center text-caption-l font-semibold text-[#606060]">
+                    #
+                  </th>
+                  <th className="px-3 py-3 text-caption-l font-semibold text-[#606060]">
+                    Milestones
+                  </th>
+                  <th className="px-3 py-3 text-caption-l font-semibold text-[#606060]">
+                    Status
+                  </th>
+                  <th className="px-3 py-3 text-caption-l font-semibold text-[#606060]">
+                    Target date
+                  </th>
+                  <th className="px-3 py-3 text-caption-l font-semibold text-[#606060]">
+                    Actual date
+                  </th>
+                  <th className="px-3 py-3 text-right" />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F0F0F0] bg-white">
+                {filtered.map((kd) => (
+                  <tr key={kd.id} className="group hover:bg-[#FAFAFA]">
+                    <td className="px-2 py-3 text-center">
+                      <span className="inline-flex size-5 items-center justify-center text-[11px] text-[#9CA3AF]">
+                        <ReactSVG src={icons2.reorder} />
+                      </span>
+                    </td>
+                    <td className="px-3 py-3">
+                      <span className="block truncate text-sm font-medium text-[#111827]">
+                        {kd.label}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3">
+                      <StatusBadge status={kd.status} />
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 text-sm text-[#6B7280]">
+                      {fmt(kd.targetDate)}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 text-sm text-[#6B7280]">
+                      {fmt(kd.actualDate)}
+                    </td>
+                    <td className="px-3 py-3">
+                      <div className="flex items-center justify-end">
+                        {canManage && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              render={
+                                <button
+                                  type="button"
+                                  className="flex size-7 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#111827]"
+                                  aria-label="Row actions"
+                                >
+                                  <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+                                    <circle cx="7" cy="2.5" r="1.3" />
+                                    <circle cx="7" cy="7" r="1.3" />
+                                    <circle cx="7" cy="11.5" r="1.3" />
+                                  </svg>
+                                </button>
+                              }
+                            />
+                            <DropdownMenuContent align="end" className="w-[160px]">
+                              <DropdownMenuItem onSelect={() => setEditKd(kd)}>
+                                <ReactSVG src={icons2.edit} className="[&_svg]:size-4 shrink-0" />
+                                Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuItem tone="danger" onSelect={() => setDeleteId(kd.id)}>
+                                <ReactSVG src={icons2.delete} className="[&_svg]:size-4 shrink-0" />
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {filtered.length > 0 && (
+        <p className="mt-3 text-xs text-[#9CA3AF]">
+          Showing {showingFrom} to {showingTo} of {total} Key dates
+        </p>
+      )}
 
       <UpsertKeyDateDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
         mode="create"
-        activityOptions={activityOptions}
         onSubmit={handleCreate}
         isSubmitting={createKd.isPending}
-        error={createKd.error ? errorMessage(createKd.error) : null}
+        error={(createKd.error as Error | undefined)?.message ?? null}
       />
       <UpsertKeyDateDialog
         open={editKd !== null}
         onOpenChange={(o) => !o && setEditKd(null)}
         mode="edit"
         initial={editKd ?? undefined}
-        revisedFrom={editKd?.revisedFrom ?? null}
-        activityOptions={activityOptions}
         onSubmit={handleEdit}
         isSubmitting={updateKd.isPending}
-        error={updateKd.error ? errorMessage(updateKd.error) : null}
+        error={(updateKd.error as Error | undefined)?.message ?? null}
       />
       <ConfirmDialog
         open={deleteId !== null}
@@ -285,62 +413,3 @@ export default function ProjectKeyDates() {
   );
 }
 
-function KeyDateRow({
-  kd,
-  index,
-  dateView,
-  canManage,
-  activityName,
-  onEdit,
-  onDelete,
-}: {
-  kd: KeyDate;
-  index: number;
-  dateView: DateView;
-  canManage: boolean;
-  activityName: string | null;
-  onEdit: () => void;
-  onDelete: () => void;
-}) {
-  return (
-    <TableRow className="hover:bg-surface-alt">
-      <TableCell>
-        <span className="inline-flex size-[30px] items-center justify-center rounded-full bg-surface-alt text-xs font-medium text-ink">
-          {index + 1}
-        </span>
-      </TableCell>
-      <TableCell className="font-medium text-gray-900">
-        <div className="flex flex-wrap items-center gap-2">
-          <span>{kd.label}</span>
-          {/* A contract date carries LD consequences; saying so on the row is
-              what stops a PM dragging it (findings #50, F55). */}
-          {kd.isContractual ? (
-            <Badge tone="accent" size="sm" title={CONTRACTUAL_LOCK_HINT}>
-              🔒 Contractual
-            </Badge>
-          ) : null}
-        </div>
-        {activityName ? (
-          <p className="mt-0.5 text-xs font-normal text-ink-muted">Delivered by {activityName}</p>
-        ) : null}
-      </TableCell>
-      <TableCell>
-        <StatusCell status={kd.status} />
-      </TableCell>
-      <TableCell className={cn("whitespace-nowrap", dateView === "target" ? "font-medium text-gray-900" : "text-gray-400")}>
-        {fmt(kd.targetDate)}
-        {kd.revisedFrom ? (
-          <p className="mt-0.5 text-xs font-normal text-ink-muted">
-            revised from {fmt(kd.revisedFrom)}
-          </p>
-        ) : null}
-      </TableCell>
-      <TableCell className={cn("whitespace-nowrap", dateView === "actual" ? "font-medium text-gray-900" : "text-gray-400")}>
-        {fmt(kd.actualDate)}
-      </TableCell>
-      <TableCell className="px-3">
-        {canManage ? <RowActionsMenu onEdit={onEdit} onDelete={onDelete} /> : null}
-      </TableCell>
-    </TableRow>
-  );
-}

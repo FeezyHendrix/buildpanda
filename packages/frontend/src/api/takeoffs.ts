@@ -52,6 +52,7 @@ export const takeoffsApi = {
   updateDrawing: (id: string, planId: string, body: UpdatePlanInput) =>
     api.patch<ProposalPlan[]>(`/takeoffs/${id}/drawings/${planId}`, body).then((r) => r.data),
   removeDrawing: (id: string, planId: string) => api.delete(`/takeoffs/${id}/drawings/${planId}`).then(() => undefined),
+  remove: (id: string) => api.delete(`/takeoffs/${id}`).then(() => undefined),
   unlinkProposal: (id: string) => api.delete<Takeoff>(`/takeoffs/${id}/proposal`).then((r) => r.data),
   linkProposal: (id: string, proposalId: string) => api.post<Takeoff>(`/takeoffs/${id}/proposal`, { proposalId }).then((r) => r.data),
 };

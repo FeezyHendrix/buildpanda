@@ -6,12 +6,17 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
-/** The shared control shell for raw selects / textareas: the filled field. */
-const INPUT_BASE_CLASS =
-  "w-full rounded-lg bg-[#F6F6F6] font-sans text-base lg:text-sm text-gray-900 border-0 outline-none ring-0 placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-gray-900/10 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-300 disabled:cursor-not-allowed disabled:opacity-50";
-const INPUT_CLASS = cn(INPUT_BASE_CLASS, "h-14 px-4");
+/** The v2 field look, without a height, for pages that style a bare input. */
+const INPUT_BASE_CLASS = cn(
+  "flex w-full bg-white px-4 font-sans text-caption-l text-gray-900",
+  "border-[0.5px] border-border outline-none ring-0 transition-colors",
+  "placeholder:text-grey-450 placeholder:text-caption-l placeholder:font-medium",
+  "focus:border-black-500",
+  "disabled:cursor-not-allowed disabled:opacity-50",
+);
+const INPUT_CLASS = cn(INPUT_BASE_CLASS, "h-[45px]");
 /** Compact height for toolbars and inline table cells. */
-const INPUT_SM_CLASS = cn(INPUT_BASE_CLASS, "h-11 px-3");
+const INPUT_SM_CLASS = cn(INPUT_BASE_CLASS, "h-9 px-3");
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   suffixIcon?: ReactNode;
@@ -80,7 +85,6 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           type={resolvedType}
           className={cn(
-            "flex",
             inputSize === "sm" ? INPUT_SM_CLASS : INPUT_CLASS,
             hasSuffix && "pr-11",
             className,

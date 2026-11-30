@@ -1,11 +1,7 @@
-import { useProjectAccess } from "@/hooks/use-participants";
-import { canResourceAction } from "@/lib/project-types";
-import { ContentText } from "@/components/molecules/rich-content";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/atoms/avatar";
-import { Badge, type BadgeTone } from "@/components/atoms/badge";
+import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
-import { Card } from "@/components/atoms/card";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
 import { CommentPanel } from "@/components/molecules/comment-panel";
 import { MediaGallery } from "@/components/molecules/media-gallery";
@@ -14,70 +10,37 @@ import {
   type UpsertUpdateValues,
 } from "@/components/molecules/upsert-update-dialog";
 import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/atoms/dropdown-menu";
+import {
   useAddComment,
   useDeleteUpdate,
   useEditUpdate,
   usePublishUpdate,
-  // useTransitionUpdate,
   useUpdateComments,
 } from "@/hooks/use-updates";
-import { formatDateTime, formatTimeAgo } from "@/lib/formatters";
-import { UPDATE_CATEGORY_TONE } from "@/lib/project-meta";
-import { cn } from "@/lib/utils";
-import {
-  AI_DRAFT_KINDS,
-  type AiDraftKind,
-  type ProjectUpdate,
-  type UpdateStatus,
-} from "@/lib/project-types";
+import { formatTimeAgo } from "@/lib/formatters";
+import type { ProjectUpdate } from "@/lib/project-types";
 import { ReactSVG } from "react-svg";
-import { icons } from "@/assets/icons/icons";
-import { errorMessage } from "@/lib/api-error";
+import { MoreVertical } from "lucide-react";
+import { icons2 } from "@/assets/icons2/icon2";
 
-// const CATEGORY_TARGET_STATUS: Record<UpdateCategory, Exclude<UpdateStatus, "Open">> = {
-//   Progress: "Approved",
-//   "Material Delivery": "Inspected",
-//   Inspections: "Approved",
-//   Issues: "Resolved",
-// };
-
-const STATUS_BADGE_TONE: Record<
-  Exclude<UpdateStatus, "Open">,
-  "success" | "info" | "warning" | "danger"
-> = {
-  Approved: "success",
-  Inspected: "info",
-  Resolved: "success",
-  Escalated: "warning",
-};
-
-const DRAFT_KIND_BADGE: Record<AiDraftKind, { tone: BadgeTone; label: string }> = {
-  weekly: { tone: "info", label: "Panda AI draft · For the homeowner" },
-  daily: { tone: "accent", label: "Panda AI digest · Internal, team only" },
-};
-
-function isAiDraftKind(kind: string | null): kind is AiDraftKind {
-  return kind !== null && (AI_DRAFT_KINDS as readonly string[]).includes(kind);
-}
-
-function DraftBadge({ generatedKind }: { generatedKind: string | null }) {
-  if (!isAiDraftKind(generatedKind)) {
-    return (
-      <Badge tone="warning" size="md" dot>
-        {generatedKind === null ? "Draft" : "Draft · Panda AI"}
-      </Badge>
-    );
+function CategoryBadge({ category }: { category: string }) {
+  switch (category) {
+    case "Progress":
+      return <Badge tone="success">{category}</Badge>;
+    case "Inspections":
+      return <Badge tone="info">{category}</Badge>;
+    case "Issues":
+      return <Badge tone="warning">{category}</Badge>;
+    case "Material Delivery":
+    default:
+      return <Badge tone="neutral">{category}</Badge>;
   }
-
-  const { tone, label } = DRAFT_KIND_BADGE[generatedKind];
-  return (
-    <Badge tone={tone} size="md" dot>
-      {label}
-    </Badge>
-  );
 }
-
-DraftBadge.displayName = "DraftBadge";
 
 export function UpdateCard({
   projectId,
@@ -92,9 +55,6 @@ export function UpdateCard({
   autoEdit?: boolean;
   onAutoEditHandled?: () => void;
 }) {
-  const { data: access } = useProjectAccess(projectId);
-  const canReadComments = canResourceAction(access, "updates", "view") && !update.isDraft;
-  const canComment = canReadComments && canResourceAction(access, "comments", "post") && !update.isDraft;
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -105,31 +65,18 @@ export function UpdateCard({
       onAutoEditHandled?.();
     }
   }, [autoEdit, canManage, onAutoEditHandled]);
-  // const transition = useTransitionUpdate();
+
   const addComment = useAddComment();
   const editUpdate = useEditUpdate();
   const deleteUpdate = useDeleteUpdate();
   const publishUpdate = usePublishUpdate();
   const commentsQuery = useUpdateComments(
-    commentsOpen && canReadComments ? projectId : undefined,
-    commentsOpen && canReadComments ? update.id : undefined,
+    commentsOpen ? projectId : undefined,
+    commentsOpen ? update.id : undefined,
   );
 
-  const isOpen = update.status === "Open";
-  // const targetStatus = CATEGORY_TARGET_STATUS[update.category];
-
-  // function handleTransition(): void {
-  //   if (!isOpen || transition.isPending) return;
-  //   transition.mutate({
-  //     projectId,
-  //     updateId: update.id,
-  //     status: targetStatus,
-  //   });
-  // }
-
-  async function handlePostComment(body: string): Promise<void> {
-    if (!canComment) throw new Error("Commenting is not available.");
-    await addComment.mutateAsync({ projectId, updateId: update.id, body });
+  function handlePostComment(body: string): void {
+    addComment.mutate({ projectId, updateId: update.id, body });
   }
 
   function handleEdit(values: UpsertUpdateValues): void {
@@ -144,130 +91,111 @@ export function UpdateCard({
   }
 
   return (
-    <Card className="flex flex-col gap-4 border border-line-hair rounded-[8px] p-[24px]">
-      <header className="flex flex-wrap gap-3 items-start justify-between">
-        <div className="flex gap-2">
+    <div className="border-b-[0.5px] border-border first:border-t-[0.5px] py-5">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
           <Avatar
             name={update.author.name}
             src={update.author.avatarUrl}
             size="md"
-            className={cn("h-[40px] w-[40px] rounded-[12px]")}
+            className="size-10 rounded-full shrink-0 bg-success-100 !text-success-500 font-semibold text-caption-l"
           />
           <div>
-            <p className="text-ink font-semibold text-sm">
+            <p className="text-caption-l font-semibold text-black-500">
               {update.author.name}
             </p>
-            <p className="text-black-300 text-sm">
-              {update.author.role} · {formatDateTime(update.createdAt)}
+            <p className="text-caption-l text-grey-450 font-medium">
+              {update.author.role}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          {update.isDraft && <DraftBadge generatedKind={update.generatedKind} />}
-          {!update.isDraft && update.status !== "Open" && (
-            <Badge tone={STATUS_BADGE_TONE[update.status]} size="md" dot>
-              {update.status}
-            </Badge>
-          )}
-          <Badge tone={UPDATE_CATEGORY_TONE[update.category]} size="md">
-            {update.category}
-          </Badge>
-        </div>
-      </header>
 
-      <div className='flex flex-col gap-6'>
-        <div>
-          <h3 className="font-semibold text-ink">
-            {update.title}
-          </h3>
-          <p className="text-sm text-black-300">
-            <ContentText value={update.description} />
-          </p>
-          {!isOpen && update.action.takenBy && update.action.takenAt && (
-            <p className="mt-1.5 text-xs text-gray-500">
-              {update.status} by {update.action.takenBy.name} ·{" "}
-              {formatTimeAgo(update.action.takenAt)}
-            </p>
+        <div className="flex items-center gap-2 shrink-0">
+          <CategoryBadge category={update.category} />
+          {canManage && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={<button type="button" className="flex size-7 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-600" />}
+              >
+                <MoreVertical className="size-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-[148px] p-1">
+                <DropdownMenuItem onSelect={() => setEditOpen(true)} className="flex items-center gap-2.5 py-2 text-[13px]">
+                  <ReactSVG src={icons2.edit} className="[&_svg]:size-4 shrink-0" />
+                  Edit
+                </DropdownMenuItem>
+                <DropdownMenuItem tone="danger" onSelect={() => setDeleteOpen(true)} className="flex items-center gap-2.5 py-2 text-[13px]">
+                  <ReactSVG src={icons2.delete} className="[&_svg]:size-4 shrink-0" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
         </div>
-        <MediaGallery items={update.media} />
       </div>
 
+      {/* Body */}
+      <div className="mt-3.5">
+        <h3 className="text-caption-l font-semibold text-black-500">{update.title}</h3>
+        {update.description && (
+          <p className="mt-1 text-caption-l text-grey-450">{update.description}</p>
+        )}
+      </div>
 
-      <footer className='flex flex-wrap gap-3 justify-between items-center border-t border-line-hair pt-6'>
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => setCommentsOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-black-300 hover:text-black-500 cursor-pointer p-0"
-          >
-            <ReactSVG src={icons.comment} />
-            <p>{commentsOpen ? "Hide comments" : "Comment"}</p>
-          </button>
-          {update.secondaryAction && (
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 text-sm font-medium text-black-300 hover:text-black-500 p-0 cursor-pointer"
-            >
-              {update.secondaryAction.label === 'View Report' && <ReactSVG src={icons.report} />}
-              {update.secondaryAction.label === 'Escalation Details' && <ReactSVG src={icons.warningCircle} />}
-              {update.secondaryAction.label === 'Verify with Panda AI' && <ReactSVG src={icons.aiVerify} />}
-              <p>{update.secondaryAction.label}</p>
-            </button>
-          )}
-          {canManage && (
-            <button
-              type="button"
-              onClick={() => setEditOpen(true)}
-              className="text-xs font-medium text-gray-500 hover:text-gray-900"
-            >
-              Edit
-            </button>
-          )}
-          {canManage && (
-            <button
-              type="button"
-              onClick={() => setDeleteOpen(true)}
-              className="text-xs font-medium text-red-500 hover:text-red-600"
-            >
-              Delete
-            </button>
-          )}
-        </div>
+      {/* Media */}
+      {update.media.length > 0 && (
+        <MediaGallery items={update.media} className="mt-3.5" />
+      )}
+
+      {/* Timestamp */}
+      <p className="mt-3.5 text-caption-m italic text-grey-450">{formatTimeAgo(update.createdAt)}</p>
+
+      {/* Actions */}
+      <div className="mt-2.5 flex items-center gap-3">
+        <Button
+          size='md'
+          variant='secondary'
+          onClick={() => setCommentsOpen((prev) => !prev)}
+          className='text-caption-l text-grey-450 font-medium'
+        >
+          <ReactSVG src={icons2.comment} />
+          <span>{commentsOpen ? "Hide comments" : "Comment"}</span>
+        </Button>
+
         {canManage && update.isDraft && (
           <Button
-            size="sm"
+            size="md"
             variant="primary"
             loading={publishUpdate.isPending}
-            onClick={() =>
-              publishUpdate.mutate({ projectId, updateId: update.id })
-            }
+            onClick={() => publishUpdate.mutate({ projectId, updateId: update.id })}
           >
             Publish
           </Button>
         )}
-        {/* {canManage && !update.isDraft && (
-          <Button
-            size="sm"
-            variant={update.cta.tone === "primary" ? "primary" : "secondary"}
-            loading={transition.isPending}
-            disabled={!isOpen}
-            onClick={handleTransition}
-          >
-            {!isOpen
-              ? update.status
-              : update.cta.label}
-          </Button>
-        )} */}
-      </footer>
 
-      {commentsOpen && !update.isDraft && (
-        <CommentPanel projectId={projectId} canComment={canComment}
-          comments={commentsQuery.data ?? []}
-          isLoading={commentsQuery.isLoading}
-          isSubmitting={addComment.isPending}
-          onSubmit={handlePostComment}
-        />
+        {/* {update.secondaryAction && (
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#F5F5F5] px-3 py-1.5 text-[12px] font-medium text-grey-500 hover:bg-[#EBEBEB] transition-colors"
+          >
+            {update.secondaryAction.label === "View Report" && <ReactSVG src={icons.report} />}
+            {update.secondaryAction.label === "Escalation Details" && <ReactSVG src={icons.warningCircle} />}
+            {update.secondaryAction.label === "Verify with Panda AI" && <ReactSVG src={icons.aiVerify} />}
+            <span>{update.secondaryAction.label}</span>
+          </button>
+        )} */}
+      </div>
+
+      {commentsOpen && (
+        <div className="mt-3">
+          <CommentPanel
+            comments={commentsQuery.data ?? []}
+            isLoading={commentsQuery.isLoading}
+            isSubmitting={addComment.isPending}
+            onSubmit={handlePostComment}
+          />
+        </div>
       )}
 
       <UpsertUpdateDialog
@@ -276,7 +204,6 @@ export function UpdateCard({
         mode="edit"
         projectId={projectId}
         initial={{
-          stageId: update.stageId,
           category: update.category,
           title: update.title,
           description: update.description,
@@ -284,7 +211,7 @@ export function UpdateCard({
         }}
         onSubmit={handleEdit}
         isSubmitting={editUpdate.isPending}
-        error={editUpdate.error ? errorMessage(editUpdate.error) : null}
+        error={(editUpdate.error as Error | undefined)?.message ?? null}
       />
 
       <ConfirmDialog
@@ -296,6 +223,6 @@ export function UpdateCard({
         confirmLabel="Delete"
         variant="danger"
       />
-    </Card>
+    </div>
   );
 }

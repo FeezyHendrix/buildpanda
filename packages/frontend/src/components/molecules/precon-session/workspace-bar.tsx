@@ -62,13 +62,13 @@ export function WorkspaceBar({ snapshot, step, steps, reachable, reviewing, onSe
         to={back.to}
         aria-label={back.label}
         title={back.label}
-        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-gray-600 outline-none hover:bg-gray-100 focus-visible:shadow-focus"
+        className="flex size-8 shrink-0 items-center justify-center rounded-none text-ink-muted outline-none hover:bg-grey-100 focus-visible:shadow-focus"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
       </Link>
       <div className="min-w-0 shrink">
-        <h1 className="truncate text-sm font-semibold leading-tight text-gray-900">{takeoffTitle ?? session.title}</h1>
-        <p className="truncate text-[11px] leading-tight text-ink-muted">{meta}</p>
+        <h1 className="truncate text-caption-l font-semibold leading-tight text-ink">{takeoffTitle ?? session.title}</h1>
+        <p className="truncate text-caption-m leading-tight text-ink-muted">{meta}</p>
       </div>
       {/* a take-off that is working or has failed says so; a ready one needs no badge */}
       {reviewing ? null : (
@@ -91,8 +91,8 @@ export function WorkspaceBar({ snapshot, step, steps, reachable, reviewing, onSe
               disabled={!open}
               onClick={() => onSelectStep(s.key)}
               className={cn(
-                "h-8 rounded-lg px-3 text-xs font-semibold outline-none focus-visible:shadow-focus",
-                active ? "bg-primary-50 text-primary-700" : open ? "text-ink-subtle hover:bg-gray-100" : "text-ink-disabled",
+                "h-8 rounded-none px-3 text-caption-m font-semibold outline-none focus-visible:shadow-focus",
+                active ? "bg-primary-50 text-primary-700" : open ? "text-ink-subtle hover:bg-grey-100" : "text-ink-disabled",
               )}
             >
               {s.label}

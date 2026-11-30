@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ChevronLeft } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { ChevronLeft, Trash2 } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
@@ -12,7 +12,7 @@ import { LinkProposalDialog } from "@/components/molecules/measure/link-proposal
 import { TakeoffDrawings } from "@/components/molecules/measure/takeoff-drawings";
 import { TakeoffDocuments } from "@/components/molecules/measure/takeoff-documents";
 import type { LengthUnit } from "@/api/takeoffs";
-import { useTakeoffAccess, useTakeoffFolder, useUnlinkTakeoffProposal, useUpdateTakeoff } from "@/hooks/use-takeoffs";
+import { useDeleteTakeoff, useTakeoffAccess, useTakeoffFolder, useUnlinkTakeoffProposal, useUpdateTakeoff } from "@/hooks/use-takeoffs";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { TAKEOFF_AUDIENCE_META, TAKEOFF_AUDIENCE_ORDER } from "@/lib/takeoff-meta";
 import { toast } from "@/lib/toast";
@@ -27,8 +27,8 @@ const AUDIENCE_OPTIONS = TAKEOFF_AUDIENCE_ORDER.map((value) => ({ value, label: 
 function SectionHeading({ title, note }: { title: string; note: string }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-      <h2 className="text-base font-semibold text-gray-900">{title}</h2>
-      <p className="text-sm text-ink-muted">{note}</p>
+      <h2 className="text-base font-semibold text-ink">{title}</h2>
+      <p className="text-caption-l text-ink-muted">{note}</p>
     </div>
   );
 }
@@ -37,7 +37,10 @@ function SectionHeading({ title, note }: { title: string; note: string }) {
 // measured on them. Documents made from the measurements join this page later.
 export default function TakeoffFolderPage() {
   const { takeoffId = "" } = useParams<{ takeoffId: string }>();
-  const { canMeasure, canLink } = useTakeoffAccess();
+  const { canMeasure, canLink, canDelete } = useTakeoffAccess();
+  const navigate = useNavigate();
+  const remove = useDeleteTakeoff(takeoffId);
+  const [deleting, setDeleting] = useState(false);
   const { data: folder, isPending, isError } = useTakeoffFolder(takeoffId);
   const update = useUpdateTakeoff(takeoffId);
   const unlink = useUnlinkTakeoffProposal(takeoffId);
@@ -67,13 +70,13 @@ export default function TakeoffFolderPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 p-6">
       <header className="flex flex-col gap-3">
-        <Link to="/measure" className="inline-flex w-fit items-center gap-1 text-xs font-medium text-primary-600 hover:underline">
+        <Link to="/measure" className="inline-flex w-fit items-center gap-1 text-caption-m font-medium text-primary-600 hover:underline">
           <ChevronLeft className="size-3.5" aria-hidden="true" />
           Take-offs
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-semibold text-gray-900">{takeoff.title}</h1>
+            <h1 className="truncate text-2xl font-semibold text-ink">{takeoff.title}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {canMeasure ? (
                 <SimpleDropdown
@@ -89,7 +92,7 @@ export default function TakeoffFolderPage() {
                 <Badge tone="info">{TAKEOFF_AUDIENCE_META[takeoff.audience].label}</Badge>
               )}
               {takeoff.proposalId ? (
-                <Link to={`/sales/proposals/${takeoff.proposalId}`} className="text-sm font-medium text-primary-600 hover:underline">
+                <Link to={`/sales/proposals/${takeoff.proposalId}`} className="text-caption-l font-medium text-primary-600 hover:underline">
                   Open the linked proposal
                 </Link>
               ) : (
@@ -99,7 +102,7 @@ export default function TakeoffFolderPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-ink-muted" id="unit-label">Sizes in</span>
+              <span className="text-caption-m font-medium text-ink-muted" id="unit-label">Sizes in</span>
               {canMeasure ? (
                 <FilterTabs
                   items={UNIT_TABS}
@@ -116,6 +119,11 @@ export default function TakeoffFolderPage() {
             {canLink ? (
               <Button variant="secondary" onClick={() => (takeoff.proposalId ? setUnlinking(true) : setLinking(true))}>
                 {takeoff.proposalId ? "Unlink from the proposal" : "Link to a proposal"}
+              </Button>
+            ) : null}
+            {canDelete ? (
+              <Button variant="ghost" aria-label="Delete this take-off" title="Delete this take-off" onClick={() => setDeleting(true)}>
+                <Trash2 className="size-4" aria-hidden="true" />
               </Button>
             ) : null}
           </div>
@@ -136,6 +144,31 @@ export default function TakeoffFolderPage() {
       </section>
 
       {canLink ? <LinkProposalDialog takeoffId={takeoff.id} open={linking} onOpenChange={setLinking} /> : null}
+      <ConfirmDialog
+        open={deleting}
+        onOpenChange={setDeleting}
+        variant="danger"
+        title={`Delete ${takeoff.title}?`}
+        description={
+          takeoff.proposalId
+            ? "This take-off is linked to a proposal. Unlink it first, then delete it."
+            : "Its drawings, measurements and documents are deleted for everyone. This cannot be undone."
+        }
+        confirmLabel="Delete take-off"
+        loading={remove.isPending}
+        onConfirm={() =>
+          remove.mutate(undefined, {
+            onSuccess: () => {
+              toast(`${takeoff.title} deleted.`, "success");
+              navigate("/measure", { replace: true });
+            },
+            onError: (err) => {
+              setDeleting(false);
+              toast(getApiErrorMessage(err, "Could not delete the take-off."), "error");
+            },
+          })
+        }
+      />
       <ConfirmDialog
         open={unlinking}
         onOpenChange={setUnlinking}

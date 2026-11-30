@@ -12,16 +12,17 @@ import {
   FinancesIcon,
   InspectionsIcon,
   MaterialsIcon,
-  OverviewIcon,
   TrendingUpIcon,
   UpdatesIcon,
 } from "@/components/atoms/project-nav-icons";
+import { icons2 } from "@/assets/icons2/icon2";
 
 export type IconComponent = ComponentType<SVGAttributes<SVGSVGElement>>;
 
 export interface NavEntry {
   label: string;
   slug: string;
+  /** A component renders directly; a string is an icons2 asset src rendered via ReactSVG. */
   Icon: IconComponent | string;
   flag?: FeatureFlagKey;
   /** Permission resource from the backend `statement`; shown only with `<resource>:view`. */
@@ -43,8 +44,11 @@ export interface GroupNavItem extends ProjectNavItem {
   helper: string;
 }
 
+// The v2 sidebar structure with master's routes. Overview, Updates and Tasks
+// stand alone at the top; the groups follow; Documents, Panda AI (under
+// Intelligence), the team links and Settings are rendered by the sidebar itself.
 export const NAV_ENTRIES: readonly NavEntry[] = [
-  { label: "Overview", slug: "overview", Icon: OverviewIcon },
+  { label: "Overview", slug: "overview", Icon: icons2.overview },
   {
     label: "Updates",
     slug: "updates",
@@ -53,6 +57,14 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     flag: "project.updates",
   },
 ] as const;
+
+export const TASKS_ENTRY: NavEntry = {
+  label: "Tasks",
+  slug: "tasks",
+  resource: "schedule",
+  Icon: TrendingUpIcon,
+  flag: "projects.schedule",
+};
 
 export const MATERIALS_ENTRIES: readonly (NavEntry & { helper: string })[] = [
   {
@@ -64,7 +76,7 @@ export const MATERIALS_ENTRIES: readonly (NavEntry & { helper: string })[] = [
     flag: "commercial.materialsEquipment",
   },
   {
-    label: "Material approvals",
+    label: "Material Approvals",
     slug: "material-approvals",
     resource: "materials",
     Icon: InspectionsIcon,
@@ -72,7 +84,7 @@ export const MATERIALS_ENTRIES: readonly (NavEntry & { helper: string })[] = [
     flag: "commercial.materialsEquipment",
   },
   {
-    label: "Material log",
+    label: "Material Log",
     slug: "material-log",
     resource: "materials",
     Icon: MaterialsIcon,
@@ -80,7 +92,7 @@ export const MATERIALS_ENTRIES: readonly (NavEntry & { helper: string })[] = [
     flag: "commercial.materialsLedger",
   },
   {
-    label: "Equipment requests",
+    label: "Equipment Requests",
     slug: "equipment-requests",
     resource: "materials",
     Icon: MaterialsIcon,
@@ -97,9 +109,9 @@ export const MATERIALS_ENTRIES: readonly (NavEntry & { helper: string })[] = [
   },
 ] as const;
 
-export const SCHEDULE_ENTRIES: readonly (NavEntry & { helper: string })[] = [
+export const PROGRESS_ENTRIES: readonly (NavEntry & { helper: string })[] = [
   {
-    label: "Build stages",
+    label: "Build Stages",
     slug: "schedules/stages",
     resource: "schedule",
     Icon: BlocksIcon,
@@ -107,7 +119,7 @@ export const SCHEDULE_ENTRIES: readonly (NavEntry & { helper: string })[] = [
     flag: "projects.schedule",
   },
   {
-    label: "Key dates",
+    label: "Key Dates",
     slug: "schedules/key-dates",
     resource: "schedule",
     Icon: CalendarIcon,
@@ -115,7 +127,7 @@ export const SCHEDULE_ENTRIES: readonly (NavEntry & { helper: string })[] = [
     flag: "compliance.keyDates",
   },
   {
-    label: "Site activity",
+    label: "Site Activity",
     slug: "schedules/activities",
     resource: "schedule",
     Icon: TrendingUpIcon,
@@ -123,38 +135,112 @@ export const SCHEDULE_ENTRIES: readonly (NavEntry & { helper: string })[] = [
     flag: "projects.schedule",
   },
   {
-    label: "Project chart",
+    label: "Programme of work",
     slug: "schedules/project-chart",
     resource: "schedule",
     Icon: GanttIcon,
     helper: "Gantt chart",
     flag: "projects.schedule",
   },
+] as const;
+
+export const OPERATIONS_ENTRIES: readonly (NavEntry & { helper: string })[] = [
   {
-    label: "Look aheads",
+    label: "Daily Log",
+    slug: "schedules/daily-log",
+    resource: "dailyLog",
+    Icon: ClipboardIcon,
+    helper: "Field reports",
+    flag: "quality.dailyLogs",
+  },
+  {
+    label: "Look Ahead",
     slug: "look-aheads",
     resource: "schedule",
     Icon: BinocularsIcon,
     helper: "Rolling look-ahead planning",
     flag: "projects.schedule",
   },
+  {
+    label: "Inspections",
+    slug: "inspections",
+    resource: "inspections",
+    Icon: InspectionsIcon,
+    helper: "Hold points & quality checks",
+    flag: "quality.inspections",
+  },
 ] as const;
 
-export const SITE_TOOL_ENTRIES: readonly (NavEntry & { helper: string })[] = [
-  { label: "RFIs", slug: "rfis", resource: "rfis", Icon: AlertIcon, helper: "Requests for information", flag: "workflow.rfis" },
-  { label: "Approvals", slug: "approvals", resource: "approvals", Icon: InspectionsIcon, helper: "Client sign-offs", flag: "workflow.approvals" },
-  { label: "Daily log", slug: "schedules/daily-log", resource: "dailyLog", Icon: ClipboardIcon, helper: "Field reports", flag: "quality.dailyLogs" },
-  { label: "Plans", slug: "plans", resource: "documents", Icon: DocumentsIcon, helper: "Drawings & revisions", flag: "projects.documents" },
-  { label: "Media library", slug: "media-library", resource: "documents", Icon: CameraIcon, helper: "Site photos & videos", flag: "projects.documents" },
-  // Discoverability: these pages existed but were reachable only by typing the
-  // URL, so a PM never found them (finding #5).
-  { label: "Inspections", slug: "inspections", resource: "inspections", Icon: InspectionsIcon, helper: "Hold points & quality checks", flag: "quality.inspections" },
-  { label: "Permits & compliance", slug: "permits", resource: "permits", Icon: AlertIcon, helper: "Approvals, expiry & renewals", flag: "compliance.permits" },
-  { label: "Risk register", slug: "risks", resource: "risks", Icon: AlertIcon, helper: "Exposures, owners & responses" },
+export const SITE_CONTROL_ENTRIES: readonly (NavEntry & { helper: string })[] = [
+  {
+    label: "RFIs",
+    slug: "rfis",
+    resource: "rfis",
+    Icon: AlertIcon,
+    helper: "Requests for information",
+    flag: "workflow.rfis",
+  },
+  {
+    label: "Plans",
+    slug: "plans",
+    resource: "documents",
+    Icon: DocumentsIcon,
+    helper: "Drawings & revisions",
+    flag: "projects.documents",
+  },
+  {
+    label: "Media Library",
+    slug: "media-library",
+    resource: "documents",
+    Icon: CameraIcon,
+    helper: "Site photos & videos",
+    flag: "projects.documents",
+  },
+  {
+    label: "Approvals",
+    slug: "approvals",
+    resource: "approvals",
+    Icon: InspectionsIcon,
+    helper: "Client sign-offs",
+    flag: "workflow.approvals",
+  },
+  {
+    label: "Change Requests",
+    slug: "change-requests",
+    resource: "change-requests",
+    Icon: FinancesIcon,
+    helper: "Scope changes",
+    flag: "workflow.changeRequests",
+  },
+  {
+    label: "Selections",
+    slug: "selections",
+    resource: "selections",
+    Icon: InspectionsIcon,
+    helper: "Client choices & allowances",
+    flag: "projects.selections",
+  },
+  {
+    label: "Permits & Compliance",
+    slug: "permits",
+    resource: "permits",
+    Icon: DocumentsIcon,
+    helper: "Regulatory permits & expiry",
+    flag: "compliance.permits",
+  },
+  {
+    label: "Risk Register",
+    slug: "risks",
+    resource: "risks",
+    Icon: AlertIcon,
+    helper: "Exposures, owners & responses",
+  },
 ] as const;
 
-export const DOCUMENT_TOOL_ENTRIES: readonly NavEntry[] = [
-  { label: "BIM models", slug: "bim", resource: "bim", Icon: DocumentsIcon, flag: "projects.bim" },
+// Listed under a "Documents" heading, the way Panda AI sits under Intelligence.
+export const DOCUMENT_ENTRIES: readonly NavEntry[] = [
+  { label: "Documents", slug: "documents", resource: "documents", Icon: icons2.folderBlack, flag: "projects.documents" },
+  { label: "BIMs", slug: "bim", resource: "bim", Icon: DocumentsIcon, flag: "projects.bim" },
 ] as const;
 
 export const FINANCE_ENTRIES: readonly (NavEntry & { helper: string })[] = [
@@ -167,7 +253,7 @@ export const FINANCE_ENTRIES: readonly (NavEntry & { helper: string })[] = [
     flag: "commercial.finances",
   },
   {
-    label: "Contracts & phases",
+    label: "Contracts & Phases",
     slug: "finances/contracts-phases",
     resource: "finances",
     Icon: BlocksIcon,
@@ -184,25 +270,25 @@ export const FINANCE_ENTRIES: readonly (NavEntry & { helper: string })[] = [
     flag: "commercial.finances",
   },
   {
-    label: "Change orders",
-    slug: "change-requests",
-    resource: "change-requests",
-    Icon: FinancesIcon,
-    helper: "Scope changes",
-    flag: "workflow.changeRequests",
-  },
-  {
-    label: "Budget & invoices",
+    label: "Budget & Invoices",
     slug: "finances/budget-invoices",
     resource: "finances",
     Icon: DocumentsIcon,
     helper: "Billing sheet, invoices & payments",
     flag: "commercial.finances",
   },
+  {
+    label: "Change Orders",
+    slug: "finances/change-orders",
+    resource: "change-requests",
+    Icon: ClipboardIcon,
+    helper: "Variations, omissions & time claims",
+    flag: "workflow.changeRequests",
+  },
 ] as const;
 
 export const CLIENT_ENTRIES: readonly NavEntry[] = [
-  { label: "Overview", slug: "overview", Icon: OverviewIcon },
+  { label: "Overview", slug: "overview", Icon: icons2.grid },
   {
     label: "Updates",
     slug: "updates",

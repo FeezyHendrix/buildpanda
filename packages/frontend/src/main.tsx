@@ -1,12 +1,11 @@
-// Must stay first: Sentry has to initialize before any app code can throw.
-import { sentryRootOptions } from "@/instrument";
+import "@/lib/error-reports/bootstrap";
+import { reportFrontendError } from "@/lib/error-reports/client";
 import { StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { queryClient } from "@/api/query-client";
 import { RealtimeProvider } from "@/lib/realtime";
-import { installKeyboardInset } from "@/lib/keyboard-inset";
 import App from "@/App";
 import "@/styles/index.css";
 
@@ -23,10 +22,11 @@ if (import.meta.env.PROD && "serviceWorker" in navigator && !didRegisterSw) {
   });
 }
 
-// Keep forms visible above the on-screen keyboard on phones.
-installKeyboardInset();
-
-createRoot(document.getElementById("root")!, sentryRootOptions).render(
+createRoot(document.getElementById("root")!, {
+  onUncaughtError: (error, info) => { reportFrontendError(error, { kind: "react", componentStack: info.componentStack }); console.error(error); },
+  onCaughtError: (error, info) => reportFrontendError(error, { kind: "react", componentStack: info.componentStack }),
+  onRecoverableError: (error, info) => { reportFrontendError(error, { kind: "react", componentStack: info.componentStack }); console.error(error); },
+}).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RealtimeProvider>

@@ -1,5 +1,4 @@
 import { displayMeasure, useMeasureProfile } from "@/lib/measure-profile";
-import { ImageTextarea } from "@/components/molecules/image-textarea";
 import { useState } from "react";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
@@ -64,12 +63,12 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
   };
 
   return (
-    <div className="space-y-3 rounded-lg border border-line bg-gray-50 p-3">
+    <div className="space-y-3 rounded-none border border-line bg-grey-50 p-3">
       {/* how a line was made and how sure the engine is: a reviewer's concern, not a designer's */}
       {plain && !measuredByAi ? null : (
       <>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium uppercase text-ink-muted">{ROW_ORIGIN_LABEL[row.origin]}</p>
+        <p className="text-caption-m font-medium uppercase text-ink-muted">{ROW_ORIGIN_LABEL[row.origin]}</p>
         {row.confidence ? (
           <Badge tone={row.confidence === "high" ? "success" : "warning"}>{row.confidence === "high" ? "High confidence" : "Low confidence"}</Badge>
         ) : null}
@@ -79,44 +78,44 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
       )}
 
       {row.editedAt ? (
-        <p className="rounded-md bg-white px-2 py-1 text-xs text-gray-600">
+        <p className="rounded-none bg-white px-2 py-1 text-caption-m text-ink-muted">
           Edited {formatShortDate(row.editedAt)}. The line above is Panda AI's original basis; the figures below are the current values.
         </p>
       ) : null}
 
-      <label className="block text-xs text-gray-500">
+      <label className="block text-caption-m text-ink-muted">
         Description
-        <ImageTextarea
+        <input
           className={FIELD}
           value={descriptionDraft ?? row.description}
           onChange={(e) => setDescriptionDraft(e.target.value)}
-          onCommit={commitDescription}
+          onBlur={commitDescription}
           onKeyDown={(e) => {
-            if (e.key === "Enter") (e.target as HTMLTextAreaElement).blur();
+            if (e.key === "Enter") (e.target as HTMLInputElement).blur();
           }}
         />
       </label>
 
       {/* gross less cutouts is worth showing only when something was cut out */}
       {row.qtyGross !== null && !(plain && row.deductions.length === 0) ? (
-        <dl className="space-y-1 text-xs">
+        <dl className="space-y-1 text-caption-m">
           <div className="flex justify-between">
-            <dt className="text-gray-500">Gross</dt>
-            <dd className="font-medium text-gray-900">
+            <dt className="text-ink-muted">Gross</dt>
+            <dd className="font-medium text-ink">
               {displayMeasure(row.qtyGross, row.unit, lengthUnit)}
             </dd>
           </div>
           {row.deductions.map((d, i) => (
             <div key={`${d.label}-${i}`} className="flex justify-between">
-              <dt className="text-gray-500">Less {d.label}</dt>
-              <dd className="font-medium text-red-600">
+              <dt className="text-ink-muted">Less {d.label}</dt>
+              <dd className="font-medium text-error-500">
                 −{displayMeasure(d.qty, row.unit, lengthUnit)}
               </dd>
             </div>
           ))}
           <div className="flex justify-between border-t border-line pt-1">
-            <dt className="text-gray-600">Net quantity</dt>
-            <dd className="font-semibold text-gray-900">
+            <dt className="text-ink-muted">Net quantity</dt>
+            <dd className="font-semibold text-ink">
               {displayMeasure(row.qty, row.unit, lengthUnit)}
             </dd>
           </div>
@@ -124,7 +123,7 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
       ) : null}
 
       <div className="grid grid-cols-2 gap-2">
-        <label className="text-xs text-gray-500">
+        <label className="text-caption-m text-ink-muted">
           {/* the stored figure is edited in its stored unit, so the field names it */}
           Qty{row.unit ? ` (${row.unit === "m2" ? "m²" : row.unit === "m3" ? "m³" : row.unit})` : ""}
           <input
@@ -138,7 +137,7 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
             }}
           />
         </label>
-        <label className="text-xs text-gray-500">
+        <label className="text-caption-m text-ink-muted">
           Rate (₦)
           <input
             className={FIELD}
@@ -152,7 +151,7 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
           />
         </label>
       </div>
-      {row.rateSource && !plain ? <p className="text-xs text-gray-400">Rate from {row.rateSource}</p> : null}
+      {row.rateSource && !plain ? <p className="text-caption-m text-ink-muted">Rate from {row.rateSource}</p> : null}
 
       <div className="flex gap-2">
         {canVerify && !(plain && !measuredByAi) ? (
@@ -181,7 +180,7 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
         </Button>
       </div>
       {row.verifiedBy && row.status === "verified" && !plain ? (
-        <p className="text-xs text-gray-400">Verified {row.verifiedAt ? formatShortDate(row.verifiedAt) : ""}</p>
+        <p className="text-caption-m text-ink-muted">Verified {row.verifiedAt ? formatShortDate(row.verifiedAt) : ""}</p>
       ) : null}
     </div>
   );

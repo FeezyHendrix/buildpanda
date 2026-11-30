@@ -16,6 +16,7 @@ import {
 import type { PreconSheet, PreconSnapshot } from "@/api/precon";
 import { usePreconFocus } from "@/hooks/use-precon";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/atoms/button";
 
 export interface ZoomRequest {
   seq: number;
@@ -108,20 +109,22 @@ export function PreconWorkspace({
       {resolved.splitCollapsed || (!structureOpen && hasDrawings && !manual) ? (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-1">
         {resolved.splitCollapsed ? (
-          <span className="text-[11px] leading-snug text-ink-muted">
+          <span className="text-caption-m leading-snug text-ink-muted">
             Not enough room for both panes — showing the {resolved.showWorkbook ? "workbook" : "drawing"}.
           </span>
         ) : null}
         {structureOpen ? null : hasDrawings && !manual ? (
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant="ghost"
             onClick={() => setStructureOpen(true)}
-            className="text-xs font-medium text-primary-600 hover:underline sm:ml-auto"
+            className="text-primary-600 sm:ml-auto"
           >
             {session.structureContext?.confidence === "high"
               ? "Structure reading confirmed · edit"
               : "Check the structure reading Panda AI used"}
-          </button>
+          </Button>
         ) : null}
       </div>
       ) : null}

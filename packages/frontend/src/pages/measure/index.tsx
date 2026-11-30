@@ -35,23 +35,23 @@ function TakeoffRow({ row }: { row: TakeoffSummary }) {
     <TableRow onClick={() => navigate(`/measure/${row.id}`)}>
       <TableCell>
         {/* the link makes the row reachable by keyboard; the row click is the mouse shortcut */}
-        <Link to={`/measure/${row.id}`} onClick={(e) => e.stopPropagation()} className="font-medium text-gray-900 hover:underline">
+        <Link to={`/measure/${row.id}`} onClick={(e) => e.stopPropagation()} className="font-medium text-ink hover:underline">
           {row.title}
         </Link>
-        <p className="text-xs text-ink-muted">{TAKEOFF_AUDIENCE_META[row.audience].short}</p>
+        <p className="text-caption-m text-ink-muted">{TAKEOFF_AUDIENCE_META[row.audience].short}</p>
       </TableCell>
-      <TableCell align="right" className="tabular-nums text-gray-700">{row.drawingCount}</TableCell>
-      <TableCell align="right" className="tabular-nums text-gray-700">{row.sessionCount}</TableCell>
+      <TableCell align="right" className="tabular-nums text-ink-subtle">{row.drawingCount}</TableCell>
+      <TableCell align="right" className="tabular-nums text-ink-subtle">{row.sessionCount}</TableCell>
       <TableCell>
         {row.proposalId ? (
-          <Link to={`/sales/proposals/${row.proposalId}`} onClick={(e) => e.stopPropagation()} className="text-sm text-primary-600 hover:underline">
+          <Link to={`/sales/proposals/${row.proposalId}`} onClick={(e) => e.stopPropagation()} className="text-caption-l text-primary-600 hover:underline">
             {row.proposalTitle ?? "Proposal"}
           </Link>
         ) : (
           <Badge tone="neutral">No proposal</Badge>
         )}
       </TableCell>
-      <TableCell className="text-xs text-ink-muted">{formatTimeAgo(row.updatedAt)}</TableCell>
+      <TableCell className="text-caption-m text-ink-muted">{formatTimeAgo(row.updatedAt)}</TableCell>
     </TableRow>
   );
 }
@@ -79,7 +79,7 @@ export default function MeasurePage() {
             <SearchInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or proposal" aria-label="Search take-offs" />
           </div>
           <FilterTabs items={LINK_FILTERS} value={filter} onChange={setFilter} ariaLabel="Filter take-offs by proposal link" />
-          <p className="ml-auto text-sm text-ink-muted">
+          <p className="ml-auto text-caption-l text-ink-muted">
             {shown.length} of {takeoffs.length} take-off{takeoffs.length === 1 ? "" : "s"}
           </p>
         </div>
@@ -102,7 +102,7 @@ export default function MeasurePage() {
           <EmptyState variant="inline" title="Nothing matches these filters" description="Change the search or show every take-off." />
           <button
             type="button"
-            className="text-sm font-medium text-primary-600 hover:underline"
+            className="text-caption-l font-medium text-primary-600 hover:underline"
             onClick={() => {
               setQuery("");
               setFilter("all");
@@ -112,7 +112,7 @@ export default function MeasurePage() {
           </button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-line">
+        <div className="overflow-hidden rounded-none border border-line">
           <Table>
             <TableHead>
               <tr>

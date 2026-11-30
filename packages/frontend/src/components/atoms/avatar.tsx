@@ -1,5 +1,6 @@
 import { forwardRef, useState, type ImgHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
+import { getInitials } from "@/lib/formatters";
 
 type AvatarSize = "sm" | "md" | "lg";
 
@@ -15,23 +16,6 @@ const sizeStyles: Record<AvatarSize, string> = {
   lg: "size-12 text-base",
 };
 
-/**
- * "Engr. Bolanle Adeyemi (Resident Engineer, LSMW)" is a person named Bolanle
- * Adeyemi. Taking the first and last whitespace-separated tokens gave "EL",
- * and "Femi Balogun (Surveyor)" gave "F(" (finding #15).
- */
-function getInitials(name: string): string {
-  const cleaned = name
-    .replace(/\([^)]*\)/g, " ")
-    .replace(/\b(?:mr|mrs|ms|miss|dr|engr|eng|arch|qs|sir|prof)\.?\s/gi, " ")
-    .replace(/[^\p{L}\s'-]/gu, " ")
-    .trim();
-  const parts = cleaned.split(/\s+/).filter((part) => part.length > 0);
-  if (parts.length === 0) return "";
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0]}${parts[parts.length - 1]![0]}`.toUpperCase();
-}
-
 const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
   ({ name, src, size = "md", className, ...props }, ref) => {
     const [imgFailed, setImgFailed] = useState(false);
@@ -41,7 +25,7 @@ const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
       <div
         ref={ref}
         className={cn(
-          "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-500 font-semibold text-white select-none",
+          "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-50 font-semibold text-primary select-none",
           sizeStyles[size],
           className,
         )}

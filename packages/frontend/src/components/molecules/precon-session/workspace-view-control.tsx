@@ -30,7 +30,7 @@ export function WorkspaceViewControl({ mode, companion, plain, onChange }: Props
   const keys: ViewKey[] = plain ? ["list", "schedule"] : ["list", "schedule", "workbook", "split"];
   const active: ViewKey = mode === "workbook" ? "workbook" : mode === "split" ? "split" : companion;
   return (
-    <div role="group" aria-label="View" className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-surface-alt p-0.5">
+    <div role="group" aria-label="View" className="inline-flex shrink-0 items-center gap-0.5 rounded-none bg-surface-alt p-0.5">
       {keys.map((key) => {
         const { label, Icon } = VIEWS[key];
         return (
@@ -41,7 +41,7 @@ export function WorkspaceViewControl({ mode, companion, plain, onChange }: Props
             aria-description={VIEWS[key].title}
             onClick={() => onChange(VIEWS[key].mode, VIEWS[key].companion ?? companion)}
             className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10",
+              "inline-flex h-7 items-center gap-1.5 rounded-none px-2.5 text-caption-m font-semibold outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10",
               active === key ? "bg-surface text-ink shadow-card" : "text-ink-muted hover:text-ink",
             )}
           >

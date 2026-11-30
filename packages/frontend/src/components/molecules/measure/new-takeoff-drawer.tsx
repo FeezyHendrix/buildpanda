@@ -63,8 +63,8 @@ export function NewTakeoffDrawer({ open, onOpenChange }: Props) {
           <Input id="takeoff-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Adeyemi kitchen" maxLength={200} autoFocus />
         </div>
         <fieldset>
-          <legend className="text-sm font-medium text-gray-900">What are you measuring?</legend>
-          <p className="mt-0.5 text-xs text-ink-muted">This sets the words and units you see.</p>
+          <legend className="text-caption-l font-medium text-ink">What are you measuring?</legend>
+          <p className="mt-0.5 text-caption-m text-ink-muted">This sets the words and units you see.</p>
           <div className="mt-3 flex flex-col gap-2">
             {TAKEOFF_AUDIENCE_ORDER.map((value) => (
               <RadioCard

@@ -80,6 +80,7 @@ export function toTransaction(
     vendor: row.vendor,
     reference: row.reference,
     receiptFileId: row.receipt_file_id,
+    receiptFileName: row.receipt_file_name ?? null, proofFileId: row.proof_file_id ?? null, proofFileName: row.proof_file_name ?? null,
     stageId: row.stage_id ?? null,
     stageName: row.stage_name ?? null,
     credit: Boolean(row.credit),

@@ -1,4 +1,3 @@
-import { contentWork } from "@buildpanda/rich-content/pending";
 import { useFormExit } from "@/hooks/use-form-exit";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
 import { Dialog } from "@base-ui/react/dialog";
@@ -30,6 +29,16 @@ interface FormDrawerProps {
   children: ReactNode;
   width?: FormDrawerWidth;
   className?: string;
+  /** Optional style hooks for drawers whose design departs from the defaults. */
+  titleClassName?: string;
+  descriptionClassName?: string;
+  headerClassName?: string;
+  bodyClassName?: string;
+  footerClassName?: string;
+  /** `split` puts Cancel and Submit side by side as equal-width buttons, with no rule above. */
+  footerVariant?: "default" | "stacked" | "split";
+  /** `roomy` is the large-title, 40px-padded sheet used for the longer invite-style forms. */
+  size?: "default" | "roomy";
 }
 
 function OpenFormDrawer({
@@ -48,12 +57,20 @@ function OpenFormDrawer({
   children,
   width = "md",
   className,
+  titleClassName,
+  descriptionClassName,
+  headerClassName,
+  bodyClassName,
+  footerClassName,
+  footerVariant = "default",
+  size = "default",
 }: FormDrawerProps) {
+  const roomy = size === "roomy";
   const exit = useFormExit(open, submitting, () => onOpenChange(false), { dirty, onDiscard });
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (contentWork.getSnapshot() || submitting || submitDisabled || event.currentTarget.querySelector('[data-content-upload-pending="true"]')) return;
+    if (submitting || submitDisabled) return;
     void onSubmit();
   }
 
@@ -63,32 +80,36 @@ function OpenFormDrawer({
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-black/30 backdrop-blur-sm transition-opacity duration-300",
+            "fixed inset-0 z-50 bg-[#000000]/50 backdrop-blur-[0.5px] transition-opacity duration-300",
             "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
           )}
         />
         <Dialog.Popup
           className={cn(
-            "fixed inset-y-visible right-0 z-50 flex flex-col bg-white shadow-xl outline-none",
+            "fixed inset-y-0 right-0 z-50 flex flex-col bg-white shadow-xl outline-none no-scrollbar",
             WIDTH_CLASS[width],
             "transition-transform duration-300 ease-out",
             "data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
             className,
           )}
         >
-          <form onInputCapture={exit.markDirty} onChangeCapture={exit.markDirty} onSubmit={handleSubmit} className="flex h-full flex-col">
-            <header className="border-b border-[#F0F0F0] px-6 py-5">
-              <Dialog.Title className="text-lg font-semibold text-gray-900">
+          <form
+            onChangeCapture={exit.markDirty}
+            onSubmit={handleSubmit}
+            className="flex h-full flex-col no-scrollbar"
+          >
+            <header className={cn(roomy ? "px-10 pb-5 pt-10" : "px-6 py-5", headerClassName)}>
+              <Dialog.Title className={cn("font-bold text-grey-800", "text-h6", titleClassName)}>
                 {title}
               </Dialog.Title>
               {description && (
-                <Dialog.Description className="mt-1.5 text-sm text-gray-500 text-pretty">
+                <Dialog.Description className={cn("mt-1.5 text-caption-l font-medium text-grey-450 text-pretty", descriptionClassName)}>
                   {description}
                 </Dialog.Description>
               )}
             </header>
 
-            <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">
+            <div className={cn("flex flex-1 flex-col gap-4 overflow-y-auto no-scrollbar", roomy ? "px-10 py-3" : "px-6 py-5", bodyClassName)}>
               {children}
             </div>
 
@@ -98,25 +119,77 @@ function OpenFormDrawer({
               </p>
             )}
 
-            <footer className="flex items-center justify-end gap-2 border-t border-[#F0F0F0] px-6 py-4">
-              <Dialog.Close
-                render={
-                  <Button type="button" variant="secondary" size="sm" className="h-9 px-4 text-sm">
-                    {cancelLabel}
-                  </Button>
-                }
-              />
-              <Button
-                type="submit"
-                variant="primary"
-                size="sm"
-                loading={submitting}
-                disabled={submitting || submitDisabled}
-                className="h-9 px-4 text-sm"
-              >
-                {submitLabel}
-              </Button>
-            </footer>
+            {footerVariant === "split" ? (
+              <footer className={cn("flex items-center justify-end px-10 pb-10 pt-6", footerClassName)}>
+                <Dialog.Close
+                  render={
+                    <Button type="button" variant="ghost" size="lg" className="h-[46px] w-[191px]">
+                      {cancelLabel}
+                    </Button>
+                  }
+                />
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  loading={submitting}
+                  disabled={submitting || submitDisabled}
+                  className="h-[46px] w-[191px]"
+                >
+                  {submitLabel}
+                </Button>
+              </footer>
+            ) : footerVariant === "stacked" ? (
+              <footer className={cn("flex flex-col gap-2 px-6 pb-6 pt-2", footerClassName)}>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  loading={submitting}
+                  disabled={submitting || submitDisabled}
+                  className="w-full"
+                >
+                  {submitLabel}
+                </Button>
+                <Dialog.Close
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="lg"
+                      className="w-full"
+                    >
+                      {cancelLabel}
+                    </Button>
+                  }
+                />
+              </footer>
+            ) : (
+              <footer className={cn("flex items-center justify-end gap-2 border-t border-[#F0F0F0] px-6 py-4", footerClassName)}>
+                <Dialog.Close
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="lg"
+                      className="px-4"
+                    >
+                      {cancelLabel}
+                    </Button>
+                  }
+                />
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  loading={submitting}
+                  disabled={submitting || submitDisabled}
+                  className="px-4"
+                >
+                  {submitLabel}
+                </Button>
+              </footer>
+            )}
           </form>
         </Dialog.Popup>
       </Dialog.Portal>
@@ -128,6 +201,7 @@ function OpenFormDrawer({
   );
 }
 
+// Mounted only while open so a reopened drawer starts from a clean form.
 function FormDrawer(props: FormDrawerProps) {
   return props.open ? <OpenFormDrawer {...props} /> : null;
 }

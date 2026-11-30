@@ -1,90 +1,127 @@
-import type { ComponentType, SVGAttributes } from "react";
-import {
-  ContractorsIcon,
-  MaterialsIcon,
-  OverviewIcon,
-  PlusIcon,
-  SparkleIcon,
-} from "@/components/atoms/project-nav-icons";
-import { OptionCard } from "@/components/atoms/option-card";
+import { ReactSVG } from "react-svg";
 import { Spinner } from "@/components/atoms/spinner";
+import { icons2 } from "@/assets/icons2/icon2";
 import { useProjectTemplates, type ProjectTemplateSummary } from "@/hooks/use-projects";
-import { QueryError } from "./query-error";
-import type { ProjectType } from "./project-type-step";
+import CardBg from "@/assets/images/card-bg.png";
+import { cn } from "@/lib/utils";
 
 interface ProjectTemplateStepProps {
-  projectType: ProjectType | null;
-  /** null = "Start blank" (the default). */
   selected: string | null;
   onSelect: (templateId: string | null) => void;
 }
 
-type IconComponent = ComponentType<SVGAttributes<SVGSVGElement>>;
-
-const TEMPLATE_ICONS: Record<string, IconComponent> = {
-  "residential-new-build": OverviewIcon,
-  "residential-renovation": ContractorsIcon,
-  "residential-extension": MaterialsIcon,
-  "residential-fit-out": SparkleIcon,
+// Map template id → icon asset
+const TEMPLATE_ICONS: Record<string, string> = {
+  "residential-new-build": icons2.house,
+  "residential-renovation": icons2.factory,
+  "residential-extension": icons2.skyscraper,
+  "residential-fit-out": icons2.spanner,
 };
 
-function TemplateCard({
-  template,
-  selected,
-  onSelect,
-}: {
-  template: ProjectTemplateSummary;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const Icon = TEMPLATE_ICONS[template.id] ?? OverviewIcon;
+/** "46 - 138 Weeks" when the template knows its range, else its planned length. */
+export function templateWeeksLabel(template: Pick<ProjectTemplateSummary, "totalWeeks" | "minWeeks" | "maxWeeks">): string {
+  return template.minWeeks !== undefined && template.maxWeeks !== undefined
+    ? `${template.minWeeks} - ${template.maxWeeks} Weeks`
+    : `${template.totalWeeks} Weeks`;
+}
+
+function Pill({ tone, selected, children }: { tone: "info" | "success"; selected: boolean; children: string }) {
   return (
-    <OptionCard
-      icon={<Icon className="size-9" />}
-      title={template.name}
-      subtitle={`${template.description} ${template.stageCount} stages, ~${template.totalWeeks} weeks.`}
-      badge={`${template.stageCount} stages`}
-      selected={selected}
-      onClick={onSelect}
-      className="p-6"
-    />
+    <span
+      className={cn(
+        "inline-flex h-[24px] items-center rounded-full border px-[8px] text-[12px] font-medium leading-[16px]",
+        selected
+          ? "border-white/40 bg-white/15 text-white"
+          : tone === "info"
+            ? "border-transparent bg-[#E6EDFD] text-[#004DE7]"
+            : "border-[#D7F5E0] bg-[#F0FDF4] text-[#00A63E]",
+      )}
+    >
+      {children}
+    </span>
   );
 }
 
-function ProjectTemplateStep({ projectType, selected, onSelect }: ProjectTemplateStepProps) {
-  const { data: templates = [], isPending, error, refetch } = useProjectTemplates();
-  const matchingTemplates = templates.filter(template => template.projectType === projectType);
+// ── Template card ─────────────────────────────────────────────────────────────
+
+function TemplateCard({
+  icon,
+  title,
+  description,
+  pills,
+  selected,
+  onSelect,
+}: {
+  icon: string;
+  title: string;
+  description: string;
+  pills: [string, string];
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onSelect}
+      className={cn(
+        "flex flex-col items-start bg-white bg-cover bg-center bg-no-repeat px-[21px] pb-[21px] pt-[22px] text-left outline-none transition-colors",
+        "focus-visible:ring-2 focus-visible:ring-[#004DE7]/20",
+        selected ? "border-2 border-[#004DE7] px-[20px] pb-[20px] pt-[21px]" : "border border-[#EEEEEE] hover:border-[#CCCCCC]",
+      )}
+      style={{ backgroundImage: selected ? `url(${CardBg})` : undefined }}
+    >
+      <ReactSVG src={icon} className={cn("[&_svg]:size-6", selected ? "[&_path]:fill-white" : "[&_path]:fill-black")} aria-hidden />
+      <span className={cn("mt-[8px] text-[16px] font-medium leading-[20px]", selected ? "text-white" : "text-[#1E1E1E]")}>
+        {title}
+      </span>
+      <span className={cn("mb-[8px] mt-[6px] text-[14px] leading-[20px]", selected ? "text-white" : "text-[#737373]")}>
+        {description}
+      </span>
+      <span className="mt-auto flex flex-wrap gap-[8px]">
+        <Pill tone="info" selected={selected}>{pills[0]}</Pill>
+        <Pill tone="success" selected={selected}>{pills[1]}</Pill>
+      </span>
+    </button>
+  );
+}
+
+// ── Step ─────────────────────────────────────────────────────────────────────
+
+function ProjectTemplateStep({ selected, onSelect }: ProjectTemplateStepProps) {
+  const { data: templates = [], isPending } = useProjectTemplates();
 
   return (
     <div>
-      <h2 className="text-center text-[25px] font-medium text-gray-900 text-balance">
-        {projectType === "renovate" ? "Choose a renovation template" : "Choose a home-building template"}
-      </h2>
-      <p className="mt-2 text-center text-sm text-gray-400 text-pretty">
-        Choose a starting programme for your {projectType === "renovate" ? "renovation" : "new home"},
-        or start blank. You can edit the stages and tasks later.
+      <h1 className="text-[36px] font-bold leading-[44px] tracking-[-0.04em] text-[#1E1E1E]">
+        Start from a template?
+      </h1>
+      <p className="mt-[4px] max-w-[480px] text-[14px] leading-[20px] text-[#737373]">
+        Templates pre-fill your project with typical construction stages and starter
+        tasks. You can rename, reorder or delete everything later.
       </p>
-
-      {error ? <QueryError error={error} retry={refetch} noun="project templates" /> : null}
 
       {isPending ? (
         <div className="mt-12 flex justify-center">
           <Spinner size="md" />
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <OptionCard
-            icon={<PlusIcon className="size-9" />}
+        <div className="mt-[40px] grid grid-cols-1 gap-[23px] sm:grid-cols-2">
+          <TemplateCard
+            icon={icons2.plus}
             title="Start blank"
-            subtitle="Start without stages or tasks and build your own programme."
+            description="Begin with the standard stage list only and build your own plan from scratch."
+            pills={["Custom Phases", "Custom Time"]}
             selected={selected === null}
-            onClick={() => onSelect(null)}
-            className="p-6"
+            onSelect={() => onSelect(null)}
           />
-          {matchingTemplates.map((template) => (
+          {templates.map((template) => (
             <TemplateCard
               key={template.id}
-              template={template}
+              icon={TEMPLATE_ICONS[template.id] ?? icons2.house}
+              title={template.name}
+              description={template.description}
+              pills={[`${template.phaseCount ?? template.stageCount} Phases`, templateWeeksLabel(template)]}
               selected={selected === template.id}
               onSelect={() => onSelect(template.id)}
             />

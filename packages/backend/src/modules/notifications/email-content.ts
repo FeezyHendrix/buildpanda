@@ -12,6 +12,7 @@ export interface NotificationEmailInput {
   body: string;
   projectId: string | null;
   ctaUrl: string | null;
+  entityId?: string | null;
 }
 
 interface TypePresentation {
@@ -50,8 +51,6 @@ const PRESENTATION: Record<NotificationType, TypePresentation> = {
   invoice_overdue: { eyebrow: "Invoice overdue", accent: "danger", ctaLabel: "View Invoice" },
   permit_expiring: { eyebrow: "Permit expiring soon", accent: "warning", ctaLabel: "View Permit" },
   permit_expired: { eyebrow: "Permit expired", accent: "danger", ctaLabel: "View Permit" },
-  compliance_doc_expiring: { eyebrow: "Compliance document expiring", accent: "warning", ctaLabel: "View Documents" },
-  compliance_doc_expired: { eyebrow: "Compliance document expired", accent: "danger", ctaLabel: "View Documents" },
   key_date_approaching: { eyebrow: "Key date approaching", accent: "warning", ctaLabel: "View Key Date" },
   key_date_missed: { eyebrow: "Key date missed", accent: "danger", ctaLabel: "View Key Date" },
   risk_high_added: { eyebrow: "High-severity risk", accent: "danger", ctaLabel: "View Risk" },
@@ -61,6 +60,8 @@ const PRESENTATION: Record<NotificationType, TypePresentation> = {
   material_negative_stock: { eyebrow: "Negative stock", accent: "warning", ctaLabel: "View Materials" },
   material_low_stock: { eyebrow: "Low stock", accent: "warning", ctaLabel: "View Materials" },
   material_reorder_created: { eyebrow: "Reorder created", accent: "brand", ctaLabel: "View Materials" },
+  compliance_doc_expiring: { eyebrow: "Compliance document expiring", accent: "warning", ctaLabel: "View Documents" },
+  compliance_doc_expired: { eyebrow: "Compliance document expired", accent: "danger", ctaLabel: "View Documents" },
   invoice_sent: { eyebrow: "Certificate issued", accent: "brand", ctaLabel: "View Certificate" },
   invoice_queried: { eyebrow: "Invoice queried", accent: "warning", ctaLabel: "View Query" },
   invoice_approved: { eyebrow: "Invoice certified", accent: "success", ctaLabel: "View Certificate" },
@@ -78,13 +79,88 @@ const GENERIC: TypePresentation = {
   ctaLabel: "Open BuildPanda",
 };
 
-function notificationUrl(path: string | null, projectId: string | null): string {
-  return path ? new URL(path, config.mail.appUrl).href : fallbackUrl(projectId);
-}
+/**
+ * Where each notification type lives, as a path under /project/:id.
+ *
+ * Only tasks (`?task=`) and site activities (path segment) can focus a single
+ * record from the URL today; every other screen opens its detail dialog from
+ * component state. Those entries therefore ignore `entityId` rather than
+ * inventing a parameter the page does not read. To make one of them
+ * item-level: teach the page to read the id from the URL, update its entry
+ * here, and pass `entityId` at that type's notify() call site.
+ *
+ * Total Record on purpose: a new NotificationType fails the build until it is
+ * given a destination, which is how they all ended up on the overview.
+ */
+const SECTION: Record<NotificationType, (entityId: string | null) => string> = {
+  update_posted: () => "updates",
+  update_draft_ready: () => "updates",
+  update_action_required: () => "updates",
 
-function fallbackUrl(projectId: string | null): string {
+  task_assigned: (id) => (id ? `tasks?task=${encodeURIComponent(id)}` : "tasks"),
+  task_high_priority: (id) => (id ? `tasks?task=${encodeURIComponent(id)}` : "tasks"),
+  activity_assigned: (id) => (id ? `schedules/activities/${encodeURIComponent(id)}` : "schedules/activities"),
+
+
+  rfi_assigned: () => "rfis",
+  rfi_answered: () => "rfis",
+  rfi_due: () => "rfis",
+  approval_requested: () => "approvals",
+  approval_decided: () => "approvals",
+  change_request_assigned: () => "change-requests",
+  change_request_decided: () => "change-requests",
+  selection_created: () => "selections",
+  selection_decided: () => "selections",
+  decision_reminder: () => "whats-next",
+  decision_escalated: () => "whats-next",
+
+  inspection_scheduled: () => "inspections",
+  inspection_failed: () => "inspections",
+  document_uploaded: () => "documents",
+  permit_expiring: () => "permits",
+  permit_expired: () => "permits",
+  key_date_approaching: () => "key-dates",
+  key_date_missed: () => "key-dates",
+  risk_high_added: () => "whats-next",
+
+  milestone_released: () => "finances/budget-invoices",
+  milestone_disputed: () => "finances/budget-invoices",
+  invoice_submitted: () => "finances/budget-invoices",
+  invoice_overdue: () => "finances/budget-invoices",
+  budget_overrun: () => "finances/budget-invoices",
+
+  material_negative_stock: () => "material-log",
+  material_low_stock: () => "material-log",
+  material_reorder_created: () => "materials",
+
+  chat_mention: () => "chat",
+  chat_dm: () => "chat",
+  bim_issue_assigned: () => "bim",
+  team_member_added: () => "team",
+  ai_health_drop: () => "panda-ai",
+  compliance_doc_expiring: () => "permits",
+  compliance_doc_expired: () => "permits",
+  invoice_sent: () => "finances/budget-invoices",
+  invoice_queried: () => "finances/budget-invoices",
+  invoice_approved: () => "finances/budget-invoices",
+  invoice_paid: () => "finances/budget-invoices",
+  invoice_paid_late: () => "finances/budget-invoices",
+  invoice_voided: () => "finances/budget-invoices",
+  change_request_submitted: () => "change-requests",
+  change_request_approved: () => "change-requests",
+  change_request_rejected: () => "change-requests",
+};
+
+function resolveUrl(
+  type: NotificationType,
+  projectId: string | null,
+  entityId: string | null,
+): string {
   const base = config.mail.appUrl.replace(/\/+$/, "");
-  return projectId ? `${base}/project/${projectId}/overview` : `${base}/dashboard`;
+  if (!projectId) return `${base}/dashboard`;
+  const section = SECTION[type];
+  if (!section) return `${base}/project/${projectId}/overview`;
+  return `${base}/project/${projectId}/${section(entityId)}`;
 }
 
 export function buildNotificationEmail(
@@ -99,7 +175,7 @@ export function buildNotificationEmail(
     accent: preset.accent,
     cta: {
       label: preset.ctaLabel,
-      url: notificationUrl(input.ctaUrl, input.projectId),
+      url: input.ctaUrl ?? resolveUrl(input.type, input.projectId, input.entityId ?? null),
     },
   });
 }
@@ -116,14 +192,16 @@ export interface NotificationPushPayload {
  * ctaUrl, else the project overview / dashboard fallback).
  */
 export function buildNotificationPush(input: {
+  type: NotificationType;
   title: string;
   body: string;
   projectId: string | null;
   ctaUrl: string | null;
+  entityId?: string | null;
 }): NotificationPushPayload {
   return {
     title: input.title,
     body: input.body,
-    url: notificationUrl(input.ctaUrl, input.projectId),
+    url: input.ctaUrl ?? resolveUrl(input.type, input.projectId, input.entityId ?? null),
   };
 }

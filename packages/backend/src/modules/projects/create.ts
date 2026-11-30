@@ -1,3 +1,5 @@
+import { buildProgramme } from "./programme.ts";
+import type { BuildingPhaseRow } from "../building-phases/types.ts";
 import { generateId } from "../../lib/ids.ts";
 import type { CurrencyCode } from "../../lib/currencies.ts";
 import { BadRequestError } from "../../lib/errors.ts";
@@ -7,27 +9,9 @@ import type {
   NewProjectRecord,
   TaskSeed,
 } from "./repository.ts";
-import { findTemplate, stageDateRanges, type ProjectTemplate } from "./templates.ts";
+import { findTemplate, type ProjectTemplate } from "./templates.ts";
 import { toProjectTypeCode } from "./project-type.ts";
 import type { CreateProjectInput } from "./types.ts";
-
-/**
- * Template stages → project phases with relative "Weeks X – Y" range labels.
- * Projects carry no start date at creation, so concrete start/end dates stay
- * null for the PM to set on the schedule page.
- */
-function templatePhases(projectId: string, template: ProjectTemplate): NewPhaseRecord[] {
-  const ranges = stageDateRanges(template.stages);
-  return template.stages.map((stage, idx) => ({
-    id: generateId("phase"),
-    project_id: projectId,
-    building_id: "",
-    name: stage.name,
-    status: "Pending",
-    date_range: ranges[idx]!,
-    sort_order: idx,
-  }));
-}
 
 const TEMPLATE_BOARD_COLUMNS = [
   { name: "To Do", status: "Todo" },
@@ -93,10 +77,12 @@ export function buildCreate(
   input: CreateProjectInput,
   ownerId: string | null,
   organizationId: string | null,
+  actorId: string | null = ownerId,
 ): {
   project: NewProjectRecord;
   buildings: NewProjectBuildingRecord[];
   phases: NewPhaseRecord[];
+  buildingPhases: BuildingPhaseRow[];
   financesCurrency: CurrencyCode;
   taskSeed?: TaskSeed;
 } {
@@ -108,6 +94,8 @@ export function buildCreate(
     .join(", ");
 
   const project: NewProjectRecord = {
+    start_date: input.startDate ?? null,
+    completion_date: input.endDate ?? null,
     id: projectId,
     owner_id: ownerId,
     organization_id: organizationId,
@@ -168,11 +156,9 @@ export function buildCreate(
   // Blank means blank. "Start from scratch" used to seed seven house stages —
   // a road job then opened onto Foundation, Superstructure and Finishes, and
   // the PM's first act was 21 clicks of deletion.
-  const phases: NewPhaseRecord[] = template ? templatePhases(projectId, template) : [];
+  const { buildingPhases, stages: phases } = buildProgramme(input, projectId, realBuildingId, actorId, template);
+  const taskTemplate = template && input.phases ? { ...template, stages: template.stages.filter((stage) => input.phases!.some((phase) => phase.stages.some((entry) => entry.name.trim() === stage.name))) } : template;
+  const taskSeed = taskTemplate?.stages.length ? templateTaskSeed(projectId, realBuildingId, taskTemplate, actorId) : undefined;
 
-  for (const phase of phases) phase.building_id = realBuildingId;
-
-  const taskSeed = template ? templateTaskSeed(projectId, realBuildingId, template, ownerId) : undefined;
-
-  return { project, buildings, phases, financesCurrency: input.details.currency, taskSeed };
+  return { project, buildings, phases, buildingPhases, financesCurrency: input.details.currency, taskSeed };
 }

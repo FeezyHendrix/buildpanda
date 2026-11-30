@@ -148,7 +148,7 @@ export function ProductDiscoveryModal() {
     <Dialog.Root open onOpenChange={(isOpen) => (isOpen ? undefined : dismiss())} disablePointerDismissal>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
-        <Dialog.Popup className="fixed left-1/2 top-visible-center z-50 flex max-h-visible w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-white shadow-xl outline-none">
+        <Dialog.Popup className="fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden bg-white shadow-xl outline-none">
           <header className="flex items-start justify-between gap-4 px-6 pt-6">
             <div>
               <p className="text-xs font-medium text-gray-500">

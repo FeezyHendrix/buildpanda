@@ -2,12 +2,14 @@ import { useLocation } from "react-router-dom";
 import type { BreadcrumbItem } from "@/components/molecules/breadcrumbs";
 import {
   CLIENT_ENTRIES,
-  DOCUMENT_TOOL_ENTRIES,
+  DOCUMENT_ENTRIES,
   FINANCE_ENTRIES,
   MATERIALS_ENTRIES,
   NAV_ENTRIES,
-  SCHEDULE_ENTRIES,
-  SITE_TOOL_ENTRIES,
+  OPERATIONS_ENTRIES,
+  PROGRESS_ENTRIES,
+  SITE_CONTROL_ENTRIES,
+  TASKS_ENTRY,
   type NavEntry,
 } from "@/components/organisms/project-sidebar/constants";
 import { FINANCE_TABBED_PAGES } from "@/lib/finance-routes";
@@ -19,8 +21,9 @@ import type { Project } from "@/lib/project-types";
  */
 
 type GroupHeading =
-  | "Schedules"
-  | "Field Tools"
+  | "Progress"
+  | "Operations"
+  | "Site Control"
   | "Materials & Equipment"
   | "Finance"
   | "Documents"
@@ -33,17 +36,19 @@ interface Group {
 
 // Headings mirror the group labels rendered in `project-sidebar.tsx`.
 const GROUPS: readonly Group[] = [
-  { heading: "Schedules", entries: SCHEDULE_ENTRIES },
-  { heading: "Field Tools", entries: SITE_TOOL_ENTRIES },
+  { heading: "Progress", entries: PROGRESS_ENTRIES },
+  { heading: "Operations", entries: OPERATIONS_ENTRIES },
+  { heading: "Site Control", entries: SITE_CONTROL_ENTRIES },
   { heading: "Materials & Equipment", entries: MATERIALS_ENTRIES },
   { heading: "Finance", entries: FINANCE_ENTRIES },
-  { heading: "Documents", entries: DOCUMENT_TOOL_ENTRIES },
+  { heading: "Documents", entries: DOCUMENT_ENTRIES },
 ];
 
 /** Route tail each group crumb links to: the first entry of the group. */
 const GROUP_LINK: Record<GroupHeading, string> = {
-  Schedules: SCHEDULE_ENTRIES[0]!.slug,
-  "Field Tools": SITE_TOOL_ENTRIES[0]!.slug,
+  Progress: PROGRESS_ENTRIES[0]!.slug,
+  Operations: OPERATIONS_ENTRIES[0]!.slug,
+  "Site Control": SITE_CONTROL_ENTRIES[0]!.slug,
   "Materials & Equipment": MATERIALS_ENTRIES[0]!.slug,
   Finance: FINANCE_ENTRIES[0]!.slug,
   Documents: "documents",
@@ -69,18 +74,17 @@ const EXTRA_ROUTES = {
   "panda-ai": { label: "Panda AI" },
   team: { label: "Team" },
   people: { label: "People" },
-  documents: { label: "Documents" },
   selections: { label: "Selections" },
   permits: { label: "Permits" },
-  inspections: { label: "Inspections", group: "Field Tools" },
-  "daily-log": { label: "Daily log", group: "Field Tools" },
-  "plans/review": { label: "Review", group: "Field Tools", via: { label: "Plans", to: "plans" } },
-  "key-dates": { label: "Key dates", group: "Schedules" },
-  activities: { label: "Site activity", group: "Schedules" },
-  "activities/:activityId": { label: "Site activity", group: "Schedules" },
-  "project-chart": { label: "Project chart", group: "Schedules" },
-  schedule: { label: "Project chart", group: "Schedules" },
-  stages: { label: "Build stages", group: "Schedules" },
+  inspections: { label: "Inspections", group: "Operations" },
+  "daily-log": { label: "Daily Log", group: "Operations" },
+  "plans/review": { label: "Review", group: "Site Control", via: { label: "Plans", to: "plans" } },
+  "key-dates": { label: "Key Dates", group: "Progress" },
+  activities: { label: "Site Activity", group: "Progress" },
+  "activities/:activityId": { label: "Site Activity", group: "Progress" },
+  "project-chart": { label: "Programme of work", group: "Progress" },
+  schedule: { label: "Programme of work", group: "Progress" },
+  stages: { label: "Build Stages", group: "Progress" },
   buildings: { label: "Buildings" },
   "buildings/:buildingId/stages": { label: "Stages", group: "Buildings" },
 } as const satisfies Record<string, ExtraRoute>;
@@ -155,7 +159,7 @@ function resolveTrail(tail: string, isClient: boolean, search: string): Breadcru
     if (entry) return [{ label: entry.label }];
   }
 
-  const topLevel = findEntry(NAV_ENTRIES, tail);
+  const topLevel = findEntry([...NAV_ENTRIES, TASKS_ENTRY], tail);
   if (topLevel) return [{ label: topLevel.label }];
 
   const extra = findExtraRoute(tail);

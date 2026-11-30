@@ -16,9 +16,9 @@ export function MeasuredTable({ snapshot }: { snapshot: PreconSnapshot }) {
   const unpriced = measured.filter((r) => r.amount === null).length;
   return (
     <div>
-      <h2 className="text-sm font-semibold text-gray-900">What you measured</h2>
-      <p className="mt-0.5 text-xs text-ink-muted">Quantities times your rates. BuildPanda records these figures; no money moves here.</p>
-      <div className="mt-3 overflow-hidden rounded-lg border border-line">
+      <h2 className="text-caption-l font-semibold text-ink">What you measured</h2>
+      <p className="mt-0.5 text-caption-m text-ink-muted">Quantities times your rates. BuildPanda records these figures; no money moves here.</p>
+      <div className="mt-3 overflow-hidden rounded-none border border-line">
         <Table>
           <TableHead>
             <TableRow>
@@ -39,12 +39,12 @@ export function MeasuredTable({ snapshot }: { snapshot: PreconSnapshot }) {
             ))}
           </TableBody>
         </Table>
-        <div className="flex items-baseline justify-between border-t border-line bg-gray-50 px-6 py-3">
-          <p className="text-xs text-ink-muted">
+        <div className="flex items-baseline justify-between border-t border-line bg-grey-50 px-6 py-3">
+          <p className="text-caption-m text-ink-muted">
             {measured.length} measurement{measured.length === 1 ? "" : "s"}
             {unpriced > 0 ? ` · ${unpriced} with no rate, left out of the total` : ""}
           </p>
-          <p className="text-lg font-semibold tabular-nums text-gray-900">{naira.format(snapshot.summary.measuredTotal)}</p>
+          <p className="text-lg font-semibold tabular-nums text-ink">{naira.format(snapshot.summary.measuredTotal)}</p>
         </div>
       </div>
     </div>
@@ -69,8 +69,8 @@ interface Props {
 function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
     <section aria-label={title}>
-      <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
-      {note ? <p className="mt-0.5 text-xs text-ink-muted">{note}</p> : null}
+      <h2 className="text-caption-l font-semibold text-ink">{title}</h2>
+      {note ? <p className="mt-0.5 text-caption-m text-ink-muted">{note}</p> : null}
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -92,13 +92,13 @@ export function ResultsLayout({ summary, takeoffId, measured, plain, files, file
         ) : null}
         <Section title="Files">
           <div className="flex flex-wrap gap-2">{files}</div>
-          {filesNote ? <p className="mt-2 text-xs text-ink-muted">{filesNote}</p> : null}
-          <p className="mt-2 text-xs text-ink-muted">For the drawing with the measurements on it, open Sheet on the Measure step and download the marked-up drawing.</p>
+          {filesNote ? <p className="mt-2 text-caption-m text-ink-muted">{filesNote}</p> : null}
+          <p className="mt-2 text-caption-m text-ink-muted">For the drawing with the measurements on it, open Sheet on the Measure step and download the marked-up drawing.</p>
         </Section>
         <Section title={proposalTitle} note={proposalNote}>
           {proposal}
         </Section>
-        <p className="border-t border-line-hair pt-3 text-xs text-ink-muted">{footnote}</p>
+        <p className="border-t border-line-hair pt-3 text-caption-m text-ink-muted">{footnote}</p>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
+import type { FilesService } from "../files/service.ts";
+import { attachmentNames } from "../files/attachments.ts";
 import { BadRequestError, NotFoundError } from "../../lib/errors.ts";
-import { toIso } from "../../lib/dates.ts";
 import { generateId } from "../../lib/ids.ts";
 import type { NotificationsService } from "../notifications/service.ts";
 import {
@@ -9,16 +10,14 @@ import {
 } from "./change-notifications.ts";
 import type { ChangeRequestsRepository, ChangeRequestUpdatePatch } from "./repository.ts";
 import { assertClaimable } from "./time-claims.ts";
-import { parseRevisions } from "./transitions.ts";
+import { toChange, toComment } from "./mappers.ts";
 import type {
   ChangeBudgetLink,
   ChangeComment,
-  ChangeCommentRow,
-  ChangeDelay,
-  ChangeDelayRow,
+  ChangeDelayRow, ChangeRequestRow,
   ChangeRequest,
   ChangeRequestDetail,
-  ChangeRequestRow,
+  ChangeRequestListQuery,
   ChangeRequestSummary,
   ChangeStatus,
   CreateChangeRequestInput,
@@ -38,6 +37,7 @@ export interface ChangeOrderContracts {
 }
 
 export interface ChangeRequestsDeps {
+  files?: Pick<FilesService, "findRows">;
   notifications?: NotificationsService;
   contracts?: ChangeOrderContracts;
   // An approved change is a variation against the accepted estimate, so the
@@ -47,70 +47,6 @@ export interface ChangeRequestsDeps {
     input: { amount: number; description: string; changeRequestId: string },
     actor: { id: string; name: string },
   ) => Promise<void>;
-}
-
-function toDelay(row: ChangeDelayRow): ChangeDelay {
-  return {
-    id: row.id,
-    activityId: row.activity_id,
-    activityName: row.activity_name,
-    reasonCode: row.reason_code,
-    daysLost: Number(row.days_lost ?? 0),
-    culpability: row.culpability,
-    eotClaimable: Boolean(row.eot_claimable),
-    startedAt: toIso(row.started_at),
-  };
-}
-
-function toChange(
-  row: ChangeRequestRow,
-  commentCount: number,
-  contractId: string | null = null,
-  delays: ChangeDelayRow[] = [],
-): ChangeRequest {
-  return {
-    id: row.id,
-    projectId: row.project_id,
-    title: row.title,
-    description: row.description,
-    descriptionHtml: row.description_html,
-    reason: row.reason,
-    reasonHtml: row.reason_html,
-    status: row.status,
-    type: row.type ?? "variation",
-    stageId: row.stage_id ?? null,
-    rfiId: row.rfi_id ?? null,
-    daysAwarded: row.days_awarded === null || row.days_awarded === undefined ? null : Number(row.days_awarded),
-    delays: delays.map(toDelay),
-    rejectedReason: row.rejected_reason ?? null,
-    submittedAt: row.submitted_at ?? null,
-    revisions: parseRevisions(row.revisions),
-    costImpact: Number(row.cost_impact),
-    timeImpactDays: row.time_impact_days,
-    currency: row.currency,
-    submittedById: row.submitted_by_id,
-    decidedById: row.decided_by_id,
-    decidedByName: row.decided_by_name,
-    decidedAt: row.decided_at,
-    assigneeId: row.assignee_id,
-    assigneeName: row.assignee_name,
-    estimateId: row.estimate_id ?? null,
-    contractId,
-    commentCount,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  };
-}
-
-function toComment(row: ChangeCommentRow): ChangeComment {
-  return {
-    id: row.id,
-    changeRequestId: row.change_request_id,
-    authorId: row.author_id,
-    authorName: row.author_name,
-    body: row.body,
-    createdAt: row.created_at,
-  };
 }
 
 export function changeRequestsService(
@@ -157,18 +93,20 @@ export function changeRequestsService(
     }
   }
 
+  async function decorateFiles<T extends ChangeRequest>(projectId: string, rows: T[]): Promise<T[]> {
+    const names = await attachmentNames(deps.files, projectId, rows.flatMap((row) => row.attachmentFileIds ?? []));
+    return rows.map((row) => ({ ...row, attachments: (row.attachmentFileIds ?? []).flatMap((id) => names.get(id) ?? []) }));
+  }
+
   return {
-    async list(projectId: string, status?: ChangeStatus): Promise<ChangeRequest[]> {
-      const rows = await repository.listByProject(projectId, status);
+    async list(projectId: string, query: ChangeRequestListQuery): Promise<{ items: ChangeRequest[]; total: number; page: number; pageSize: number }> {
+      const page = Math.max(1, query.page ?? 1);
+      const pageSize = query.page === undefined ? 1000 : Math.min(100, Math.max(1, query.pageSize ?? 10));
+      const { rows, total } = await repository.listByProject(projectId, query, page, pageSize);
       const ids = rows.map((r) => r.id);
-      const [counts, contracts, delays] = await Promise.all([
-        repository.commentCounts(ids),
-        contractIds(ids),
-        delaysByChange(ids),
-      ]);
-      return rows.map((r) =>
-        toChange(r, counts.get(r.id) ?? 0, contracts.get(r.id) ?? null, delays.get(r.id) ?? []),
-      );
+      const [counts, contracts, delays] = await Promise.all([repository.commentCounts(ids), contractIds(ids), delaysByChange(ids)]);
+      const items = rows.map((r) => toChange(r, counts.get(r.id) ?? 0, contracts.get(r.id) ?? null, delays.get(r.id) ?? []));
+      return { items: await decorateFiles(projectId, items), total, page, pageSize };
     },
 
     async get(projectId: string, id: string): Promise<ChangeRequestDetail> {
@@ -179,10 +117,11 @@ export function changeRequestsService(
         contractIds([id]),
         delaysByChange([id]),
       ]);
-      return {
-        ...toChange(row, comments.length, contracts.get(id) ?? null, delays.get(id) ?? []),
-        comments: comments.map(toComment),
-      };
+      const names = await attachmentNames(deps.files, projectId, [...row.attachment_file_ids ?? [], ...comments.flatMap((comment) => comment.attachment_file_ids ?? [])]);
+      const files = (ids: string[]) => ids.flatMap((id) => names.get(id) ?? []);
+      return { ...toChange(row, comments.length, contracts.get(id) ?? null, delays.get(id) ?? []), attachments: files(row.attachment_file_ids ?? []),
+        comments: comments.map((comment) => ({ ...toComment(comment), attachments: files(comment.attachment_file_ids ?? []) })) };
+
     },
 
     async summary(projectId: string): Promise<ChangeRequestSummary> {
@@ -223,11 +162,12 @@ export function changeRequestsService(
         assignee_id: input.assigneeId ?? null,
         stage_id: input.stageId ?? null,
         rfi_id: input.rfiId ?? null,
+        attachment_file_ids: JSON.stringify(input.attachmentFileIds ?? []),
       });
       if (delayIds.length > 0) await repository.replaceDelayLinks(row.id, delayIds);
       notifyChangeAssignee(deps.notifications, row.assignee_id, projectId, row.title, userId);
       const delays = await delaysByChange([row.id]);
-      return toChange(row, 0, null, delays.get(row.id) ?? []);
+      return (await decorateFiles(projectId, [toChange(row, 0, null, delays.get(row.id) ?? [])]))[0]!;
     },
 
     async update(
@@ -239,7 +179,9 @@ export function changeRequestsService(
       const existing = await repository.findById(id);
       if (!existing || existing.project_id !== projectId) throw new NotFoundError("Change request");
 
+      if (input.attachmentFileIds && !["Draft", "Rejected"].includes(existing.status)) throw new BadRequestError("Submitted attachment evidence is fixed. Add further evidence in a discussion or a revised draft.");
       const patch: ChangeRequestUpdatePatch = { updated_at: new Date().toISOString() };
+      if (input.attachmentFileIds !== undefined) patch.attachment_file_ids = JSON.stringify(input.attachmentFileIds);
       if (input.title !== undefined) patch.title = input.title;
       if (input.description !== undefined) patch.description = input.description;
       if (input.descriptionHtml !== undefined) patch.description_html = input.descriptionHtml;
@@ -276,7 +218,7 @@ export function changeRequestsService(
         contractIds([id]),
         delaysByChange([id]),
       ]);
-      return toChange(updated, counts.get(id) ?? 0, contracts.get(id) ?? null, delays.get(id) ?? []);
+      return (await decorateFiles(projectId, [toChange(updated, counts.get(id) ?? 0, contracts.get(id) ?? null, delays.get(id) ?? [])]))[0]!;
     },
 
     /** Called by the actions service once a change is approved. */
@@ -335,18 +277,21 @@ export function changeRequestsService(
       id: string,
       body: string,
       author: { id: string; name: string },
+      options: { attachmentFileIds?: string[]; parentId?: string | null } = {},
     ): Promise<ChangeComment> {
       const existing = await repository.findById(id);
       if (!existing || existing.project_id !== projectId) throw new NotFoundError("Change request");
+      if (options.parentId && !await repository.findComment(id, options.parentId)) throw new BadRequestError("The parent comment belongs to another change order.");
       const row = await repository.addComment({
         id: generateId("chgc"),
         change_request_id: id,
         author_id: author.id,
         author_name: author.name,
-        body,
+        body, attachment_file_ids: options.attachmentFileIds ?? [], parent_id: options.parentId ?? null,
         created_at: new Date().toISOString(),
       });
-      return toComment(row);
+      const result = toComment(row), names = await attachmentNames(deps.files, projectId, result.attachmentFileIds ?? []);
+      return { ...result, attachments: (result.attachmentFileIds ?? []).flatMap((id) => names.get(id) ?? []) };
     },
 
     async getBudgetLinks(projectId: string, id: string): Promise<ChangeBudgetLink[]> {
