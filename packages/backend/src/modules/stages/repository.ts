@@ -10,6 +10,10 @@ export interface NewStageRecord {
   id: string;
   project_id: string;
   building_id: string;
+  building_phase_id?: string | null;
+  baseline_start_date?: string | null;
+  baseline_end_date?: string | null;
+  created_by_id?: string | null;
   name: string;
   status: StageStatus;
   date_range: string | null;
@@ -22,6 +26,7 @@ export interface NewStageRecord {
 }
 
 export interface StageUpdatePatch {
+  building_phase_id?: string | null;
   name?: string;
   status?: StageStatus;
   date_range?: string | null;
@@ -61,6 +66,7 @@ const COLUMNS = [
   "id",
   "project_id",
   "building_id",
+  "building_phase_id", "baseline_start_date", "baseline_end_date",
   "name",
   "status",
   "date_range",

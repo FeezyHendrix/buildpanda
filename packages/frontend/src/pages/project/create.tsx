@@ -58,6 +58,7 @@ export default function CreateProject() {
   // ── Step 2: building phases ──────────────────────────────────────────────────
   // A draft only: the create call cannot carry phases or stage dates yet (see
   // docs/build-stages-phases-backend.md §10), so these are not submitted.
+  const [skipPhases, setSkipPhases] = useState(false);
   const [phases, setPhases] = useState<PhaseDraft[]>([]);
   const [phasesTemplateId, setPhasesTemplateId] = useState<string | null | undefined>(undefined);
 
@@ -101,6 +102,7 @@ export default function CreateProject() {
       }
       setStep("phases");
     } else if (step === "phases") {
+      setSkipPhases(false);
       setStep("info");
     } else {
       void handleFinish();
@@ -109,6 +111,7 @@ export default function CreateProject() {
 
   // Skip leaves the template's own phases as they were, discarding any edits made here.
   const handleSkipPhases = () => {
+    setSkipPhases(true);
     setPhases(phasesFromTemplate(templates.find((t) => t.id === templateId) ?? null));
     setStep("info");
   };
@@ -120,12 +123,11 @@ export default function CreateProject() {
     setSubmitting(true);
     try {
       const sumValue = contractSum ? Number(contractSum) : 0;
-      // Not sent yet, because the API rejects fields it does not know: the phases
-      // and stage dates from step 2 and the project's own start and end dates.
-      // See docs/build-stages-phases-backend.md §10.
       const project = await createProject.mutateAsync({
         title: projectName.trim(),
-        projectType: "build",
+        projectType: templates.find((template) => template.id === templateId)?.projectType ?? "build",
+        startDate: startDate || undefined, endDate: endDate || undefined,
+        phases: skipPhases ? undefined : phases.map((phase, sortOrder) => ({ name: phase.name, sortOrder, stages: phase.stages.map((stage) => ({ name: stage.name, startDate: stage.startDate || null, targetDate: stage.targetDate || null })) })),
         templateId: templateId ?? undefined,
         location: {
           state: locationState,

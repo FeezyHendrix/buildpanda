@@ -261,6 +261,7 @@ export function PurchaseOrdersTab({ tabs }: { tabs: ReactNode }) {
 
       {dialog?.kind === "detail" ? (
         <PurchaseOrderDrawer
+          projectId={project.id}
           open
           onOpenChange={(next) => {
             if (!next) close();
@@ -276,6 +277,7 @@ export function PurchaseOrdersTab({ tabs }: { tabs: ReactNode }) {
 
       {dialog?.kind === "receive" ? (
         <ReceivePurchaseOrderDialog
+          projectId={project.id}
           open
           onOpenChange={(next) => {
             if (!next) close();

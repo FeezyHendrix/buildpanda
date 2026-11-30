@@ -1,3 +1,5 @@
+import { useProjectFileUpload } from "@/hooks/use-project-file-upload";
+import { StoredAttachments } from "@/components/molecules/stored-attachments";
 import { useRef, useState } from "react";
 import { Reply } from "lucide-react";
 import { ReactSVG } from "react-svg";
@@ -44,24 +46,29 @@ CommentRow.displayName = "CommentRow";
  */
 export function ChangeOrderDiscussion({ projectId, cr }: { projectId: string; cr: ChangeRequestDetail }) {
   const addComment = useAddChangeComment();
+  const upload = useProjectFileUpload(projectId, "changesComment");
+  const [parentId, setParentId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const [images, setImages] = useState<File[]>([]);
 
-  function post(): void {
+  async function post(): Promise<void> {
     const content = text.trim();
     if (!content) return;
+    try {
+    const attachmentFileIds = await upload.mutateAsync(images);
     addComment.mutate(
-      { projectId, changeId: cr.id, body: { content } },
+      { projectId, changeId: cr.id, body: { content, attachmentFileIds, parentId } },
       {
         onSuccess: () => {
           setText("");
-          setImages([]);
+          setImages([]); setParentId(null);
         },
         onError: (error) => toast(getApiErrorMessage(error), "error"),
       },
     );
+    } catch { toast("Could not upload the discussion files.", "error"); }
   }
 
   function reply(name: string): void {
@@ -77,7 +84,7 @@ export function ChangeOrderDiscussion({ projectId, cr }: { projectId: string; cr
       ) : (
         <ul className="flex flex-col gap-[4px]">
           {cr.comments.map((comment) => (
-            <CommentRow key={comment.id} authorName={comment.authorName} body={comment.body} onReply={reply} />
+            <div key={comment.id}><CommentRow authorName={comment.authorName} body={comment.body} onReply={(name) => { setParentId(comment.id); reply(name); }} /><StoredAttachments projectId={projectId} files={comment.attachments} action="changesRead" /></div>
           ))}
         </ul>
       )}
@@ -117,7 +124,7 @@ export function ChangeOrderDiscussion({ projectId, cr }: { projectId: string; cr
             event.target.value = "";
           }}
         />
-        <Button type="button" className="h-[36px] px-[16px] text-caption-l" disabled={!text.trim()} loading={addComment.isPending} onClick={post}>
+        <Button type="button" className="h-[36px] px-[16px] text-caption-l" disabled={!text.trim() || !upload.allowed} loading={addComment.isPending || upload.isPending} onClick={post}>
           Post
         </Button>
       </div>

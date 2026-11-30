@@ -1,3 +1,8 @@
+import { FINANCE_IMAGE_TYPES, requireFileAttachments } from "../files/access.ts";
+import { fileAccessRepository } from "../files/access-repository.ts";
+import { filesRepository } from "../files/repository.ts";
+import { filesService } from "../files/service.ts";
+import { projectIdParams, crParams, listQuery, createBody, budgetLinksBody, updateBody, actionParams, actionBody, commentBody, summaryResponse } from "./schemas.ts";
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import { canProjectPermission } from "../../lib/authorization.ts";
 import { contractsRepository } from "../contracts/repository.ts";
@@ -14,166 +19,13 @@ import { changeActions } from "./change-actions.ts";
 import { changeRequestsRepository } from "./repository.ts";
 import { changeRequestsService } from "./service.ts";
 import {
-  CHANGE_ACTIONS,
-  CHANGE_STATUSES as STATUS,
-  CHANGE_TYPES,
+  type AddChangeCommentInput,
   type ChangeAction,
   type ChangeActionInput,
   type ChangeRequestListQuery,
   type CreateChangeRequestInput,
   type UpdateChangeRequestInput,
 } from "./types.ts";
-const CURRENCY = ["NGN", "USD"] as const;
-
-const projectIdParams = {
-  type: "object",
-  properties: { id: { type: "string", minLength: 1 } },
-  required: ["id"],
-  additionalProperties: false,
-} as const;
-
-const crParams = {
-  type: "object",
-  required: ["id", "changeId"],
-  additionalProperties: false,
-  properties: {
-    id: { type: "string", minLength: 1 },
-    changeId: { type: "string", minLength: 1 },
-  },
-} as const;
-
-// `page` (or any filter beyond status) switches the response from the plain
-// array to { items, total, page, pageSize }.
-const listQuery = {
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    status: { type: "string", enum: STATUS },
-    q: { type: "string", maxLength: 200 },
-    type: { type: "array", items: { type: "string", enum: CHANGE_TYPES }, maxItems: 4 },
-    currency: { type: "string", minLength: 3, maxLength: 3 },
-    costFrom: { type: "number" },
-    costTo: { type: "number" },
-    page: { type: "integer", minimum: 1 },
-    pageSize: { type: "integer", minimum: 1, maximum: 100 },
-  },
-} as const;
-
-const delayIdsField = {
-  type: "array",
-  maxItems: 200,
-  items: { type: "string", minLength: 1, maxLength: 100 },
-} as const;
-
-const createBody = {
-  type: "object",
-  required: ["title"],
-  additionalProperties: false,
-  properties: {
-    submit: { type: "boolean" },
-    title: { type: "string", minLength: 1, maxLength: 200 },
-    description: { type: ["string", "null"], maxLength: 4000 },
-    descriptionHtml: { type: ["string", "null"], maxLength: 200000 },
-    reason: { type: ["string", "null"], maxLength: 1000 },
-    reasonHtml: { type: ["string", "null"], maxLength: 200000 },
-    costImpact: { type: "number" },
-    timeImpactDays: { type: "integer" },
-    currency: { type: "string", enum: CURRENCY },
-    assigneeId: { type: ["string", "null"], maxLength: 100 },
-    type: { type: "string", enum: CHANGE_TYPES },
-    stageId: { type: ["string", "null"], maxLength: 100 },
-    rfiId: { type: ["string", "null"], maxLength: 100 },
-    delayIds: delayIdsField,
-  },
-} as const;
-
-const budgetLinksBody = {
-  type: "object",
-  required: ["links"],
-  additionalProperties: false,
-  properties: {
-    links: {
-      type: "array",
-      items: {
-        type: "object",
-        required: ["budgetCategoryId", "amount"],
-        additionalProperties: false,
-        properties: {
-          budgetCategoryId: { type: "string", minLength: 1 },
-          amount: { type: "number", minimum: 0 },
-          committed: { type: "boolean" },
-        },
-      },
-    },
-  },
-} as const;
-
-const updateBody = {
-  type: "object",
-  additionalProperties: false,
-  minProperties: 1,
-  properties: {
-    title: { type: "string", minLength: 1, maxLength: 200 },
-    description: { type: ["string", "null"], maxLength: 4000 },
-    descriptionHtml: { type: ["string", "null"], maxLength: 200000 },
-    reason: { type: ["string", "null"], maxLength: 1000 },
-    reasonHtml: { type: ["string", "null"], maxLength: 200000 },
-    costImpact: { type: "number" },
-    timeImpactDays: { type: "integer" },
-    currency: { type: "string", enum: CURRENCY },
-    assigneeId: { type: ["string", "null"], maxLength: 100 },
-    type: { type: "string", enum: CHANGE_TYPES },
-    stageId: { type: ["string", "null"], maxLength: 100 },
-    rfiId: { type: ["string", "null"], maxLength: 100 },
-    delayIds: delayIdsField,
-  },
-} as const;
-
-const actionParams = {
-  type: "object",
-  required: ["id", "changeId", "action"],
-  additionalProperties: false,
-  properties: {
-    id: { type: "string", minLength: 1 },
-    changeId: { type: "string", minLength: 1 },
-    action: { type: "string", enum: CHANGE_ACTIONS },
-  },
-} as const;
-
-const actionBody = {
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    /** Required on reject; carried into the revision history on resubmit. */
-    reason: { type: "string", minLength: 1, maxLength: 2000 },
-    costImpact: { type: "number" },
-    timeImpactDays: { type: "integer" },
-    /** Days granted when approving a time claim; defaults to the days claimed. */
-    daysAwarded: { type: "integer", minimum: 0, maximum: 3650 },
-  },
-} as const;
-
-const commentBody = {
-  type: "object",
-  required: ["body"],
-  additionalProperties: false,
-  properties: { body: { type: "string", minLength: 1, maxLength: 2000 } },
-} as const;
-
-const summaryResponse = {
-  200: {
-    type: "object",
-    properties: {
-      draft: { type: "integer" },
-      submitted: { type: "integer" },
-      approved: { type: "integer" },
-      executed: { type: "integer" },
-      rejected: { type: "integer" },
-      grossProfit: { type: ["number", "null"] },
-    },
-  },
-} as const;
-
 /**
  * Does this caller hold the separate approval grant? Being able to raise and
  * price a change is not the same as being able to decide one.
@@ -208,6 +60,7 @@ const changeRequestRoutes: FastifyPluginAsync = async (fastify) => {
   const repository = changeRequestsRepository(fastify.db);
   const stages = stagesService(stagesRepository(fastify.db), async () => undefined);
   const service = changeRequestsService(repository, {
+    files: filesService(filesRepository(fastify.db)),
     notifications: notificationsService(notificationsRepository(fastify.db), fastify.queue),
     contracts,
     recordVariation: async (projectId, input, actor) => {
@@ -274,6 +127,7 @@ const changeRequestRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "change-requests", "manage");
       const user = request.requireAuth();
       const { submit, ...input } = request.body;
+      await requireFileAttachments(request, project.id, request.body.attachmentFileIds ?? [], filesRepository(fastify.db), fileAccessRepository(fastify.db), FINANCE_IMAGE_TYPES);
       const created = await service.create(project.id, input, user.id);
       if (!submit) return reply.status(201).send(created);
       try {
@@ -301,6 +155,7 @@ const changeRequestRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "change-requests", "manage");
       const user = request.requireAuth();
+      await requireFileAttachments(request, project.id, request.body.attachmentFileIds ?? [], filesRepository(fastify.db), fileAccessRepository(fastify.db), FINANCE_IMAGE_TYPES);
       return service.update(project.id, request.params.changeId, request.body, user.id);
     },
   );
@@ -346,16 +201,18 @@ const changeRequestRoutes: FastifyPluginAsync = async (fastify) => {
     },
   );
 
-  fastify.post<{ Params: { id: string; changeId: string }; Body: { body: string } }>(
+  fastify.post<{ Params: { id: string; changeId: string }; Body: AddChangeCommentInput }>(
     "/projects/:id/change-requests/:changeId/comments",
     { schema: { params: crParams, body: commentBody } },
     async (request, reply) => {
       const project = await request.requireProjectPermission(request.params.id, "comments", "post");
       const user = request.requireAuth();
+      await request.requireProjectPermission(project.id, "change-requests", "view");
+      await requireFileAttachments(request, project.id, request.body.attachmentFileIds ?? [], filesRepository(fastify.db), fileAccessRepository(fastify.db), FINANCE_IMAGE_TYPES);
       const comment = await service.addComment(project.id, request.params.changeId, request.body.body, {
         id: user.id,
         name: user.name,
-      });
+      }, request.body);
       return reply.status(201).send(comment);
     },
   );

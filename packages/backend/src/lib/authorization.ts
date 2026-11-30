@@ -1,3 +1,4 @@
+import type { AuthorizationRequest } from "./authorization-request.ts";
 import { ForbiddenError } from "./errors.ts";
 import { mapAllows, statement, type PermissionMap } from "./permissions.ts";
 import { PARTICIPANT_PERMISSIONS, ROLE_PRESET_SIDES } from "./role-presets.ts";
@@ -312,4 +313,11 @@ export function assertCanGrant(
       `Only an organization owner or admin can grant: ${privileged.join(", ")}`,
     );
   }
+}
+
+export function canRequestProjectPermission(request: AuthorizationRequest, project: { id: string; owner_id: string | null; organization_id: string | null }, resource: string, action: string) {
+  return canProjectPermission({ id: project.id, ownerId: project.owner_id, organizationId: project.organization_id }, {
+    userId: request.requireAuth().id, orgRoles: request.orgRoles, orgPermissions: request.orgPermissions,
+    projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions,
+  }, resource, action);
 }

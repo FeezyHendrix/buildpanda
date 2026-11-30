@@ -83,6 +83,7 @@ function toFile(row: UploadedFileRow): UploadedFile {
 
 export function filesService(repository: FilesRepository) {
   return {
+    describe: toFile,
     async upload(ownerId: string, incoming: IncomingFile): Promise<UploadedFile> {
       const stored: StoredFile = await throughStorage(() => saveStream(ownerId, incoming.data));
       const row = await repository.create({

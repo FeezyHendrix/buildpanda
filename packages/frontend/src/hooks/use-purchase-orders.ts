@@ -1,4 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { ProjectAction } from "@/lib/project-actions";
+import { useProtectedProjectQuery } from "./use-project-action";
+import { useProtectedProjectMutation } from "./use-project-mutation";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   purchaseOrdersApi,
   type PurchaseOrderInput,
@@ -19,7 +22,7 @@ export type {
 import { financeKeys, materialKeys, purchaseOrderKeys } from "./query-keys";
 
 export function usePurchaseOrders(projectId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "costRead", {
     queryKey: projectId
       ? purchaseOrderKeys.list(projectId)
       : purchaseOrderKeys.list("__none__"),
@@ -34,9 +37,10 @@ export function usePurchaseOrders(projectId: string | undefined) {
  */
 function useProjectPurchaseOrderMutation<TVariables extends { projectId: string }, TData>(
   mutationFn: (variables: TVariables) => Promise<TData>,
+  action: ProjectAction = "financeManage",
 ) {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation(action, {
     mutationFn,
     onSuccess: (_data, { projectId }) => {
       queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all(projectId) });
@@ -74,6 +78,7 @@ export function useIssuePurchaseOrder() {
       purchaseOrderId: string;
       issuedAt?: string;
     }) => purchaseOrdersApi.issue(projectId, purchaseOrderId, issuedAt ? { issuedAt } : {}),
+    "financeApprove",
   );
 }
 
@@ -85,6 +90,7 @@ export function useReceivePurchaseOrder() {
       ...body
     }: ReceivePurchaseOrderInput & { projectId: string; purchaseOrderId: string }) =>
       purchaseOrdersApi.receive(projectId, purchaseOrderId, body),
+    "financeApprove",
   );
 }
 
@@ -106,13 +112,14 @@ export function useClosePurchaseOrder() {
   return useProjectPurchaseOrderMutation(
     ({ projectId, purchaseOrderId }: { projectId: string; purchaseOrderId: string }) =>
       purchaseOrdersApi.close(projectId, purchaseOrderId),
+    "financeApprove",
   );
 }
 
 /** Raising a PO off an approved material request also re-reads that order. */
 export function useRaisePurchaseOrderFromOrder() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({
       projectId,
       orderId,

@@ -1,3 +1,4 @@
+import { useProjectFileUpload } from "@/hooks/use-project-file-upload";
 import { useEffect, useMemo, useState } from "react";
 import { SearchableSelect } from "@/components/atoms/searchable-select";
 import { Select } from "@/components/atoms/select";
@@ -27,6 +28,7 @@ import { cn } from "@/lib/utils";
  * field entirely rather than leaving a zero a reader has to interpret.
  */
 export interface UpsertChangeValues {
+  attachmentFileIds?: string[];
   title: string;
   description: string | null;
   reason: string | null;
@@ -135,6 +137,7 @@ function UpsertChangeRequestDialog({
 }: Props) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const upload = useProjectFileUpload(projectId, "changesManage", open);
   const [images, setImages] = useState<File[]>([]);
   const [reason, setReason] = useState("");
   const [reasonHtml, setReasonHtml] = useState("");
@@ -188,9 +191,12 @@ function UpsertChangeRequestDialog({
     });
   }
 
-  function handleSubmit(): void {
+  async function handleSubmit(): Promise<void> {
     if (!title.trim()) return;
+    try {
+    const ids = await upload.mutateAsync(images);
     onSubmit({
+      attachmentFileIds: [...initial?.attachmentFileIds ?? [], ...ids],
       title: title.trim(),
       description: description.trim() || null,
       reason: reason.trim() || null,
@@ -206,6 +212,7 @@ function UpsertChangeRequestDialog({
       rfiId: rfiId || null,
       delayIds: isTimeClaim ? [...delayIds] : [],
     });
+    } catch { /* The upload mutation retains its error for this form. */ }
   }
 
   return (
@@ -215,8 +222,8 @@ function UpsertChangeRequestDialog({
       title={mode === "create" ? "New change request" : "Edit change request"}
       description="Propose a change to scope, cost or schedule."
       submitLabel={mode === "create" ? createLabel : "Save changes"}
-      submitDisabled={!title.trim()}
-      submitting={isSubmitting}
+      submitDisabled={!title.trim() || !upload.allowed}
+      submitting={isSubmitting || upload.isPending}
       error={error ?? null}
       onSubmit={handleSubmit}
       footerVariant="split"

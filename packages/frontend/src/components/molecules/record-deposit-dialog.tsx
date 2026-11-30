@@ -1,3 +1,4 @@
+import { useProjectFileUpload } from "@/hooks/use-project-file-upload";
 import { useEffect, useState } from "react";
 import { FileImage, X } from "lucide-react";
 import { CurrencyAmountField } from "@/components/molecules/drawer-fields";
@@ -15,10 +16,6 @@ import { toast } from "@/lib/toast";
  * ledger, and like everything else here it logs a movement that happened
  * off-platform rather than making one.
  *
- * Photo proof of the transfer is picked and validated here, but NOT yet sent:
- * the deposit endpoint takes only an amount, a description and a date, and
- * rejects any other field. Once the backend accepts `proofFileId`, upload the
- * file in `handleSubmit` and pass the id. See docs/finance-overview-backend.md.
  */
 const LABEL_CLASS = "text-caption-m font-semibold text-[#1E1E1E]";
 
@@ -31,6 +28,7 @@ interface RecordDepositDialogProps {
 
 export function RecordDepositDialog({ open, onOpenChange, projectId, currency }: RecordDepositDialogProps) {
   const fund = useFundProject();
+  const proofUpload = useProjectFileUpload(projectId, "financeManage", open);
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [proof, setProof] = useState<File | null>(null);
@@ -49,10 +47,12 @@ export function RecordDepositDialog({ open, onOpenChange, projectId, currency }:
   const parsed = Number(amount);
   const isValid = amount.trim().length > 0 && Number.isFinite(parsed) && parsed > 0;
 
-  function handleSubmit(): void {
+  async function handleSubmit(): Promise<void> {
     if (!isValid) return;
+    try {
+    const [proofFileId] = await proofUpload.mutateAsync(proof ? [proof] : []);
     fund.mutate(
-      { projectId, amount: parsed, description: description.trim() || undefined },
+      { projectId, amount: parsed, proofFileId, description: description.trim() || undefined },
       {
         onSuccess: () => {
           toast("Funding recorded", "success");
@@ -60,6 +60,7 @@ export function RecordDepositDialog({ open, onOpenChange, projectId, currency }:
         },
       },
     );
+    } catch { /* The upload mutation retains its error for this form. */ }
   }
 
   function handleProof(files: FileList): void {
@@ -79,9 +80,9 @@ export function RecordDepositDialog({ open, onOpenChange, projectId, currency }:
       title="Record funding"
       description="Money the client has put into the project. This is funding, not certification — it does not change what has been certified or paid on the contract."
       submitLabel="Record Funding"
-      submitDisabled={!isValid}
-      submitting={fund.isPending}
-      error={fund.error ? errorMessage(fund.error) : null}
+      submitDisabled={!isValid || !proofUpload.allowed}
+      submitting={fund.isPending || proofUpload.isPending}
+      error={fund.error ? errorMessage(fund.error) : proofUpload.error ? errorMessage(proofUpload.error) : null}
       onSubmit={handleSubmit}
       footerVariant="stacked"
       className="w-[min(430px,100vw)]"

@@ -1,3 +1,4 @@
+import { useProjectFileUpload } from "@/hooks/use-project-file-upload";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { SearchableSelect } from "@/components/atoms/searchable-select";
 import { DRAWER_FIELD_CLASS, DRAWER_LABEL_CLASS } from "@/components/molecules/drawer-fields";
@@ -56,6 +57,7 @@ export function UpsertPurchaseOrderDialog({
   error,
   currency,
 }: UpsertPurchaseOrderDialogProps) {
+  const upload = useProjectFileUpload(projectId, "financeManage", open);
   const [values, setValues] = useState<UpsertPurchaseOrderValues>(EMPTY_PO);
   const { data: stages = [] } = useStages(open ? projectId : undefined);
   const stageItems = useMemo(() => [NO_STAGE_LABEL, ...stages.map((stage) => stage.name)], [stages]);
@@ -75,22 +77,29 @@ export function UpsertPurchaseOrderDialog({
 
   const isValid = values.vendorName.trim().length > 0 && values.items.length > 0 && values.items.every(isLineValid);
 
-  function handleSubmit(): void {
+  async function handleSubmit(): Promise<void> {
     if (!isValid) return;
+    try {
+    const ids = await upload.mutateAsync([...values.images, ...values.items.flatMap((item) => item.images)]);
+    let cursor = values.images.length;
     onSubmit({
       ...values,
+      attachmentFileIds: [...values.attachmentFileIds ?? [], ...ids.slice(0, values.images.length)],
       poNumber: values.poNumber.trim(),
       vendorName: values.vendorName.trim(),
       orderDate: values.orderDate.trim(),
       expectedDate: values.expectedDate.trim(),
       notes: values.notes.trim(),
-      items: values.items.map((item) => ({
-        ...item,
+      items: values.items.map((item) => {
+        const imageFileIds = [...item.imageFileIds ?? [], ...ids.slice(cursor, cursor + item.images.length)]; cursor += item.images.length;
+        return {
+        ...item, imageFileIds,
         description: item.description.trim(),
         quantity: String(Number(item.quantity || "1")),
         unitPrice: String(Number(item.unitPrice || "0")),
-      })),
+      }; }),
     });
+    } catch { /* The upload mutation retains its error for this form. */ }
   }
 
   const isEdit = mode === "edit";
@@ -106,8 +115,8 @@ export function UpsertPurchaseOrderDialog({
           : "A purchase order starts as a draft. Issuing it is what makes it committed spend."
       }
       submitLabel={isEdit ? "Save Changes" : "Add Purchase Order"}
-      submitDisabled={!isValid}
-      submitting={isSubmitting}
+      submitDisabled={!isValid || !upload.allowed}
+      submitting={isSubmitting || upload.isPending}
       error={error ?? null}
       onSubmit={handleSubmit}
       footerVariant="split"

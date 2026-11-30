@@ -1,3 +1,4 @@
+import { useProjectFileUpload } from "@/hooks/use-project-file-upload";
 import { useEffect, useState } from "react";
 import { DRAWER_FIELD_CLASS, DRAWER_LABEL_CLASS } from "@/components/molecules/drawer-fields";
 import { FormDrawer } from "@/components/molecules/form-drawer";
@@ -7,6 +8,7 @@ import { AddImageButton, FileLink, LinesHeading, PO_HEADER_PLAIN, PO_SHEET } fro
 import { PoLinesTable } from "./po-lines-table";
 
 interface ReceivePurchaseOrderDialogProps {
+  projectId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   purchaseOrder: PurchaseOrder;
@@ -30,6 +32,7 @@ function todayIso(): string {
  * picked but not sent (docs/purchase-orders-backend.md).
  */
 export function ReceivePurchaseOrderDialog({
+  projectId,
   open,
   onOpenChange,
   purchaseOrder,
@@ -38,6 +41,7 @@ export function ReceivePurchaseOrderDialog({
   isSubmitting,
   error,
 }: ReceivePurchaseOrderDialogProps) {
+  const upload = useProjectFileUpload(projectId, "financeApprove", open);
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [receivedAt, setReceivedAt] = useState(todayIso());
   const [note, setNote] = useState("");
@@ -73,18 +77,17 @@ export function ReceivePurchaseOrderDialog({
       title={`Receive against ${purchaseOrder.poNumber}`}
       description={`${purchaseOrder.vendorName} — record what actually arrived, line by line.`}
       submitLabel="Record receipt"
-      submitDisabled={!anyReceived || receivedAt === ""}
-      submitting={isSubmitting}
-      error={error}
+      submitDisabled={!anyReceived || receivedAt === "" || !upload.allowed}
+      submitting={isSubmitting || upload.isPending}
+      error={error ?? upload.error?.message}
       footerVariant="split"
       headerClassName={PO_HEADER_PLAIN}
-      onSubmit={() =>
-        onSubmit({
-          lines: lines.map((line) => ({ itemId: line.item.id, receivedQuantity: line.value })),
-          receivedAt,
-          note: note.trim() || undefined,
-        })
-      }
+      onSubmit={async () => {
+        try {
+          const attachmentFileIds = await upload.mutateAsync(images);
+          onSubmit({ lines: lines.filter((line) => line.value > 0).map((line) => ({ itemId: line.item.id, receivedQuantity: line.item.receivedQuantity + line.value })), receivedAt, note: note.trim() || undefined, attachmentFileIds });
+        } catch { /* The upload mutation retains its error for this form. */ }
+      }}
       {...PO_SHEET}
       bodyClassName="gap-[24px] pl-[24px] pr-[40px] py-0"
     >
@@ -98,6 +101,7 @@ export function ReceivePurchaseOrderDialog({
       <section className="flex flex-col gap-[16px]">
         <LinesHeading hint="Each line is quantity × rate." />
         <PoLinesTable
+          projectId={projectId}
           items={purchaseOrder.items}
           currency={currency}
           trailing={{
