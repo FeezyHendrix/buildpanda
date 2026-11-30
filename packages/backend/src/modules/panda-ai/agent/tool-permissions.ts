@@ -1,3 +1,4 @@
+import { canonicalFinanceReader } from "./finance-design-tools.ts";
 import {
   assertProjectPermission,
   canProjectPermission,
@@ -142,7 +143,7 @@ export function toolsForCaller(tools: AgentTool[], ctx: ToolContext): AgentTool[
           permission.resource,
           permission.action,
         );
-        return entry.run(runCtx, args);
+        return (canonicalFinanceReader(name) ?? entry.run)(runCtx, args);
       },
     });
   }

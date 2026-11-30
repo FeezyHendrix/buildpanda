@@ -129,7 +129,7 @@ export function InvoiceSheet({ open, onOpenChange, projectId, invoice, currency,
 
             <div className="grid grid-cols-2 gap-x-[16px] gap-y-[30px]">
               <Field label={`${counterpartyLabel(invoice)} / Payee`} value={counterpartyName(invoice)} />
-              <Field label={`${counterpartyLabel(invoice)} contact`} value={invoice.recipientEmail ?? "—"} align="right" />
+              <Field label={`${counterpartyLabel(invoice)} contact`} value={[invoice.recipientEmail, invoice.vendorPhone].filter(Boolean).join(" · ") || "—"} align="right" />
               <Field label="Issue date" value={formatLongDate(invoice.issueDate) || "—"} />
               <Field label="Due date" value={formatLongDate(invoice.dueDate) || "—"} align="right" />
               <Field label="Amount" value={money(invoice.totalInvoiced)} />

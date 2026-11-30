@@ -12,6 +12,7 @@ import type {
 } from "./types.ts";
 
 export interface NewChangeRequestRecord {
+  attachment_file_ids?: string;
   id: string;
   project_id: string;
   title: string;
@@ -31,6 +32,7 @@ export interface NewChangeRequestRecord {
 }
 
 export interface ChangeRequestUpdatePatch {
+  attachment_file_ids?: string;
   title?: string;
   description?: string | null;
   description_html?: string | null;
@@ -56,7 +58,7 @@ export interface ChangeRequestUpdatePatch {
 }
 
 const SELECT = [
-  "c.id",
+  "c.id", "c.attachment_file_ids",
   "c.project_id",
   "c.title",
   "c.description",
@@ -230,6 +232,7 @@ export function changeRequestsRepository(db: Knex) {
       });
     },
 
+    findComment(changeRequestId: string, id: string) { return db("change_request_comments").where({ change_request_id: changeRequestId, id }).first("id"); },
     listComments(changeRequestId: string): Promise<ChangeCommentRow[]> {
       return db<ChangeCommentRow>("change_request_comments")
         .where({ change_request_id: changeRequestId })
@@ -237,7 +240,7 @@ export function changeRequestsRepository(db: Knex) {
     },
 
     async addComment(record: ChangeCommentRow): Promise<ChangeCommentRow> {
-      const [row] = await db("change_request_comments").insert(record).returning("*");
+      const [row] = await db("change_request_comments").insert({ ...record, attachment_file_ids: JSON.stringify(record.attachment_file_ids ?? []) }).returning("*");
       if (!row) throw new Error("Failed to insert comment");
       return row as ChangeCommentRow;
     },

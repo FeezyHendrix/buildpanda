@@ -26,6 +26,7 @@ const EMPTY_CHANGES: ChangeRequest[] = [];
 function toInitial(cr: ChangeRequest): UpsertChangeValues {
   return {
     title: cr.title,
+    attachmentFileIds: cr.attachmentFileIds ?? [],
     description: cr.description,
     reason: cr.reason,
     reasonHtml: cr.reasonHtml,

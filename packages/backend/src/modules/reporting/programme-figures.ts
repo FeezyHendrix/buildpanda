@@ -8,7 +8,7 @@ export interface ProgrammeFigures {
 }
 
 /** The programme page's stat cards, from the same tables the chart draws. */
-export async function programmeFigures(db: Knex, projectId: string, today: string): Promise<ProgrammeFigures> {
+export async function programmeFigures(db: Knex, projectId: string, today: string, includeDiary = true): Promise<ProgrammeFigures> {
   const [items, logs] = await Promise.all([
     db("activities")
       .where({ project_id: projectId, is_milestone: false })
@@ -17,10 +17,10 @@ export async function programmeFigures(db: Knex, projectId: string, today: strin
         db.raw("count(*) as total"),
         db.raw("count(*) FILTER (WHERE status = 'Completed') as completed"),
       ),
-    db("daily_logs")
+    includeDiary ? db("daily_logs")
       .where({ project_id: projectId, log_date: today })
       .whereNull("voided_at")
-      .count<{ count: string }[]>("* as count"),
+      .count<{ count: string }[]>("* as count") : Promise.resolve([]),
   ]);
   const total = Number(items?.total ?? 0);
   const completed = Number(items?.completed ?? 0);

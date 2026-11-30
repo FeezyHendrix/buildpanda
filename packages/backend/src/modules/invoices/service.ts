@@ -71,8 +71,8 @@ export function invoicesService(repository: InvoicesRepository, deps: InvoicesDe
   }
 
   return {
-    async listByProject(projectId: string): Promise<Invoice[]> {
-      const rows = await repository.listByProject(projectId);
+    async listByProject(projectId: string, direction?: InvoiceDirection): Promise<Invoice[]> {
+      const rows = await repository.listByProject(projectId, direction);
       const invoiceIds = rows.map((r) => r.id);
       const [paymentRows, itemRows] = await Promise.all([
         repository.listPaymentsForInvoices(invoiceIds),
@@ -143,6 +143,7 @@ export function invoicesService(repository: InvoicesRepository, deps: InvoicesDe
           counterparty: optional(input.counterparty) ?? input.vendorName.trim(),
           advance_recovery: "0",
           vendor_name: input.vendorName.trim(),
+          vendor_phone: optional(input.vendorPhone) ?? null,
           trade: input.trade.trim(),
           number: optional(input.number) ?? null,
           status: toDatabaseStatus(toWorkflowStatus(input.status)),
@@ -227,6 +228,7 @@ export function invoicesService(repository: InvoicesRepository, deps: InvoicesDe
         total_invoiced: String(money.totalInvoiced),
         net_payable: String(money.netPayable),
       };
+      if (input.vendorPhone !== undefined) patch.vendor_phone = optional(input.vendorPhone) ?? null;
       if (input.vendorName !== undefined) patch.vendor_name = input.vendorName.trim();
       if (input.trade !== undefined) patch.trade = input.trade.trim();
       if (input.number !== undefined) patch.number = optional(input.number) ?? null;

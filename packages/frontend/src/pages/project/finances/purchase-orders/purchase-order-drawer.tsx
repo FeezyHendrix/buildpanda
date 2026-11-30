@@ -1,3 +1,4 @@
+import { StoredAttachments } from "@/components/molecules/stored-attachments";
 import { Dialog } from "@base-ui/react/dialog";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
@@ -14,6 +15,7 @@ import { LinesHeading } from "./po-parts";
 import { PoLinesTable } from "./po-lines-table";
 
 interface PurchaseOrderDrawerProps {
+  projectId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   purchaseOrder: PurchaseOrder;
@@ -45,6 +47,7 @@ Meta.displayName = "Meta";
  * Cancel · Edit · the one forward action, as designed.
  */
 export function PurchaseOrderDrawer({
+  projectId,
   open,
   onOpenChange,
   purchaseOrder,
@@ -104,7 +107,9 @@ export function PurchaseOrderDrawer({
 
             <section className="mr-[16px] flex flex-col gap-[16px]">
               <LinesHeading hint="Each line is quantity × rate." />
-              <PoLinesTable items={purchaseOrder.items} currency={currency} />
+              <StoredAttachments projectId={projectId} files={purchaseOrder.attachments} action="costRead" />
+      {purchaseOrder.receipts?.map((receipt) => <div key={receipt.id}><p className="text-caption-l">Delivery: {receipt.receivedAt} {receipt.note}</p><StoredAttachments projectId={projectId} files={receipt.attachments} action="costRead" /></div>)}
+      <PoLinesTable projectId={projectId} items={purchaseOrder.items} currency={currency} />
               {canEditLines(purchaseOrder.status) ? null : (
                 <p className="text-caption-m text-[#737373] text-pretty">
                   The lines on this PO are fixed — a received or closed order cannot have its quantities rewritten. Raise a new PO for anything further.

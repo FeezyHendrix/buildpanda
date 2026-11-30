@@ -1,3 +1,4 @@
+import { useProjectFileUpload } from "@/hooks/use-project-file-upload";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Select } from "@/components/atoms/select";
 import { CurrencyAmountField, DRAWER_FIELD_CLASS, DRAWER_LABEL_CLASS } from "@/components/molecules/drawer-fields";
@@ -94,7 +95,7 @@ interface UpsertTransactionDialogProps {
 export function UpsertTransactionDialog({ projectId, currency, initial, categories, onClose, onManageCategories }: UpsertTransactionDialogProps) {
   const isEdit = Boolean(initial);
   const [values, setValues] = useState<TransactionFormValues>(() => valuesOf(initial));
-  const [receiptName, setReceiptName] = useState<string | null>(initial?.receiptFileId ? "Receipt attached" : null);
+  const [receiptName, setReceiptName] = useState<string | null>(initial?.receiptFileName ?? (initial?.receiptFileId ? "Receipt attached" : null));
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [proof, setProof] = useState<File | null>(null);
@@ -103,6 +104,7 @@ export function UpsertTransactionDialog({ projectId, currency, initial, categori
   const create = useCreateTransaction(projectId);
   const update = useUpdateTransaction(projectId);
   const uploadFile = useUploadFile();
+  const proofUpload = useProjectFileUpload(projectId, "financeManage");
   const mutation = isEdit ? update : create;
 
   useEffect(() => {
@@ -144,7 +146,9 @@ export function UpsertTransactionDialog({ projectId, currency, initial, categori
     setProof(problem ? null : file);
   }
 
-  function handleSubmit(): void {
+  async function handleSubmit(): Promise<void> {
+    try {
+    const [uploadedProof] = await proofUpload.mutateAsync(proof ? [proof] : []);
     const payload: CreateTransactionInput = {
       title: values.title,
       description: values.description || null,
@@ -154,6 +158,7 @@ export function UpsertTransactionDialog({ projectId, currency, initial, categori
       vendor: values.vendor || null,
       reference: values.reference || null,
       receiptFileId: values.receiptFileId || null,
+      proofFileId: uploadedProof ?? initial?.proofFileId ?? null,
       stageId: values.stageId || null,
       credit: values.credit,
       recoverable: values.recoverable,
@@ -163,6 +168,7 @@ export function UpsertTransactionDialog({ projectId, currency, initial, categori
     } else {
       create.mutate(payload, { onSuccess: onClose });
     }
+    } catch { /* The upload mutation retains its error for this form. */ }
   }
 
   // An expense is an outlay, so a negative figure is never what the user
@@ -173,7 +179,7 @@ export function UpsertTransactionDialog({ projectId, currency, initial, categori
   const negativeMessage = isEdit
     ? "An expense cannot be negative."
     : "An expense cannot be negative — record a refund or credit note instead by turning on Credit / refund.";
-  const formError = isNegative ? negativeMessage : mutation.error ? errorMessage(mutation.error) : null;
+  const formError = isNegative ? negativeMessage : mutation.error ? errorMessage(mutation.error) : proofUpload.error ? errorMessage(proofUpload.error) : null;
 
   return (
     <FormDrawer
@@ -181,8 +187,8 @@ export function UpsertTransactionDialog({ projectId, currency, initial, categori
       onOpenChange={(open) => !open && onClose()}
       title={isEdit ? "Edit Expenses" : "Record Expenses"}
       submitLabel="Save Entry"
-      submitting={mutation.isPending || uploadProgress !== null}
-      submitDisabled={!isValid || uploadProgress !== null}
+      submitting={mutation.isPending || proofUpload.isPending || uploadProgress !== null}
+      submitDisabled={!isValid || !proofUpload.allowed || uploadProgress !== null}
       error={formError}
       onSubmit={handleSubmit}
       footerVariant="stacked"

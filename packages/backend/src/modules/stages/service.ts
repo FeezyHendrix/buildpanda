@@ -1,3 +1,5 @@
+import { requireDateRange } from "../../lib/date-range.ts";
+import type { buildingPhasesService } from "../building-phases/service.ts";
 import { BadRequestError, ConflictError, NotFoundError } from "../../lib/errors.ts";
 import { generateId } from "../../lib/ids.ts";
 import { Money } from "../../lib/money.ts";
@@ -20,6 +22,7 @@ import type {
 export interface CreateStageInput {
   name: string;
   buildingId?: string | null;
+  buildingPhaseId?: string | null;
   status?: StageStatus;
   startDate?: string | null;
   endDate?: string | null;
@@ -64,6 +67,7 @@ export function stagesService(
   // Activities live in their own module; the stage only needs the count that
   // decides whether it can be deleted.
   activityCountForStage?: (stageId: string) => Promise<number>,
+  grouping?: ReturnType<typeof buildingPhasesService>,
 ) {
   async function decorate(projectId: string, rows: StageRow[]): Promise<Stage[]> {
     if (!phases) return rows.map((row) => toStage(row));
@@ -101,14 +105,15 @@ export function stagesService(
   }
 
   return {
-    async list(projectId: string, buildingId?: string): Promise<Stage[]> {
+    async list(projectId: string, buildingId?: string, buildingPhaseId?: string): Promise<Stage[]> {
       const rows = await repository.listByProject(projectId, buildingId);
-      return decorate(projectId, rows);
+      return decorate(projectId, buildingPhaseId ? rows.filter((row) => row.building_phase_id === buildingPhaseId) : rows);
     },
 
-    async create(projectId: string, input: CreateStageInput): Promise<Stage> {
+    async create(projectId: string, input: CreateStageInput, actorId?: string): Promise<Stage> {
       const startDate = input.startDate ?? null;
       const endDate = input.endDate ?? null;
+      requireDateRange(startDate, endDate);
       const buildingId = await resolveBuildingId(projectId, input.buildingId);
       if (input.value !== undefined) {
         await assertValuesWithinContract(projectId, null, input.value);
@@ -118,6 +123,8 @@ export function stagesService(
         id: generateId("stage"),
         project_id: projectId,
         building_id: buildingId,
+        building_phase_id: grouping ? input.buildingPhaseId ? await grouping.requireStagePhase(projectId, buildingId, input.buildingPhaseId) : await grouping.ensureGeneral(projectId, buildingId, actorId) : null,
+        baseline_start_date: startDate, baseline_end_date: endDate, created_by_id: actorId ?? null,
         name: input.name,
         status: input.status ?? "Pending",
         date_range: deriveDateRange(startDate, endDate),
@@ -140,6 +147,11 @@ export function stagesService(
       if (!existing || existing.project_id !== projectId) throw new NotFoundError("Stage");
 
       const patch: StageUpdatePatch = {};
+      requireDateRange(input.startDate === undefined ? existing.start_date : input.startDate, input.endDate === undefined ? existing.end_date : input.endDate);
+      if (input.buildingPhaseId !== undefined) {
+        if (!grouping) throw new BadRequestError("Building phases are unavailable.");
+        patch.building_phase_id = input.buildingPhaseId ? await grouping.requireStagePhase(projectId, existing.building_id, input.buildingPhaseId) : await grouping.ensureGeneral(projectId, existing.building_id);
+      }
       if (input.name !== undefined) patch.name = input.name;
       if (input.status !== undefined) patch.status = input.status;
       if (input.progressPercent !== undefined) {
@@ -216,7 +228,10 @@ export function stagesService(
       };
     },
 
-    async reorder(projectId: string, orderedIds: string[]): Promise<Stage[]> {
+    async reorder(projectId: string, orderedIds: string[], buildingPhaseId?: string, buildingId?: string): Promise<Stage[]> {
+      const existing = await repository.listByProject(projectId);
+      if (new Set(orderedIds).size !== orderedIds.length || orderedIds.some((id) => !existing.some((row) => row.id === id && (!buildingPhaseId || row.building_phase_id === buildingPhaseId) && (!buildingId || row.building_id === buildingId)))) throw new BadRequestError("Reorder only stages from this project and phase, without duplicates.");
+      if (buildingPhaseId && existing.filter((row) => row.building_phase_id === buildingPhaseId && (!buildingId || row.building_id === buildingId)).length !== orderedIds.length) throw new BadRequestError("Include every stage in this phase when reordering.");
       await repository.reorder(projectId, orderedIds);
       const rows = await repository.listByProject(projectId);
       return decorate(projectId, rows);

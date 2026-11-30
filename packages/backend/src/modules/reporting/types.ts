@@ -177,3 +177,20 @@ export interface ProjectReportingSnapshot {
   inspections: InspectionReportingSlice;
   activity: ActivityReportingSlice;
 }
+
+export interface ProjectInfoRow {
+  name: string;
+  status: string;
+  currency: Currency;
+  progress_percent: number;
+}
+
+export interface PhaseRow {
+  id: string;
+  name: string;
+  status: string;
+  progress_percent: number;
+  sort_order: number;
+}
+
+export interface ReportingReadOptions { can?: (resource: string, action: string) => boolean; expenseReaderId?: string; taskReaderId?: string }

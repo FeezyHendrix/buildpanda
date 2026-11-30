@@ -246,6 +246,7 @@ export function ComposerForm({ form, money, projectId }: ComposerFormProps) {
           <Field label={receivable ? "Client/Employer" : "Vendor/Payee"} htmlFor="inv-vendor">
             <Text id="inv-vendor" value={values.vendorName} onChange={(v) => update("vendorName", v)} placeholder={receivable ? "e.g. Lagos State Ministry of Works" : "e.g. BRIMATEL Ventures"} maxLength={200} autoFocus />
           </Field>
+          <Field label="Vendor phone" htmlFor="inv-phone" optional><Text id="inv-phone" value={values.vendorPhone} onChange={(value) => update("vendorPhone", value)} placeholder="e.g. +234…" maxLength={60} /></Field>
           <Field label="Client Email" htmlFor="inv-email">
             <Text id="inv-email" type="email" value={values.recipientEmail} onChange={(v) => update("recipientEmail", v)} placeholder="client@example.com" />
           </Field>

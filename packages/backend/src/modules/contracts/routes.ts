@@ -1,3 +1,7 @@
+import { registerQuery, registerResult, pagedRegisterSchema, type RegisterQuery } from "../../lib/register.ts";
+import { requireFileAttachments } from "../files/access.ts";
+import { filesRepository } from "../files/repository.ts";
+import { fileAccessRepository } from "../files/access-repository.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { documentsRepository } from "../documents/repository.ts";
 import { financesRepository } from "../finances/repository.ts";
@@ -60,6 +64,7 @@ const contractSchema = {
   type: "object",
   properties: {
     id: { type: "string" },
+    reference: { type: ["string", "null"] },
     projectId: { type: "string" },
     kind: { type: "string", enum: CONTRACT_KINDS },
     changeRequestId: { type: ["string", "null"] },
@@ -83,12 +88,12 @@ const contractRoutes: FastifyPluginAsync = async (fastify) => {
     documents: documentsRepository(fastify.db),
   });
 
-  fastify.get<{ Params: { id: string } }>(
+  fastify.get<{ Params: { id: string }; Querystring: RegisterQuery }>(
     "/projects/:id/contracts",
-    { schema: { params: projectIdParams, response: { 200: { type: "array", items: contractSchema } } } },
+    { schema: { params: projectIdParams, querystring: registerQuery, response: { 200: pagedRegisterSchema(contractSchema) } } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "view");
-      return service.listByProject(project.id);
+      return registerResult(await service.listByProject(project.id), request.query, (row) => `${row.title} ${row.reference ?? ""} ${row.trade ?? ""}`, undefined, (row) => row.status);
     },
   );
 
@@ -107,6 +112,8 @@ const contractRoutes: FastifyPluginAsync = async (fastify) => {
     { schema: { params: contractParams, body: updateBody, response: { 200: contractSchema } } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
+      const documentId = request.body.documentId === undefined && request.body.status === "Signed" ? (await service.get(project.id, request.params.contractId)).documentId : request.body.documentId;
+      if (documentId) await requireFileAttachments(request, project.id, [await service.documentFile(project.id, documentId)], filesRepository(fastify.db), fileAccessRepository(fastify.db), ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "image/jpeg", "image/png"]);
       return service.update(project.id, request.params.contractId, request.body);
     },
   );

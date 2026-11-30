@@ -36,8 +36,10 @@ export function newPhase(name = ""): PhaseDraft {
  * phase here. The template does not say what sits inside a phase yet, so the
  * phases start empty and stages are added by hand. A blank start has no phases.
  */
-export function phasesFromTemplate(template: Pick<ProjectTemplateSummary, "stages"> | null): PhaseDraft[] {
-  return template ? template.stages.map((stage) => newPhase(stage.name)) : [];
+export function phasesFromTemplate(template: Pick<ProjectTemplateSummary, "stages" | "phases"> | null): PhaseDraft[] {
+  if (!template) return [];
+  return template.phases ? template.phases.map((phase) => ({ ...newPhase(phase.name), stages: phase.stages.map((stage) => ({ ...newStage(), name: stage.name })) }))
+    : template.stages.map((stage) => ({ ...newPhase(stage.name), stages: [{ ...newStage(), name: stage.name }] }));
 }
 
 export function renamePhase(phases: PhaseDraft[], phaseId: string, name: string): PhaseDraft[] {

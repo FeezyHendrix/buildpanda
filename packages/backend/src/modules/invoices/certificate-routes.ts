@@ -1,3 +1,4 @@
+import { invoiceAccessHook } from "./access.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { toContractTerms } from "../finances/contract-terms.ts";
 import { financesRepository } from "../finances/repository.ts";
@@ -70,6 +71,7 @@ const certificateResponse = {
  * contract produces for a month's billed lines.
  */
 const invoiceCertificateRoutes: FastifyPluginAsync = async (fastify) => {
+  invoiceAccessHook(fastify);
   const invoices = invoicesRepository(fastify.db);
   const certificates = invoiceCertificateRepository(fastify.db);
   const finances = financesRepository(fastify.db);

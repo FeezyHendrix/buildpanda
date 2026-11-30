@@ -1,3 +1,5 @@
+import { canRequestProjectPermission } from "../../lib/authorization.ts";
+import { expenseReaderId } from "../transactions/access.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { idParams as projectIdParams } from "../../lib/schemas.ts";
 import { purchaseOrdersRepository } from "../purchase-orders/repository.ts";
@@ -19,6 +21,7 @@ const summaryResponse = {
       adjustedContract: { type: "number" },
       certifiedGrossToDate: { type: "number" },
       amountPaidToDate: { type: "number" },
+      retentionPercent: { type: "number" },
       retentionHeld: { type: "number" },
       advanceRecovered: { type: "number" },
       outstanding: { type: "number" },
@@ -72,28 +75,30 @@ const summaryResponse = {
 const financeSummaryRoutes: FastifyPluginAsync = async (fastify) => {
   const repository = financesRepository(fastify.db);
   const stages = stagesRepository(fastify.db);
-  const summary = financeSummaryService({
-    finances: repository,
-    summary: financeSummaryRepository(fastify.db),
-    stageCosts: stageCostsService({
-      finances: repository,
-      transactions: transactionsRepository(fastify.db),
-      purchaseOrders: purchaseOrdersRepository(fastify.db),
-    }),
-    stages: async (projectId) =>
-      (await stages.listByProject(projectId)).map((row) => ({
-        stageId: row.id,
-        name: row.name,
-        scheduledValue: Number(row.value),
-        expectedCost: Number(row.expected_cost ?? 0),
-      })),
-  });
+
 
   fastify.get<{ Params: { id: string } }>(
     "/projects/:id/finances/summary",
     { schema: { params: projectIdParams, response: summaryResponse } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "view");
+      const canCosts = canRequestProjectPermission(request, project, "finances", "viewCosts") && canRequestProjectPermission(request, project, "stages", "view");
+      const summary = financeSummaryService({
+    finances: repository,
+    summary: financeSummaryRepository(fastify.db),
+    stageCosts: canCosts ? stageCostsService({
+      finances: repository,
+      transactions: transactionsRepository(fastify.db, expenseReaderId(request, project)),
+      purchaseOrders: purchaseOrdersRepository(fastify.db),
+    }) : { byProject: async () => ({ stages: [] }) },
+    stages: async (projectId) =>
+      (canCosts ? await stages.listByProject(projectId) : []).map((row) => ({
+        stageId: row.id,
+        name: row.name,
+        scheduledValue: Number(row.value),
+        expectedCost: Number(row.expected_cost ?? 0),
+      })),
+  });
       return summary.get(project.id);
     },
   );

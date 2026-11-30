@@ -121,7 +121,7 @@ function ProjectTemplateStep({ selected, onSelect }: ProjectTemplateStepProps) {
               icon={TEMPLATE_ICONS[template.id] ?? icons2.house}
               title={template.name}
               description={template.description}
-              pills={[`${template.stageCount} Phases`, templateWeeksLabel(template)]}
+              pills={[`${template.phaseCount ?? template.stageCount} Phases`, templateWeeksLabel(template)]}
               selected={selected === template.id}
               onSelect={() => onSelect(template.id)}
             />

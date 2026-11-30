@@ -1,3 +1,4 @@
+import { applyExpenseVisibility } from "./visibility-repository.ts";
 import type { Knex } from "knex";
 import type {
   CategoryType,
@@ -20,6 +21,7 @@ export interface NewTransactionRecord {
   vendor: string | null;
   reference: string | null;
   receipt_file_id: string | null;
+  proof_file_id?: string | null;
   stage_id: string | null;
   credit: boolean;
   recoverable: boolean;
@@ -36,6 +38,7 @@ export interface TransactionUpdatePatch {
   vendor?: string | null;
   reference?: string | null;
   receipt_file_id?: string | null;
+  proof_file_id?: string | null;
   stage_id?: string | null;
   credit?: boolean;
   recoverable?: boolean;
@@ -79,7 +82,7 @@ function applyFilters(
   return builder;
 }
 
-export function transactionsRepository(db: Knex) {
+export function transactionsRepository(db: Knex, readerId?: string) {
   return {
     async listByProject(
       projectId: string,
@@ -90,14 +93,19 @@ export function transactionsRepository(db: Knex) {
           "project_transactions.*",
           db.raw("\"user\".name as created_by_name"),
           "project_phases.name as stage_name",
+          "receipt.file_name as receipt_file_name", "proof.file_name as proof_file_name",
         )
+        .leftJoin("uploaded_files as receipt", function () { this.on("receipt.id", "project_transactions.receipt_file_id").andOn("receipt.project_id", "project_transactions.project_id"); })
+        .leftJoin("uploaded_files as proof", function () { this.on("proof.id", "project_transactions.proof_file_id").andOn("proof.project_id", "project_transactions.project_id"); })
         .leftJoin("user", "user.id", "project_transactions.created_by_id")
         .leftJoin("project_phases", "project_phases.id", "project_transactions.stage_id")
         .where("project_transactions.project_id", projectId)
+        .modify((q) => applyExpenseVisibility(q, readerId))
         .orderBy("project_transactions.transacted_at", "desc")
         .orderBy("project_transactions.created_at", "desc");
 
       applyFilters(query, filters);
+      if (filters?.page !== undefined) query.limit(filters.pageSize ?? 10).offset((filters.page - 1) * (filters.pageSize ?? 10));
       return query as unknown as Promise<TransactionRowWithUser[]>;
     },
 
@@ -107,10 +115,14 @@ export function transactionsRepository(db: Knex) {
           "project_transactions.*",
           db.raw("\"user\".name as created_by_name"),
           "project_phases.name as stage_name",
+          "receipt.file_name as receipt_file_name", "proof.file_name as proof_file_name",
         )
+        .leftJoin("uploaded_files as receipt", function () { this.on("receipt.id", "project_transactions.receipt_file_id").andOn("receipt.project_id", "project_transactions.project_id"); })
+        .leftJoin("uploaded_files as proof", function () { this.on("proof.id", "project_transactions.proof_file_id").andOn("proof.project_id", "project_transactions.project_id"); })
         .leftJoin("user", "user.id", "project_transactions.created_by_id")
         .leftJoin("project_phases", "project_phases.id", "project_transactions.stage_id")
         .where("project_transactions.id", id)
+        .modify((q) => applyExpenseVisibility(q, readerId))
         .first();
       return row as TransactionRowWithUser | undefined;
     },
@@ -147,6 +159,7 @@ export function transactionsRepository(db: Knex) {
         .sum({ total: "amount" })
         .count({ count: "id" })
         .where("project_transactions.project_id", projectId)
+        .modify((q) => applyExpenseVisibility(q, readerId))
         .groupBy("category");
 
       applyFilters(query, filters);
@@ -163,6 +176,7 @@ export function transactionsRepository(db: Knex) {
         .select(db.raw("to_char(transacted_at, 'YYYY-MM') as month"))
         .sum({ total: "amount" })
         .where("project_transactions.project_id", projectId)
+        .modify((q) => applyExpenseVisibility(q, readerId))
         .groupByRaw("to_char(transacted_at, 'YYYY-MM')")
         .orderByRaw("to_char(transacted_at, 'YYYY-MM') asc");
 
@@ -182,6 +196,7 @@ export function transactionsRepository(db: Knex) {
         .select(db.raw("to_char(transacted_at, 'YYYY-MM') as month"))
         .sum({ total: db.raw("CASE WHEN credit THEN -amount ELSE amount END") })
         .where("project_transactions.project_id", projectId)
+        .modify((q) => applyExpenseVisibility(q, readerId))
         .groupByRaw("to_char(transacted_at, 'YYYY-MM')")
         .orderByRaw("to_char(transacted_at, 'YYYY-MM') asc") as unknown as Promise<
         Array<{ month: string; total: string }>
@@ -196,6 +211,7 @@ export function transactionsRepository(db: Knex) {
         .select("stage_id")
         .sum({ total: db.raw("CASE WHEN credit THEN -amount ELSE amount END") })
         .where("project_transactions.project_id", projectId)
+        .modify((q) => applyExpenseVisibility(q, readerId))
         .whereNotNull("stage_id")
         .groupBy("stage_id") as unknown as Promise<StageExpenseSumRow[]>;
     },
@@ -220,6 +236,7 @@ export function transactionsRepository(db: Knex) {
         .sum({ total: "amount" })
         .count({ count: "id" })
         .where("project_transactions.project_id", projectId)
+        .modify((q) => applyExpenseVisibility(q, readerId))
         .first();
 
       applyFilters(query, filters);

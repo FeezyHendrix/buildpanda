@@ -1,3 +1,4 @@
+import { StoredAttachments } from "@/components/molecules/stored-attachments";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/atoms/badge";
 import type { PurchaseOrderItem } from "@/hooks/use-purchase-orders";
@@ -16,6 +17,7 @@ const LEAD_BAND = "213px 99px 99px 110px 1fr";
 const LEAD_ROW = "217px 99px 99px 110px 1fr";
 
 interface PoLinesTableProps {
+  projectId: string;
   items: PurchaseOrderItem[];
   currency: string;
   /** Header label and cell for an extra last column. */
@@ -38,7 +40,7 @@ function QuantityCell({ item }: { item: PurchaseOrderItem }) {
   );
 }
 
-export function PoLinesTable({ items, currency, trailing }: PoLinesTableProps) {
+export function PoLinesTable({ projectId, items, currency, trailing }: PoLinesTableProps) {
   const bandColumns = trailing ? `${LEAD_BAND} 160px` : LEAD_BAND;
   const rowColumns = trailing ? `${LEAD_ROW} 140px` : LEAD_ROW;
   return (
@@ -51,9 +53,9 @@ export function PoLinesTable({ items, currency, trailing }: PoLinesTableProps) {
               className={cn("grid min-h-[59px] items-center py-[8px] text-caption-l text-[#1E1E1E]")}
               style={{ gridTemplateColumns: rowColumns }}
             >
-              <p className="min-w-0 break-words pr-[12px]">{item.description}</p>
+              <div className="min-w-0 break-words pr-[12px]"><p>{item.description}</p><StoredAttachments projectId={projectId} files={item.images} action="costRead" /></div>
               <QuantityCell item={item} />
-              <p className="text-[#737373]">—</p>
+              <p className="text-[#737373]">{item.unit ?? "—"}</p>
               <p className="truncate pr-[8px] tabular-nums">{formatCurrency(item.unitPrice, currency)}</p>
               <p className="truncate pr-[8px] tabular-nums">{formatCurrency(item.lineTotal, currency)}</p>
               {trailing ? trailing.render(item) : null}
