@@ -24,6 +24,19 @@ export async function up(db: Knex): Promise<void> {
   await db.raw(`UPDATE project_phases SET building_phase_id='bp_general_' || building_id`);
   await db.raw(`CREATE FUNCTION enforce_stage_building_phase() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN
+      -- Stages are inserted from several places (sample project, proposal conversion,
+      -- programme apply, building clone). A stage with no phase is invisible on the
+      -- Stages page, so every new stage without one joins the building's General phase.
+      IF TG_OP = 'INSERT' AND NEW.building_phase_id IS NULL THEN
+        SELECT id INTO NEW.building_phase_id FROM building_phases
+          WHERE project_id=NEW.project_id AND building_id=NEW.building_id AND lower(name)='general' LIMIT 1;
+        IF NEW.building_phase_id IS NULL THEN
+          INSERT INTO building_phases(id,project_id,building_id,name)
+            VALUES('bp_' || gen_random_uuid(), NEW.project_id, NEW.building_id, 'General') ON CONFLICT DO NOTHING;
+          SELECT id INTO NEW.building_phase_id FROM building_phases
+            WHERE project_id=NEW.project_id AND building_id=NEW.building_id AND lower(name)='general' LIMIT 1;
+        END IF;
+      END IF;
       IF NEW.building_phase_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM building_phases p WHERE p.id=NEW.building_phase_id
         AND p.project_id=NEW.project_id AND (p.building_id IS NULL OR p.building_id=NEW.building_id)) THEN
         RAISE EXCEPTION 'Building phase belongs to another project or building' USING ERRCODE='23503';

@@ -70,3 +70,18 @@ test("project creation persists programme dates, immutable stage baselines and p
     await f.call("GET", "building-phases", undefined, 403);
   } finally { await f.close(); }
 });
+
+test("a stage inserted with no phase, as the sample project and proposal conversion do, joins the building's General phase", { skip: needsDatabase }, async () => {
+  const f = await buildFinanceTestApp();
+  try {
+    const existing = await f.db("project_phases").where({ project_id: f.project.id }).first();
+    const insert = (id: string) => f.db("project_phases").insert({ ...existing, id, name: id, building_phase_id: null });
+    await insert("stage_no_phase_1"); await insert("stage_no_phase_2");
+    const rows = await f.db("project_phases").whereIn("id", ["stage_no_phase_1", "stage_no_phase_2"]).select("building_phase_id");
+    assert.ok(rows[0].building_phase_id); assert.equal(rows[0].building_phase_id, rows[1].building_phase_id);
+    const phase = await f.db("building_phases").where({ id: rows[0].building_phase_id }).first();
+    assert.equal(phase.name, "General"); assert.equal(phase.building_id, existing.building_id);
+    const listed = await f.call("GET", "building-phases");
+    assert.equal(listed.find((p: { id: string }) => p.id === phase.id).stageCount, 2);
+  } finally { await f.close(); }
+});
