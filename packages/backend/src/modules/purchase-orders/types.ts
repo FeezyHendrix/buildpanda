@@ -1,3 +1,4 @@
+import type { FileAttachment } from "../files/access-types.ts";
 export const PURCHASE_ORDER_STATUSES = [
   "Draft",
   "Issued",
@@ -26,6 +27,7 @@ export const LINES_LOCKED_STATUSES = [
 ] as const satisfies readonly PurchaseOrderStatus[];
 
 export interface PurchaseOrderItem {
+  unit?: string | null; imageFileIds?: string[]; images?: FileAttachment[];
   id: string;
   description: string;
   quantity: number;
@@ -37,6 +39,7 @@ export interface PurchaseOrderItem {
 }
 
 export interface PurchaseOrder {
+  attachmentFileIds?: string[]; attachments?: FileAttachment[]; receipts?: PurchaseOrderReceipt[];
   id: string;
   poNumber: string;
   sourceFileId?: string | null;
@@ -63,6 +66,7 @@ export interface PurchaseOrder {
 }
 
 export interface PurchaseOrderRow {
+  attachment_file_ids?: string[];
   id: string;
   project_id: string;
   po_number: string;
@@ -89,6 +93,7 @@ export interface PurchaseOrderRowWithStage extends PurchaseOrderRow {
 }
 
 export interface PurchaseOrderItemRow {
+  unit?: string | null; image_file_ids?: string[];
   id: string;
   purchase_order_id: string;
   description: string;
@@ -99,12 +104,14 @@ export interface PurchaseOrderItemRow {
 }
 
 export interface PurchaseOrderItemInput {
+  unit?: string | null; imageFileIds?: string[];
   description: string;
   quantity?: number;
   unitPrice?: number;
 }
 
 export interface CreatePurchaseOrderInput {
+  attachmentFileIds?: string[];
   /** Left blank, the project's next PO-<n> is allocated. */
   poNumber?: string;
   sourceFileId?: string;
@@ -118,6 +125,7 @@ export interface CreatePurchaseOrderInput {
 }
 
 export interface EditPurchaseOrderInput {
+  attachmentFileIds?: string[];
   poNumber?: string;
   sourceFileId?: string;
   vendorName?: string;
@@ -136,6 +144,7 @@ export interface ReceiveLineInput {
 
 export interface ReceivePurchaseOrderInput {
   sourceFileId?: string;
+  attachmentFileIds?: string[];
   lines: ReceiveLineInput[];
   receivedAt?: string;
   note?: string;
@@ -176,3 +185,7 @@ export interface StageCommittedSumRow {
   stage_id: string;
   total: string;
 }
+
+export interface PurchaseOrderReceiptRow { id: string; purchase_order_id: string; lines: ReceiveLineInput[]; attachment_file_ids: string[]; note: string | null; received_at: string; created_by_id: string | null; created_at: Date | string }
+export interface PurchaseOrderReceipt { id: string; lines: ReceiveLineInput[]; attachmentFileIds: string[]; attachments: FileAttachment[]; note: string | null; receivedAt: string; createdById: string | null; createdAt: string }
+export type NewPurchaseOrderReceipt = Omit<PurchaseOrderReceiptRow, "created_at">;

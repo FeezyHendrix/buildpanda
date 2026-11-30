@@ -93,7 +93,9 @@ export interface MaterialOrder extends LifecycleLinks {
   deliveredQuantity: number;
   outstandingQuantity: number;
   deliveries: MaterialDelivery[];
-  /** Status of the material-approval request covering this material, if any. */
+  /** The newest material approval this order relies on, and its status. Null when none covers the material. */
+  approvalId: string | null;
+  approvalTitle: string | null;
   approvalStatus: string | null;
   createdAt: string;
   updatedAt: string;

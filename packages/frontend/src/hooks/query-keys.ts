@@ -7,6 +7,12 @@ export const projectKeys = {
   profile: (id: string) => [...projectKeys.all, "profile", id] as const,
 };
 
+// Shared by every channel card: one status request serves Telegram and WhatsApp.
+export const messagingConnectionKeys = {
+  status: (userId: string, organizationId: string | null, projectId: string, permissions: unknown) =>
+    ["projects", projectId, "messaging-connection", userId, organizationId, permissions] as const,
+};
+
 export const projectTemplateKeys = {
   all: ["project-templates"] as const,
   list: () => [...projectTemplateKeys.all, "list"] as const,
@@ -14,7 +20,7 @@ export const projectTemplateKeys = {
 
 export const updateKeys = {
   all: (projectId: string) => ["projects", projectId, "updates"] as const,
-  list: (projectId: string) => [...updateKeys.all(projectId), "list"] as const,
+  list: (projectId: string, stageId?: string) => [...updateKeys.all(projectId), "list", ...(stageId ? [{ stageId }] : [])] as const,
   comments: (projectId: string, updateId: string) =>
     [...updateKeys.all(projectId), updateId, "comments"] as const,
 };
@@ -116,7 +122,7 @@ export const lookAheadKeys = {
 
 export const invoiceKeys = {
   all: (projectId: string) => ["projects", projectId, "invoices"] as const,
-  list: (projectId: string) => [...invoiceKeys.all(projectId), "list"] as const,
+  list: (projectId: string, stageId?: string) => [...invoiceKeys.all(projectId), "list", ...(stageId ? [{ stageId }] : [])] as const,
   detail: (projectId: string, invoiceId: string) => [...invoiceKeys.all(projectId), "detail", invoiceId] as const,
   payApplication: (projectId: string, invoiceId: string) =>
     [...invoiceKeys.all(projectId), "pay-application", invoiceId] as const,
@@ -191,8 +197,8 @@ export const buildingKeys = {
 
 export const rfiKeys = {
   all: (projectId: string) => ["projects", projectId, "rfis"] as const,
-  list: (projectId: string, status?: string) =>
-    [...rfiKeys.all(projectId), "list", status ?? "all"] as const,
+  list: (projectId: string, status?: string, stageId?: string) =>
+    [...rfiKeys.all(projectId), "list", status ?? "all", ...(stageId ? [{ stageId }] : [])] as const,
   page: (projectId: string, query: unknown) => [...rfiKeys.all(projectId), "page", query] as const,
   detail: (projectId: string, rfiId: string) =>
     [...rfiKeys.all(projectId), "detail", rfiId] as const,
@@ -273,6 +279,12 @@ export const dailyLogKeys = {
     [...dailyLogKeys.all(projectId), "coverage", buildingId ?? "all"] as const,
 };
 
+export const dailyLogTemplateKeys = {
+  all: (projectId: string) => ["projects", projectId, "daily-log-templates"] as const,
+  list: (projectId: string, includeArchived: boolean) =>
+    [...dailyLogTemplateKeys.all(projectId), "list", { includeArchived }] as const,
+};
+
 export const notificationKeys = {
   all: ["notifications"] as const,
   list: (filters?: { unreadOnly?: boolean; limit?: number }) =>
@@ -323,41 +335,8 @@ export const reportingKeys = {
     [...reportingKeys.all(projectId), "snapshot"] as const,
 };
 
-export const leadKeys = {
-  all: ["leads"] as const,
-  list: (filters?: { status?: string }) =>
-    filters
-      ? ([...leadKeys.all, "list", filters] as const)
-      : ([...leadKeys.all, "list"] as const),
-};
-
-export const orgProfileKeys = {
-  all: ["org-profile"] as const,
-  detail: () => [...orgProfileKeys.all, "detail"] as const,
-};
-
-export const takeoffKeys = {
-  all: ["takeoffs"] as const,
-  list: () => [...takeoffKeys.all, "list"] as const,
-  folder: (id: string) => [...takeoffKeys.all, "folder", id] as const,
-  documents: (id: string) => [...takeoffKeys.all, "documents", id] as const,
-  document: (id: string, documentId: string) => [...takeoffKeys.documents(id), documentId] as const,
-};
-
-export const proposalKeys = {
-  all: ["proposals"] as const,
-  list: (filters?: { status?: string; limit?: number; offset?: number }) =>
-    filters
-      ? ([...proposalKeys.all, "list", filters] as const)
-      : ([...proposalKeys.all, "list"] as const),
-  detail: (id: string) => [...proposalKeys.all, "detail", id] as const,
-  comments: (id: string) => [...proposalKeys.detail(id), "comments"] as const,
-  plans: (id: string) => [...proposalKeys.detail(id), "plans"] as const,
-  boq: (id: string) => [...proposalKeys.detail(id), "boq"] as const,
-  takeoffs: (id: string) => [...proposalKeys.detail(id), "automated-takeoff"] as const,
-  publicView: (token: string) => [...proposalKeys.all, "public", token] as const,
-  convertPreview: (id: string) => [...proposalKeys.detail(id), "convert-preview"] as const,
-};
+// The sales surface keeps its keys in one module of its own.
+export * from "./query-keys-sales";
 
 export const channelKeys = {
   all: ["channels"] as const,
@@ -374,8 +353,8 @@ export const messageKeys = {
 
 export const taskKeys = {
   all: (projectId: string) => ["projects", projectId, "tasks"] as const,
-  board: (projectId: string, scope: "all" | "assigned" = "all", buildingId?: string) =>
-    [...taskKeys.all(projectId), "board", scope, buildingId ?? "all"] as const,
+  board: (projectId: string, scope: "all" | "assigned" = "all", buildingId?: string, stageId?: string) =>
+    [...taskKeys.all(projectId), "board", scope, buildingId ?? "all", ...(stageId ? [{ stageId }] : [])] as const,
   assignable: (projectId: string) => [...taskKeys.all(projectId), "assignable"] as const,
   detail: (projectId: string, taskId: string) => [...taskKeys.all(projectId), "detail", taskId] as const,
 };
@@ -402,12 +381,12 @@ export const proposalTemplateKeys = {
   list: () => [...proposalTemplateKeys.all, "list"] as const,
 };
 
-// The take-off surface keeps its keys in one module of its own.
-export * from "./query-keys-precon";
-
 export const productDiscoveryKeys = {
   status: () => ["product-discovery"] as const,
 };
+
+// The take-off surface keeps its keys in one module of its own.
+export * from "./query-keys-precon";
 
 export const onboardingKeys = {
   all: ["onboarding"] as const,

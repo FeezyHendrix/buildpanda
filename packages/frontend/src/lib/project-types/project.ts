@@ -37,6 +37,9 @@ export interface ProjectParticipant {
 }
 
 export interface ProjectAccess {
+  userId?: string;
+  projectId?: string;
+  organizationId?: string | null;
   relationship: "company" | ParticipantRole | "none";
   orgRole: string | null;
   /** Effective resource permissions (org role ∪ participant overlay), e.g. { finances: ["view"] }. */
@@ -48,6 +51,8 @@ export interface ProjectAccess {
    */
   sections: Record<string, "hidden" | "view" | "edit"> | null;
   capabilities: {
+    canViewReporting?: boolean;
+    canSeeAllExpenses?: boolean;
     canManage: boolean;
     canViewAll: boolean;
     canManageParticipants: boolean;

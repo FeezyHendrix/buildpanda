@@ -22,6 +22,11 @@ export function rfiListRepository(db: Knex, rfis: RfisRepository) {
     if (query.status?.length) q.whereIn("r.status", query.status);
     if (query.priority?.length) q.whereIn("r.priority", query.priority);
     if (query.ballInCourtId) q.andWhere("r.ball_in_court_id", query.ballInCourtId);
+    if (query.stageId) q.whereExists(
+      db("change_requests as change").select("change.id")
+        .where("change.id", db.ref("r.change_request_id"))
+        .where("change.project_id", projectId).where("change.stage_id", query.stageId),
+    );
     if (query.overdue) overdueClause(q, today);
     // A range is on the due date, so an RFI without one is outside every range.
     if (query.dueFrom) q.andWhere("r.due_date", ">=", query.dueFrom);

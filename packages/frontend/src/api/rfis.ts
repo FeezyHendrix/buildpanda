@@ -54,10 +54,10 @@ export const rfisApi = {
   page: (projectId: string, query: RfiPageQuery) =>
     api.get<RfiPage>(`/projects/${projectId}/rfis`, { params: { page: 1, ...query } }).then((r) => r.data),
 
-  list: (projectId: string, status?: RfiStatus) =>
+  list: (projectId: string, status?: RfiStatus, stageId?: string) =>
     api
       .get<Rfi[]>(`/projects/${projectId}/rfis`, {
-        params: status ? { status } : undefined,
+        params: status || stageId ? { status, stageId } : undefined,
       })
       .then((r) => r.data),
 

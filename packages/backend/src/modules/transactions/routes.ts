@@ -1,3 +1,4 @@
+import { FINANCE_IMAGE_TYPES, requireFileAttachments } from "../files/access.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { filesService } from "../files/service.ts";
 import { filesRepository } from "../files/repository.ts";
@@ -41,6 +42,7 @@ const listQuery = {
     stageId: { type: "string", minLength: 1, maxLength: 200 },
     from: { type: "string", minLength: 1, maxLength: 30 },
     to: { type: "string", minLength: 1, maxLength: 30 },
+    page: { type: "integer", minimum: 1 }, pageSize: { type: "integer", minimum: 1, maximum: 100 },
     search: { type: "string", minLength: 1, maxLength: 200 },
   },
 } as const;
@@ -64,6 +66,8 @@ function toFilters(query: Record<string, unknown>): TransactionListFilters {
   if (typeof query.from === "string") filters.from = query.from;
   if (typeof query.to === "string") filters.to = query.to;
   if (typeof query.search === "string") filters.search = query.search;
+  if (typeof query.page === "number") filters.page = query.page;
+  if (typeof query.pageSize === "number") filters.pageSize = query.pageSize;
   return filters;
 }
 
@@ -82,7 +86,8 @@ const transactionRoutes: FastifyPluginAsync = async (fastify) => {
         "viewCosts",
       );
       const orgId = project.organization_id ?? project.owner_id ?? project.id;
-      return serviceFor(request, project).list(project.id, orgId, toFilters(request.query));
+      const filters = toFilters(request.query);
+      return filters.page === undefined ? serviceFor(request, project).list(project.id, orgId, filters) : serviceFor(request, project).page(project.id, orgId, filters);
     },
   );
 
@@ -155,7 +160,7 @@ const transactionRoutes: FastifyPluginAsync = async (fastify) => {
         "manage",
       );
       const orgId = project.organization_id ?? project.owner_id ?? project.id;
-      const csv = await serviceFor(request, project).exportCsv(project.id, orgId, toFilters(request.query));
+      const csv = await serviceFor(request, project).exportCsv(project.id, orgId, { ...toFilters(request.query), page: undefined, pageSize: undefined });
       const filename = `transactions-${project.id}-${new Date().toISOString().slice(0, 10)}.csv`;
       return reply
         .header("Content-Type", "text/csv; charset=utf-8")
@@ -190,6 +195,7 @@ const transactionRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       const orgId = project.organization_id ?? project.owner_id ?? project.id;
       await requireFileAttachment(request, project.id, request.body.receiptFileId, files, fileAccess);
+      await requireFileAttachments(request, project.id, [request.body.proofFileId], filesRepository(fastify.db), fileAccess, FINANCE_IMAGE_TYPES);
       const created = await serviceFor(request, project).create(project.id, orgId, user.id, request.body);
       return reply.status(201).send(created);
     },
@@ -209,6 +215,7 @@ const transactionRoutes: FastifyPluginAsync = async (fastify) => {
       );
       const orgId = project.organization_id ?? project.owner_id ?? project.id;
       await requireFileAttachment(request, project.id, request.body.receiptFileId, files, fileAccess);
+      await requireFileAttachments(request, project.id, [request.body.proofFileId], filesRepository(fastify.db), fileAccess, FINANCE_IMAGE_TYPES);
       return serviceFor(request, project).edit(
         project.id,
         orgId,

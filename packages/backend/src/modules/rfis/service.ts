@@ -5,6 +5,7 @@ import type { RfisRepository, RfiUpdatePatch } from "./repository.ts";
 import type { Rfi, RfiComment, RfiDetail, RfiEvent, RfiListFilters, RfiRow, RfiStatus, RfiVisibility,
   CreateRfiInput, UpdateRfiInput, RespondInput, Actor, ChangeRequestCreator } from "./types.ts";
 import { toRfi, toComment, toEvent } from "./mappers.ts";
+export { localToday, overdueDays, toRfi } from "./mappers.ts";
 import { rfiDistribution } from "./distribution.ts";
 export { hashReplyToken } from "./distribution.ts";
 export type { CreateRfiInput, UpdateRfiInput, RespondInput, Actor, DistributionInput, ExternalReplyResult, ChangeRequestCreator } from "./types.ts";

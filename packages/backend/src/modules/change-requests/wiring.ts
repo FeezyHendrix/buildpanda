@@ -3,6 +3,8 @@ import type { QueueManager } from "../../lib/queue/index.ts";
 import { contractsRepository } from "../contracts/repository.ts";
 import { contractsService } from "../contracts/service.ts";
 import { documentsRepository } from "../documents/repository.ts";
+import { filesRepository } from "../files/repository.ts";
+import { filesService } from "../files/service.ts";
 import { financesRepository } from "../finances/repository.ts";
 import { financesService } from "../finances/service.ts";
 import { transactionalNotifications } from "../notifications/transactional.ts";
@@ -25,6 +27,7 @@ export function buildChangeServices(db: Knex, queue?: Pick<QueueManager, "enqueu
   const repository = changeRequestsRepository(db);
   const stages = stagesService(stagesRepository(db), async () => undefined);
   const service = changeRequestsService(repository, {
+    files: filesService(filesRepository(db)),
     notifications: notifications.service,
     contracts,
     recordVariation: async (projectId, input, actor) => {

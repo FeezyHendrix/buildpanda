@@ -7,7 +7,8 @@ import {
   type CreateStageInput,
   type ScheduleOfValueLineInput,
 } from "./service.ts";
-import type { UpdateScheduleProgressBody, UpdateStageInput } from "./types.ts";
+import type { ReorderStagesInput, UpdateScheduleProgressBody, UpdateStageInput } from "./types.ts";
+import { stageReadData } from "./service-factory.ts";
 
 import { projectIdParams, stageParams, buildingQuery, createStageBody, updateStageBody, reorderBody, scheduleOfValuesBody, periodParams, scheduleProgressBody, scheduleOfValuesResponse, valueSummarySchema } from "./route-schemas.ts";
 
@@ -20,12 +21,12 @@ const stageRoutes: FastifyPluginAsync = async (fastify) => {
   });
   const service = (readerId: string | undefined) => buildStagesService(fastify.db, readerId);
 
-  fastify.get<{ Params: { id: string }; Querystring: { buildingId?: string } }>(
+  fastify.get<{ Params: { id: string }; Querystring: { buildingId?: string; buildingPhaseId?: string } }>(
     "/projects/:id/stages",
     { schema: { params: projectIdParams, querystring: buildingQuery } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "stages", "view");
-      return service(expenseReaderId(request, project)).list(project.id, request.query.buildingId);
+      return stageReadData(request, project, await service(expenseReaderId(request, project)).list(project.id, request.query.buildingId, request.query.buildingPhaseId));
     },
   );
 
@@ -34,8 +35,9 @@ const stageRoutes: FastifyPluginAsync = async (fastify) => {
     { schema: { params: projectIdParams, body: createStageBody } },
     async (request, reply) => {
       const project = await request.requireProjectPermission(request.params.id, "stages", "manage");
-      const stage = await service(expenseReaderId(request, project)).create(project.id, request.body);
-      return reply.status(201).send(stage);
+      if (request.body.value !== undefined) await request.requireProjectPermission(project.id, "finances", "manage");
+      const stage = await service(expenseReaderId(request, project)).create(project.id, request.body, request.requireAuth().id);
+      return reply.status(201).send(stageReadData(request, project, stage));
     },
   );
 
@@ -49,12 +51,12 @@ const stageRoutes: FastifyPluginAsync = async (fastify) => {
     },
   );
 
-  fastify.patch<{ Params: { id: string }; Body: { stageIds: string[] } }>(
+  fastify.patch<{ Params: { id: string }; Body: ReorderStagesInput }>(
     "/projects/:id/stages/reorder",
     { schema: { params: projectIdParams, body: reorderBody } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "stages", "manage");
-      return service(expenseReaderId(request, project)).reorder(project.id, request.body.stageIds);
+      return stageReadData(request, project, await service(expenseReaderId(request, project)).reorder(project.id, request.body.stageIds, request.body.buildingPhaseId, request.body.buildingId));
     },
   );
 
@@ -63,7 +65,9 @@ const stageRoutes: FastifyPluginAsync = async (fastify) => {
     { schema: { params: stageParams, body: updateStageBody } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "stages", "manage");
-      return service(expenseReaderId(request, project)).update(project.id, request.params.stageId, request.body);
+      // Money fields on a stage are finance records; planning permission alone does not change them.
+      if (["value", "contractId", "expectedCost", "estimatedLaborHours", "laborBudget", "materialBudget"].some((key) => key in request.body)) await request.requireProjectPermission(project.id, "finances", "manage");
+      return stageReadData(request, project, await service(expenseReaderId(request, project)).update(project.id, request.params.stageId, request.body));
     },
   );
 

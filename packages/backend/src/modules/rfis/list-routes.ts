@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import { idParams as projectIdParams } from "../../lib/schemas.ts";
-import { isCompanyCaller } from "./caller.ts";
+import { isCompanyCaller } from "./access.ts";
 import { rfiListRepository } from "./list-repository.ts";
 import { rfiListService } from "./list-service.ts";
 import { rfisRepository } from "./repository.ts";
@@ -16,6 +16,7 @@ const listQuery = {
   properties: {
     status: { type: "array", items: { type: "string", enum: RFI_STATUSES }, maxItems: 6 },
     ballInCourt: { type: "string", enum: ["mine"] },
+    stageId: { type: "string", minLength: 1, maxLength: 200 },
     overdue: { type: "boolean" },
     q: { type: "string", maxLength: 200 },
     priority: { type: "array", items: { type: "string", enum: RFI_PRIORITIES }, maxItems: 3 },

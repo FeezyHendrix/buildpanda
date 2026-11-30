@@ -15,11 +15,21 @@ import type { MaterialOrder, RequestPriority } from "@/lib/project-types";
 import { useProjectBoqMaterials, type MaterialOrderInput } from "@/hooks/use-materials-equipment";
 import { nextWeek } from "./shared";
 
+/** A new order raised from an approved material request, filled in from it. */
+export type OrderPrefill = Pick<MaterialOrderInput, "title" | "materialName" | "quantity" | "unit" | "neededBy"> & {
+  approvalId: string;
+  approvalTitle: string;
+  // shortcut: the v2 dialog has no stage or activity fields, so these two are not applied. Upgrade when the v2 dialog gains the link.
+  phaseId: string | null;
+  activityId: string | null;
+};
+
 export interface MaterialOrderDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   projectId: string;
   initial: MaterialOrder | null;
+  prefill?: OrderPrefill;
   onSubmit: (values: MaterialOrderInput) => void;
   isSubmitting: boolean;
   error: string | null;
@@ -32,7 +42,7 @@ const PRIORITY_OPTIONS = (["Low", "Normal", "High", "Critical"] as RequestPriori
 
 const CURRENCIES = ["NGN", "USD"] as const;
 
-export function MaterialOrderDialog({ open, onOpenChange, projectId, initial, onSubmit, isSubmitting, error, currency = "NGN" }: MaterialOrderDialogProps) {
+export function MaterialOrderDialog({ open, onOpenChange, projectId, initial, prefill, onSubmit, isSubmitting, error, currency = "NGN" }: MaterialOrderDialogProps) {
   const { data: boqMaterials = [] } = useProjectBoqMaterials(open ? projectId : undefined);
   const [title, setTitle] = useState("");
   const [materialName, setMaterialName] = useState("");
@@ -59,7 +69,14 @@ export function MaterialOrderDialog({ open, onOpenChange, projectId, initial, on
     setEstimatedCost(String(initial?.estimatedCost ?? 0));
     setDeliveryLocation(initial?.deliveryLocation ?? "");
     setNotes(initial?.notes ?? "");
-  }, [initial, open, currency]);
+    if (!initial && prefill) {
+      setTitle(prefill.title);
+      setMaterialName(prefill.materialName);
+      setQuantity(String(prefill.quantity));
+      setUnit(prefill.unit);
+      if (prefill.neededBy) setNeededBy(prefill.neededBy.slice(0, 10));
+    }
+  }, [initial, prefill, open, currency]);
 
   // Units come from the shared construction list. A legacy custom unit on an
   // existing order is appended so it still displays instead of blanking out.
@@ -85,7 +102,11 @@ export function MaterialOrderDialog({ open, onOpenChange, projectId, initial, on
       open={open}
       onOpenChange={onOpenChange}
       title={initial ? "Edit material order" : "New material order"}
-      description="Connect the request to the work it unlocks, then move it through approval, order, and delivery."
+      description={
+        !initial && prefill
+          ? `Placed against the approved request "${prefill.approvalTitle}".`
+          : "Connect the request to the work it unlocks, then move it through approval, order, and delivery."
+      }
       submitLabel={initial ? "Save changes" : "Create Order"}
       submitDisabled={!valid}
       submitting={isSubmitting}
@@ -103,6 +124,7 @@ export function MaterialOrderDialog({ open, onOpenChange, projectId, initial, on
           currency: orderCurrency as "NGN" | "USD",
           deliveryLocation: deliveryLocation.trim() || null,
           notes: notes.trim() || null,
+          ...(!initial && prefill ? { approvalId: prefill.approvalId } : {}),
         });
       }}
       footerVariant="stacked"

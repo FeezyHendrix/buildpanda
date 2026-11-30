@@ -45,12 +45,12 @@ function invalidateInvoiceAndPosition(
   queryClient.invalidateQueries({ queryKey: financeKeys.all(projectId) });
 }
 
-export function useProjectInvoices(projectId: string | undefined) {
+export function useProjectInvoices(projectId: string | undefined, stageId?: string) {
   return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey: projectId
-      ? invoiceKeys.list(projectId)
+      ? invoiceKeys.list(projectId, stageId)
       : invoiceKeys.list("__none__"),
-    queryFn: () => invoicesApi.list(projectId!),
+    queryFn: () => invoicesApi.list(projectId!, stageId),
     enabled: Boolean(projectId),
   });
 }

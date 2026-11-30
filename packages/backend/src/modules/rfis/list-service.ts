@@ -1,6 +1,6 @@
 import type { RfiListRepository } from "./list-repository.ts";
 import type { RfisRepository } from "./repository.ts";
-import { localToday, toRfi } from "./service.ts";
+import { localToday, toRfi } from "./mappers.ts";
 import type { Rfi, RfiListQuery, RfiPage } from "./types.ts";
 
 const DEFAULT_PAGE_SIZE = 25;

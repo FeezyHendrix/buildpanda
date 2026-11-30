@@ -16,8 +16,8 @@ import { MESSAGING_READ_TOOLS } from "./tool-discovery-policy.ts";
 
 const url = process.env.MESSAGING_AGENT_TEST_DATABASE_URL;
 
-test("the messaging read allowlist explicitly covers 45 project reads plus 15 full-record reads and excludes every write/navigation tool", () => {
-  assert.equal(MESSAGING_READ_TOOLS.size, 60);
+test("the messaging read allowlist explicitly covers 46 project reads plus 15 full-record reads and excludes every write/navigation tool", () => {
+  assert.equal(MESSAGING_READ_TOOLS.size, 61);
   const expected = buildTools().map((entry) => entry.spec.function.name).filter((name) => !["create_task", "create_rfi", "navigate"].includes(name));
   assert.deepEqual([...MESSAGING_READ_TOOLS].sort(), expected.sort());
 });
@@ -57,7 +57,7 @@ test("discovery exposes the shared 52 actions plus every backend extension and r
   db.on("query", watch);
   try {
     const discovery = await messagingToolDiscovery(db, access, scope);
-    assert.equal(discovery.tools.length, Object.keys(fieldToolHandlers).length); assert.equal(discovery.reads.length, 60);
+    assert.equal(discovery.tools.length, Object.keys(fieldToolHandlers).length); assert.equal(discovery.reads.length, 61);
     assert.ok(Object.keys(voiceActions).every((kind) => discovery.tools.some((tool) => tool.kind === kind)));
     assert.ok(discovery.tools.some((tool) => tool.kind === "raise_activity_delay"));
     assert.ok((discovery.targets.rfis as { id: string }[]).some((row) => row.id === id("closed-rfi")));
@@ -67,7 +67,7 @@ test("discovery exposes the shared 52 actions plus every backend extension and r
       if (entry.name === "read_drawing") args.documentId = id("site-doc");
       await discovery.runRead(entry.name, args);
     }
-    assert.equal(discovery.executedReads.length, 60);
+    assert.equal(discovery.executedReads.length, 61);
     assert.deepEqual(writes, []);
     assert.equal(Number((await db("project_contracts").where({ project_id: scope.projectId }).count("*").first())!.count), 0);
     await assert.rejects(discovery.runRead("create_task", { title: "Must never run" }), /not available/);

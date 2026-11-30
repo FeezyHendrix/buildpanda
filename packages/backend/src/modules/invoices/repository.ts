@@ -16,6 +16,7 @@ export interface NewInvoiceRecord {
   project_id: string;
   invoice_type: InvoiceType;
   vendor_name: string;
+  vendor_phone?: string | null;
   trade: string;
   number: string | null;
   status: StoredInvoiceStatus;
@@ -58,6 +59,7 @@ export interface NewInvoiceRecord {
 export interface InvoiceUpdatePatch {
   invoice_type?: InvoiceType;
   vendor_name?: string;
+  vendor_phone?: string | null;
   trade?: string;
   number?: string | null;
   status?: StoredInvoiceStatus;
