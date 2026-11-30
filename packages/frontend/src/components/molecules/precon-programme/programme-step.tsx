@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/atoms/button";
 import { ProgressBar } from "@/components/atoms/progress-bar";
 import { Spinner } from "@/components/atoms/spinner";
@@ -12,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { ProgrammeChart } from "./programme-chart";
 import { ProgrammeTable } from "./programme-table";
 import { INPUT_SM_CLASS } from "@/components/atoms/input";
+import { useMeasureProfile } from "@/lib/measure-profile";
 
 // Step 3 of the take-off: the programme drafted from the verified bill, in two
 // views of the same rows. Panda AI drafts tasks, durations, milestones and
@@ -62,6 +64,8 @@ interface Props {
 }
 
 export function ProgrammeStep({ sessionId, sessionTitle, editable = true }: Props) {
+  const { plain } = useMeasureProfile();
+  const navigate = useNavigate();
   const [view, setView] = useState<View>("table");
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [awaited, setAwaited] = useState<{ fingerprint: string; deadline: number } | null>(null);
@@ -127,12 +131,17 @@ export function ProgrammeStep({ sessionId, sessionTitle, editable = true }: Prop
           <h2 className="text-caption-l font-semibold text-black-500">Programme of work</h2>
           <p className="text-caption-m text-ink-muted">
             {tasks.length > 0
-              ? `${formatDate(programme?.startDate ?? null)} → ${formatDate(programme?.finishDate ?? null)} · ${progress.verified} of ${progress.total} tasks verified${criticalCount > 0 ? ` · ${criticalCount} on the critical path` : ""}`
-              : "Panda AI drafts tasks, durations and dependencies from the verified bill. The scheduler works out dates and the critical path."}
+              ? plain
+                ? `${formatDate(programme?.startDate ?? null)} to ${formatDate(programme?.finishDate ?? null)} · ${progress.verified} of ${progress.total} tasks checked${criticalCount > 0 ? ` · ${criticalCount} set the finish date` : ""}`
+                : `${formatDate(programme?.startDate ?? null)} → ${formatDate(programme?.finishDate ?? null)} · ${progress.verified} of ${progress.total} tasks verified${criticalCount > 0 ? ` · ${criticalCount} on the critical path` : ""}`
+              : plain
+                ? "The work you measured, in order, with a time for each task. BuildPanda works out the dates."
+                : "Panda AI drafts tasks, durations and dependencies from the verified bill. The scheduler works out dates and the critical path."}
           </p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {tasks.length > 0 ? <ViewToggle view={view} onChange={setView} /> : null}
+          {tasks.length > 0 ? (<>
           <label className="flex items-center gap-1.5 text-caption-m text-ink-muted">
             Start
             <input
@@ -150,12 +159,16 @@ export function ProgrammeStep({ sessionId, sessionTitle, editable = true }: Prop
           </label>
           {editable ? (
             <Button size="sm" variant="secondary" loading={generate.isPending} disabled={drafting} onClick={startDraft}>
-              {tasks.length > 0 ? (unverified > 0 ? `Redraft ${unverified} unverified` : "Redraft programme") : "Draft programme"}
+              {unverified > 0 ? (plain ? `Redraft ${unverified} unchecked` : `Redraft ${unverified} unverified`) : "Redraft programme"}
             </Button>
           ) : null}
-          <Button size="sm" variant="secondary" loading={exporting} disabled={tasks.length === 0} onClick={() => void download()}>
+          <Button size="sm" variant="secondary" onClick={() => navigate(`/measure/takeoff/${sessionId}/programme`)}>
+            Print or save PDF
+          </Button>
+          <Button size="sm" variant="secondary" loading={exporting} onClick={() => void download()}>
             Download for Microsoft Project
           </Button>
+          </>) : null}
         </div>
       </header>
 
@@ -166,7 +179,7 @@ export function ProgrammeStep({ sessionId, sessionTitle, editable = true }: Prop
       {drafting ? (
         <div className="flex items-center gap-3 border-b border-line-hair bg-primary-50 px-4 py-2.5">
           <Spinner size="xs" />
-          <p className="truncate text-caption-m text-primary-700">{latestMessage ?? "Sequencing work packages and estimating durations from the bill."}</p>
+          <p className="truncate text-caption-m text-primary-700">{plain ? "Panda is putting the work in order and estimating how long each task takes." : (latestMessage ?? "Sequencing work packages and estimating durations from the bill.")}</p>
         </div>
       ) : null}
       {failed ? <p className="border-b border-line-hair bg-error-50 px-4 py-2 text-caption-m text-error-600">{latestMessage}</p> : null}
@@ -182,14 +195,15 @@ export function ProgrammeStep({ sessionId, sessionTitle, editable = true }: Prop
         </div>
       ) : tasks.length === 0 ? (
         <div className="px-4 py-12 text-center">
-          <p className="text-caption-l font-semibold text-black-500">No programme drafted yet</p>
+          <p className="text-caption-l font-semibold text-ink">{plain ? "No programme yet" : "No programme drafted yet"}</p>
           <p className="mx-auto mt-2 max-w-md text-caption-m text-ink-muted">
-            Every measured element becomes a work package with a duration, a stated basis and its dependencies. Review
-            them before anyone plans against them.
+            {plain
+              ? "Panda drafts the tasks for the work you measured, with a time for each and the order they happen in. Check them before you plan around them."
+              : "Every measured element becomes a work package with a duration, a stated basis and its dependencies. Review them before anyone plans against them."}
           </p>
           {editable ? (
             <Button className="mt-4" loading={generate.isPending || drafting} onClick={startDraft}>
-              Draft programme
+              {plain ? "Draft the programme" : "Draft programme"}
             </Button>
           ) : null}
         </div>

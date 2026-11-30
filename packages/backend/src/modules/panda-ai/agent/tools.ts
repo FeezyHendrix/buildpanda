@@ -21,6 +21,7 @@ import { rfiTools } from "./rfi-tools.ts";
 import { timelineShiftStatus } from "../../reporting/programme-figures.ts";
 import { GET_PRECON_BOQ_DESCRIPTION, preconBoqLines } from "./precon-boq.ts";
 import { preconWorkbookNotes } from "./precon-workbook.ts";
+import { takeoffDocumentsTool } from "./takeoff-documents-tool.ts";
 import { agentRepository } from "./repository.ts";
 import { workRecordsRepository } from "./work-records.ts";
 import { fn, round2, tool, type AgentTool } from "./tool-helpers.ts";
@@ -703,6 +704,8 @@ export function buildTools(): AgentTool[] {
       ]);
       return { output: { lines, ...workbooks } };
     }),
+
+    takeoffDocumentsTool,
 
     tool(fn("get_boq_items", "Get Bill of Quantities (BoQ) line items from the accepted/converted proposal for this project, including description, group, quantity and unit. Use for BoQ quantity questions such as total doors, blocks, tiles, fixtures, or any 'how many/how much is in the BoQ' question. This is the planned BoQ, not procurement orders or live stock."), async (ctx) => {
       const repo = agentRepository(ctx.db);

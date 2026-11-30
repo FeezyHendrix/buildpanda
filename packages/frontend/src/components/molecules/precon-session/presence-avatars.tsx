@@ -47,3 +47,15 @@ export function RowFocusAvatars({ users }: { users: PresenceUser[] }) {
   );
 }
 RowFocusAvatars.displayName = "RowFocusAvatars";
+
+// WS-M3B: which other users are on which row, so a line can wear their avatar
+export function focusByRow(users: PresenceUser[], currentUserId: string | null): Map<string, PresenceUser[]> {
+  const map = new Map<string, PresenceUser[]>();
+  for (const user of users) {
+    if (!user.rowId || user.id === currentUserId) continue;
+    const list = map.get(user.rowId);
+    if (list) list.push(user);
+    else map.set(user.rowId, [user]);
+  }
+  return map;
+}

@@ -23,6 +23,7 @@ export type RealtimeEvent =
   | "workbook.updated"
   | "precon.progress"
   | "precon.presence"
+  | "precon.cursor"
   | "access.updated";
 
 export interface RealtimePayload {

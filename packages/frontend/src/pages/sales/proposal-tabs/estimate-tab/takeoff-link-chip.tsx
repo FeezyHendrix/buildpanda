@@ -54,7 +54,7 @@ export function TakeoffLinkChip({ boqItemId, takeoffSessionId, statuses }: ChipP
   );
   if (!sessionId) return chip;
   return (
-    <Link to={`/sales/takeoff/${sessionId}?row=${boqItemId}`} className="inline-flex" title="Open this line in the take-off">
+    <Link to={`/measure/takeoff/${sessionId}?row=${boqItemId}`} className="inline-flex" title="Open this line in the take-off">
       {chip}
     </Link>
   );
