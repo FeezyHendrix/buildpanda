@@ -13,7 +13,7 @@ export function useTakeoffAccess() {
   const canApply = useHasOrgPermission("takeoffs", "apply");
   const canUpdateProposals = useHasOrgPermission("proposals", "update");
   // linking is a take-off action and a sales action: both are needed
-  return { canView, canMeasure, canLink: canApply && canUpdateProposals };
+  return { canView, canMeasure, canDelete: canApply, canLink: canApply && canUpdateProposals };
 }
 
 export function useTakeoffs() {
@@ -104,6 +104,23 @@ export function useLinkTakeoffProposal(id: string) {
       return takeoffsApi.linkProposal(id, proposalId);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: takeoffKeys.all }),
+  });
+}
+
+export function useDeleteTakeoff(id: string) {
+  const qc = useQueryClient();
+  const { canDelete } = useTakeoffAccess();
+  return useMutation({
+    mutationFn: async () => {
+      if (!canDelete) throw new Error("You do not have permission to delete a take-off.");
+      return takeoffsApi.remove(id);
+    },
+    onSuccess: () => {
+      // the folder is gone: drop its cache so nothing can show it again
+      qc.removeQueries({ queryKey: takeoffKeys.folder(id) });
+      qc.removeQueries({ queryKey: takeoffKeys.documents(id) });
+      return qc.invalidateQueries({ queryKey: takeoffKeys.list() });
+    },
   });
 }
 
