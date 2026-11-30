@@ -9,6 +9,7 @@ import { PreconRowComposer } from "@/components/molecules/precon-row-composer";
 import { LineDetail } from "@/components/molecules/precon-session/line-detail";
 import { NeedsAttentionQueue, attentionRows, confidentDrafts } from "@/components/molecules/precon-session/needs-attention-queue";
 import { MEASURING_TOOLS, confidenceReasonLabel } from "@/lib/precon-meta";
+import { PLAIN_LABEL, PLAIN_RAIL } from "./precon-sheet-viewer/tool-palette";
 import { OpenCommentBadge, useOpenCommentCounts } from "@/components/molecules/precon-sheet-viewer/pins";
 import { RowFocusAvatars, focusByRow } from "@/components/molecules/precon-session/presence-avatars";
 import { usePreconPresence } from "@/hooks/use-precon";
@@ -119,14 +120,17 @@ BillRow.displayName = "BillRow";
 
 /** A manual take-off before its first line: the tools and their keys. */
 function ManualEmptyState() {
+  const { plain } = useMeasureProfile();
+  // a plain take-off names only the tools its rail shows, in the rail's words
+  const tools = plain ? MEASURING_TOOLS.filter((meta) => PLAIN_RAIL.includes(meta.key)) : MEASURING_TOOLS;
   return (
     <div className="px-3 py-6 text-center">
-      <p className="text-xs font-medium text-gray-700">Nothing measured yet — pick a tool and draw on the sheet.</p>
+      <p className="text-xs font-medium text-gray-700">Nothing measured yet. Pick a tool and draw on the sheet.</p>
       <ul className="mt-3 flex flex-wrap justify-center gap-1.5">
-        {MEASURING_TOOLS.map((meta) => (
+        {tools.map((meta) => (
           <li key={meta.key} className="flex items-center gap-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600">
             <kbd className="rounded bg-white px-1 font-mono text-[10px] font-semibold text-gray-800 shadow-sm">{meta.shortcut}</kbd>
-            {meta.label}
+            {plain ? (PLAIN_LABEL[meta.key] ?? meta.label) : meta.label}
           </li>
         ))}
       </ul>

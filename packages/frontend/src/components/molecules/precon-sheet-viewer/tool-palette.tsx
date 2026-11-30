@@ -23,10 +23,10 @@ const NO_TOGGLES: Partial<Record<PreconTool, boolean>> = {};
 
 // The rail holds the tools a person reaches for all day and fits without
 // scrolling; every tool is still one click away under More.
-const PLAIN_RAIL: readonly PreconTool[] = ["select", "length", "linear", "area", "count", "scale", "comment"];
+export const PLAIN_RAIL: readonly PreconTool[] = ["select", "length", "linear", "area", "count", "scale", "comment"];
 const SURVEYOR_RAIL: readonly PreconTool[] = ["select", "length", "linear", "area", "room_fill", "count", "volume", "wall_area", "deduct", "scale"];
 /** The same tools in the words of someone who does not draft bills. */
-const PLAIN_LABEL: Partial<Record<PreconTool, string>> = { linear: "Run", comment: "Note", scale: "Scale" };
+export const PLAIN_LABEL: Partial<Record<PreconTool, string>> = { linear: "Run", comment: "Note", scale: "Scale" };
 const TOTAL_TOOLS = PRECON_TOOL_META.length;
 
 /** "Length · m · L", with the reason appended when the tool is disabled. */

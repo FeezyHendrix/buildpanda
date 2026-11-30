@@ -109,7 +109,8 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
   const factor = needsHeight ? { heightM: factorValue } : needsDepth ? { depthM: factorValue } : {};
   const preview = previewQuantity(pending.tool, pending.vertices, sheet.scaleMmPerPt ?? 0, factor, typical);
 
-  const effectiveGroup = elementGroup?.trim() || assembly?.elementGroup || "";
+  // a plain take-off does not have to name a group before its first measurement saves
+  const effectiveGroup = elementGroup?.trim() || assembly?.elementGroup || (plain ? "General" : "");
   const canSubmit =
     (assembly !== null || description.trim() !== "") && effectiveGroup !== "" && (!(needsHeight || needsDepth) || factorValue !== undefined);
 
@@ -142,7 +143,7 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
   const submit = () => {
     if (!canSubmit) return;
     if (assembly) return submitAssembly(assembly);
-    if (!elementGroup) return;
+    if (!effectiveGroup) return;
     const command: CreateGeometryCommand = {
       kind: "create-geometry",
       sheetId: sheet.id,
@@ -150,7 +151,7 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
       // shape is authoritative; the server derives the tessellation (§7)
       ...(pending.shape ? { shape: pending.shape } : { vertices: pending.vertices }),
       description: description.trim(),
-      elementGroup: elementGroup.trim(),
+      elementGroup: effectiveGroup,
       unit: unit.trim() || undefined,
       code: code.trim() || undefined,
       typical: typical > 1 ? typical : undefined,
