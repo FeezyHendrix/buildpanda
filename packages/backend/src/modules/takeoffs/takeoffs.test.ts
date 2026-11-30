@@ -21,6 +21,7 @@ function harness(seed: Partial<TakeoffRow>[] = []) {
       insertForProposal: async (row: Omit<TakeoffRow, "created_at" | "updated_at">) => { if (!rows.some((r) => r.proposal_id === row.proposal_id)) rows.push({ ...row, created_at: now, updated_at: now }); },
       update: async (id: string, patch: Partial<TakeoffRow>) => Object.assign(rows.find((r) => r.id === id)!, patch),
       touch: async () => 1,
+      remove: async (id: string) => { rows.splice(rows.findIndex((r) => r.id === id), 1); },
       appliedLineCount: async () => applied.count,
     } as never,
     plans: {
@@ -31,7 +32,7 @@ function harness(seed: Partial<TakeoffRow>[] = []) {
       detachPlansFromProposal: async (takeoffId: string) => { for (const p of plans) if (p.takeoffId === takeoffId) p.proposalId = null; },
       movePlansToProposal: async (takeoffId: string, proposalId: string) => { for (const p of plans) if (p.takeoffId === takeoffId) p.proposalId = proposalId; moved.push("plans"); },
     } as never,
-    sessions: { listSessionsForTakeoff: async () => [], linkTakeoffToProposal: async () => { moved.push("sessions"); }, unlinkTakeoffFromProposal: async () => { moved.push("sessions-back"); } },
+    sessions: { listSessionsForTakeoff: async () => [], linkTakeoffToProposal: async () => { moved.push("sessions"); }, unlinkTakeoffFromProposal: async () => { moved.push("sessions-back"); }, deleteTakeoffSessions: async () => { moved.push("sessions-deleted"); } },
   });
   return { service, rows, plans, moved, applied };
 }
@@ -109,4 +110,13 @@ test("unlinking takes the take-off's drawings back, unless the estimate stands o
   assert.equal(free.proposalId, null);
   assert.equal(plans[0]!.proposalId, null);
   assert.ok(moved.includes("sessions-back"));
+});
+
+test("a take-off is deleted with its measurements, but never while a proposal holds it", async () => {
+  const { service, rows, moved } = harness([{}, { proposal_id: "prop_1" }]);
+  await assert.rejects(service.remove("tkf_0", "org_b"), /not found/i);
+  await assert.rejects(service.remove("tkf_1", "org_a"), /unlink it first/i);
+  await service.remove("tkf_0", "org_a");
+  assert.deepEqual(rows.map((r) => r.id), ["tkf_1"]);
+  assert.deepEqual(moved, ["sessions-deleted"]);
 });

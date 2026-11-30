@@ -30,7 +30,7 @@ test("a take-off with no proposal: drawings, revisions, measuring by hand, then 
     });
     await app.register(takeoffRoutes);
     await app.register(sessionRoutes, { service: preconService(preconRepository(trx)) });
-    const call = (method: "GET" | "POST" | "PATCH", url: string, payload?: unknown, headers: Record<string, string> = {}) =>
+    const call = (method: "GET" | "POST" | "PATCH" | "DELETE", url: string, payload?: unknown, headers: Record<string, string> = {}) =>
       app.inject({ method, url, ...(payload ? { payload } : {}), headers });
 
     // create: no proposal anywhere in the request
@@ -111,6 +111,14 @@ test("a take-off with no proposal: drawings, revisions, measuring by hand, then 
     const after = (await call("GET", "/takeoffs")).json() as { id: string; proposalTitle: string | null }[];
     assert.equal(after.find((t) => t.id === takeoff.id)!.proposalTitle, "Adeyemi fit-out");
     assert.equal((await call("POST", `/takeoffs/${blank.takeoffId}/proposal`, { proposalId })).statusCode, 409, "one folder per proposal");
+
+    // delete: the senior action, own organization, and never while a proposal holds it
+    assert.equal((await call("DELETE", `/takeoffs/${blank.takeoffId}`, undefined, { "x-deny": "takeoffs:apply" })).statusCode, 403);
+    assert.equal((await call("DELETE", `/takeoffs/${blank.takeoffId}`, undefined, { "x-other-org": "yes" })).statusCode, 404);
+    assert.equal((await call("DELETE", base)).statusCode, 409, "linked to a proposal");
+    assert.equal((await call("DELETE", `/takeoffs/${blank.takeoffId}`)).statusCode, 204);
+    assert.equal(await trx("precon_sessions").where({ id: blank.id }).first(), undefined, "its sessions go with it");
+    assert.equal((await call("GET", `/takeoffs/${blank.takeoffId}`)).statusCode, 404);
   } finally {
     await app.close();
     await trx.rollback();

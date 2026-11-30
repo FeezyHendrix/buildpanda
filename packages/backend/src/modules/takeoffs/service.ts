@@ -12,6 +12,7 @@ export interface TakeoffSessions {
   listSessionsForTakeoff(orgId: string, takeoffId: string, proposalId: string | null): Promise<PreconSession[]>;
   linkTakeoffToProposal(takeoffId: string, proposalId: string): Promise<unknown>;
   unlinkTakeoffFromProposal(takeoffId: string): Promise<unknown>;
+  deleteTakeoffSessions(takeoffId: string): Promise<unknown>;
 }
 
 interface Deps {
@@ -189,6 +190,16 @@ export function takeoffsService({ repo, plans, sessions }: Deps) {
       await plans.detachPlansFromProposal(row.id);
       await sessions.unlinkTakeoffFromProposal(row.id);
       return toTakeoff(await repo.update(row.id, { proposal_id: null }));
+    },
+
+    // A linked take-off holds a proposal's drawings and may hold its estimate's
+    // measurements, so it is unlinked first; that step checks the estimate.
+    async remove(id: string, orgId: string): Promise<void> {
+      const row = await requireRow(id, orgId);
+      if (row.proposal_id) throw new ConflictError("This take-off is linked to a proposal. Unlink it first, then delete it.");
+      // sessions only lose their folder when it goes, so they are deleted first
+      await sessions.deleteTakeoffSessions(row.id);
+      await repo.remove(row.id);
     },
   };
 }

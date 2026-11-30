@@ -133,6 +133,7 @@ export function sessionService({ repo, audit, staleLookup }: Deps) {
 
     linkTakeoffToProposal: (takeoffId: string, proposalId: string) => repo.linkTakeoffSessionsToProposal(takeoffId, proposalId),
     unlinkTakeoffFromProposal: (takeoffId: string) => repo.unlinkTakeoffSessions(takeoffId),
+    deleteTakeoffSessions: (takeoffId: string) => repo.deleteTakeoffSessions(takeoffId),
 
     async listSessions(orgId: string, proposalId?: string) {
       const rows = await repo.sessionsByOrg(orgId, proposalId);

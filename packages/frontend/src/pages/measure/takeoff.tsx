@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ChevronLeft } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { ChevronLeft, Trash2 } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
@@ -12,7 +12,7 @@ import { LinkProposalDialog } from "@/components/molecules/measure/link-proposal
 import { TakeoffDrawings } from "@/components/molecules/measure/takeoff-drawings";
 import { TakeoffDocuments } from "@/components/molecules/measure/takeoff-documents";
 import type { LengthUnit } from "@/api/takeoffs";
-import { useTakeoffAccess, useTakeoffFolder, useUnlinkTakeoffProposal, useUpdateTakeoff } from "@/hooks/use-takeoffs";
+import { useDeleteTakeoff, useTakeoffAccess, useTakeoffFolder, useUnlinkTakeoffProposal, useUpdateTakeoff } from "@/hooks/use-takeoffs";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { TAKEOFF_AUDIENCE_META, TAKEOFF_AUDIENCE_ORDER } from "@/lib/takeoff-meta";
 import { toast } from "@/lib/toast";
@@ -37,7 +37,10 @@ function SectionHeading({ title, note }: { title: string; note: string }) {
 // measured on them. Documents made from the measurements join this page later.
 export default function TakeoffFolderPage() {
   const { takeoffId = "" } = useParams<{ takeoffId: string }>();
-  const { canMeasure, canLink } = useTakeoffAccess();
+  const { canMeasure, canLink, canDelete } = useTakeoffAccess();
+  const navigate = useNavigate();
+  const remove = useDeleteTakeoff(takeoffId);
+  const [deleting, setDeleting] = useState(false);
   const { data: folder, isPending, isError } = useTakeoffFolder(takeoffId);
   const update = useUpdateTakeoff(takeoffId);
   const unlink = useUnlinkTakeoffProposal(takeoffId);
@@ -118,6 +121,11 @@ export default function TakeoffFolderPage() {
                 {takeoff.proposalId ? "Unlink from the proposal" : "Link to a proposal"}
               </Button>
             ) : null}
+            {canDelete ? (
+              <Button variant="ghost" aria-label="Delete this take-off" title="Delete this take-off" onClick={() => setDeleting(true)}>
+                <Trash2 className="size-4" aria-hidden="true" />
+              </Button>
+            ) : null}
           </div>
         </div>
       </header>
@@ -136,6 +144,31 @@ export default function TakeoffFolderPage() {
       </section>
 
       {canLink ? <LinkProposalDialog takeoffId={takeoff.id} open={linking} onOpenChange={setLinking} /> : null}
+      <ConfirmDialog
+        open={deleting}
+        onOpenChange={setDeleting}
+        variant="danger"
+        title={`Delete ${takeoff.title}?`}
+        description={
+          takeoff.proposalId
+            ? "This take-off is linked to a proposal. Unlink it first, then delete it."
+            : "Its drawings, measurements and documents are deleted for everyone. This cannot be undone."
+        }
+        confirmLabel="Delete take-off"
+        loading={remove.isPending}
+        onConfirm={() =>
+          remove.mutate(undefined, {
+            onSuccess: () => {
+              toast(`${takeoff.title} deleted.`, "success");
+              navigate("/measure", { replace: true });
+            },
+            onError: (err) => {
+              setDeleting(false);
+              toast(getApiErrorMessage(err, "Could not delete the take-off."), "error");
+            },
+          })
+        }
+      />
       <ConfirmDialog
         open={unlinking}
         onOpenChange={setUnlinking}
