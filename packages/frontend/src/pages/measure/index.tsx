@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Badge } from "@/components/atoms/badge";
-import { SearchInput } from "@/components/atoms/search-input";
 import { Spinner } from "@/components/atoms/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/atoms/table";
 import { PageHeader } from "@/components";
 import { CreateButton } from "@/components/molecules/create-button";
 import { EmptyState } from "@/components/molecules/empty-state";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
+import { FilterPills, ListSearch } from "@/components/molecules/list-filter-bar";
 import { NewTakeoffDrawer } from "@/components/molecules/measure/new-takeoff-drawer";
 import type { TakeoffSummary } from "@/api/takeoffs";
 import { useTakeoffAccess, useTakeoffs } from "@/hooks/use-takeoffs";
@@ -75,10 +74,8 @@ export default function MeasurePage() {
 
       {takeoffs.length > 0 ? (
         <div className="flex flex-wrap items-center gap-3">
-          <div className="w-full max-w-xs">
-            <SearchInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or proposal" aria-label="Search take-offs" />
-          </div>
-          <FilterTabs items={LINK_FILTERS} value={filter} onChange={setFilter} ariaLabel="Filter take-offs by proposal link" />
+          <ListSearch value={query} onChange={setQuery} placeholder="Search by name or proposal" ariaLabel="Search take-offs" />
+          <FilterPills items={LINK_FILTERS} value={filter} onChange={setFilter} ariaLabel="Filter take-offs by proposal link" />
           <p className="ml-auto text-caption-l text-ink-muted">
             {shown.length} of {takeoffs.length} take-off{takeoffs.length === 1 ? "" : "s"}
           </p>

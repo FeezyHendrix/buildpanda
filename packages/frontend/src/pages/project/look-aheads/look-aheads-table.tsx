@@ -4,10 +4,9 @@ import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
 import { Card } from "@/components/atoms/card";
 import { CalendarIcon } from "@/components/atoms/project-nav-icons";
-import { SearchInput } from "@/components/atoms/search-input";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/atoms/table";
 import { EmptyState } from "@/components/molecules/empty-state";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
+import { FilterPills, ListSearch } from "@/components/molecules/list-filter-bar";
 import { SimpleDropdown, type DropdownOption } from "@/components/molecules/simple-dropdown";
 import { DateRangeFilter, formatDateRangeLabel } from "@/components/molecules/date-range-filter";
 import { LOOK_AHEAD_STATUSES, type LookAhead, type LookAheadStatus } from "@/lib/project-types";
@@ -91,16 +90,9 @@ export function LookAheadsTable({
   return (
     <>
       <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0 flex-1 rounded-lg border border-line-hair bg-white lg:max-w-md">
-          <SearchInput
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search look aheads"
-            aria-label="Search look aheads"
-          />
-        </div>
+        <ListSearch value={query} onChange={setQuery} placeholder="Search look aheads" ariaLabel="Search look aheads" />
         <div className="flex flex-wrap items-center gap-2">
-          <FilterTabs items={STATUS_TABS} value={status} onChange={setStatus} ariaLabel="Filter look aheads" />
+          <FilterPills items={STATUS_TABS} value={status} onChange={setStatus} ariaLabel="Filter look aheads" />
           <DateRangeFilter
             from={from}
             to={to}

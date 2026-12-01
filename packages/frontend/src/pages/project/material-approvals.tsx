@@ -2,9 +2,8 @@ import { useUrlState } from "@/hooks/use-url-state";
 import { useMemo, useState } from "react";
 import { CreateButton } from "@/components/molecules/create-button";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
-import { SearchInput } from "@/components/atoms/search-input";
 import { PageHeader } from "@/components/molecules/page-header";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
+import { FilterPills, ListSearch } from "@/components/molecules/list-filter-bar";
 import { MaterialApprovalDetailDialog } from "@/components/molecules/material-approval-detail-dialog";
 import {
   MaterialApprovalDecisionDialog,
@@ -174,15 +173,8 @@ export default function ProjectMaterialApprovals() {
       />
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="w-full max-w-xs rounded-lg border border-line-hair bg-white">
-          <SearchInput
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by material or supplier"
-            aria-label="Search material approvals"
-          />
-        </div>
-        <FilterTabs
+        <ListSearch value={search} onChange={setSearch} placeholder="Search by material or supplier" ariaLabel="Search material approvals" />
+        <FilterPills
           items={statusItems}
           value={filter}
           onChange={setFilter}

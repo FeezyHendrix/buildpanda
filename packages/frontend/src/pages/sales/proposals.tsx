@@ -7,7 +7,7 @@ import { Button } from "@/components/atoms/button";
 import { CreateButton } from "@/components/molecules/create-button";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/atoms/table";
 import { EmptyState } from "@/components/molecules/empty-state";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
+import { FilterPills } from "@/components/molecules/list-filter-bar";
 import { FormDrawer } from "@/components/molecules/form-drawer";
 import { JobProfilePicker } from "@/components/molecules/job-profile-picker";
 import type { JobProfile } from "@/api/proposals";
@@ -285,7 +285,7 @@ export default function ProposalsPage() {
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <FilterTabs
+        <FilterPills
           items={STATUS_FILTERS}
           value={statusFilter}
           onChange={(status) => {

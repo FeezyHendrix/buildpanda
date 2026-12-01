@@ -4,9 +4,8 @@ import { useUrlState } from "@/hooks/use-url-state";
 import { QueryError } from "@/components/molecules/query-error";
 import { UnavailableRecord } from "@/components/molecules/unavailable-record";
 import { CreateButton } from "@/components/molecules/create-button";
-import { SearchInput } from "@/components/atoms/search-input";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
+import { FilterPills, ListSearch } from "@/components/molecules/list-filter-bar";
 import { PageHeader } from "@/components/molecules/page-header";
 import { CancelInspectionDialog } from "@/components/molecules/cancel-inspection-dialog";
 import { InspectionOutcomeDialog } from "@/components/molecules/inspection-outcome-dialog";
@@ -146,15 +145,8 @@ export default function ProjectInspections() {
       />
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1 rounded-lg border border-line-hair bg-white sm:max-w-xs">
-          <SearchInput
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by title, contractor or chainage"
-            aria-label="Search inspections"
-          />
-        </div>
-        <FilterTabs
+        <ListSearch value={search} onChange={setSearch} placeholder="Search by title, contractor or chainage" ariaLabel="Search inspections" />
+        <FilterPills
           items={SERVICE_STATUS_TABS}
           value={statusFilter}
           onChange={setStatusFilter}
