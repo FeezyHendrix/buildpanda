@@ -22,7 +22,7 @@ export function programmeReadTools() {
       const activity = await service.getById(context.project.id, id);
       if (context.buildingId && activity.buildingId !== context.buildingId) throw new NotFoundError("Activity in selected building");
       if (args.view === "references") {
-        await context.request.requireProjectPermission(context.project.id, "activities", "view");
+        await context.request.requireProjectPermission(context.project.id, "schedule", "view");
         return activityReferencesService(activityReferencesRepository(context.db)).get(context.project.id, id);
       }
       const [events, delayHistory] = await runQueries(context.db, [() => service.listEvents(context.project.id, id), () => delays.listForActivity(context.project.id, id)]);

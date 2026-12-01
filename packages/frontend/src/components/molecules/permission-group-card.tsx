@@ -13,6 +13,8 @@ export interface PermissionActionOption {
 export interface PermissionRowOption {
   key: string;
   label: string;
+  /** The pages this permission opens, when the name alone does not say. */
+  hint?: string;
   actions: PermissionActionOption[];
 }
 
@@ -32,8 +34,11 @@ export function PermissionGroupCard({ title, rows, onToggle }: PermissionGroupCa
       <h3 className="bg-[#F5F5F5] px-6 py-1.5 text-base font-medium leading-[24px] text-[#1E1E1E]">{title}</h3>
       <ul className="divide-y divide-[#F6F6F6]">
         {rows.map((row) => (
-          <li key={row.key} className="flex flex-col justify-center gap-2 px-6 py-2 sm:h-10 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-0">
-            <span className="text-caption-l! text-[#1E1E1E]">{row.label}</span>
+          <li key={row.key} className="flex flex-col justify-center gap-2 px-6 py-2 sm:min-h-10 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-0">
+            <span className="min-w-0">
+              <span className="block text-caption-l! text-[#1E1E1E]">{row.label}</span>
+              {row.hint ? <span className="block truncate text-xs text-grey-450" title={row.hint}>{row.hint}</span> : null}
+            </span>
             <div role="group" aria-label={`${row.label} permissions`} className="flex flex-wrap gap-2">
               {row.actions.map((action) => (
                 <Button

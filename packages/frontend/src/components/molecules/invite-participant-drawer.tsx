@@ -16,38 +16,13 @@ import {
 import type { ProjectParticipant } from "@/lib/project-types";
 import { Button } from "../atoms";
 
+import { PERMISSION_GROUPS, humanizeAction, humanizeResource, pagesFor } from "./invite-participant-drawer/permission-labels";
+
 export interface InviteParticipantDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   projectId: string;
   initial?: ProjectParticipant;
-}
-
-function humanizeResource(r: string) {
-  const map: Record<string, string> = {
-    "action-items": "Action items",
-    "change-requests": "Change requests",
-    "contract-instructions": "Contract instructions",
-    "daily-reports": "Daily reports",
-    "dailyLog": "Daily log",
-    "drawings": "Drawings",
-    "instructions": "Instructions",
-    "key-dates": "Key dates",
-    "payment-claims": "Payment requests",
-    "photos": "Photos",
-    "proposals": "Proposals",
-    "rfi": "RFIs",
-    "rfis": "RFIs",
-    "site-observations": "Site observations",
-    "specifications": "Specifications",
-    "variations": "Variations",
-  };
-  if (map[r]) return map[r];
-  return r.charAt(0).toUpperCase() + r.slice(1).replace(/-/g, " ");
-}
-
-function humanizeAction(a: string) {
-  return a.charAt(0).toUpperCase() + a.slice(1).replace(/-/g, " ");
 }
 
 function getPresetLabel(key: string) {
@@ -66,15 +41,6 @@ function getPresetLabel(key: string) {
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
 }
-
-const GROUPS = [
-  { name: "Project", keys: ["project", "tasks", "schedule", "documents", "bim", "stages"] },
-  { name: "Quality & Risks", keys: ["inspections", "dailyLog", "risks"] },
-  { name: "Commercial", keys: ["finances", "materials"] },
-  { name: "Workflow", keys: ["rfis", "approvals", "selections", "change-requests"] },
-  { name: "Compliance", keys: ["permits", "key-dates"] },
-  { name: "Collaboration", keys: ["updates", "messages", "comments", "contractors", "participants"] },
-];
 
 export function InviteParticipantDrawer({
   open,
@@ -196,14 +162,14 @@ const LABEL_CLASS = "text-caption-m! font-semibold text-[#1E1E1E]";
 
   const resourceKeys = Object.keys(resources);
 
-  const resourceGroups: { name: string; resources: string[] }[] = GROUPS.map(g => ({ name: g.name, resources: [] }));
+  const resourceGroups: { name: string; resources: string[] }[] = PERMISSION_GROUPS.map(g => ({ name: g.name, resources: [] }));
   const moreGroup = { name: "More", resources: [] as string[] };
 
-  const knownKeys = new Set(GROUPS.flatMap(g => g.keys));
+  const knownKeys = new Set(PERMISSION_GROUPS.flatMap(g => g.keys));
 
   for (const r of resourceKeys) {
     if (knownKeys.has(r)) {
-      const group = resourceGroups.find(g => GROUPS.find(gr => gr.name === g.name)?.keys.includes(r));
+      const group = resourceGroups.find(g => PERMISSION_GROUPS.find(gr => gr.name === g.name)?.keys.includes(r));
       if (group) group.resources.push(r);
     } else {
       moreGroup.resources.push(r);
@@ -224,6 +190,7 @@ const LABEL_CLASS = "text-caption-m! font-semibold text-[#1E1E1E]";
     return group.resources.map((resource) => ({
       key: resource,
       label: humanizeResource(resource),
+      hint: pagesFor(resource),
       actions: ((resources as Record<string, string[]>)[resource] ?? []).map((action) => {
         const isPrivileged = (privileged as Record<string, string[]>)[resource]?.includes(action) ?? false;
         return {
