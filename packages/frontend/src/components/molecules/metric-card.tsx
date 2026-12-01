@@ -32,7 +32,7 @@ function MetricCard({ label, value, helperText, trend, className }: MetricCardPr
         <p className="text-caption-l font-semibold text-black-500">{label}</p>
       </div>
       <div className="px-4 py-3">
-        <p className="text-h6 font-bold text-black-500">{value}</p>
+        <p className="text-h6 font-semibold text-black-500">{value}</p>
         {trend ? (
           <p className={cn("mt-1 flex items-center gap-1 text-caption-l font-semibold", TREND_TONE[trend.tone ?? "positive"])}>
             <span>{trend.direction === "down" ? <ArrowDown className="size-4" /> : <ArrowUp className="size-4" />}</span>

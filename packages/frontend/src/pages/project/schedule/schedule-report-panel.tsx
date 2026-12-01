@@ -51,8 +51,8 @@ export function ScheduleReportPanel({
       />
       <MetricCard
         label="Projected End"
-        value={endValid ? end.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"}
-        helperText="After approved extensions of time"
+        value={endValid ? end.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "—"}
+        helperText={endValid ? `${end.getFullYear()}, after approved extensions` : "After approved extensions of time"}
       />
     </section>
   );
