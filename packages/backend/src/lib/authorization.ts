@@ -211,12 +211,6 @@ const NON_PARTICIPANT_RESOURCES: ReadonlySet<string> = new Set([
   "teamMembers",
   "proposals",
   "leads",
-  // the organisation plugin's own records: membership, invitations, teams and its access-control table
-  "organization",
-  "member",
-  "invitation",
-  "team",
-  "ac",
 ]);
 
 // Verbs that are destructive, authoritative, or financial sign-off. Granting any

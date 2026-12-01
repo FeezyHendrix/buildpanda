@@ -8,8 +8,6 @@ export const TEAM_TABS: readonly { id: TeamTabId; label: string }[] = [
   { id: "contacts", label: "Contacts" },
 ];
 
-export type TeamSort = "newest" | "oldest";
-
 export const SIDE_LABEL: Record<NonNullable<ProjectParticipant["side"]>, string> = {
   client: "Client side",
   contractor: "Contractor side",
@@ -24,8 +22,11 @@ const ROLE_LABEL: Record<string, string> = {
   guest: "Guest",
 };
 
+/** A preset keeps its set name; any other role is shown as typed, tidied: "site_agent" reads "Site agent". */
 export function roleLabel(role: string): string {
-  return ROLE_LABEL[role] ?? role;
+  if (ROLE_LABEL[role]) return ROLE_LABEL[role];
+  const words = role.replace(/[_-]+/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /**

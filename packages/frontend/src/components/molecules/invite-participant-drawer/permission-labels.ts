@@ -10,6 +10,11 @@ import {
 } from "@/components/organisms/project-sidebar/constants";
 
 const RESOURCE_LABEL: Record<string, string> = {
+  ac: "Access control",
+  invitation: "Invitations",
+  member: "Members",
+  organization: "Organisation",
+  team: "Teams",
   bim: "BIM models",
   buildings: "Buildings",
   "change-requests": "Change requests",
@@ -48,6 +53,7 @@ export const PERMISSION_GROUPS: readonly { name: string; keys: readonly string[]
   { name: "Compliance", keys: ["permits", "complianceDocs"] },
   { name: "Collaboration", keys: ["updates", "messages", "comments", "contractors", "participants"] },
   { name: "Pre-construction", keys: ["estimates", "takeoffs", "rateCards"] },
+  { name: "Organisation", keys: ["organization", "member", "invitation", "team", "ac"] },
 ];
 
 /**
