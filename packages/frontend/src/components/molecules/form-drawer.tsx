@@ -114,7 +114,7 @@ function OpenFormDrawer({
             </div>
 
             {error && (
-              <p className="mx-6 mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">
+              <p className="mx-6 mb-3 bg-red-50 px-3 py-2 text-xs text-red-600">
                 {error}
               </p>
             )}
@@ -123,7 +123,7 @@ function OpenFormDrawer({
               <footer className={cn("flex items-center justify-end px-10 pb-10 pt-6", footerClassName)}>
                 <Dialog.Close
                   render={
-                    <Button type="button" variant="ghost" size="lg" className="h-[46px] w-[191px]">
+                    <Button type="button" variant="ghost" size="lg" className="h-11.5 w-[191px]">
                       {cancelLabel}
                     </Button>
                   }
@@ -134,7 +134,7 @@ function OpenFormDrawer({
                   size="lg"
                   loading={submitting}
                   disabled={submitting || submitDisabled}
-                  className="h-[46px] w-[191px]"
+                  className="h-11.5 w-[191px]"
                 >
                   {submitLabel}
                 </Button>

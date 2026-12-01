@@ -14,7 +14,7 @@ const INPUT_BASE_CLASS = cn(
   "focus:border-black-500",
   "disabled:cursor-not-allowed disabled:opacity-50",
 );
-const INPUT_CLASS = cn(INPUT_BASE_CLASS, "h-[45px]");
+const INPUT_CLASS = cn(INPUT_BASE_CLASS, "h-11.25");
 /** Compact height for toolbars and inline table cells. */
 const INPUT_SM_CLASS = cn(INPUT_BASE_CLASS, "h-9 px-3");
 

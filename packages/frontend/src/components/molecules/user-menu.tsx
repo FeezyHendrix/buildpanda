@@ -69,7 +69,7 @@ function UserMenu({
       variant='outline'
       onClick={() => setOpen((v) => !v)}
       className={cn(
-        "flex w-full curor-pointer items-center gap-2.5 rounded-lg px-2 py-2 text-left outline-none hover:bg-[#EFEFEF]",
+        "flex w-full curor-pointer items-center gap-2.5 px-2 py-2 text-left outline-none hover:bg-[#EFEFEF]",
         className,
       )}
       aria-label="Open user menu"
@@ -113,13 +113,16 @@ function UserMenu({
 
   const popupCls = cn(
     "absolute z-50 w-[303px] bg-white p-4 border border-[#DDDDDD] shadow-lg flex flex-col gap-4",
-    isFull ? "bottom-full left-0 mb-2" : "right-0 top-full mt-2",
+    isFull ? "bottom-full left-0 mb-2 origin-bottom-left" : "right-0 top-full mt-2 origin-top-right",
+    // Stays mounted so it can ease out as well as in; `invisible` takes the closed menu out of tab order.
+    "transition-[opacity,scale,visibility] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+    open ? "visible scale-100 opacity-100 duration-[180ms]" : "pointer-events-none invisible scale-[0.96] opacity-0 duration-[120ms]",
   );
 
   return (
     <div ref={ref} className="relative">
       {trigger}
-      {open && (
+      {(
         <div className={popupCls}>
           {/* Workspaces Section */}
           <div className="flex flex-col gap-2">

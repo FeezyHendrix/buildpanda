@@ -90,7 +90,7 @@ interface ModelsStepProps {
 //       {(!successCount || uploading || errorMsg) && (
 //         <div onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}
 //           className={cn(
-//             "flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 transition-colors",
+//             "flex flex-col items-center justify-center border-2 border-dashed p-12 transition-colors",
 //             isDragging ? "border-primary-500 bg-primary-50" : "border-gray-200 bg-white hover:bg-gray-50",
 //             uploading && "pointer-events-none opacity-50",
 //           )}

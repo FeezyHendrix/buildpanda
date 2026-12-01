@@ -19,7 +19,7 @@ import { OverviewCard, OverviewEmpty } from "./overview-cards";
 const RECENT_N = 5;
 
 /** Invoice, status, date, vendor, amount, row menu. Shared by the header and every row. */
-const COLUMNS = "grid grid-cols-[minmax(0,202fr)_minmax(0,225fr)_minmax(0,198fr)_minmax(0,240fr)_minmax(0,193fr)_24px] items-center px-[24px]";
+const COLUMNS = "grid grid-cols-[minmax(0,202fr)_minmax(0,225fr)_minmax(0,198fr)_minmax(0,240fr)_minmax(0,193fr)_24px] items-center px-6";
 
 /** The newest invoices first; `slice` and `sort` work on a copy, never the cache. */
 export function recentInvoices(invoices: Invoice[]): Invoice[] {
@@ -32,7 +32,7 @@ function InvoiceRow({ invoice, currency, to }: { invoice: Invoice; currency: Cur
   const navigate = useNavigate();
   const name = invoice.number ?? invoice.trade;
   return (
-    <li className={`${COLUMNS} min-h-[52px] border-b border-[#EEEEEE] py-[8px] text-caption-l text-[#1E1E1E] last:border-b-0`}>
+    <li className={`${COLUMNS} min-h-13 border-b border-[#EEEEEE] py-2 text-caption-l text-[#1E1E1E] last:border-b-0`}>
       <span className="truncate">{name}</span>
       <span>
         <Badge tone={INVOICE_STATUS_TONE[invoice.status]} size="sm">
@@ -48,9 +48,9 @@ function InvoiceRow({ invoice, currency, to }: { invoice: Invoice; currency: Cur
             <button
               type="button"
               aria-label={`Actions for ${name}`}
-              className="flex size-[24px] items-center justify-center text-[#1E1E1E] outline-none hover:bg-[#F5F5F5] focus-visible:ring-2 focus-visible:ring-gray-900/10"
+              className="flex size-6 items-center justify-center text-[#1E1E1E] outline-none hover:bg-[#F5F5F5] focus-visible:ring-2 focus-visible:ring-gray-900/10"
             >
-              <MoreVertical className="size-[18px]" strokeWidth={2} aria-hidden />
+              <MoreVertical className="size-4.5" strokeWidth={2} aria-hidden />
             </button>
           }
         />
@@ -76,13 +76,13 @@ export function RecentInvoicesPanel({ invoices, currency, to, className }: Recen
   return (
     <OverviewCard title="Recent invoices" to={to} className={className} bodyClassName="p-0">
       {shown.length === 0 ? (
-        <div className="px-[24px]">
+        <div className="px-6">
           <OverviewEmpty>No invoices yet.</OverviewEmpty>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <div className="min-w-[760px]">
-            <div className={`${COLUMNS} h-[51px] bg-[#F5F5F5] text-caption-l font-medium text-[#4D4D4D]`} role="row">
+            <div className={`${COLUMNS} h-12.75 bg-[#F5F5F5] text-caption-l font-medium text-[#4D4D4D]`} role="row">
               <span>Invoice</span>
               <span>Status</span>
               <span>Date</span>

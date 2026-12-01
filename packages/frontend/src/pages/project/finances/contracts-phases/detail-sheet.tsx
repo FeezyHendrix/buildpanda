@@ -74,10 +74,10 @@ export function DetailSheet<T extends string>({
             className,
           )}
         >
-          <header className="px-[24px] pt-[39px]">
+          <header className="px-6 pt-9.75">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-[8px]">
+                <div className="flex flex-wrap items-center gap-2">
                   <Dialog.Title className={cn(DIALOG_TITLE, "truncate")}>{title}</Dialog.Title>
                   {status}
                 </div>
@@ -87,7 +87,7 @@ export function DetailSheet<T extends string>({
             </div>
 
             {tabs && activeTab && onTabChange ? (
-              <div role="tablist" aria-label="Sections" className="mt-[25px] flex flex-wrap gap-[8px]">
+              <div role="tablist" aria-label="Sections" className="mt-6.25 flex flex-wrap gap-2">
                 {tabs.map((tab) => {
                   const selected = tab.id === activeTab;
                   return (
@@ -98,7 +98,7 @@ export function DetailSheet<T extends string>({
                       aria-selected={selected}
                       onClick={() => onTabChange(tab.id)}
                       className={cn(
-                        "h-[36px] rounded-full border px-[16px] text-caption-l font-medium outline-none transition-colors",
+                        "h-9 rounded-full border px-4 text-caption-l font-medium outline-none transition-colors",
                         "focus-visible:ring-2 focus-visible:ring-[#004DE7]/25",
                         selected
                           ? "border-[#1E1E1E] bg-[#1E1E1E] text-white"
@@ -113,12 +113,12 @@ export function DetailSheet<T extends string>({
             ) : null}
           </header>
 
-          <div className={cn("flex-1 overflow-y-auto px-[24px] pb-[24px] no-scrollbar", tabs ? "pt-[26px]" : "pt-[28px]")}>{children}</div>
+          <div className={cn("flex-1 overflow-y-auto px-6 pb-6 no-scrollbar", tabs ? "pt-6.5" : "pt-7")}>{children}</div>
 
-          <footer className="flex items-center justify-end gap-[8px] px-[24px] pb-[16px] pt-[16px]">
+          <footer className="flex items-center justify-end gap-2 px-6 pb-4 pt-4">
             <Dialog.Close
               render={
-                <Button type="button" variant="ghost" size="lg" className={cn("h-[46px]", cancelWidthClassName)}>
+                <Button type="button" variant="ghost" size="lg" className={cn("h-11.5", cancelWidthClassName)}>
                   Cancel
                 </Button>
               }

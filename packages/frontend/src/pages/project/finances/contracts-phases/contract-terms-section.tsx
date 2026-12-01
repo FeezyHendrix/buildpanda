@@ -77,7 +77,7 @@ export function ContractTermsSection() {
 
   if (isError || !finances || !form) {
     return (
-      <p className="bg-[#F6F6F6] p-[16px] text-center text-caption-l text-[#E7000B]">
+      <p className="bg-[#F6F6F6] p-4 text-center text-caption-l text-[#E7000B]">
         {getApiErrorMessage(error, "Failed to load contract terms.")}
       </p>
     );
@@ -100,7 +100,7 @@ export function ContractTermsSection() {
         title="Contract type"
         description="Which pricing structure governs this contract? This affects how changes and approvals are handled."
       >
-        <div role="radiogroup" aria-label="Contract type" className="grid grid-cols-1 gap-[12px] sm:grid-cols-2">
+        <div role="radiogroup" aria-label="Contract type" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {CONTRACT_TYPES.map((type) => (
             <RadioCard
               key={type}
@@ -136,14 +136,14 @@ export function ContractTermsSection() {
           maxLength={2000}
           placeholder="e.g. JCT SBC/Q 2016 with amendments. Insurance clause 6.5.1 waived by side letter dated 3 Feb."
           aria-label="Contract notes"
-          className={`${FIELD_CLASS} h-auto min-h-[132px] resize-y py-[12px]`}
+          className={`${FIELD_CLASS} h-auto min-h-[132px] resize-y py-3`}
         />
         <p className={`mt-1 ${TERMS_HINT_CLASS}`}>{form.contractNotes.trim().length}/2000</p>
       </TermsSection>
 
       {canManage ? (
         dirty ? (
-          <div className="mt-[24px] flex items-center justify-end gap-3 border-t border-[#EEEEEE] pt-[20px]">
+          <div className="mt-6 flex items-center justify-end gap-3 border-t border-[#EEEEEE] pt-5">
             <Button variant="secondary" onClick={handleReset} disabled={update.isPending}>
               Discard changes
             </Button>
@@ -153,7 +153,7 @@ export function ContractTermsSection() {
           </div>
         ) : null
       ) : (
-        <p className="mt-[24px] bg-[#F6F6F6] p-[16px] text-caption-m text-[#737373]">
+        <p className="mt-6 bg-[#F6F6F6] p-4 text-caption-m text-[#737373]">
           You have read-only access. Contact a finance manager to change contract terms.
         </p>
       )}

@@ -1,20 +1,11 @@
+import { WeatherConditionIcon } from "@/components/molecules/weather-condition-icon";
 import { Spinner } from "@/components/atoms/spinner";
 import type { WeatherForecast, WeatherForecastDay } from "@/hooks/use-weather";
-import type { WeatherCondition } from "@/lib/project-types";
 import { cn } from "@/lib/utils";
 import { OverviewCard } from "./overview-card";
 
 /** Today plus the six days after it. */
 const FORECAST_DAYS = 7;
-
-const CONDITION_GLYPH: Record<WeatherCondition, string> = {
-  Sunny: "☀️",
-  Cloudy: "⛅",
-  Rain: "🌧️",
-  Storm: "⛈️",
-  Fog: "🌫️",
-  ExtremeHeat: "🔥",
-};
 
 function dayLabel(date: string, index: number): string {
   if (index === 0) return "Today";
@@ -28,17 +19,15 @@ function ForecastRow({ day, index }: { day: WeatherForecastDay; index: number })
   return (
     <li
       className={cn(
-        "flex h-[38px] items-center justify-between border-b border-[#EEEEEE] pl-[12px] pr-[15px] text-[14px] text-[#1E1E1E] last:border-b-0",
-        isToday && "border-b-transparent bg-[#E6EDFD] font-semibold",
+        "flex h-9 items-center justify-between border-b border-[#EEEEEE] px-1 text-caption-l text-[#1E1E1E] last:border-b-0",
+        isToday && "font-semibold",
       )}
     >
-      <span className="flex items-center gap-[10px]">
-        <span className="w-[18px] text-center text-[18px] leading-none" aria-hidden>
-          {CONDITION_GLYPH[day.condition]}
-        </span>
+      <span className="flex items-center gap-2.5">
+        <WeatherConditionIcon condition={day.condition} className="size-4 shrink-0 text-grey-450" />
         {dayLabel(day.date, index)}
       </span>
-      <span className="flex items-center gap-[8px] text-[12px] font-normal tabular-nums text-[#737373]">
+      <span className="flex items-center gap-2 text-[12px] font-normal tabular-nums text-[#737373]">
         {day.precipitationMm > 0 ? <span>{day.precipitationMm}mm</span> : null}
         <span>{Math.round(day.temperatureMaxC)}°</span>
         <span>{Math.round(day.temperatureMinC)}°</span>
@@ -54,12 +43,12 @@ export function WeatherForecastCard({ forecast, isLoading }: { forecast: Weather
   return (
     <OverviewCard title="Weather" aria-label={forecast?.locationName ? `Weather in ${forecast.locationName}` : undefined}>
       {current ? (
-        <div className="flex items-start justify-between gap-3 px-[14px] pb-[17px] pt-[11px]">
+        <div className="flex items-start justify-between gap-3 px-3.5 pb-4.25 pt-2.75">
           <div>
-            <p className="text-[28px] font-semibold leading-[34px] tabular-nums text-[#1E1E1E]">
+            <p className="text-h6 font-semibold tabular-nums text-[#1E1E1E]">
               {Math.round(current.temperatureC)}°
             </p>
-            <p className="mt-[3px] flex gap-[14px] text-[12px] leading-[16px] text-[#737373]">
+            <p className="mt-[3px] flex gap-3.5 text-[12px] leading-[16px] text-[#737373]">
               <span>
                 Wind <span className="font-medium text-[#1E1E1E]">{current.windKph} km/h</span>
               </span>
@@ -68,9 +57,7 @@ export function WeatherForecastCard({ forecast, isLoading }: { forecast: Weather
               </span>
             </p>
           </div>
-          <span className="text-[36px] leading-none" aria-hidden>
-            {CONDITION_GLYPH[current.condition]}
-          </span>
+          <WeatherConditionIcon condition={current.condition} className="size-7 shrink-0 text-grey-450" />
         </div>
       ) : null}
       {isLoading ? (
@@ -78,7 +65,7 @@ export function WeatherForecastCard({ forecast, isLoading }: { forecast: Weather
           <Spinner size="sm" />
         </div>
       ) : (
-        <ul className="px-[11px]">
+        <ul className="px-2.75">
           {days.map((day, index) => (
             <ForecastRow key={day.date} day={day} index={index} />
           ))}

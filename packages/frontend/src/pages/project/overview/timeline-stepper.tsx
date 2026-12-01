@@ -19,11 +19,11 @@ function StepSquare({ status }: { status: PhaseStatus }) {
   return (
     <span
       className={cn(
-        "flex size-[28px] shrink-0 items-center justify-center rounded-[2px]",
+        "flex size-7 shrink-0 items-center justify-center rounded-[2px]",
         reached ? "bg-primary text-white" : "bg-[#E5E5E5] text-[#F7F7F7]",
       )}
     >
-      <Check className="size-[16px]" strokeWidth={2.5} aria-hidden />
+      <Check className="size-4" strokeWidth={2.5} aria-hidden />
     </span>
   );
 }
@@ -57,7 +57,7 @@ function TimelineStep({ phase, prevPhase, isFirst }: { phase: ProjectPhase; prev
         <StepSquare status={phase.status} />
         <div className={cn("h-[3px] flex-1", rightReached ? "bg-primary" : "bg-[#E5E5E5]")} />
       </div>
-      <div className="mt-[7px] w-full px-[4px] text-center">
+      <div className="mt-1.75 w-full px-1 text-center">
         <p className="text-[12px] font-semibold leading-[16px] text-[#1E1E1E]">{phase.name}</p>
         <StepCaption phase={phase} />
       </div>
@@ -67,8 +67,8 @@ function TimelineStep({ phase, prevPhase, isFirst }: { phase: ProjectPhase; prev
 
 export function TimelineStepper({ phases }: { phases: ProjectPhase[] }) {
   return (
-    <div className="ml-[14px] overflow-x-auto no-scrollbar">
-      <ol className="-ml-[17px] flex min-w-max flex-row">
+    <div className="ml-3.5 overflow-x-auto no-scrollbar">
+      <ol className="-ml-4.25 flex min-w-max flex-row">
         {phases.map((phase, idx) => (
           <TimelineStep key={phase.id} phase={phase} prevPhase={idx > 0 ? phases[idx - 1] : undefined} isFirst={idx === 0} />
         ))}

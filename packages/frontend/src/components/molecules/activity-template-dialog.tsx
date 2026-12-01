@@ -122,7 +122,7 @@ function ActivityTemplateDialog({
                 {sections.map((section) => (
                   <div key={section.code} className="flex flex-col gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-500">
+                      <span className="bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-500">
                         {library.standard} · {section.code}
                       </span>
                       <span className="text-sm font-semibold text-ink">{section.group}</span>
@@ -134,7 +134,7 @@ function ActivityTemplateDialog({
                           type="button"
                           onClick={() => onPick(item)}
                           className={cn(
-                            "flex items-center justify-between gap-3 rounded-lg border border-line-hair bg-white px-3.5 py-3 text-left",
+                            "flex items-center justify-between gap-3 border border-line-hair bg-white px-3.5 py-3 text-left",
                             "transition-colors hover:border-primary-500 hover:bg-primary-50",
                             "outline-none focus-visible:shadow-focus",
                           )}
@@ -174,7 +174,7 @@ function SwitchHint({
   onSwitch: () => void;
 }) {
   return (
-    <p className="rounded-lg bg-surface-alt px-3 py-2 text-xs text-ink-muted">
+    <p className="bg-surface-alt px-3 py-2 text-xs text-ink-muted">
       {otherMatches} more in the {otherLabel} library.{" "}
       <button type="button" onClick={onSwitch} className="font-semibold text-primary-600 underline">
         Switch to {otherLabel}

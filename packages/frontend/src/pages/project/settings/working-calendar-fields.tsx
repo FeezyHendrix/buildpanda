@@ -105,7 +105,7 @@ function WorkingCalendarFields({
             aria-label="Add closure"
             disabled={disabled}
             onClick={addHoliday}
-            className="size-[46px] shrink-0 p-0"
+            className="size-11.5 shrink-0 p-0"
           >
             <Plus className="size-5" />
           </Button>

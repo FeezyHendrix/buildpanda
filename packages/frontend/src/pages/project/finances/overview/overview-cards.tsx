@@ -14,9 +14,9 @@ import { cn } from "@/lib/utils";
 /** The blue "Label ↗" in a card's title bar. */
 export function CardLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="inline-flex shrink-0 items-center gap-[8px] text-caption-l font-semibold text-[#004DE7] hover:underline">
+    <Link to={to} className="inline-flex shrink-0 items-center gap-2 text-caption-l font-semibold text-[#004DE7] hover:underline">
       {children}
-      <ArrowUpRight className="size-[18px]" strokeWidth={1.5} aria-hidden />
+      <ArrowUpRight className="size-4.5" strokeWidth={1.5} aria-hidden />
     </Link>
   );
 }
@@ -38,14 +38,14 @@ interface OverviewCardProps {
 export function OverviewCard({ title, to, linkLabel = "View More", actions, children, className, bodyClassName }: OverviewCardProps) {
   return (
     <section className={cn("flex min-w-0 flex-col border border-[#EEEEEE] bg-white", className)}>
-      <header className="flex h-[51px] shrink-0 items-center justify-between gap-3 border-b border-[#EEEEEE] px-[24px]">
+      <header className="flex h-12.75 shrink-0 items-center justify-between gap-3 border-b border-[#EEEEEE] px-6">
         <h3 className="truncate text-caption-l font-medium text-[#1E1E1E]">{title}</h3>
-        <div className="flex items-center gap-[24px]">
+        <div className="flex items-center gap-6">
           {actions}
           {to ? <CardLink to={to}>{linkLabel}</CardLink> : null}
         </div>
       </header>
-      <div className={cn("flex-1 px-[24px] pb-[8px] pt-[8px]", bodyClassName)}>{children}</div>
+      <div className={cn("flex-1 px-6 pb-2 pt-2", bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -54,7 +54,7 @@ OverviewCard.displayName = "OverviewCard";
 
 /** Muted one-liner for a card with nothing to show yet. */
 export function OverviewEmpty({ children }: { children: string }) {
-  return <p className="py-[16px] text-caption-l text-[#737373]">{children}</p>;
+  return <p className="py-4 text-caption-l text-[#737373]">{children}</p>;
 }
 
 OverviewEmpty.displayName = "OverviewEmpty";
@@ -89,11 +89,11 @@ export function OverviewRow({ label, sub, value, helper, marker, to, tall = fals
   const body = (
     <>
       <div className="min-w-0">
-        <p className="flex items-center gap-[8px] text-caption-l text-[#1E1E1E]">
+        <p className="flex items-center gap-2 text-caption-l text-[#1E1E1E]">
           {marker ? <span aria-hidden="true" className="flex shrink-0 items-center">{marker}</span> : null}
           <span className="truncate">{label}</span>
         </p>
-        {sub && !wideSub ? <p className={cn("text-caption-m text-[#737373]", marker && "pl-[20px]")}>{sub}</p> : null}
+        {sub && !wideSub ? <p className={cn("text-caption-m text-[#737373]", marker && "pl-5")}>{sub}</p> : null}
       </div>
       <div className="shrink-0 text-right">
         <p className="text-caption-l tabular-nums text-[#1E1E1E]">{value}</p>
@@ -101,7 +101,7 @@ export function OverviewRow({ label, sub, value, helper, marker, to, tall = fals
       </div>
     </>
   );
-  const rowClass = cn("flex items-center justify-between gap-4 py-[10px]", tall ? "min-h-[72px]" : "min-h-[60px]");
+  const rowClass = cn("flex items-center justify-between gap-4 py-2.5", tall ? "min-h-[72px]" : "min-h-15");
   const wide = sub && wideSub;
   return (
     <li>
@@ -110,7 +110,7 @@ export function OverviewRow({ label, sub, value, helper, marker, to, tall = fals
           {body}
         </Link>
       ) : wide ? (
-        <div className="py-[12px]">
+        <div className="py-3">
           <div className="flex items-center justify-between gap-4">{body}</div>
           <p className="text-caption-m text-[#737373]">{sub}</p>
         </div>

@@ -1,3 +1,4 @@
+import { useProjectProgress } from "@/hooks/use-stages";
 import { useChangeRequestSummary } from "@/hooks/use-change-requests";
 import { useFinancePosition } from "@/hooks/use-finances";
 import { useProjectActivities } from "@/hooks/use-activities";
@@ -126,7 +127,17 @@ export function OverviewKpis({ project, className }: { project: Project; classNa
   const phases = project.timeline;
   const phasesDone = phases.filter((p) => p.status === "Done").length;
 
-  const gap = deriveScheduleGap(activities.data ?? [], phases, project.progressPercent);
+  // the one weighted figure the Build Stages page shows; the stored value covers the moment before it loads
+  const progress = useProjectProgress(project.id);
+  const progressPercent = progress.data?.percent ?? project.progressPercent;
+
+  // The server's plan position is weighted like the progress figure. The local estimate
+  // only fills in when the stages carry no dates, and still supplies the delayed count.
+  const localGap = deriveScheduleGap(activities.data ?? [], phases, progressPercent);
+  const gap: ScheduleGap =
+    progress.data?.varianceFromPlan != null && progress.data.plannedPercent != null
+      ? { ...localGap, expectedPercent: progress.data.plannedPercent, gapPts: progress.data.varianceFromPlan }
+      : localGap;
   const scheduleDanger = (gap.gapPts !== null && gap.gapPts < -BEHIND_DANGER_PTS) || gap.delayedCount > 0;
 
   const budget = snapshot.data?.finance.budget;
@@ -137,7 +148,7 @@ export function OverviewKpis({ project, className }: { project: Project; classNa
   const budgetUsed = budget?.totalActual ?? 0;
   const budgetTotal = budget?.totalPlanned ?? project.budgetTotal;
   const usedPct = budgetTotal > 0 ? Math.round((budgetUsed / budgetTotal) * 100) : null;
-  const spendAhead = usedPct !== null && usedPct - project.progressPercent >= SPEND_AHEAD_PTS;
+  const spendAhead = usedPct !== null && usedPct - progressPercent >= SPEND_AHEAD_PTS;
 
   const money = position.data;
   const pendingChangeValue = snapshot.data?.finance.changeRequests.pendingCostImpact ?? 0;
@@ -158,11 +169,11 @@ export function OverviewKpis({ project, className }: { project: Project; classNa
   ].join(" · ");
 
   return (
-    <section className={cn("grid grid-cols-1 gap-[23px] sm:grid-cols-2 lg:grid-cols-3", className)}>
+    <section className={cn("grid grid-cols-1 gap-5.75 sm:grid-cols-2 lg:grid-cols-3", className)}>
       <OverviewStatCard
         dataTour="construction-progress"
         label="Construction Progress"
-        progress={project.progressPercent}
+        progress={progressPercent}
         helper={`${phasesDone} of ${phases.length} phases complete`}
       />
       <OverviewStatCard
@@ -182,7 +193,7 @@ export function OverviewKpis({ project, className }: { project: Project; classNa
             usedPct === null
               ? "No budget set"
               : spendAhead
-                ? `${usedPct}% used · spending ahead of ${project.progressPercent}% progress`
+                ? `${usedPct}% used · spending ahead of ${progressPercent}% progress`
                 : `${usedPct}% of ${formatWholeCurrency(budgetTotal, currency)}`
           }
           helperTone={spendAhead ? "negative" : "muted"}

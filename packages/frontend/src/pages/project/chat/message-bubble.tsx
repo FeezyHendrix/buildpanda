@@ -24,7 +24,7 @@ function MessageTime({ message, own }: { message: ChatMessage; own: boolean }) {
 
 function MessageText({ message, own }: { message: ChatMessage; own: boolean }) {
   return (
-    <span className="min-w-0 whitespace-pre-wrap break-words text-[14px] leading-[20px] tracking-[-0.01em]">
+    <span className="min-w-0 whitespace-pre-wrap break-words text-sm leading-[20px] tracking-[-0.01em]">
       <LinkText text={message.body} />
       {message.editedAt ? (
         <span className={cn("ml-2 text-[10px]", own ? "text-white/70" : "text-ink-muted")}>(edited)</span>
@@ -47,8 +47,8 @@ export function MessageBubble({ message, own }: { message: ChatMessage; own: boo
   if (!hasMedia) {
     if (!hasText) return null;
     return (
-      <div className={cn("max-w-full", tone, own ? "py-[8px] pl-[12px] pr-[16px]" : "py-[7px] pl-[11px] pr-[15px]")}>
-        <div className="flex items-end gap-[12px]">
+      <div className={cn("max-w-full", tone, own ? "py-2 pl-3 pr-4" : "py-1.75 pl-2.75 pr-3.75")}>
+        <div className="flex items-end gap-3">
           <MessageText message={message} own={own} />
           <MessageTime message={message} own={own} />
         </div>
@@ -57,22 +57,22 @@ export function MessageBubble({ message, own }: { message: ChatMessage; own: boo
   }
 
   return (
-    <div className={cn("flex max-w-full flex-col", tone, own ? "p-[4px]" : "p-[3px]")}>
+    <div className={cn("flex max-w-full flex-col", tone, own ? "p-1" : "p-[3px]")}>
       <ImageAttachments images={images} />
       {files.length > 0 ? (
-        <div className="flex flex-col gap-[4px]">
+        <div className="flex flex-col gap-1">
           {files.map((file) => (
             <FileAttachmentCard key={file.fileId} attachment={file} own={own} />
           ))}
         </div>
       ) : null}
       {hasText ? (
-        <div className="flex items-end gap-[12px] px-[4px] py-[4px]">
+        <div className="flex items-end gap-3 px-1 py-1">
           <MessageText message={message} own={own} />
           <MessageTime message={message} own={own} />
         </div>
       ) : (
-        <div className="flex justify-end px-[4px] py-[4px]">
+        <div className="flex justify-end px-1 py-1">
           <MessageTime message={message} own={own} />
         </div>
       )}

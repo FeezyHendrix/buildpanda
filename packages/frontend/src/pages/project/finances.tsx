@@ -60,7 +60,7 @@ export default function ProjectFinances() {
 
   if (!summary) {
     return (
-      <div className="w-full px-4 pb-8 pt-[24px] sm:px-10 lg:px-[40px]">
+      <div className="w-full px-4 pb-8 pt-6 sm:px-10 lg:px-10">
         <EmptyState
           icon={<FinancesIcon />}
           title="No finance data yet"
@@ -73,20 +73,20 @@ export default function ProjectFinances() {
   const contractsHref = `/project/${project.id}/${CONTRACTS_PHASES_PATH}`;
 
   return (
-    <div className="w-full px-4 pb-8 pt-[24px] sm:px-10 lg:px-[40px]">
+    <div className="w-full px-4 pb-8 pt-6 sm:px-10 lg:px-10">
       {canManage ? (
         <div className="flex justify-end">
-          <CreateButton onClick={() => setDepositOpen(true)} className="h-[36px] gap-[8px] px-[16px] text-[14px] font-semibold">
+          <CreateButton onClick={() => setDepositOpen(true)} className="h-9 gap-2 px-4 text-sm font-semibold">
             Record Funding
           </CreateButton>
         </div>
       ) : null}
 
-      <div className={canManage ? "mt-[24px] flex flex-col gap-[24px]" : "flex flex-col gap-[24px]"}>
+      <div className={canManage ? "mt-6 flex flex-col gap-6" : "flex flex-col gap-6"}>
         <MoneyStrip projectId={project.id} summary={summary} />
 
         {canViewCosts ? (
-          <div className={`grid gap-[24px] ${TWO_UP_WIDE}`}>
+          <div className={`grid gap-6 ${TWO_UP_WIDE}`}>
             <SpendVsBudgetCard
               projectId={project.id}
               currency={summary.currency}
@@ -100,17 +100,17 @@ export default function ProjectFinances() {
           </div>
         ) : null}
 
-        <div className={`grid gap-[24px] ${TWO_UP_WIDE}`}>
+        <div className={`grid gap-6 ${TWO_UP_WIDE}`}>
           <ContractPositionCard summary={summary} contractsHref={contractsHref} />
           <ContractHealthCard summary={summary} />
         </div>
 
-        <div className="grid gap-[24px] lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2">
           <LdExposureCard summary={summary} contractsHref={contractsHref} />
           <ChangeOrdersCard projectId={project.id} />
         </div>
 
-        <div className="grid gap-[24px] lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-2">
           <FundingCard projectId={project.id} currency={summary.currency} funding={summary.funding} />
           <FundingTrailCard projectId={project.id} currency={summary.currency} />
         </div>

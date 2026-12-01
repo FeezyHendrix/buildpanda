@@ -63,7 +63,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
 export const TASKS_ENTRY: NavEntry = {
   label: "Tasks",
   slug: "tasks",
-  resource: "schedule",
+  resource: "tasks",
   Icon: TrendingUpIcon,
   flag: "projects.schedule",
 };
@@ -115,7 +115,7 @@ export const PROGRESS_ENTRIES: readonly (NavEntry & { helper: string })[] = [
   {
     label: "Build Stages",
     slug: "schedules/stages",
-    resource: "schedule",
+    resource: "stages",
     Icon: BlocksIcon,
     helper: "Phases & progress",
     flag: "projects.schedule",
@@ -123,7 +123,7 @@ export const PROGRESS_ENTRIES: readonly (NavEntry & { helper: string })[] = [
   {
     label: "Key Dates",
     slug: "schedules/key-dates",
-    resource: "schedule",
+    resource: "key-dates",
     Icon: CalendarIcon,
     helper: "Milestone dates",
     flag: "compliance.keyDates",

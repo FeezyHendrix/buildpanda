@@ -126,7 +126,7 @@ export function InvoiceDrawer({
     >
       <Tabs items={tabs} value={tab} onChange={setTab} ariaLabel="Invoice sections" className="-mt-2" />
       {voided ? (
-        <p className="rounded-lg bg-negative-50 p-4 text-sm leading-6 text-negative-700">
+        <p className="bg-negative-50 p-4 text-sm leading-6 text-negative-700">
           Voided{invoice.voidedAt ? ` on ${invoice.voidedAt.slice(0, 10)}` : ""}
           {invoice.voidReason ? `: ${invoice.voidReason}` : "."} The certificate and its receipts
           stay on file; its figures no longer count towards the contract position.

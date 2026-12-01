@@ -13,7 +13,7 @@ import type { CreateTransactionInput, Transaction, TransactionCategoryInfo } fro
 import { ExpenseFlagFields, ExpenseProofField, ExpenseReceiptField } from "./expense-form-fields";
 
 const MANAGE_CATEGORIES = "__manage__";
-const TEXTAREA_CLASS = cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-[16px]");
+const TEXTAREA_CLASS = cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-4");
 
 interface TransactionFormValues {
   title: string;
@@ -62,7 +62,7 @@ function valuesOf(initial: Transaction | null | undefined): TransactionFormValue
 
 function Field({ label, htmlFor, optional, children }: { label: string; htmlFor?: string; optional?: boolean; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-[5px]">
+    <div className="flex min-w-0 flex-col gap-1.25">
       <label htmlFor={htmlFor} className={DRAWER_LABEL_CLASS}>
         {label}
         {optional ? <span className="font-normal text-[#737373]"> (optional)</span> : null}
@@ -193,9 +193,9 @@ export function UpsertTransactionDialog({ projectId, currency, initial, categori
       onSubmit={handleSubmit}
       footerVariant="stacked"
       className="w-[min(430px,100vw)]"
-      headerClassName="px-[24px] pb-[23px] pt-[40px]"
-      bodyClassName="gap-[19px] px-[24px] py-0"
-      footerClassName="gap-[3px] px-[24px] pb-[17px] pt-6 [&>button]:h-[46px]"
+      headerClassName="px-6 pb-5.75 pt-10"
+      bodyClassName="gap-4.75 px-6 py-0"
+      footerClassName="gap-[3px] px-6 pb-4.25 pt-6 [&>button]:h-11.5"
     >
       <Field label="Title" htmlFor="expense-title">
         <input
@@ -207,7 +207,7 @@ export function UpsertTransactionDialog({ projectId, currency, initial, categori
         />
       </Field>
 
-      <div className="grid grid-cols-2 gap-[16px]">
+      <div className="grid grid-cols-2 gap-4">
         <Field label="Amount" htmlFor="expense-amount">
           <CurrencyAmountField id="expense-amount" value={values.amount} onChange={(amount) => patch({ amount })} currency={currency} symbol={currencySymbol(currency)} />
         </Field>
@@ -223,12 +223,12 @@ export function UpsertTransactionDialog({ projectId, currency, initial, categori
           value={values.category || null}
           onChange={(value) => (value === MANAGE_CATEGORIES ? onManageCategories() : value ? patch({ category: value }) : undefined)}
           placeholder="Select category"
-          className="h-[45px] px-[16px] text-caption-l"
+          className="h-11.25 px-4 text-caption-l"
           iconClassName="text-[#A3A3A3]"
         />
       </Field>
 
-      <div className="grid grid-cols-2 gap-[16px]">
+      <div className="grid grid-cols-2 gap-4">
         <Field label="Vendor" htmlFor="expense-vendor">
           <input id="expense-vendor" className={DRAWER_FIELD_CLASS} value={values.vendor} onChange={(e) => patch({ vendor: e.target.value })} placeholder="e.g. BuildMart" />
         </Field>
@@ -248,7 +248,7 @@ export function UpsertTransactionDialog({ projectId, currency, initial, categori
       </Field>
 
       {isEdit ? null : (
-        <div className="mt-[4px]">
+        <div className="mt-1">
           <ExpenseProofField file={proof} problem={proofProblem} onFiles={handleProof} onClear={() => setProof(null)} />
         </div>
       )}

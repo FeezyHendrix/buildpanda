@@ -1,56 +1,10 @@
-import { Button } from "@/components/atoms/button";
-import { EmptyState } from "@/components/molecules/empty-state";
+import { Badge } from "@/components/atoms/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/atoms/table";
+import { CreateButton } from "@/components/molecules/create-button";
+import { RowActionsMenu } from "@/components/molecules/row-actions-menu";
+import { STATIC_ROLE_NAMES } from "@/lib/permissions";
 import { formatRoleLabel } from "./utils";
-import { Section } from "./section";
 import type { CustomRole } from "./types";
-import { cn } from "@/lib/utils";
-import { ReactSVG } from "react-svg";
-import { icons2 } from "@/assets/icons2/icon2";
-
-interface RoleRowProps {
-  role: CustomRole;
-  canManage: boolean;
-  isDeleting: boolean;
-  onEdit: (role: CustomRole) => void;
-  onDelete: (role: CustomRole) => void;
-}
-
-export function RoleRow({ role, canManage, isDeleting, onEdit, onDelete }: RoleRowProps) {
-  const resourceCount = Object.keys(role.permission ?? {}).length;
-  return (
-    <div className="flex items-center gap-4">
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-caption-l font-medium text-black-500">
-          {formatRoleLabel(role.role)}
-        </p>
-        <p className="text-caption-l font-medium text-grey-450">
-          {resourceCount} resource{resourceCount === 1 ? "" : "s"} configured
-        </p>
-      </div>
-      {canManage && (
-        <div className="flex items-center gap-2">
-          <Button 
-            variant="outline" 
-            size="md" 
-            onClick={() => onEdit(role)} 
-            className="font-medium"
-          >
-            Edit
-          </Button>
-          <Button
-            variant="danger-outline"
-            size="md"
-            onClick={() => onDelete(role)}
-            disabled={isDeleting}
-            className="font-medium"
-          >
-            Delete
-          </Button>
-        </div>
-      )}
-    </div>
-  );
-}
 
 interface RolesSectionProps {
   roles: CustomRole[];
@@ -61,46 +15,70 @@ interface RolesSectionProps {
   onDelete: (role: CustomRole) => void;
 }
 
-export function RolesSection({
-  roles,
-  canManage,
-  isDeleting,
-  onCreate,
-  onEdit,
-  onDelete,
-}: RolesSectionProps) {
-  const action = canManage ? (
-    <Button variant="ghost" size="md" onClick={onCreate} className={cn('!text-primary text-caption-l !font-semibold')}>
-      <ReactSVG src={icons2.plus} className='[&_svg]:size-[14px] [&_path]:fill-primary shrink-0' />
-      Create Role
-    </Button>
-  ) : null;
-
-  if (roles.length === 0) {
-    return (
-      <Section title="Custom roles" action={action}>
-        <div className="px-5 py-8">
-          <EmptyState
-            title="No custom roles yet"
-            description="Create a role to grant a specific set of actions, like a site supervisor who can manage the schedule but not finances."
-          />
-        </div>
-      </Section>
-    );
-  }
-
+/** The roles a member can hold: the ones every workspace starts with, then the ones this workspace made. */
+export function RolesSection({ roles, canManage, isDeleting, onCreate, onEdit, onDelete }: RolesSectionProps) {
   return (
-    <Section title="Roles" action={action}>
-      {roles.map((role) => (
-        <RoleRow
-          key={role.id}
-          role={role}
-          canManage={canManage}
-          isDeleting={isDeleting}
-          onEdit={onEdit}
-          onDelete={onDelete}
-        />
-      ))}
-    </Section>
+    <section aria-label="Roles and permissions">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-[65ch] text-caption-l text-grey-450 text-pretty">
+          A role sets what a member can see and do across the workspace. Built-in roles cannot be changed. Create a role for a
+          particular job, such as a site supervisor who manages the schedule but not finances.
+        </p>
+        {canManage ? <CreateButton variant="secondary" onClick={onCreate}>Create role</CreateButton> : null}
+      </div>
+
+      <div className="mt-4 border-[0.5px] border-border bg-white">
+        <Table>
+          <TableHead>
+            <tr>
+              <TableHeaderCell>Role</TableHeaderCell>
+              <TableHeaderCell>Type</TableHeaderCell>
+              <TableHeaderCell>Access</TableHeaderCell>
+              <TableHeaderCell align="right">
+                <span className="sr-only">Actions</span>
+              </TableHeaderCell>
+            </tr>
+          </TableHead>
+          <TableBody>
+            {STATIC_ROLE_NAMES.map((name) => (
+              <TableRow key={`static-${name}`}>
+                <TableCell className="text-caption-l font-semibold text-black-500">{formatRoleLabel(name)}</TableCell>
+                <TableCell>
+                  <Badge tone="neutral" size="sm">Built in</Badge>
+                </TableCell>
+                <TableCell className="text-grey-450">Set by BuildPanda</TableCell>
+                <TableCell />
+              </TableRow>
+            ))}
+            {roles.map((role) => {
+              const areas = Object.keys(role.permission ?? {}).length;
+              return (
+                <TableRow key={role.id}>
+                  <TableCell className="text-caption-l font-semibold text-black-500">{formatRoleLabel(role.role)}</TableCell>
+                  <TableCell>
+                    <Badge tone="info" size="sm">Custom</Badge>
+                  </TableCell>
+                  <TableCell className="text-grey-450 tabular-nums">
+                    {areas} area{areas === 1 ? "" : "s"}
+                  </TableCell>
+                  <TableCell align="right">
+                    {canManage ? (
+                      <RowActionsMenu
+                        appearance="house"
+                        ariaLabel={`Actions for the ${formatRoleLabel(role.role)} role`}
+                        items={[
+                          { label: "Edit access", onSelect: () => onEdit(role) },
+                          { label: "Delete role", tone: "danger", onSelect: () => !isDeleting && onDelete(role) },
+                        ]}
+                      />
+                    ) : null}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+    </section>
   );
 }

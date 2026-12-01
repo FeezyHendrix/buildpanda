@@ -19,9 +19,9 @@ export { SheetRule };
 /** "Line Items" with its one-line explanation, and an optional action at the right. */
 export function LinesHeading({ hint, action }: { hint: string; action?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-[16px]">
+    <div className="flex items-start justify-between gap-4">
       <div>
-        <h3 className="text-[16px] font-medium leading-[24px] text-[#1E1E1E]">Line Items</h3>
+        <h3 className="text-base font-medium leading-[24px] text-[#1E1E1E]">Line Items</h3>
         <p className="mt-[3px] text-caption-l text-[#737373]">{hint}</p>
       </div>
       {action}
@@ -33,7 +33,7 @@ export function LinesHeading({ hint, action }: { hint: string; action?: ReactNod
 export function LinesBand({ columns, labels, className }: { columns: string; labels: readonly string[]; className?: string }) {
   return (
     <div
-      className={cn("grid h-[52px] items-center border border-[#EEEEEE] bg-[#F6F6F6] pl-[24px] text-caption-l font-medium text-[#525252]", className)}
+      className={cn("grid h-13 items-center border border-[#EEEEEE] bg-[#F6F6F6] pl-6 text-caption-l font-medium text-[#525252]", className)}
       style={{ gridTemplateColumns: columns }}
     >
       {labels.map((label) => (

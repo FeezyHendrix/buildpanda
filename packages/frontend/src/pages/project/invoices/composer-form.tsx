@@ -19,11 +19,11 @@ import { type InvoiceFormApi } from "./use-invoice-form";
 const BAND_COLUMNS = "357px 85px 163px 162px 1fr";
 const ROW_COLUMNS = "362px 85px 163px 161px 1fr";
 const BAND_LABELS = ["Description", "QTY", "Unit", "Rate", "Amount"] as const;
-const SELECT_DARK = "h-[45px] border-[#525252] px-[16px] text-caption-l";
+const SELECT_DARK = "h-11.25 border-[#525252] px-4 text-caption-l";
 
 function Field({ label, htmlFor, optional, children, className }: { label: string; htmlFor?: string; optional?: boolean; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-[4px]", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
       <label htmlFor={htmlFor} className={DRAWER_LABEL_CLASS}>
         {label}
         {optional ? <span className="font-normal text-[#737373]"> (optional)</span> : null}
@@ -37,10 +37,10 @@ Field.displayName = "Field";
 
 function Heading({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-[16px]">
+    <div className="flex items-start justify-between gap-4">
       <div>
-        <h3 className="text-[16px] font-medium leading-[24px] text-[#1E1E1E]">{title}</h3>
-        {hint ? <p className="mt-[4px] text-caption-l text-[#737373]">{hint}</p> : null}
+        <h3 className="text-base font-medium leading-[24px] text-[#1E1E1E]">{title}</h3>
+        {hint ? <p className="mt-1 text-caption-l text-[#737373]">{hint}</p> : null}
       </div>
       {action}
     </div>
@@ -81,7 +81,7 @@ function Lines({ form, money }: { form: InvoiceFormApi; money: (n: number) => st
       <div className="min-w-[940px]">
         <LinesBand columns={BAND_COLUMNS} labels={BAND_LABELS} />
         {values.lineItems.map((line: UpsertLineItem, index: number) => (
-          <div key={index} className="pl-[20px] pt-[24px]">
+          <div key={index} className="pl-5 pt-6">
             <div className="grid items-center" style={{ gridTemplateColumns: ROW_COLUMNS }}>
               <input
                 aria-label={`Line ${index + 1} description`}
@@ -96,7 +96,7 @@ function Lines({ form, money }: { form: InvoiceFormApi; money: (n: number) => st
                 onChange={(event) => updateLine(index, { quantity: event.target.value })}
                 inputMode="decimal"
                 placeholder="100"
-                className={cn(DRAWER_FIELD_CLASS, "w-[60px] px-[8px] text-center")}
+                className={cn(DRAWER_FIELD_CLASS, "w-[60px] px-2 text-center")}
               />
               <div className="w-[137px]">
                 <UnitInput
@@ -104,7 +104,7 @@ function Lines({ form, money }: { form: InvoiceFormApi; money: (n: number) => st
                   onChange={(unit) => updateLine(index, { unit })}
                   aria-label={`Line ${index + 1} unit`}
                   placeholder="Select type"
-                  className="h-[45px] rounded-none border border-[#EEEEEE] bg-white px-[16px] text-caption-l placeholder:text-[#B0B0B0]"
+                  className="h-11.25 rounded-none border border-[#EEEEEE] bg-white px-4 text-caption-l placeholder:text-[#B0B0B0]"
                 />
               </div>
               <input
@@ -115,13 +115,13 @@ function Lines({ form, money }: { form: InvoiceFormApi; money: (n: number) => st
                 placeholder="0.00"
                 className={cn(DRAWER_FIELD_CLASS, "w-[137px]")}
               />
-              <p className="truncate pr-[8px] text-caption-l tabular-nums text-[#1E1E1E]">{money(lineAmount(line))}</p>
+              <p className="truncate pr-2 text-caption-l tabular-nums text-[#1E1E1E]">{money(lineAmount(line))}</p>
             </div>
             {values.lineItems.length > 1 ? (
               <button
                 type="button"
                 onClick={() => removeLine(index)}
-                className="mt-[8px] text-caption-m font-medium text-error-600 outline-none hover:underline focus-visible:underline"
+                className="mt-2 text-caption-m font-medium text-error-600 outline-none hover:underline focus-visible:underline"
               >
                 Remove line
               </button>
@@ -149,8 +149,8 @@ function MoreOptions({ form, projectId }: { form: InvoiceFormApi; projectId: str
   }
 
   return (
-    <div className="flex flex-col gap-[24px]">
-      <div className="grid gap-x-[16px] gap-y-[24px] sm:grid-cols-2">
+    <div className="flex flex-col gap-6">
+      <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
         <Field label="Type" htmlFor="inv-type">
           <Select id="inv-type" options={TYPES.map((t) => ({ value: t.value, label: t.label }))} value={values.invoiceType} onChange={(next) => setType((next ?? "vendor") as InvoiceType)} className={SELECT_DARK} iconClassName="text-[#A3A3A3]" />
         </Field>
@@ -188,8 +188,8 @@ function MoreOptions({ form, projectId }: { form: InvoiceFormApi; projectId: str
         </div>
       ) : null}
 
-      <h3 className="text-[16px] font-medium leading-[24px] text-[#1E1E1E]">Taxes &amp; retention</h3>
-      <div className="grid gap-x-[15px] gap-y-[24px] sm:grid-cols-3">
+      <h3 className="text-base font-medium leading-[24px] text-[#1E1E1E]">Taxes &amp; retention</h3>
+      <div className="grid gap-x-3.75 gap-y-6 sm:grid-cols-3">
         <Field label="VAT %" htmlFor="inv-vat">
           <Text id="inv-vat" value={values.vatRate} onChange={(v) => update("vatRate", v)} inputMode="decimal" />
         </Field>
@@ -208,7 +208,7 @@ function MoreOptions({ form, projectId }: { form: InvoiceFormApi; projectId: str
           onChange={(event) => update("paymentInstructions", event.target.value)}
           placeholder={"Bank: GTBank\nAccount name: Acme Builders Ltd\nAccount number: 0123456789"}
           maxLength={2000}
-          className={cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-[16px]")}
+          className={cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-4")}
         />
       </Field>
       <Field label="Notes" htmlFor="inv-notes" optional>
@@ -218,7 +218,7 @@ function MoreOptions({ form, projectId }: { form: InvoiceFormApi; projectId: str
           onChange={(event) => update("notes", event.target.value)}
           placeholder="Scope clarifications, retention schedule…"
           maxLength={2000}
-          className={cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-[16px]")}
+          className={cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-4")}
         />
       </Field>
     </div>
@@ -239,10 +239,10 @@ export function ComposerForm({ form, money, projectId }: ComposerFormProps) {
   const receivable = values.direction === "receivable";
 
   return (
-    <div className="flex flex-col gap-[24px]">
-      <section className="flex flex-col gap-[16px]">
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-4">
         <Heading title="Bill to" hint="Who this invoice goes to." />
-        <div className="grid gap-x-[16px] gap-y-[24px] sm:grid-cols-2">
+        <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
           <Field label={receivable ? "Client/Employer" : "Vendor/Payee"} htmlFor="inv-vendor">
             <Text id="inv-vendor" value={values.vendorName} onChange={(v) => update("vendorName", v)} placeholder={receivable ? "e.g. Lagos State Ministry of Works" : "e.g. BRIMATEL Ventures"} maxLength={200} autoFocus />
           </Field>
@@ -253,7 +253,7 @@ export function ComposerForm({ form, money, projectId }: ComposerFormProps) {
         </div>
       </section>
 
-      <section className="mr-[16px] flex flex-col gap-[16px]">
+      <section className="mr-4 flex flex-col gap-4">
         <Heading
           title="Line Items"
           hint="Each line is quantity × rate. Add as many as you need."
@@ -266,9 +266,9 @@ export function ComposerForm({ form, money, projectId }: ComposerFormProps) {
         <Lines form={form} money={money} />
       </section>
 
-      <section className="flex flex-col gap-[16px]">
+      <section className="flex flex-col gap-4">
         <Heading title="Dates" hint="When it's issued and due." />
-        <div className="grid gap-x-[16px] gap-y-[24px] sm:grid-cols-2">
+        <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
           <Field label="Issue Date" htmlFor="inv-issue">
             <Text id="inv-issue" type="date" value={values.issueDate} onChange={(v) => update("issueDate", v)} />
           </Field>
@@ -280,18 +280,18 @@ export function ComposerForm({ form, money, projectId }: ComposerFormProps) {
 
       <div className="-mb-[1px] h-px shrink-0 bg-[#EEEEEE]" aria-hidden />
 
-      <section className={cn("flex flex-col gap-[24px]", moreOpen ? "" : "border-b border-[#EEEEEE] pb-[23px]")}>
+      <section className={cn("flex flex-col gap-6", moreOpen ? "" : "border-b border-[#EEEEEE] pb-5.75")}>
         <button
           type="button"
           onClick={() => setMoreOpen((open) => !open)}
           aria-expanded={moreOpen}
-          className="flex w-full items-start justify-between gap-[16px] text-left outline-none focus-visible:ring-2 focus-visible:ring-[#004DE7]/25"
+          className="flex w-full items-start justify-between gap-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#004DE7]/25"
         >
           <span>
-            <span className="block text-[16px] font-medium leading-[24px] text-[#1E1E1E]">More Options</span>
+            <span className="block text-base font-medium leading-[24px] text-[#1E1E1E]">More Options</span>
             <span className="mt-[3px] block text-caption-l text-[#737373]">Type, trade, taxes, retention, payment details and notes.</span>
           </span>
-          <ChevronDown className={cn("mr-[8px] mt-[10px] size-[20px] shrink-0 text-[#1E1E1E] transition-transform", moreOpen && "rotate-180")} strokeWidth={1.5} aria-hidden />
+          <ChevronDown className={cn("mr-2 mt-2.5 size-5 shrink-0 text-[#1E1E1E] transition-transform", moreOpen && "rotate-180")} strokeWidth={1.5} aria-hidden />
         </button>
         {moreOpen ? <MoreOptions form={form} projectId={projectId} /> : null}
       </section>

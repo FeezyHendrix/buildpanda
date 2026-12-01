@@ -132,7 +132,7 @@ export default function ProjectSuppliers() {
       <div className="relative mt-4 w-full sm:max-w-[320px]">
         <ReactSVG
           src={icons2.search}
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-[18px]"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-4.5"
         />
         <TextInput
           type="search"
@@ -229,7 +229,7 @@ export default function ProjectSuppliers() {
                               type="button"
                               onClick={() => openEdit(supplier)}
                               aria-label={`View ${supplier.name}`}
-                              className="flex size-7 items-center justify-center rounded-md text-[#9CA3AF] outline-none transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
+                              className="flex size-7 items-center justify-center text-[#9CA3AF] outline-none transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
                             >
                               <Info className="size-4" />
                             </button>

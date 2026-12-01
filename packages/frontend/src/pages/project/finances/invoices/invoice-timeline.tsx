@@ -24,9 +24,9 @@ const EVENT_META: Record<InvoiceEventType, { label: string; tone: Tone }> = {
 };
 
 const TONE_ICON: Record<Tone, ReactNode> = {
-  done: <CircleCheck className="size-[24px] text-[#00A63E]" strokeWidth={1.5} aria-hidden />,
-  warn: <CircleAlert className="size-[24px] text-[#E58A00]" strokeWidth={1.5} aria-hidden />,
-  bad: <CircleX className="size-[24px] text-[#E7000B]" strokeWidth={1.5} aria-hidden />,
+  done: <CircleCheck className="size-6 text-[#00A63E]" strokeWidth={1.5} aria-hidden />,
+  warn: <CircleAlert className="size-6 text-[#E58A00]" strokeWidth={1.5} aria-hidden />,
+  bad: <CircleX className="size-6 text-[#E7000B]" strokeWidth={1.5} aria-hidden />,
 };
 
 /** "06 July 2026 · 10:24 AM" */
@@ -41,19 +41,19 @@ function formatStamp(iso: string): string {
 function Step({ event, currency, last }: { event: InvoiceEvent; currency: string; last: boolean }) {
   const meta = EVENT_META[event.type] ?? { label: event.type, tone: "done" as Tone };
   return (
-    <li className="relative flex gap-[14px] pb-[32px] last:pb-0">
+    <li className="relative flex gap-3.5 pb-8 last:pb-0">
       {last ? null : <span aria-hidden className="absolute left-[11px] top-[28px] h-[calc(100%-28px)] w-px bg-[#D9D9D9]" />}
-      <span className="relative z-10 flex size-[24px] shrink-0 items-center justify-center bg-white">{TONE_ICON[meta.tone]}</span>
-      <div className="flex min-w-0 flex-1 items-start justify-between gap-[16px]">
+      <span className="relative z-10 flex size-6 shrink-0 items-center justify-center bg-white">{TONE_ICON[meta.tone]}</span>
+      <div className="flex min-w-0 flex-1 items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-caption-m font-medium leading-[20px] text-[#1E1E1E]">
             {meta.label}
             {event.amount !== null ? ` · ${formatCurrency(event.amount, currency)}` : ""}
           </p>
           <p className="text-caption-m leading-[16px] text-[#737373]">by {event.actor.name}</p>
-          {event.reason ? <p className="mt-[4px] text-caption-m text-[#1E1E1E] text-pretty">{event.reason}</p> : null}
+          {event.reason ? <p className="mt-1 text-caption-m text-[#1E1E1E] text-pretty">{event.reason}</p> : null}
         </div>
-        <p className="shrink-0 pt-[8px] text-caption-m text-[#737373]">{formatStamp(event.createdAt)}</p>
+        <p className="shrink-0 pt-2 text-caption-m text-[#737373]">{formatStamp(event.createdAt)}</p>
       </div>
     </li>
   );

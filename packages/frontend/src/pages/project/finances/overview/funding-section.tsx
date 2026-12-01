@@ -25,7 +25,7 @@ export function FundingCard({ projectId, currency, funding, className }: Funding
         <OverviewRow label="Funds deposited" sub="Recorded client deposits" value={formatCurrency(funding.deposited, currency)} />
         <OverviewRow label="Milestones released" sub="Stage payments logged as released" value={formatCurrency(funding.released, currency)} />
       </OverviewList>
-      <p className="pb-[16px] pt-[12px] text-[10px] leading-[14px] text-[#737373]">A separate ledger. Deposits and releases never feed the contract position.</p>
+      <p className="pb-4 pt-3 text-[10px] leading-[14px] text-[#737373]">A separate ledger. Deposits and releases never feed the contract position.</p>
     </OverviewCard>
   );
 }

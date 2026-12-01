@@ -25,13 +25,21 @@ export interface DrawingsPanelProps {
   sessions: PreconSession[];
   /** Where the drawing is removed from, in the confirm copy: "proposal" or "take-off". */
   ownerNoun: string;
+  /** Shown to a reader who cannot upload and finds no drawings. */
   emptyDescription: string;
+  /** One line under the first-drawing prompt, for what is particular to this owner. */
+  uploadNote?: string;
   jobProfile?: string | null;
   /** False hides upload and every write: the person may only read. */
   canEdit?: boolean;
   /** Who measures when the dialog opens, and whether it asks the bill-of-quantities scope question. */
   initialMode?: TakeoffMode;
   plainLanguage?: boolean;
+  /**
+   * The owner already said this work is measured by hand, so Measure opens the
+   * sheet with no dialog. Panda AI and measuring again still go through it.
+   */
+  measureByHand?: boolean;
   addPlan: (input: AddPlanInput) => Promise<ProposalPlan[]>;
   updatePlan: (planId: string, input: UpdatePlanInput) => Promise<unknown>;
   removePlan: (planId: string) => Promise<unknown>;
@@ -55,7 +63,7 @@ function staleSessionsFor(plan: ProposalPlan, plans: ProposalPlan[], sessions: P
 }
 
 export function DrawingsPanel({
-  plans, loading: plansPending, sessions, ownerNoun, emptyDescription, jobProfile = null, canEdit = true, initialMode, plainLanguage,
+  plans, loading: plansPending, sessions, ownerNoun, emptyDescription, uploadNote, jobProfile = null, canEdit = true, initialMode, plainLanguage, measureByHand = false,
   addPlan, updatePlan, removePlan, startTakeoffs, busy,
 }: DrawingsPanelProps) {
   const navigate = useNavigate();
@@ -64,6 +72,8 @@ export function DrawingsPanel({
   const [uploads, setUploads] = useState<UploadItem[]>([]);
   const [measureTargets, setMeasureTargets] = useState<MeasurablePlan[]>([]);
   const [measureError, setMeasureError] = useState<string | null>(null);
+  const [dialogMode, setDialogMode] = useState<TakeoffMode | undefined>(initialMode);
+  const [openingId, setOpeningId] = useState<string | null>(null);
   const [removeTarget, setRemoveTarget] = useState<ProposalPlan | null>(null);
   const [details, setDetails] = useState<{ plan: ProposalPlan; mode: PlanDetailsMode } | null>(null);
   const [detailsError, setDetailsError] = useState<string | null>(null);
@@ -99,12 +109,32 @@ export function DrawingsPanel({
     const added = (await Promise.all(files.map((f) => uploadOne(f)))).filter((p): p is ProposalPlan => p !== null);
     setUploads((prev) => prev.filter((u) => u.state !== "done"));
     const measurable = added.filter((p) => MEASURABLE_PLAN.test(p.fileName)).map((p) => ({ id: p.id, fileName: p.fileName }));
-    if (measurable.length > 0) openMeasure(measurable);
+    // by hand there is nothing to ask: each new row carries its own Measure button
+    if (measurable.length > 0 && !measureByHand) openMeasure(measurable);
   }
 
-  function openMeasure(targets: MeasurablePlan[]) {
+  function openMeasure(targets: MeasurablePlan[], mode: TakeoffMode | undefined = initialMode) {
     setMeasureError(null);
+    setDialogMode(mode);
     setMeasureTargets(targets);
+  }
+
+  // The kind of work was chosen when the take-off was made, so a first measure
+  // goes straight to the sheet. A drawing that already has a take-off keeps the
+  // dialog, because measuring again supersedes a revision and must say so.
+  async function measure(plan: ProposalPlan) {
+    const target = { id: plan.id, fileName: plan.fileName };
+    const measured = sessions.some((s) => s.planId === plan.id && s.supersededBy === null);
+    if (!measureByHand || measured) return openMeasure([target]);
+    setOpeningId(plan.id);
+    try {
+      const [sessionId] = await startTakeoffs([target], { kind: "full", elements: [] }, "manual");
+      if (sessionId) navigate(`/measure/takeoff/${sessionId}`);
+    } catch (err) {
+      toast(getApiErrorMessage(err, "Could not open the drawing for measuring."), "error");
+    } finally {
+      setOpeningId(null);
+    }
   }
 
   // Measuring always opens the take-off: the first session started, with a
@@ -159,14 +189,15 @@ export function DrawingsPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      {canEdit ? <PlanUploadCard uploads={uploads} compact={plans.length > 0} onFiles={(files) => void handleFiles(files)} /> : null}
+      {canEdit ? <PlanUploadCard uploads={uploads} compact={plans.length > 0} note={uploadNote} onFiles={(files) => void handleFiles(files)} /> : null}
 
       {plansPending ? (
         <div className="flex justify-center py-10">
           <Spinner size="sm" />
         </div>
       ) : plans.length === 0 ? (
-        <EmptyState
+        // with upload rights the drop target above is the empty state; this is for a reader
+        canEdit ? null : <EmptyState
           variant="inline"
           title="No drawings yet"
           description={emptyDescription}
@@ -181,7 +212,9 @@ export function DrawingsPanel({
                 plainLanguage={plainLanguage}
                 sessions={sessions.filter((s) => s.planId === plan.id)}
                 staleSessions={plan.revisionStatus === "current" ? staleSessionsFor(plan, plans, sessions) : []}
-                onMeasure={(p) => openMeasure([{ id: p.id, fileName: p.fileName }])}
+                onMeasure={(p) => void measure(p)}
+                onMeasureWithAi={measureByHand ? (p) => openMeasure([{ id: p.id, fileName: p.fileName }], "ai") : undefined}
+                measuring={openingId === plan.id}
                 onDetails={(p) => {
                   setDetailsError(null);
                   setDetails({ plan: p, mode: "details" });
@@ -208,8 +241,10 @@ export function DrawingsPanel({
       )}
 
       <MeasurePlanDialog
+        // remount so the dialog opens on the mode that was asked for
+        key={dialogMode ?? "default"}
         jobProfile={jobProfile}
-        initialMode={initialMode}
+        initialMode={dialogMode}
         plainLanguage={plainLanguage}
         open={measureTargets.length > 0}
         onOpenChange={(open) => {

@@ -88,7 +88,7 @@ function MonthlyBars({ analytics, currency, isLoading }: ExpenseChartsProps) {
 
 export function ExpenseCharts(props: ExpenseChartsProps) {
   return (
-    <div className="grid grid-cols-1 gap-[24px] lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <CategoryDonut {...props} />
       <MonthlyBars {...props} />
     </div>

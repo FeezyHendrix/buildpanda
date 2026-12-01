@@ -1,8 +1,7 @@
+import { SplitButton } from "@/components/molecules/split-button";
 import { useUrlState } from "@/hooks/use-url-state";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Button } from "@/components/atoms/button";
-import { CreateButton } from "@/components/molecules/create-button";
 import { NumberedPagination } from "@/components/molecules/numbered-pagination";
 import { QueryError } from "@/components/molecules/query-error";
 import { UnavailableRecord } from "@/components/molecules/unavailable-record";
@@ -128,25 +127,25 @@ export function InvoicesTab({ tabs }: { tabs: ReactNode }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         {tabs}
         {canManage ? (
-          <div className="flex items-center gap-[12px]">
-            <Button variant="outline" className="h-[36px] gap-[8px] border border-[#DCDCDC] px-[15px] text-[14px] font-medium" onClick={() => setScanOpen(true)}>
-              <Download className="size-[16px]" aria-hidden />
-              Scan invoice
-            </Button>
-            <CreateButton onClick={openComposer} className="h-[36px] gap-[8px] px-[16px] text-[14px] font-semibold">
-              Create invoice
-            </CreateButton>
-          </div>
+          <SplitButton
+            size="md"
+            label="Create invoice"
+            onClick={openComposer}
+            menuLabel="More invoice actions"
+            items={[
+              { label: "Scan invoice", description: "Read a supplier invoice from a photo or PDF.", icon: <Download />, onSelect: () => setScanOpen(true) },
+            ]}
+          />
         ) : null}
       </div>
 
       {isSuccess ? (
-        <div className="mt-[24px]">
+        <div className="mt-6">
           <InvoiceKpis invoices={invoices} currency={currency} />
         </div>
       ) : null}
 
-      <div className="mt-[40px]">
+      <div className="mt-10">
         <InvoiceToolbar
           search={search}
           onSearchChange={(value) => {
@@ -172,7 +171,7 @@ export function InvoicesTab({ tabs }: { tabs: ReactNode }) {
 
       {error ? <QueryError error={error} retry={refetch} noun="invoices" /> : null}
       {unavailable ? <UnavailableRecord name="Invoice" returnLabel="Return to invoices" onReturn={() => setViewId(null)} /> : null}
-      {!error && !unavailable ? <div className="mt-[16px]"><InvoiceTable
+      {!error && !unavailable ? <div className="mt-4"><InvoiceTable
         currency={currency}
         invoices={paged}
         isLoading={isPending}

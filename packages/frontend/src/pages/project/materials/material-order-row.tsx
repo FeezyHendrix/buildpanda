@@ -64,7 +64,7 @@ export function MaterialOrderRow({
               <button
                 type="button"
                 aria-label="Order actions"
-                className="flex size-7 shrink-0 items-center justify-center rounded-md text-[#9CA3AF] outline-none transition-colors hover:bg-[#F5F5F5] hover:text-[#1E1E1E]"
+                className="flex size-7 shrink-0 items-center justify-center text-[#9CA3AF] outline-none transition-colors hover:bg-[#F5F5F5] hover:text-[#1E1E1E]"
               >
                 <MoreVertical className="size-4" />
               </button>

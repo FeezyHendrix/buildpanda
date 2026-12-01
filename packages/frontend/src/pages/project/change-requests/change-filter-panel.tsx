@@ -15,12 +15,12 @@ import {
 import type { ChangeTypeFilter } from "./time-claim-position";
 
 const LABEL_CLASS = "text-[12px] font-semibold leading-[16px] text-[#1E1E1E]";
-const FIELD_CLASS = "h-[44px] border border-[#EEEEEE] px-4 text-[14px]";
-const HEADING_CLASS = "text-[16px] font-semibold leading-[24px] text-[#111111]";
+const FIELD_CLASS = "h-11 border border-[#EEEEEE] px-4 text-sm";
+const HEADING_CLASS = "text-base font-semibold leading-[24px] text-[#111111]";
 
 function StatusPills({ value, onChange }: { value: StatusFilter; onChange: (value: StatusFilter) => void }) {
   return (
-    <div role="tablist" aria-label="Filter by status" className="flex flex-wrap gap-[8px]">
+    <div role="tablist" aria-label="Filter by status" className="flex flex-wrap gap-2">
       {STATUS_FILTERS.map((item) => {
         const selected = item.value === value;
         return (
@@ -31,7 +31,7 @@ function StatusPills({ value, onChange }: { value: StatusFilter; onChange: (valu
             aria-selected={selected}
             onClick={() => onChange(item.value)}
             className={cn(
-              "h-[24px] rounded-full border px-[8px] text-[12px] font-medium leading-[16px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-gray-900/10",
+              "h-6 rounded-full border px-2 text-[12px] font-medium leading-[16px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-gray-900/10",
               selected ? "border-primary bg-primary text-white" : "border-[#EEEEEE] bg-white text-[#1E1E1E] hover:bg-[#F5F5F5]",
             )}
           >
@@ -75,16 +75,16 @@ export function ChangeFilterPanel({
           e.preventDefault();
           onApply(draft);
         }}
-        className="border border-[#EEEEEE] bg-white p-[20px] pb-[12px]"
+        className="border border-[#EEEEEE] bg-white p-5 pb-3"
       >
         <h2 className={HEADING_CLASS}>Filter</h2>
-        <div className="mt-[23px]">
+        <div className="mt-5.75">
           <StatusPills value={status} onChange={onStatusChange} />
         </div>
 
-        <div className="mt-[17px] border-t border-[#EEEEEE] pt-[14px]">
+        <div className="mt-4.25 border-t border-[#EEEEEE] pt-3.5">
           <h3 className={HEADING_CLASS}>Cost Change</h3>
-          <div className="mt-[6px] flex flex-col gap-[17px]">
+          <div className="mt-1.5 flex flex-col gap-4.25">
             <UnitInputField
               id="change-cost-from"
               label="From"
@@ -94,7 +94,7 @@ export function ChangeFilterPanel({
               value={draft.costFrom}
               onChange={(costFrom) => setDraft((d) => ({ ...d, costFrom }))}
               placeholder="Enter Amount"
-              heightClass="h-[44px]"
+              heightClass="h-11"
             />
             <UnitInputField
               id="change-cost-to"
@@ -105,9 +105,9 @@ export function ChangeFilterPanel({
               value={draft.costTo}
               onChange={(costTo) => setDraft((d) => ({ ...d, costTo }))}
               placeholder="Enter Amount"
-              heightClass="h-[44px]"
+              heightClass="h-11"
             />
-            <div className="flex flex-col gap-[5px]">
+            <div className="flex flex-col gap-1.25">
               <label htmlFor="change-type" className={LABEL_CLASS}>Type</label>
               <Select
                 id="change-type"
@@ -125,7 +125,7 @@ export function ChangeFilterPanel({
           variant="ghost"
           size="lg"
           disabled={!hasChoice}
-          className="mt-[24px] w-full bg-[#F5F5F5] text-[#1E1E1E] hover:bg-[#EDEDED]"
+          className="mt-6 w-full bg-[#F5F5F5] text-[#1E1E1E] hover:bg-[#EDEDED]"
         >
           Apply Filter
         </Button>

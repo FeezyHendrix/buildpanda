@@ -100,7 +100,7 @@ function ApprovalDetailDialog({ open, onOpenChange, projectId, approvalId }: Pro
           className={cn(
             "fixed left-1/2 top-visible-center z-50 flex max-h-[min(85vh,calc(var(--vv-height,100dvh)-2rem))] w-[min(580px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col",
             DIALOG_POPUP_MOTION,
-            "overflow-hidden rounded-lg border border-line-hair bg-white shadow-lg outline-none",
+            "overflow-hidden border border-line-hair bg-white shadow-lg outline-none",
           )}
         >
           {error ? <QueryError error={error} retry={refetch} noun="approval" /> : isLoading || !approval ? (
@@ -133,7 +133,7 @@ function ApprovalDetailDialog({ open, onOpenChange, projectId, approvalId }: Pro
                   {decided ? `Decision · ${APPROVAL_STATUS_META[approval.status].label}` : "Decision"}
                 </p>
                 {decided && approval.response ? (
-                  <div className="mt-2 rounded-lg bg-surface-alt p-3">
+                  <div className="mt-2 bg-surface-alt p-3">
                     {approval.responseHtml ? (
                       <RichContent
                         className="prose prose-sm max-w-none text-sm text-ink [&_img]:max-h-64 [&_img]:rounded"
@@ -208,7 +208,7 @@ function ApprovalDetailDialog({ open, onOpenChange, projectId, approvalId }: Pro
                     <p className="mt-5 text-xs font-medium uppercase text-ink-muted">Revisions</p>
                     <ol className="mt-2 flex flex-col gap-2">
                       {approval.revisions.map((r) => (
-                        <li key={r.revision} className="rounded-lg bg-surface-alt p-3 text-sm">
+                        <li key={r.revision} className="bg-surface-alt p-3 text-sm">
                           <div className="flex items-center justify-between">
                             <span className="font-medium text-ink">
                               Revision {r.revision}
@@ -239,7 +239,7 @@ function ApprovalDetailDialog({ open, onOpenChange, projectId, approvalId }: Pro
                 ) : (
                   <ul className="mt-2 flex flex-col gap-3">
                     {approval.comments.map((c) => (
-                      <li key={c.id} className="rounded-lg bg-surface-alt p-3">
+                      <li key={c.id} className="bg-surface-alt p-3">
                         <div className="flex items-center justify-between">
                           <span className="text-sm font-medium text-ink">{c.authorName}</span>
                           <span className="text-xs text-ink-muted">{formatWhen(c.createdAt)}</span>
@@ -257,7 +257,7 @@ function ApprovalDetailDialog({ open, onOpenChange, projectId, approvalId }: Pro
                   onChange={(e) => setComment(e.target.value)}
                   rows={1}
                   placeholder="Add a comment…"
-                  className={cn(INPUT_BASE_CLASS, "min-h-[40px] flex-1 px-3 py-2")}
+                  className={cn(INPUT_BASE_CLASS, "min-h-10 flex-1 px-3 py-2")}
                 />
                 <Button
                   type="button"

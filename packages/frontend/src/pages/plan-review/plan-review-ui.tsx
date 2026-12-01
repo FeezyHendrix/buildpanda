@@ -23,7 +23,7 @@ export function IconBtn({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-gray-500 outline-none transition-colors",
+        "inline-flex size-9 shrink-0 items-center justify-center text-gray-500 outline-none transition-colors",
         "hover:bg-gray-100 hover:text-gray-700 focus-visible:shadow-focus",
         "disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent",
         className,

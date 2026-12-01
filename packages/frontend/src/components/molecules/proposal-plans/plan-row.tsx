@@ -16,8 +16,12 @@ interface Props {
   sessions: PreconSession[];
   /** A take-off exists on a revision this plan supersedes: it needs re-measuring. */
   staleSessions: PreconSession[];
-  /** Opens the measure dialog, where who measures and what is chosen. */
+  /** Starts measuring: the owner decides whether that needs the dialog first. */
   onMeasure: (plan: ProposalPlan) => void;
+  /** Given where Measure opens the sheet directly, so Panda AI stays one menu item away. */
+  onMeasureWithAi?: (plan: ProposalPlan) => void;
+  /** This drawing's sheet is being opened. */
+  measuring?: boolean;
   onDetails: (plan: ProposalPlan) => void;
   onNewRevision: (plan: ProposalPlan) => void;
   onRemove: (plan: ProposalPlan) => void;
@@ -39,7 +43,7 @@ function formatBytes(bytes: number): string {
 function PlanIcon({ fileName }: { fileName: string }) {
   const Icon = PDF_PLAN.test(fileName) ? FileText : MEASURABLE_PLAN.test(fileName) ? PencilRuler : ImageIcon;
   return (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
+    <span className="flex size-9 shrink-0 items-center justify-center bg-primary-50 text-primary-600">
       <Icon className="size-4" aria-hidden="true" />
     </span>
   );
@@ -79,7 +83,7 @@ function MeasuredBadges({ sessions, staleSessions, plain }: { sessions: PreconSe
 }
 MeasuredBadges.displayName = "MeasuredBadges";
 
-export function PlanRow({ plan, sessions, staleSessions, onMeasure, onDetails, onNewRevision, onRemove, readOnly = false, plainLanguage = false }: Props) {
+export function PlanRow({ plan, sessions, staleSessions, onMeasure, onMeasureWithAi, measuring = false, onDetails, onNewRevision, onRemove, readOnly = false, plainLanguage = false }: Props) {
   const measurable = HAND_MEASURABLE_PLAN.test(plan.fileName);
   const navigate = useNavigate();
   // a measured drawing leads with its take-off; measuring again is the lesser action
@@ -122,7 +126,7 @@ export function PlanRow({ plan, sessions, staleSessions, onMeasure, onDetails, o
             Open{lines !== null ? ` · ${lines} measured` : ""}
           </Button>
         ) : measurable ? (
-          <Button size="sm" variant={staleSessions.length > 0 ? "primary" : "secondary"} onClick={() => onMeasure(plan)}>
+          <Button size="sm" variant={staleSessions.length > 0 ? "primary" : "secondary"} loading={measuring} onClick={() => onMeasure(plan)}>
             <PencilRuler className="mr-1.5 size-3.5" aria-hidden="true" />
             {staleSessions.length > 0 ? "Measure this revision" : "Measure"}
           </Button>
@@ -131,6 +135,9 @@ export function PlanRow({ plan, sessions, staleSessions, onMeasure, onDetails, o
           ariaLabel={`Actions for ${plan.fileName}`}
           items={[
             ...(current && measurable ? [{ label: "Measure again", onSelect: () => onMeasure(plan) }] : []),
+            ...(!current && onMeasureWithAi && MEASURABLE_PLAN.test(plan.fileName)
+              ? [{ label: "Measure with Panda AI", onSelect: () => onMeasureWithAi(plan) }]
+              : []),
             { label: "Upload new revision", onSelect: () => onNewRevision(plan) },
             { label: "Edit details", onSelect: () => onDetails(plan) },
             { label: "Remove", onSelect: () => onRemove(plan), tone: "danger" },

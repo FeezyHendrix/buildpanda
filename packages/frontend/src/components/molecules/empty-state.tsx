@@ -70,16 +70,16 @@ function EmptyState({ icon, illustration, title, description, action, variant = 
         {illustration ? (
           <div className="flex items-center justify-center">{illustration}</div>
         ) : icon ? (
-          <div className="flex size-9 items-center justify-center rounded-lg border border-line bg-white text-ink shadow-sm [&>svg]:size-4 [&>svg]:text-ink">
+          <div className="flex size-9 items-center justify-center border border-line bg-white text-ink shadow-sm [&>svg]:size-4 [&>svg]:text-ink">
             {icon}
           </div>
         ) : null}
 
-        <h2 className={cn("text-h5 font-semibold text-grey-800 text-balance", icon || illustration ? "mt-4" : undefined)}>
+        <h2 className={cn("text-body-s font-semibold text-grey-800 text-balance", icon || illustration ? "mt-4" : undefined)}>
           {title}
         </h2>
 
-        {description ? <p className="mt-2 max-w-lg text-caption-l text-grey-450 text-pretty">{description}</p> : null}
+        {description ? <p className="mt-1 max-w-lg text-caption-l text-grey-450 text-pretty">{description}</p> : null}
 
         {action ? (
           <div className="mt-4">

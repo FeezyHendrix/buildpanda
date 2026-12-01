@@ -137,7 +137,7 @@ export default function OnboardingLayout() {
                       {/* Bullet */}
                       <span
                         className={cn(
-                          "h-[11px] w-[11px] shrink-0",
+                          "h-2.75 w-[11px] shrink-0",
                           isActive || isDone ? "bg-secondary" : "bg-primary-150",
                         )}
                       />
@@ -160,7 +160,7 @@ export default function OnboardingLayout() {
                     <Button
                       size='lg'
                       className={cn(
-                        "flex flex-1 items-center justify-between h-[55px] px-3 transition-colors bg-transparent hover:bg-transparent",
+                        "flex flex-1 items-center justify-between h-13.75 px-3 transition-colors bg-transparent hover:bg-transparent",
                         isActive ? "bg-secondary hover:bg-secondary" : isDone ? 'bg-white/11 hover:bg-white/11' : 'bg-transparent hover:bg-transparent',
                       )}
                     >
@@ -178,7 +178,7 @@ export default function OnboardingLayout() {
                       </span>
 
                       {isDone && (
-                        <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#FFD600] text-[#1A40D6]">
+                        <span className="flex h-4.5 w-[18px] shrink-0 items-center justify-center rounded-full bg-[#FFD600] text-[#1A40D6]">
                           <CheckIcon />
                         </span>
                       )}

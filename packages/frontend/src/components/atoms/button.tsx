@@ -36,7 +36,8 @@ const variantStyles: Record<ButtonVariant, string> = {
 const sizeStyles: Record<ButtonSize, string> = {
   sm: "h-8 px-3 text-caption-s",
   md: "h-9 px-4 text-caption-l",
-  lg: "h-12 px-5 text-caption-l",
+  // 48px on a phone for the thumb; 36px on desktop, where it sat too heavy beside the page title
+  lg: "h-12 px-5 text-caption-l lg:h-10 lg:px-4",
 };
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(

@@ -68,7 +68,7 @@ export function IfcExportGuide({ defaultTool }: { defaultTool?: AuthoringTool })
   const guide = GUIDES.find((g) => g.id === active) ?? GUIDES[0]!;
 
   return (
-    <div className="rounded-lg border border-line-hair bg-surface-alt">
+    <div className="border border-line-hair bg-surface-alt">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

@@ -30,8 +30,8 @@ import { EditableNumberCell } from "./editable-number-cell";
 
 const COLUMN_COUNT = 6;
 const DASH = "—";
-const HEADER_CELL = "h-[52px] px-[24px] py-0 text-caption-l font-medium normal-case text-[#525252]";
-const BODY_CELL = "whitespace-nowrap px-[24px] py-0 text-caption-l text-[#1E1E1E] tabular-nums";
+const HEADER_CELL = "h-13 px-6 py-0 text-caption-l font-medium normal-case text-[#525252]";
+const BODY_CELL = "whitespace-nowrap px-6 py-0 text-caption-l text-[#1E1E1E] tabular-nums";
 /** Column widths as shares of the 1117px design table. */
 const COLUMN_WIDTHS = ["17.5%", "22.2%", "22.2%", "15.5%", "16.7%", "5.9%"] as const;
 
@@ -166,7 +166,7 @@ function PhaseRow({ stage, contract, currency, canManage, saving, onCommit, onVi
   );
 
   return (
-    <TableRow onClick={() => onView(stage)} className="h-[52px] border-[#EEEEEE]">
+    <TableRow onClick={() => onView(stage)} className="h-13 border-[#EEEEEE]">
       <TableCell className={BODY_CELL}>
         <p className="truncate">{stage.name}</p>
         <p className="truncate text-caption-m text-[#737373]">{contract.title}</p>

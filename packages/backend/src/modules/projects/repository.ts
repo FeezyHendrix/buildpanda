@@ -1,3 +1,4 @@
+import type { ProjectStatus, RiskLevel } from "./types.ts";
 import type { BuildingPhaseRow } from "../building-phases/types.ts";
 import type { Knex } from "knex";
 import type { CurrencyCode } from "../../lib/currencies.ts";
@@ -210,6 +211,15 @@ export function projectsRepository(db: Knex) {
       await db("projects")
         .where({ id: projectId })
         .update({ revised_completion_date: date, updated_at: new Date().toISOString() });
+    },
+
+    /**
+     * The derived standing of a project: status from the programme, risk from
+     * the register, health from the Panda AI analysis. Not a user edit, so it
+     * leaves updated_at alone.
+     */
+    async setStanding(id: string, patch: { status?: ProjectStatus; risk?: RiskLevel; health_score?: number; progress_percent?: number }): Promise<void> {
+      await db("projects").where({ id }).update(patch);
     },
 
     async update(id: string, patch: ProjectUpdatePatch): Promise<void> {

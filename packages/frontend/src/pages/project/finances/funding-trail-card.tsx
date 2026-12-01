@@ -23,8 +23,8 @@ const EVENT_STYLES: Record<FinanceEventType, { dot: string; bg: string }> = {
 function EventIcon({ type }: { type: FinanceEventType }) {
   const styles = EVENT_STYLES[type];
   return (
-    <span aria-hidden="true" className={cn("flex size-[24px] shrink-0 items-center justify-center rounded-full", styles.bg)}>
-      <span className={cn("size-[8px] rounded-full", styles.dot)} />
+    <span aria-hidden="true" className={cn("flex size-6 shrink-0 items-center justify-center rounded-full", styles.bg)}>
+      <span className={cn("size-2 rounded-full", styles.dot)} />
     </span>
   );
 }
@@ -39,7 +39,7 @@ export function FundingTrailCard({ projectId, currency }: FundingTrailCardProps)
 
   return (
     <section aria-label="Funding trail" className="flex min-w-0 flex-col border border-[#EEEEEE] bg-white">
-      <header className="px-[24px] pb-[8px] pt-[14px]">
+      <header className="px-6 pb-2 pt-3.5">
         <h3 className="text-caption-l font-medium text-[#1E1E1E]">Funding Trail</h3>
         <p className="text-caption-m text-[#737373]">A log of every recorded funding action on this project.</p>
       </header>
@@ -51,9 +51,9 @@ export function FundingTrailCard({ projectId, currency }: FundingTrailCardProps)
       ) : !events || events.length === 0 ? (
         <p className="flex h-32 items-center justify-center text-caption-l text-[#737373]">No funding activity logged yet.</p>
       ) : (
-        <ul className="divide-y divide-[#EEEEEE] px-[24px] pb-[8px]">
+        <ul className="divide-y divide-[#EEEEEE] px-6 pb-2">
           {events.map((event) => (
-            <li key={event.id} className="flex min-h-[72px] items-center gap-[16px] py-[10px]">
+            <li key={event.id} className="flex min-h-[72px] items-center gap-4 py-2.5">
               <EventIcon type={event.type} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-caption-l text-[#1E1E1E]">{event.summary}</p>

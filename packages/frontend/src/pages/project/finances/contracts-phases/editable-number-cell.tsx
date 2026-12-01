@@ -70,7 +70,7 @@ export function EditableNumberCell({ value, display, editable, onCommit, ariaLab
         title="Click to edit"
         aria-label={`${ariaLabel}: ${display}. Click to edit`}
         className={cn(
-          "-mx-2 rounded-md px-2 py-1 text-left tabular-nums hover:bg-primary-50 focus-visible:outline-none focus-visible:shadow-focus",
+          "-mx-2 px-2 py-1 text-left tabular-nums hover:bg-primary-50 focus-visible:outline-none focus-visible:shadow-focus",
           saving && "opacity-60",
         )}
       >

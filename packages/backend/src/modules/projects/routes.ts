@@ -239,7 +239,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
       },
     },
     async (request) => {
-      const project = await request.requireProjectPermission(request.params.id, "project", "manage");
+      const project = await request.requireProjectPermission(request.params.id, "project", "update");
       return service.updateProfile(project.id, request.body);
     },
   );
@@ -254,7 +254,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
       },
     },
     async (request) => {
-      const project = await request.requireProjectPermission(request.params.id, "project", "manage");
+      const project = await request.requireProjectPermission(request.params.id, "project", "update");
       await service.updateSettings(project.id, request.body);
       return { aiUpdateCadence: request.body.aiUpdateCadence };
     },

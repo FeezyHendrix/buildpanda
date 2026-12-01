@@ -83,7 +83,7 @@ function UpsertKeyDateDialog({ open, onOpenChange, mode, initial, onSubmit, isSu
             value={targetDate}
             onChange={(e) => setTargetDate(e.target.value)}
             placeholder="DD/MM/YY"
-            className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-[14px] text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
+            className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-sm text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -96,7 +96,7 @@ function UpsertKeyDateDialog({ open, onOpenChange, mode, initial, onSubmit, isSu
             value={actualDate}
             onChange={(e) => setActualDate(e.target.value)}
             placeholder="DD/MM/YY"
-            className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-[14px] text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
+            className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-sm text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
           />
         </div>
       </div>

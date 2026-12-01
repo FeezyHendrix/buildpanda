@@ -84,7 +84,8 @@ export function DocumentsTable({
   const [page, setPage] = useState(1);
 
   const filtered = documents.filter((d) => {
-    const matchSearch = !search || d.fileName.toLowerCase().includes(search.toLowerCase());
+    const needle = search.toLowerCase();
+    const matchSearch = !search || d.fileName.toLowerCase().includes(needle) || (d.category ?? "").toLowerCase().includes(needle);
     const matchStatus = statusFilter === "all" || d.status === statusFilter;
     const matchFrom = !dateFrom || (d.uploadedAt ?? "") >= dateFrom;
     const matchTo = !dateTo || (d.uploadedAt ?? "") <= dateTo;

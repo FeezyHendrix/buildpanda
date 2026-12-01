@@ -73,16 +73,16 @@ export function ContractHealthCard({ summary }: { summary: FinanceSummary }) {
   return (
     <OverviewCard
       title="Contract health"
-      bodyClassName="pt-[24px]"
+      bodyClassName="pt-6"
       actions={
-        <span className={cn("inline-flex h-[22px] items-center rounded-full px-[10px] text-caption-m font-medium", PILL_CLASS[status.tone])}>
+        <span className={cn("inline-flex h-5.5 items-center rounded-full px-2.5 text-caption-m font-medium", PILL_CLASS[status.tone])}>
           {status.label}
         </span>
       }
     >
-      <div className="flex flex-col items-center pb-[12px]">
+      <div className="flex flex-col items-center pb-3">
         <Gauge percent={percent} />
-        <p className="mt-[4px] text-caption-m text-[#737373]">received of {money(summary.adjustedContract)}</p>
+        <p className="mt-1 text-caption-m text-[#737373]">received of {money(summary.adjustedContract)}</p>
       </div>
 
       <OverviewList className="border-b border-[#EEEEEE]">

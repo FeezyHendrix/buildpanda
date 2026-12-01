@@ -95,7 +95,7 @@ export function BoqStep({ sessionId, projectId, onNext }: BoqStepProps) {
           onDragLeave={onDragLeave}
           onDrop={onDrop}
           className={cn(
-            "flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 transition-colors",
+            "flex flex-col items-center justify-center border-2 border-dashed p-12 transition-colors",
             isDragging ? "border-primary-500 bg-primary-50" : "border-line bg-white hover:bg-surface-alt",
             startMutation.isPending && "pointer-events-none opacity-50"
           )}
@@ -139,7 +139,7 @@ export function BoqStep({ sessionId, projectId, onNext }: BoqStepProps) {
             <Button variant="secondary" onClick={() => setJobId(null)}>Upload Different File</Button>
           </div>
           
-          <div className="max-h-64 overflow-y-auto rounded-lg border border-line-hair">
+          <div className="max-h-64 overflow-y-auto border border-line-hair">
             <Table>
               <TableHead className="sticky top-0">
                 <tr>

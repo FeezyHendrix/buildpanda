@@ -155,7 +155,7 @@ function SalesSidebar({
           className={cn(
             "absolute right-0 top-1/2 -translate-y-1/2 translate-x-full",
             "flex h-14 w-7 items-center justify-center",
-            "rounded-r-xl border border-l-0 border-line-disabled bg-surface-alt shadow-sm",
+            "border border-l-0 border-line-disabled bg-surface-alt shadow-sm",
             "lg:hidden",
           )}
         >

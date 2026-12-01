@@ -31,13 +31,13 @@ export function MentionDropdown({
   if (filtered.length === 0) return null;
 
   return (
-    <div className="absolute bottom-full left-0 mb-2 max-h-48 w-64 overflow-y-auto rounded-lg border border-line-hair bg-white p-1 shadow-lg">
+    <div className="absolute bottom-full left-0 mb-2 max-h-48 w-64 overflow-y-auto border border-line-hair bg-white p-1 shadow-lg">
       {filtered.map((m) => (
         <button
           key={m.kind === "user" ? m.member.id : m.kind}
           type="button"
           onClick={() => onSelect(m)}
-          className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-black/5"
+          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-black/5"
         >
           {m.kind === "user" ? (
             <>

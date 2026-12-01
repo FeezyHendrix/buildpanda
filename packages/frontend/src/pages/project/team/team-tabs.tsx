@@ -13,7 +13,7 @@ export function TeamTabs({ value, onChange }: { value: TeamTabId; onChange: (id:
           aria-selected={value === tab.id}
           onClick={() => onChange(tab.id)}
           className={cn(
-            "h-[34px] px-[17px] text-[12px] font-medium text-[#1E1E1E] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gray-900/10",
+            "h-8.5 px-4.25 text-[12px] font-medium text-[#1E1E1E] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gray-900/10",
             value === tab.id ? "bg-white" : "hover:bg-[#EFEFEF]",
           )}
         >

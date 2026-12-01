@@ -48,17 +48,17 @@ export function FinalAccountSection() {
     <section aria-label="Final account">
       {error ? <QueryError error={error} retry={refetch} noun="the final account" /> : null}
 
-      <div aria-label="Final account summary" className="-mt-[2px] grid grid-cols-1 gap-[12px] sm:grid-cols-2">
+      <div aria-label="Final account summary" className="-mt-[2px] grid grid-cols-1 gap-3 sm:grid-cols-2">
         <SheetKpi label="Adjusted contract" value={formatCurrency(summary.adjustedContract, currency)} />
         <SheetKpi label="Certified to date" value={formatCurrency(summary.certifiedGrossToDate, currency)} />
         <SheetKpi label="Paid to date" value={formatCurrency(summary.amountPaidToDate, currency)} />
         <SheetKpi label="Retention held" value={formatCurrency(summary.retentionHeld, currency)} />
       </div>
 
-      <SheetDivider className="mt-[23px]" />
+      <SheetDivider className="mt-5.75" />
 
-      <section aria-label="Settlement statement" className="mt-[26px]">
-        <div className="flex items-center gap-[10px]">
+      <section aria-label="Settlement statement" className="mt-6.5">
+        <div className="flex items-center gap-2.5">
           <SheetHeading>Settlement Statement</SheetHeading>
           {!error && isSettled(summary) ? (
             <Badge tone="success" size="sm" className="text-caption-m font-medium">
@@ -66,21 +66,21 @@ export function FinalAccountSection() {
             </Badge>
           ) : null}
         </div>
-        <p className="mt-[6px] text-caption-m text-[#737373]">
+        <p className="mt-1.5 text-caption-m text-[#737373]">
           How the closing position is reached, from the certificates and the receipts recorded against them.
         </p>
-        <div className="mt-[16px]">
+        <div className="mt-4">
           <SettlementStatement summary={summary} />
         </div>
       </section>
 
-      <SheetDivider className="mt-[24px]" />
-      <div className="mt-[26px]">
+      <SheetDivider className="mt-6" />
+      <div className="mt-6.5">
         <ClosingChecklist summary={summary} />
       </div>
 
-      <SheetDivider className="mt-[21px]" />
-      <div className="mt-[26px]">
+      <SheetDivider className="mt-5.25" />
+      <div className="mt-6.5">
         {ledger.error ? <QueryError error={ledger.error} retry={ledger.refetch} noun="funding activity" /> : null}
         {ledger.isPending ? (
           <div role="status" aria-label="Loading funding activity">

@@ -55,7 +55,7 @@ function RowActionsMenu({
         onMouseDown={(event) => event.stopPropagation()}
         onClick={(event) => event.stopPropagation()}
         className={cn(
-          "inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-gray-400",
+          "inline-flex size-8 shrink-0 items-center justify-center text-gray-400",
           "outline-none transition-colors hover:bg-gray-100 hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-gray-900/10",
           "data-[popup-open]:bg-gray-100 data-[popup-open]:text-gray-600",
         )}
@@ -78,7 +78,7 @@ function RowActionsMenu({
       ) : (
         <Menu.Portal>
           <Menu.Positioner align="end" sideOffset={4} className="z-[70]">
-            <Menu.Popup className="flex min-w-[140px] flex-col rounded-lg bg-white p-1.5 shadow-lg ring-1 ring-black/5 outline-none">
+            <Menu.Popup className="flex min-w-[140px] flex-col bg-white p-1.5 shadow-lg ring-1 ring-black/5 outline-none">
               {entries.map((entry) => (
                 <Menu.Item
                   key={entry.label}
@@ -87,7 +87,7 @@ function RowActionsMenu({
                     entry.onSelect();
                   }}
                   className={cn(
-                    "flex h-8 cursor-default select-none items-center rounded-md px-3 text-sm whitespace-nowrap outline-none",
+                    "flex h-8 cursor-default select-none items-center px-3 text-sm whitespace-nowrap outline-none",
                     ITEM_TONE[entry.tone ?? "default"],
                   )}
                 >

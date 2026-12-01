@@ -1,7 +1,7 @@
+import { SplitButton } from "@/components/molecules/split-button";
 import { useMemo, useState } from "react";
 import { Download, Upload } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
-import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
 import { CalendarIcon } from "@/components/atoms/project-nav-icons";
 import { EmptyState } from "@/components/molecules/empty-state";
@@ -100,7 +100,7 @@ export default function ProjectSchedule() {
   const hasSchedule = tasks.length > 0;
 
   return (
-    <div className="h-full w-full overflow-y-auto px-4 pb-8 pt-[24px] lg:pl-8 lg:pr-[40px]">
+    <div className="h-full w-full overflow-y-auto px-4 pb-8 pt-6 lg:pl-8 lg:pr-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {criticalCount > 0 && (
@@ -119,22 +119,27 @@ export default function ProjectSchedule() {
             </>
           )}
         </div>
-        <div className="ml-auto flex items-center gap-[9px]">
-          {canEdit && isProgrammeImportEnabled && (
-            <Button
-              variant="secondary"
-              onClick={() => setImportOpen(true)}
-              className="h-[36px] gap-[8px] border border-[#DDDDDD] bg-white px-[16px] text-[14px] font-medium text-[#1E1E1E] hover:bg-[#F5F5F5]"
-            >
-              <Upload className="size-[18px]" strokeWidth={1.5} />
-              Import programme
-            </Button>
-          )}
-          <Button variant="primary" onClick={() => void downloadReport()} loading={exporting} className="h-[36px] gap-[8px] px-[16px] text-[14px] font-medium">
-            <Download className="size-[18px]" strokeWidth={1.5} />
-            Export Programme
-          </Button>
-        </div>
+        <SplitButton
+          size="md"
+          className="ml-auto"
+          label="Export Programme"
+          icon={<Download className="size-4.5" strokeWidth={1.5} />}
+          onClick={() => void downloadReport()}
+          loading={exporting}
+          menuLabel="More programme actions"
+          items={
+            canEdit && isProgrammeImportEnabled
+              ? [
+                  {
+                    label: "Import programme",
+                    description: "Bring in a Microsoft Project or Excel programme of works.",
+                    icon: <Upload />,
+                    onSelect: () => setImportOpen(true),
+                  },
+                ]
+              : []
+          }
+        />
       </div>
 
       {isSchedulePending ? (
@@ -156,7 +161,7 @@ export default function ProjectSchedule() {
         </div>
       ) : (
         <>
-          <div className="mt-[24px]">
+          <div className="mt-6">
             <ScheduleReportPanel
               report={report}
               loggedToday={snapshot?.schedule.dailyLogsToday ?? loggedToday}
@@ -166,7 +171,7 @@ export default function ProjectSchedule() {
               projectedEndDate={snapshot?.schedule.revisedCompletionDate ?? snapshot?.schedule.completionDate ?? null}
             />
           </div>
-          <div className="mt-[36px]">
+          <div className="mt-9">
             <ScheduleChart
               tasks={tasks}
               links={links}

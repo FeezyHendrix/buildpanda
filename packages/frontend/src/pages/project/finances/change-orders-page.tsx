@@ -104,20 +104,20 @@ export default function ProjectChangeOrdersPage() {
   }
 
   return (
-    <div className="w-full px-4 pb-8 pt-[24px] sm:px-10 lg:px-[40px]">
-      <div className="flex min-h-[36px] justify-end">
+    <div className="w-full px-4 pb-8 pt-6 sm:px-10 lg:px-10">
+      <div className="flex min-h-9 justify-end">
         {canManage ? (
-          <CreateButton onClick={() => setCreateOpen(true)} className="h-[36px] gap-[8px] px-[16px] text-[14px] font-semibold">
+          <CreateButton onClick={() => setCreateOpen(true)} className="h-9 gap-2 px-4 text-sm font-semibold">
             Change an Order
           </CreateButton>
         ) : null}
       </div>
 
-      <div className="mt-[24px]">
+      <div className="mt-6">
         <BoardFilters status={status} onStatusChange={setStatus} type={type} onTypeChange={setType} />
       </div>
 
-      <div className="mt-[24px]">
+      <div className="mt-6">
         {isPending ? (
           <div className="flex justify-center py-16">
             <Spinner size="md" />

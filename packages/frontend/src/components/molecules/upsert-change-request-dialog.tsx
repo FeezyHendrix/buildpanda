@@ -80,7 +80,7 @@ export const CHANGE_TYPE_LABELS: Record<ChangeType, { label: string; hint: strin
 /** A chosen value gets the darker rule; an empty optional field keeps the light one. */
 const SELECT_FILLED = "border-[#525252]";
 const SELECT_EMPTY = "border-[#EEEEEE]";
-const SELECT_BASE = "h-[45px] px-[16px] text-caption-l";
+const SELECT_BASE = "h-11.25 px-4 text-caption-l";
 const CHEVRON = "text-[#A3A3A3]";
 const HINT = "text-caption-m text-[#737373]";
 
@@ -104,7 +104,7 @@ function sanitiseAmount(raw: string): string {
 
 function Field({ label, htmlFor, optional, hint, children, className }: { label: string; htmlFor?: string; optional?: boolean; hint?: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-[4px]", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
       <label htmlFor={htmlFor} className={DRAWER_LABEL_CLASS}>
         {label}
         {optional ? <span className="font-normal text-[#737373]"> (optional)</span> : null}
@@ -244,17 +244,17 @@ function UpsertChangeRequestDialog({
         />
       </Field>
 
-      <div className="flex flex-col gap-[16px]">
+      <div className="flex flex-col gap-4">
         <Field label="Details" htmlFor="cr-desc" optional>
           <textarea
             id="cr-desc"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Describe what is changing"
-            className={cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-[16px]")}
+            className={cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-4")}
           />
         </Field>
-        <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[8px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <AddImageButton onFiles={(files) => setImages((curr) => [...curr, ...files])} />
           {images.map((file, index) => (
             <FileLink key={`${file.name}-${index}`} file={file} onRemove={() => setImages((curr) => curr.filter((_, i) => i !== index))} />
@@ -292,7 +292,7 @@ function UpsertChangeRequestDialog({
         ) : null}
       </Field>
 
-      <div className="mt-[4px] grid gap-[16px] sm:grid-cols-3">
+      <div className="mt-1 grid gap-4 sm:grid-cols-3">
         {isTimeClaim ? null : (
           <>
             <Field label="Currency" htmlFor="cr-currency">
@@ -306,7 +306,7 @@ function UpsertChangeRequestDialog({
               />
             </Field>
             <Field label="Cost impact" htmlFor="cr-cost">
-              <div className="flex h-[45px] border border-[#EEEEEE] bg-white focus-within:border-[#004DE7]">
+              <div className="flex h-11.25 border border-[#EEEEEE] bg-white focus-within:border-[#004DE7]">
                 <span className="flex w-[42px] shrink-0 items-center justify-center border-r border-[#EEEEEE] text-caption-l font-semibold text-[#1E1E1E]">
                   {currencySymbol(currency)}
                 </span>
@@ -316,7 +316,7 @@ function UpsertChangeRequestDialog({
                   value={cost}
                   onChange={(e) => setCost(sanitiseAmount(e.target.value))}
                   placeholder="0"
-                  className="h-full min-w-0 flex-1 bg-transparent px-[16px] text-caption-l text-[#1E1E1E] outline-none placeholder:text-[#B0B0B0]"
+                  className="h-full min-w-0 flex-1 bg-transparent px-4 text-caption-l text-[#1E1E1E] outline-none placeholder:text-[#B0B0B0]"
                 />
               </div>
             </Field>
@@ -336,7 +336,7 @@ function UpsertChangeRequestDialog({
 
       {isTimeClaim ? <ClaimableDelayPicker delays={delays} selected={delayIds} onToggle={toggleDelay} /> : null}
 
-      <div className="grid gap-x-[16px] gap-y-[24px] sm:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
         <Field label="Stage affected" htmlFor="cr-stage" hint="Its end date shifts by the time impact when the change is executed.">
           <SearchableSelect
             id="cr-stage"
@@ -363,7 +363,7 @@ function UpsertChangeRequestDialog({
         </Field>
       </div>
 
-      <Field label="Assignee" htmlFor="cr-assignee" className="mt-[4px]">
+      <Field label="Assignee" htmlFor="cr-assignee" className="mt-1">
         <SearchableSelect
           id="cr-assignee"
           items={assigneeItems}

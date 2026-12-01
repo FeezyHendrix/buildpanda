@@ -70,7 +70,7 @@ export function AddDailyLogEntryDialog({
       <Menu.Root>
         <Menu.Trigger
           className={cn(
-            "inline-flex w-fit items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700",
+            "inline-flex w-fit items-center gap-2 border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700",
             "outline-none transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-gray-900/10",
           )}
         >
@@ -96,10 +96,10 @@ export function AddDailyLogEntryDialog({
             sideOffset={6}
             className="z-[60]"
           >
-            <Menu.Popup className="min-w-48 rounded-xl border border-gray-100 bg-white p-1 shadow-lg outline-none">
+            <Menu.Popup className="min-w-48 border border-gray-100 bg-white p-1 shadow-lg outline-none">
               <Menu.Item
                 className={cn(
-                  "flex cursor-default select-none items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-700",
+                  "flex cursor-default select-none items-center gap-2.5 px-3 py-2 text-sm text-gray-700",
                   "outline-none data-[highlighted]:bg-[#F6F6F6] data-[highlighted]:text-gray-900",
                 )}
                 onClick={() => cameraInputRef.current?.click()}
@@ -120,7 +120,7 @@ export function AddDailyLogEntryDialog({
               </Menu.Item>
               <Menu.Item
                 className={cn(
-                  "flex cursor-default select-none items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-700",
+                  "flex cursor-default select-none items-center gap-2.5 px-3 py-2 text-sm text-gray-700",
                   "outline-none data-[highlighted]:bg-[#F6F6F6] data-[highlighted]:text-gray-900",
                 )}
                 onClick={() => fileInputRef.current?.click()}

@@ -52,11 +52,11 @@ function MediaLightbox({ items, index, onOpenChange, onIndexChange }: MediaLight
             </span>
             <div className="flex items-center gap-2">
               {canZoom && (
-                <div className="flex items-center rounded-lg bg-white/10 p-0.5">
+                <div className="flex items-center bg-white/10 p-0.5">
                   <button
                     type="button"
                     onClick={() => setZoom((v) => Math.max(MIN_ZOOM, Number((v - ZOOM_STEP).toFixed(2))))}
-                    className="rounded-md px-2.5 py-1 text-sm font-medium text-white/90 hover:bg-white/15 disabled:opacity-40"
+                    className="px-2.5 py-1 text-sm font-medium text-white/90 hover:bg-white/15 disabled:opacity-40"
                     aria-label="Zoom out"
                     disabled={zoom <= MIN_ZOOM}
                   >
@@ -65,7 +65,7 @@ function MediaLightbox({ items, index, onOpenChange, onIndexChange }: MediaLight
                   <button
                     type="button"
                     onClick={() => setZoom(1)}
-                    className="min-w-14 rounded-md px-2 py-1 text-sm font-medium tabular-nums text-white/90 hover:bg-white/15"
+                    className="min-w-14 px-2 py-1 text-sm font-medium tabular-nums text-white/90 hover:bg-white/15"
                     aria-label="Reset zoom"
                   >
                     {Math.round(zoom * 100)}%
@@ -73,7 +73,7 @@ function MediaLightbox({ items, index, onOpenChange, onIndexChange }: MediaLight
                   <button
                     type="button"
                     onClick={() => setZoom((v) => Math.min(MAX_ZOOM, Number((v + ZOOM_STEP).toFixed(2))))}
-                    className="rounded-md px-2.5 py-1 text-sm font-medium text-white/90 hover:bg-white/15 disabled:opacity-40"
+                    className="px-2.5 py-1 text-sm font-medium text-white/90 hover:bg-white/15 disabled:opacity-40"
                     aria-label="Zoom in"
                     disabled={zoom >= MAX_ZOOM}
                   >
@@ -85,12 +85,12 @@ function MediaLightbox({ items, index, onOpenChange, onIndexChange }: MediaLight
                 href={active.url}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-medium text-white/90 hover:bg-white/15"
+                className="bg-white/10 px-3 py-1.5 text-sm font-medium text-white/90 hover:bg-white/15"
               >
                 Open in new tab
               </a>
               <Dialog.Close
-                className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-medium text-white/90 hover:bg-white/15"
+                className="bg-white/10 px-3 py-1.5 text-sm font-medium text-white/90 hover:bg-white/15"
                 aria-label="Close"
               >
                 Close
@@ -111,7 +111,7 @@ function MediaLightbox({ items, index, onOpenChange, onIndexChange }: MediaLight
             )}
 
             {isVideo ? (
-              <video src={active.url} controls autoPlay className="max-h-full max-w-full rounded-lg" />
+              <video src={active.url} controls autoPlay className="max-h-full max-w-full" />
             ) : (
               <div className="flex size-full items-center justify-center overflow-auto">
                 <img

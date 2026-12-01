@@ -55,7 +55,7 @@ function FieldCard({ field, index, selected, actions, insertBefore, children }: 
       {insertBefore ? <DropLine /> : null}
       <div
         className={cn(
-          "group rounded-xl border bg-white transition-colors",
+          "group border bg-white transition-colors",
           isSection && "bg-surface-alt",
           selected ? "border-primary-500 ring-2 ring-primary-500/20" : "border-line hover:border-line-hover",
         )}
@@ -78,7 +78,7 @@ function FieldCard({ field, index, selected, actions, insertBefore, children }: 
           >
             <GripVertical className="size-4" />
           </button>
-          <button type="button" onClick={() => actions.onSelect(field.key)} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-1 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30">
+          <button type="button" onClick={() => actions.onSelect(field.key)} className="flex min-w-0 flex-1 items-center gap-3 px-1 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30">
             <Icon className="size-4 shrink-0 text-ink-muted" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className={cn("block truncate", isSection ? "text-sm font-semibold uppercase tracking-wide text-gray-600" : "text-sm font-medium text-gray-900", !field.label && "italic text-gray-400")}>
@@ -130,7 +130,7 @@ export function FormCanvas({ drafts, selectedKey, actions, dropTarget, renderInl
       <div
         ref={setNodeRef}
         className={cn(
-          "flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors",
+          "flex min-h-24 flex-col items-center justify-center gap-1 border-2 border-dashed px-4 py-6 text-center transition-colors",
           isOver || dropTarget === CANVAS_END ? "border-primary-500 bg-primary-50" : "border-line",
         )}
       >

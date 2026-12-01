@@ -78,7 +78,7 @@ export function ContractDrawer({
       cancelWidthClassName="w-[238px]"
       action={
         canManage && !isPlaceholderContract(contract) ? (
-          <Button type="button" size="lg" className="h-[46px] w-[245px]" onClick={() => onEdit(contract)}>
+          <Button type="button" size="lg" className="h-11.5 w-[245px]" onClick={() => onEdit(contract)}>
             Edit Contract
           </Button>
         ) : undefined

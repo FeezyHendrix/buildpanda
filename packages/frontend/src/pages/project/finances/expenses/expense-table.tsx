@@ -10,8 +10,8 @@ import { CategoryBadge } from "./category-badge";
 
 const COLUMNS = ["Title", "Category", "Date", "Vendor", "Amount"] as const;
 const COLUMN_COUNT = COLUMNS.length + 1;
-const HEADER_CELL = "h-[52px] px-[24px] py-0 text-caption-l font-medium normal-case text-[#525252]";
-const BODY_CELL = "px-[24px] py-0 text-caption-l text-[#1E1E1E]";
+const HEADER_CELL = "h-13 px-6 py-0 text-caption-l font-medium normal-case text-[#525252]";
+const BODY_CELL = "px-6 py-0 text-caption-l text-[#1E1E1E]";
 
 /** Column widths as shares of the 1116px design table. */
 const COLUMN_WIDTHS = ["18.1%", "20.2%", "17.7%", "21.4%", "16.4%", "6.2%"] as const;
@@ -52,7 +52,7 @@ function ExpenseRow({ tx, currency, onOpen, onDelete }: ExpenseRowProps) {
     <TableRow onClick={() => onOpen(tx)} className="h-[68px] border-[#EEEEEE]">
       <TableCell className={BODY_CELL}>
         <p className="truncate">{tx.title}</p>
-        <div className="flex min-w-0 items-center gap-[6px]">
+        <div className="flex min-w-0 items-center gap-1.5">
           {tx.reference ? <p className="truncate text-caption-m text-[#737373]">Ref: {tx.reference}</p> : null}
           <ExpenseFlags tx={tx} />
         </div>

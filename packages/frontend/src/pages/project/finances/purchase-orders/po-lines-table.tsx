@@ -30,7 +30,7 @@ function QuantityCell({ item }: { item: PurchaseOrderItem }) {
       <p>
         {item.quantity}
         {item.overReceived ? (
-          <Badge tone="warning" size="sm" className="ml-[6px]">
+          <Badge tone="warning" size="sm" className="ml-1.5">
             Over
           </Badge>
         ) : null}
@@ -48,16 +48,16 @@ export function PoLinesTable({ projectId, items, currency, trailing }: PoLinesTa
       <div className="min-w-[860px]">
         <LinesBand columns={bandColumns} labels={trailing ? [...BAND_LABELS, trailing.label] : BAND_LABELS} />
         {items.map((item) => (
-          <div key={item.id} className="mx-[20px] border-b border-[#EEEEEE]">
+          <div key={item.id} className="mx-5 border-b border-[#EEEEEE]">
             <div
-              className={cn("grid min-h-[59px] items-center py-[8px] text-caption-l text-[#1E1E1E]")}
+              className={cn("grid min-h-14.75 items-center py-2 text-caption-l text-[#1E1E1E]")}
               style={{ gridTemplateColumns: rowColumns }}
             >
-              <div className="min-w-0 break-words pr-[12px]"><p>{item.description}</p><StoredAttachments projectId={projectId} files={item.images} action="costRead" /></div>
+              <div className="min-w-0 break-words pr-3"><p>{item.description}</p><StoredAttachments projectId={projectId} files={item.images} action="costRead" /></div>
               <QuantityCell item={item} />
               <p className="text-[#737373]">{item.unit ?? "—"}</p>
-              <p className="truncate pr-[8px] tabular-nums">{formatCurrency(item.unitPrice, currency)}</p>
-              <p className="truncate pr-[8px] tabular-nums">{formatCurrency(item.lineTotal, currency)}</p>
+              <p className="truncate pr-2 tabular-nums">{formatCurrency(item.unitPrice, currency)}</p>
+              <p className="truncate pr-2 tabular-nums">{formatCurrency(item.lineTotal, currency)}</p>
               {trailing ? trailing.render(item) : null}
             </div>
           </div>

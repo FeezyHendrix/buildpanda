@@ -9,6 +9,7 @@ import { Spinner } from "@/components/atoms/spinner";
 import { TextInput } from "@/components/atoms/text-input";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { ImportBoqDialog } from "@/components/molecules/import-boq-dialog";
+import { SplitButton } from "@/components/molecules/split-button";
 import { MetricCard } from "@/components/molecules/metric-card";
 import { toast } from "@/lib/toast";
 import { useProjectContext } from "@/layouts/project-layout";
@@ -111,26 +112,20 @@ export default function ProjectMaterials() {
   return (
     <div className="w-full px-4 py-6 lg:px-8">
       {canRequest && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() => setImportOpen(true)}
-          >
-            <Download className="size-4" />
-            Import from BOQ
-          </Button>
-          <Button
-            variant="primary"
-            size="lg"
+        <div className="flex justify-end">
+          <SplitButton
+            label="New material order"
             onClick={() => setCreateOpen(true)}
-          >
-            <ReactSVG
-              src={icons2.plus}
-              className="[&_path]:fill-white [&_svg]:size-3"
-            />
-            New material order
-          </Button>
+            menuLabel="More material actions"
+            items={[
+              {
+                label: "Import from BOQ",
+                description: "Create orders from the lines of the project bill.",
+                icon: <Download />,
+                onSelect: () => setImportOpen(true),
+              },
+            ]}
+          />
         </div>
       )}
 
@@ -169,7 +164,7 @@ export default function ProjectMaterials() {
 
       <section className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
-          <h2 className="text-[18px] font-bold text-[#1E1E1E]">
+          <h2 className="text-lg font-bold text-[#1E1E1E]">
             Orders and Requests
           </h2>
 
@@ -177,7 +172,7 @@ export default function ProjectMaterials() {
             <div className="relative w-full sm:max-w-[320px]">
               <ReactSVG
                 src={icons2.search}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-[18px]"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-4.5"
               />
               <TextInput
                 type="search"

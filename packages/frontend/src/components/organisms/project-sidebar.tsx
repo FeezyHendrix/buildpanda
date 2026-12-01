@@ -241,7 +241,7 @@ function ProjectSidebar({ project, className, access, open = false, onClose, onO
           className={cn(
             "absolute right-0 top-1/2 -translate-y-1/2 translate-x-full",
             "flex h-14 w-7 items-center justify-center",
-            "rounded-r-xl border border-l-0 border-[#F0F0F0] bg-white shadow-sm",
+            "border border-l-0 border-[#F0F0F0] bg-white shadow-sm",
             "lg:hidden",
           )}
         >
@@ -262,7 +262,7 @@ function ProjectSidebar({ project, className, access, open = false, onClose, onO
             className={cn(
               "absolute right-0 top-20 z-20 translate-x-full",
               "hidden h-9 w-7 items-center justify-center lg:flex",
-              "rounded-r-xl border border-l-0 border-[#F0F0F0] bg-white shadow-sm",
+              "border border-l-0 border-[#F0F0F0] bg-white shadow-sm",
               "text-gray-400 hover:text-gray-600",
             )}
           >
@@ -290,7 +290,7 @@ function ProjectSidebar({ project, className, access, open = false, onClose, onO
               <Link
                 to={isClient ? "/my-build" : "/dashboard"}
                 className={cn(
-                  "inline-flex w-fit items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-gray-600",
+                  "inline-flex w-fit items-center gap-1.5 px-2 py-1 text-sm font-medium text-gray-600",
                   "outline-none transition-colors hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-gray-900/10",
                 )}
               >
@@ -303,7 +303,7 @@ function ProjectSidebar({ project, className, access, open = false, onClose, onO
                 onClick={toggleCollapsed}
                 aria-label="Hide sidebar"
                 className={cn(
-                  "hidden size-7 shrink-0 items-center justify-center rounded-md lg:flex",
+                  "hidden size-7 shrink-0 items-center justify-center lg:flex",
                   "text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700",
                   "outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10",
                 )}

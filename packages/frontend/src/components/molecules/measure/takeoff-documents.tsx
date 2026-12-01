@@ -22,8 +22,39 @@ interface Props {
   takeoffId: string;
   /** Measurements in the folder; a document needs at least one. */
   measured: number;
+  /** Whether a drawing is uploaded, so the first step named is the right one. */
+  hasDrawings?: boolean;
   plain: boolean;
 }
+
+/**
+ * Before anything is measured there is nothing to ask for. A greyed-out input
+ * reads as broken, so this says what the section will make and the one step
+ * that unlocks it.
+ */
+function DocumentsLocked({ hasDrawings, examples }: { hasDrawings: boolean; examples: readonly string[] }) {
+  return (
+    <div className="flex gap-3 border-[0.5px] border-[#EBEBEB] bg-white px-4 py-4">
+      <span className="flex size-9 shrink-0 items-center justify-center border border-line bg-white text-ink">
+        <FileText className="size-4" aria-hidden="true" />
+      </span>
+      <div className="min-w-0">
+        <h3 className="text-caption-l font-semibold text-grey-800">
+          {hasDrawings ? "Measure a drawing to make documents" : "Add a drawing and measure it to make documents"}
+        </h3>
+        <p className="mt-0.5 max-w-[65ch] text-caption-l text-grey-450 text-pretty">
+          Panda AI writes each document from your measurements, so every figure traces back to the drawing. You will be able to ask for:
+        </p>
+        <ul className="mt-2 list-disc space-y-0.5 pl-5 text-caption-l text-grey-800 marker:text-grey-450">
+          {examples.map((example) => (
+            <li key={example}>{example}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+DocumentsLocked.displayName = "DocumentsLocked";
 
 function DocumentRow({ takeoffId, document, canEdit, onUpdate, updating }: { takeoffId: string; document: TakeoffDocumentSummary; canEdit: boolean; onUpdate: () => void; updating: boolean }) {
   const meta = [DOCUMENT_KIND_LABEL[document.kind], `${document.lineCount} line${document.lineCount === 1 ? "" : "s"}`, document.total !== null ? naira.format(document.total) : null].filter(Boolean);
@@ -58,11 +89,16 @@ DocumentRow.displayName = "DocumentRow";
  * plans the document and every figure in it comes from the measurements. Each
  * document says when the measurements have moved on without it.
  */
-export function TakeoffDocuments({ takeoffId, measured, plain }: Props) {
+export function TakeoffDocuments({ takeoffId, measured, hasDrawings = true, plain }: Props) {
   const { canEdit } = useDocumentAccess();
   const { data: documents = [], isPending, isError } = useTakeoffDocuments(takeoffId);
   const { create, refresh } = useDocumentWrites(takeoffId);
   const nothingMeasured = measured === 0;
+  const starters = plain ? STARTERS.plain : STARTERS.surveyor;
+
+  if (nothingMeasured && canEdit && !isPending && !isError && documents.length === 0) {
+    return <DocumentsLocked hasDrawings={hasDrawings} examples={starters} />;
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -70,8 +106,8 @@ export function TakeoffDocuments({ takeoffId, measured, plain }: Props) {
         <AskPandaBar
           label="Ask Panda AI for a document"
           disabled={nothingMeasured || create.isPending}
-          starters={plain ? STARTERS.plain : STARTERS.surveyor}
-          placeholder={nothingMeasured ? "Measure a drawing first, then ask for a document here" : "Ask for a document: a schedule, a quote, an order list"}
+          starters={starters}
+          placeholder="Ask for a document: a schedule, a quote, an order list"
           onAsk={(request) => create.mutate(request, { onError: (error) => toast(getApiErrorMessage(error, "Panda AI could not make that document."), "error") })}
         />
       ) : null}
@@ -84,7 +120,7 @@ export function TakeoffDocuments({ takeoffId, measured, plain }: Props) {
         <p className="rounded-none border border-line px-4 py-3 text-caption-l text-ink-muted">Could not load the documents. Refresh the page to try again.</p>
       ) : documents.length === 0 && !create.isPending ? (
         <p className="rounded-none border border-dashed border-line px-4 py-5 text-center text-caption-l text-ink-muted">
-          {nothingMeasured ? "Documents appear here once something is measured." : canEdit ? "No documents yet. Ask for one above." : "No documents have been made from this take-off."}
+          {canEdit && !nothingMeasured ? "No documents yet. Ask for one above." : "No documents have been made from this take-off."}
         </p>
       ) : (
         <ul className="divide-y divide-line-hair rounded-none border border-line bg-white">

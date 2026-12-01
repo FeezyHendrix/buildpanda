@@ -26,7 +26,7 @@ export default function ResetPasswordForm() {
           </p>
         </div>
 
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+        <p className="bg-red-50 px-4 py-3 text-sm text-red-600">
           Invalid or missing reset link
         </p>
 
@@ -78,7 +78,7 @@ export default function ResetPasswordForm() {
           </p>
         </div>
 
-        <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-600">
+        <p className="bg-green-50 px-4 py-3 text-sm text-green-600">
           Password reset successfully
         </p>
 
@@ -103,7 +103,7 @@ export default function ResetPasswordForm() {
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+        <p className="bg-red-50 px-4 py-3 text-sm text-red-600">
           {error}
         </p>
       )}

@@ -142,62 +142,6 @@ function formatFeetInches(decimalFeet: number): string {
   return inches === 12 ? `${feet + 1}'-0"` : `${feet}'-${inches}"`;
 }
 
-// ── Mock sheets (inline SVG data URIs, used outside a project context) ─────
-
-const PLAN_LAYOUTS: [number, number, number, number][][] = [
-  [[60, 60, 300, 200], [380, 60, 360, 140], [380, 220, 200, 180], [600, 220, 140, 180], [60, 280, 300, 200], [380, 420, 360, 60]],
-  [[60, 60, 220, 300], [300, 60, 440, 120], [300, 200, 210, 160], [530, 200, 210, 160], [60, 380, 450, 100], [530, 380, 210, 100]],
-  [[60, 60, 340, 160], [420, 60, 320, 160], [60, 240, 200, 240], [280, 240, 240, 120], [280, 380, 240, 100], [540, 240, 200, 240]],
-  [[60, 60, 680, 100], [60, 180, 250, 300], [330, 180, 190, 140], [540, 180, 200, 140], [330, 340, 410, 140], [60, 500, 0, 0]],
-];
-
-function planImage(index: number, sheet: { code: string; title: string }, accent: string): string {
-  const rooms = (PLAN_LAYOUTS[index % PLAN_LAYOUTS.length] ?? [])
-    .filter(([, , w, h]) => w > 0 && h > 0)
-    .map(
-      ([x, y, w, h], i) =>
-        `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#334155" stroke-width="3"/>` +
-        `<text x="${x + 12}" y="${y + 26}" font-family="monospace" font-size="15" fill="#64748b">RM ${index + 1}0${i + 1}</text>`,
-    )
-    .join("");
-  const grid = Array.from({ length: 7 }, (_, i) => {
-    const gx = 100 + i * 100;
-    return `<line x1="${gx}" y1="30" x2="${gx}" y2="560" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 8"/><circle cx="${gx}" cy="24" r="11" fill="none" stroke="#94a3b8" stroke-width="1.5"/><text x="${gx}" y="28" text-anchor="middle" font-family="monospace" font-size="11" fill="#64748b">${i + 1}</text>`;
-  }).join("");
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620">` +
-    `<rect width="800" height="620" fill="#fdfdfa"/>${grid}` +
-    `<rect x="48" y="48" width="704" height="464" fill="none" stroke="#0f172a" stroke-width="7"/>${rooms}` +
-    `<path d="M ${120 + index * 60} 512 a 44 44 0 0 1 44 -44" fill="none" stroke="${accent}" stroke-width="2.5"/>` +
-    `<line x1="60" y1="540" x2="740" y2="540" stroke="${accent}" stroke-width="2"/>` +
-    `<text x="60" y="562" font-family="monospace" font-size="14" fill="#475569">${sheet.title.toUpperCase()}</text>` +
-    `<rect x="560" y="548" width="192" height="60" fill="none" stroke="#334155" stroke-width="2"/>` +
-    `<text x="572" y="572" font-family="monospace" font-size="17" font-weight="bold" fill="#0f172a">${sheet.code}</text>` +
-    `<text x="572" y="594" font-family="monospace" font-size="11" fill="${accent}">BUILDPANDA REVIEW SET</text>` +
-    `</svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-const MOCK_META = [
-  { code: "A-114", title: "Second Floor Framing Plan", revision: "Rev C", scale: '1/4" = 1\'-0"', accent: "#b91c1c" },
-  { code: "A-104", title: "First Floor Plan", revision: "Rev B", scale: '1/4" = 1\'-0"', accent: "#004DE7" },
-  { code: "A-112", title: "Second Floor Plan", revision: "Rev C", scale: '1/4" = 1\'-0"', accent: "#15803d" },
-  { code: "A-201", title: "Building Elevations", revision: "Rev A", scale: '1/8" = 1\'-0"', accent: "#b45309" },
-] as const;
-
-export const MOCK_SHEETS: Sheet[] = MOCK_META.map((meta, index) => ({
-  id: meta.code,
-  code: meta.code,
-  title: meta.title,
-  revision: meta.revision,
-  scale: meta.scale,
-  kind: SHEET_KIND.IMAGE,
-  src: planImage(index, meta, meta.accent),
-  alt: `Architectural floor plan, sheet ${meta.code}, ${meta.revision}, ${meta.title.toLowerCase()}`,
-  documentId: null,
-  documentVersionId: null,
-}));
-
 // ── Real project plans → sheets ────────────────────────────────────────────
 
 const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "gif", "webp", "bmp", "svg"]);

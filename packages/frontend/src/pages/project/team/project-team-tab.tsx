@@ -1,90 +1,158 @@
 import { useMemo, useState } from "react";
+import { Users } from "lucide-react";
+import { Spinner } from "@/components/atoms/spinner";
+import { Table, TableBody, TableHead, TableHeaderCell } from "@/components/atoms/table";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { FilterPills, ListSearch } from "@/components/molecules/list-filter-bar";
+import { MetricCard } from "@/components/molecules/metric-card";
 import { NumberedPagination } from "@/components/molecules/numbered-pagination";
+import { SimpleDropdown } from "@/components/molecules/simple-dropdown";
 import { useParticipants } from "@/hooks/use-participants";
 import type { ProjectParticipant } from "@/lib/project-types";
 import { ParticipantRow } from "./participant-row";
-import { TEAM_PAGE_SIZE, matchesTeamSearch, roleLabel, type TeamSort } from "./shared";
-import { TeamToolbar } from "./team-toolbar";
+import { TEAM_PAGE_SIZE, matchesTeamSearch, roleLabel } from "./shared";
+
+type StatusFilter = "all" | "active" | "invited";
+const ALL_ROLES = "__all__";
 
 /**
- * Everyone with access to this project. Search, role filter, order and paging
- * are done here over the full list, which the participants endpoint returns whole.
+ * Everyone with access to this project: a count strip, one toolbar, one table.
+ * Search, filters and paging run here over the full list, which the
+ * participants endpoint returns whole. The newest person is listed first.
  */
 export function ProjectTeamTab({
   projectId,
   onEdit,
+  onInvite,
 }: {
   projectId: string;
   onEdit: (participant: ProjectParticipant) => void;
+  onInvite: () => void;
 }) {
-  const { data: participants = [] } = useParticipants(projectId);
+  const { data: participants = [], isPending } = useParticipants(projectId);
   const [search, setSearch] = useState("");
-  const [role, setRole] = useState<string | null>(null);
-  const [sort, setSort] = useState<TeamSort>("newest");
+  const [status, setStatus] = useState<StatusFilter>("all");
+  const [role, setRole] = useState(ALL_ROLES);
   const [page, setPage] = useState(1);
 
-  const roles = useMemo(
-    () => [...new Set(participants.map((p) => roleLabel(p.role)))].sort((a, b) => a.localeCompare(b)),
+  const invited = participants.filter((p) => p.status === "invited").length;
+  const active = participants.length - invited;
+  const clientSide = participants.filter((p) => p.side === "client").length;
+  const deliverySide = participants.filter((p) => p.side === "contractor" || p.side === "consultant").length;
+
+  const roleOptions = useMemo(
+    () => [
+      { value: ALL_ROLES, label: "All roles" },
+      ...[...new Set(participants.map((p) => roleLabel(p.role)))].sort((a, b) => a.localeCompare(b)).map((label) => ({ value: label, label })),
+    ],
     [participants],
   );
 
-  const filtered = useMemo(() => {
-    const direction = sort === "newest" ? -1 : 1;
-    return participants
-      .filter((p) => matchesTeamSearch(p, search) && (!role || roleLabel(p.role) === role))
-      .sort((a, b) => direction * (Date.parse(a.createdAt) - Date.parse(b.createdAt)));
-  }, [participants, search, role, sort]);
+  const filtered = useMemo(
+    () =>
+      participants
+        .filter(
+          (p) =>
+            matchesTeamSearch(p, search) &&
+            (role === ALL_ROLES || roleLabel(p.role) === role) &&
+            (status === "all" || (status === "invited") === (p.status === "invited")),
+        )
+        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
+    [participants, search, role, status],
+  );
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / TEAM_PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const visible = filtered.slice((currentPage - 1) * TEAM_PAGE_SIZE, currentPage * TEAM_PAGE_SIZE);
 
-  function reset<T>(setter: (value: T) => void) {
+  /** Any filter change starts again from the first page. */
+  function from<T>(setter: (value: T) => void) {
     return (value: T) => {
       setter(value);
       setPage(1);
     };
   }
 
+  if (isPending) {
+    return (
+      <div className="flex justify-center py-16">
+        <Spinner size="md" />
+      </div>
+    );
+  }
+
   return (
-    <section className="mx-auto mt-[36px] w-full max-w-[954px]">
-      <h2 className="text-[14px] font-semibold leading-[20px] text-[#1E1E1E]">Project Team</h2>
-      <p className="mt-[2px] text-[12px] leading-[16px] text-[#737373]">People who can view or manage this project.</p>
-
-      <div className="mt-[28px]">
-        <TeamToolbar
-          total={participants.length}
-          search={search}
-          onSearchChange={reset(setSearch)}
-          roles={roles}
-          role={role}
-          onRoleChange={reset(setRole)}
-          sort={sort}
-          onSortChange={reset(setSort)}
-        />
+    <section aria-label="Project team" className="mt-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard label="Team Members" value={active} helperText="With access now" />
+        <MetricCard label="Pending Invites" value={invited} helperText={invited > 0 ? "Not accepted yet" : "Everyone has accepted"} />
+        <MetricCard label="Client Side" value={clientSide} helperText="Client and their representatives" />
+        <MetricCard label="Delivery Side" value={deliverySide} helperText="Contractor and consultants" />
       </div>
 
-      <div className="mt-[11px] border-t border-[#F7F7F7]">
-        {visible.map((p) => (
-          <ParticipantRow key={p.id} projectId={projectId} participant={p} onEdit={() => onEdit(p)} />
-        ))}
-        {filtered.length === 0 ? (
-          <p className="px-[24px] py-8 text-center text-[14px] text-[#737373]">
-            {participants.length === 0 ? "No one has access yet. Invite a member to get started." : "No one matches that search."}
-          </p>
-        ) : null}
-      </div>
-
-      {filtered.length > 0 ? (
-        <div className="px-[24px] pb-[24px]">
-          <NumberedPagination
-            page={currentPage}
-            pageSize={TEAM_PAGE_SIZE}
-            total={filtered.length}
-            noun="Team Members"
-            onPageChange={setPage}
+      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <ListSearch value={search} onChange={from(setSearch)} placeholder="Search by name or email" />
+        <div className="flex flex-wrap items-center gap-2">
+          <FilterPills
+            items={[
+              { value: "all", label: "All", count: participants.length },
+              { value: "active", label: "Active", count: active },
+              { value: "invited", label: "Invited", count: invited },
+            ]}
+            value={status}
+            onChange={from(setStatus)}
+            ariaLabel="Filter the team by status"
           />
+          <SimpleDropdown options={roleOptions} value={role} onChange={from(setRole)} ariaLabel="Filter by role" />
         </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        participants.length <= 1 && !search && status === "all" && role === ALL_ROLES ? (
+          <EmptyState
+            icon={<Users />}
+            title="No one else is on this project yet"
+            description="Invite the client, your site team and consultants, and choose what each of them can see."
+            action={{ label: "Invite member", onClick: onInvite }}
+          />
+        ) : (
+          <EmptyState
+            variant="inline"
+            className="mt-6"
+            title="No one matches these filters"
+            description="Try another name, status or role."
+          />
+        )
+      ) : (
+        <div className="mt-4 border-[0.5px] border-border bg-white">
+          <Table>
+            <TableHead>
+              <tr>
+                <TableHeaderCell>Member</TableHeaderCell>
+                <TableHeaderCell>Role</TableHeaderCell>
+                <TableHeaderCell>Side</TableHeaderCell>
+                <TableHeaderCell>Status</TableHeaderCell>
+                <TableHeaderCell>Added</TableHeaderCell>
+                <TableHeaderCell align="right">
+                  <span className="sr-only">Actions</span>
+                </TableHeaderCell>
+              </tr>
+            </TableHead>
+            <TableBody>
+              {visible.map((p) => (
+                <ParticipantRow key={p.id} projectId={projectId} participant={p} onEdit={() => onEdit(p)} />
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      {filtered.length > TEAM_PAGE_SIZE ? (
+        <NumberedPagination page={currentPage} pageSize={TEAM_PAGE_SIZE} total={filtered.length} noun="Team Members" onPageChange={setPage} />
+      ) : filtered.length > 0 ? (
+        <p className="mt-3 text-xs text-grey-450">
+          Showing {filtered.length} of {participants.length} {participants.length === 1 ? "person" : "people"}
+        </p>
       ) : null}
     </section>
   );

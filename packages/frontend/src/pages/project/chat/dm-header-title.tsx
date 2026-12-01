@@ -13,10 +13,10 @@ export function DmHeaderTitle({ channel, currentUserId }: { channel: Channel; cu
   const profession = other?.profession?.trim() || null;
 
   return (
-    <div className="flex min-w-0 items-center gap-[10px]">
-      <Avatar name={name} className="size-[30px] bg-primary text-[10px] text-white" />
+    <div className="flex min-w-0 items-center gap-2.5">
+      <Avatar name={name} className="size-7.5 bg-primary text-[10px] text-white" />
       <div className="min-w-0">
-        <h3 className="truncate text-[14px] font-medium leading-[18px] text-[#1E1E1E]">{name}</h3>
+        <h3 className="truncate text-sm font-medium leading-[18px] text-[#1E1E1E]">{name}</h3>
         {profession ? <p className="truncate text-[12px] leading-[14px] text-[#737373]">{profession}</p> : null}
       </div>
     </div>

@@ -98,7 +98,7 @@ function StageRow({
         </TableCell>
 
         <TableCell>
-          <span className="inline-flex size-[30px] items-center justify-center rounded-full bg-surface-alt text-[12px] font-medium text-ink">
+          <span className="inline-flex size-7.5 items-center justify-center rounded-full bg-surface-alt text-[12px] font-medium text-ink">
             {index + 1}
           </span>
         </TableCell>

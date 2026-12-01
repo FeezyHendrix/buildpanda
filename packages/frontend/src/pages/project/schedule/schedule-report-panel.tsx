@@ -1,23 +1,5 @@
-import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
+import { MetricCard } from "@/components/molecules/metric-card";
 import type { ScheduleReport } from "./schedule-utils";
-
-const MONTH_DAY: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
-
-function StatCard({ label, value, note, indicator }: { label: string; value: string; note: string; indicator?: ReactNode }) {
-  return (
-    <article className="flex h-[152px] flex-col border border-[#EEEEEE] bg-white">
-      <h3 className="h-[35px] shrink-0 border-b border-[#EEEEEE] px-[11px] text-[14px] font-medium leading-[34px] text-[#1E1E1E]">
-        {label}
-      </h3>
-      <div className="px-[11px] pt-[16px]">
-        <p className="text-[24px] font-semibold leading-[32px] text-[#1E1E1E]">{value}</p>
-        <p className="mt-[5px] text-[14px] leading-[20px] text-[#737373]">{note}</p>
-        {indicator ? <div className="mt-[3px] text-[12px] font-medium leading-[16px]">{indicator}</div> : null}
-      </div>
-    </article>
-  );
-}
 
 /**
  * The chart's four figures. The completion position is a fact about the project,
@@ -52,36 +34,25 @@ export function ScheduleReportPanel({
   const endValid = end !== null && !Number.isNaN(end.getTime());
 
   return (
-    <section aria-label="Schedule report" className="grid gap-[20px] sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard
+    <section aria-label="Schedule report" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <MetricCard
         label="Work Items"
         value={`${completed}/${total}`}
-        note="completed"
-        indicator={
-          remaining > 0 ? (
-            <span className="text-[#E7000B]">↓ {remaining} remaining</span>
-          ) : (
-            <span className="text-[#00A63E]">✓ All complete</span>
-          )
-        }
+        helperText={total === 0 ? "No work items yet" : remaining > 0 ? `${remaining} still to complete` : "All complete"}
       />
-      <StatCard label="Daily Logs" value={String(loggedToday)} note="logged today" />
-      <StatCard
+      <MetricCard label="Daily Logs" value={loggedToday} helperText="Logged today" />
+      {/* colour only when the programme has actually moved: a job on its baseline needs no signal */}
+      <MetricCard
         label="Timeline Shift"
         value={timelineShiftDays === null ? "—" : `${shift}d`}
-        note={shift === 0 ? "no net change" : behind ? "behind the baseline" : "ahead of the baseline"}
-        indicator={
-          timelineShiftDays === null ? null : (
-            <span className={cn(behind ? "text-[#E7000B]" : "text-[#00A63E]")}>
-              {behind ? "↓ Behind Schedule" : "↑ On Schedule"}
-            </span>
-          )
-        }
+        {...(timelineShiftDays !== null && shift !== 0
+          ? { trend: { label: behind ? "Behind the baseline" : "Ahead of the baseline", direction: behind ? "down" as const : "up" as const, tone: behind ? "negative" as const : "positive" as const } }
+          : { helperText: timelineShiftDays === null ? "Loading the programme" : "On the baseline" })}
       />
-      <StatCard
+      <MetricCard
         label="Projected End"
-        value={endValid ? end.toLocaleDateString("en-US", MONTH_DAY) : "—"}
-        note={endValid ? String(end.getFullYear()) : "after approved extensions of time"}
+        value={endValid ? end.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "—"}
+        helperText={endValid ? `${end.getFullYear()}, after approved extensions` : "After approved extensions of time"}
       />
     </section>
   );

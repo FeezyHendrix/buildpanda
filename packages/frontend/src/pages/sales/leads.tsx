@@ -88,7 +88,7 @@ export default function LeadsPage() {
         />
       ) : (
         <>
-          <div className="overflow-hidden rounded-lg border border-line">
+          <div className="overflow-hidden border border-line">
             <Table>
               <TableHead>
                 <tr>

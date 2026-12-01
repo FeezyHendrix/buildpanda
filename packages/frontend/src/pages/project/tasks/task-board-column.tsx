@@ -91,7 +91,7 @@ export function BoardColumn({
         style={{ transform: CSS.Translate.toString(transform), transition }}
         onClick={toggleCollapsed}
         className={cn(
-          "flex w-11 shrink-0 cursor-pointer snap-start flex-col items-center gap-2 rounded-2xl bg-[#FAFAFA] px-1 py-3 transition-colors hover:bg-gray-100",
+          "flex w-11 shrink-0 cursor-pointer snap-start flex-col items-center gap-2 bg-[#FAFAFA] px-1 py-3 transition-colors hover:bg-gray-100",
           isOver && "bg-[#EEF2FF] ring-2 ring-[#C7D7FF]",
           isDragging && "opacity-50",
         )}
@@ -100,7 +100,7 @@ export function BoardColumn({
           type="button"
           aria-label={`Expand ${column.name} column`}
           aria-expanded={false}
-          className="flex size-6 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-200 hover:text-gray-600"
+          className="flex size-6 shrink-0 items-center justify-center text-gray-400 transition-colors hover:bg-gray-200 hover:text-gray-600"
         >
           <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 6l6 6-6 6" />
@@ -132,7 +132,7 @@ export function BoardColumn({
             <button
               type="button"
               aria-label={`Reorder ${column.name} column`}
-              className="flex size-6 shrink-0 cursor-grab items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-white hover:text-gray-600 active:cursor-grabbing"
+              className="flex size-6 shrink-0 cursor-grab items-center justify-center text-gray-400 transition-colors hover:bg-white hover:text-gray-600 active:cursor-grabbing"
               {...attributes}
               {...listeners}
             >
@@ -214,7 +214,7 @@ export function BoardColumn({
             onClick={toggleCollapsed}
             aria-label={`Collapse ${column.name} column`}
             aria-expanded
-            className="flex size-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-white hover:text-gray-600"
+            className="flex size-6 items-center justify-center text-gray-400 transition-colors hover:bg-white hover:text-gray-600"
           >
             <svg
               className="size-3.5"

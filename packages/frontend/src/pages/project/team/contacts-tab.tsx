@@ -23,8 +23,8 @@ export function ContactsTab({
   }
 
   return (
-    <section className="mt-[36px]">
-      <h2 className="text-[14px] font-semibold leading-[20px] text-[#1E1E1E]">Contacts</h2>
+    <section className="mt-9">
+      <h2 className="text-sm font-semibold leading-[20px] text-[#1E1E1E]">Contacts</h2>
       <p className="mt-[2px] text-[12px] leading-[16px] text-[#737373]">
         People delivering this build — for reference only, does not grant access.
       </p>
@@ -39,7 +39,7 @@ export function ContactsTab({
       />
 
       {members.length === 0 ? (
-        <div className="mt-[24px]">
+        <div className="mt-6">
           <EmptyState
             icon={<ContractorsIcon />}
             title="No contacts yet"
@@ -48,7 +48,7 @@ export function ContactsTab({
           />
         </div>
       ) : (
-        <div className="mt-[17px] grid grid-cols-1 gap-x-[20px] gap-y-[21px] md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-4.25 grid grid-cols-1 gap-x-5 gap-y-5.25 md:grid-cols-2 xl:grid-cols-3">
           {members.map((member) => (
             <ContactCard key={member.id} projectId={projectId} member={member} />
           ))}

@@ -141,20 +141,20 @@ export default function ProjectContractsPhasesPage() {
   }
 
   return (
-    <div className="w-full px-4 pb-8 pt-[40px] sm:px-10 lg:px-[40px]">
+    <div className="w-full px-4 pb-8 pt-10 sm:px-10 lg:px-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SectionTabs items={visible} value={tab} onChange={(next) => { setTab(next); setPage(1); }} ariaLabel="Contract sections" />
         {tab === "contracts" && canManage ? (
           <CreateButton
             onClick={() => setUpsert({ open: true, initial: null })}
-            className="h-[36px] gap-[8px] px-[16px] text-[14px] font-semibold"
+            className="h-9 gap-2 px-4 text-sm font-semibold"
           >
             Add Contract
           </CreateButton>
         ) : null}
       </div>
 
-      <div className="mt-[32px] w-full border border-[#EEEEEE] bg-white sm:max-w-[396px]">
+      <div className="mt-8 w-full border border-[#EEEEEE] bg-white sm:max-w-[396px]">
         <SearchInput
           value={search}
           onChange={(event) => {
@@ -163,11 +163,11 @@ export default function ProjectContractsPhasesPage() {
           }}
           placeholder={tab === "contracts" ? "Search Contracts" : "Search Phases"}
           aria-label={tab === "contracts" ? "Search contracts" : "Search phases"}
-          className="h-[34px] rounded-none pl-[44px] text-caption-l placeholder:text-[#A3A3A3] lg:text-caption-l"
+          className="h-8.5 rounded-none pl-11 text-caption-l placeholder:text-[#A3A3A3] lg:text-caption-l"
         />
       </div>
 
-      <div className="mt-[16px]">
+      <div className="mt-4">
         {tab === "contracts" ? (
           <ContractsTable
             currency={currency}

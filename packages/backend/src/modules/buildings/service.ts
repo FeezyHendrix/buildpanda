@@ -35,7 +35,12 @@ function toBuilding(row: BuildingRow): Building {
   };
 }
 
-export function buildingsService(repository: BuildingsRepository) {
+export interface BuildingsDeps {
+  /** Building progress worked out by the progress module; without it a plain stage average is used. */
+  progressByBuilding?: (projectId: string) => Promise<Map<string, number>>;
+}
+
+export function buildingsService(repository: BuildingsRepository, deps: BuildingsDeps = {}) {
   return {
     async assertRealBuilding(projectId: string, buildingId: string): Promise<void> {
       const building = await repository.findById(buildingId);
@@ -47,7 +52,7 @@ export function buildingsService(repository: BuildingsRepository) {
     async list(projectId: string): Promise<Building[]> {
       const [rows, stageProgress] = await Promise.all([
         repository.listByProject(projectId),
-        repository.stageProgressByBuilding(projectId),
+        deps.progressByBuilding ? deps.progressByBuilding(projectId) : repository.stageProgressByBuilding(projectId),
       ]);
       return rows.map((row) => {
         const building = toBuilding(row);

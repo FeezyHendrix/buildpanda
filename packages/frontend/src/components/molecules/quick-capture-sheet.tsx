@@ -76,7 +76,7 @@ function PhotoPreview({ file, onRemove }: { file: File; onRemove: () => void }) 
   }, [file]);
 
   return (
-    <div className="relative aspect-square overflow-hidden rounded-lg bg-gray-100">
+    <div className="relative aspect-square overflow-hidden bg-gray-100">
       <img src={url} alt="" className="h-full w-full object-cover" />
       <button
         type="button"
@@ -162,7 +162,7 @@ function QuickCaptureSheet({ open, onOpenChange, projectId }: QuickCaptureSheetP
         <Dialog.Popup
           className={cn(
             "fixed inset-x-0 bottom-visible z-50 flex max-h-[min(85dvh,calc(var(--vv-height,100dvh)-1rem))] flex-col",
-            "rounded-t-2xl bg-white shadow-xl outline-none lg:hidden",
+            "bg-white shadow-xl outline-none lg:hidden",
           )}
         >
           <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-gray-200" />
@@ -181,7 +181,7 @@ function QuickCaptureSheet({ open, onOpenChange, projectId }: QuickCaptureSheetP
                 type="button"
                 onClick={() => cameraInputRef.current?.click()}
                 className={cn(
-                  "flex h-20 flex-1 flex-col items-center justify-center gap-1.5 rounded-lg",
+                  "flex h-20 flex-1 flex-col items-center justify-center gap-1.5",
                   "border border-dashed border-gray-300 text-gray-600 transition-colors",
                   "outline-none active:bg-gray-50 focus-visible:shadow-focus",
                 )}
@@ -193,7 +193,7 @@ function QuickCaptureSheet({ open, onOpenChange, projectId }: QuickCaptureSheetP
                 type="button"
                 onClick={() => libraryInputRef.current?.click()}
                 className={cn(
-                  "flex h-20 flex-1 flex-col items-center justify-center gap-1.5 rounded-lg",
+                  "flex h-20 flex-1 flex-col items-center justify-center gap-1.5",
                   "border border-dashed border-gray-300 text-gray-600 transition-colors",
                   "outline-none active:bg-gray-50 focus-visible:shadow-focus",
                 )}

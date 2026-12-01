@@ -142,7 +142,7 @@ function UpsertLookAheadDialog({
           placeholder="What is the lookahead about?"
           rows={4}
           className={cn(
-            "min-h-[108px] w-full resize-none border border-[#EBEBEB] bg-white px-3.5 py-3 text-[14px] text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none transition-colors",
+            "min-h-[108px] w-full resize-none border border-[#EBEBEB] bg-white px-3.5 py-3 text-sm text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none transition-colors",
             "focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10",
           )}
         />
@@ -163,7 +163,7 @@ function UpsertLookAheadDialog({
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
             placeholder="DD/MM/YYYY"
-            className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-[14px] text-[#1E1E1E] outline-none placeholder:text-[#B0B0B0] focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
+            className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-sm text-[#1E1E1E] outline-none placeholder:text-[#B0B0B0] focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -179,7 +179,7 @@ function UpsertLookAheadDialog({
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
             placeholder="DD/MM/YYYY"
-            className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-[14px] text-[#1E1E1E] outline-none placeholder:text-[#B0B0B0] focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
+            className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-sm text-[#1E1E1E] outline-none placeholder:text-[#B0B0B0] focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
           />
         </div>
       </div>
@@ -210,7 +210,7 @@ function UpsertLookAheadDialog({
             value={totalWorkers}
             onChange={(e) => setTotalWorkers(e.target.value)}
             placeholder="e.g 12"
-            className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-[14px] text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
+            className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-sm text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
           />
         </div>
       </div>

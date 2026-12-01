@@ -62,7 +62,7 @@ export default function OnboardingRepresentative() {
       <h1 className="font-heading text-h6 font-semibold text-ink text-balance">
         Representative Information
       </h1>
-      <p className="mt-2 text-[14px] leading-relaxed text-[#767676]">
+      <p className="mt-2 text-sm leading-relaxed text-[#767676]">
         These are the details of the individual opening the account for the company
       </p>
 
@@ -93,7 +93,7 @@ export default function OnboardingRepresentative() {
         {/* Phone — compound: country-code picker + number input sharing one border */}
         <div className="flex flex-col gap-1.5">
           <Label className="text-caption-l text-black-500">Phone Number</Label>
-          <div className="flex border-[0.5px] border-[#EBEBEB] transition-colors focus-within:border-black-500 h-[45px]">
+          <div className="flex border-[0.5px] border-[#EBEBEB] transition-colors focus-within:border-black-500 h-11.25">
             <CountrySelect
               codeOnly
               value={selectedPhoneCountry}
@@ -105,7 +105,7 @@ export default function OnboardingRepresentative() {
               placeholder={dialCode}
               value={phone}
               onChange={(e) => update({ phone: e.target.value })}
-              className="h-11 flex-1 bg-white px-3.5 text-[14px] text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none"
+              className="h-11 flex-1 bg-white px-3.5 text-sm text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none"
             />
           </div>
         </div>
@@ -113,7 +113,7 @@ export default function OnboardingRepresentative() {
 
       <div className="mt-10">
         <Button
-          className="w-full h-[46px] disabled:bg-grey-50 disabled:text-black-500"
+          className="w-full h-11.5 disabled:bg-grey-50 disabled:text-black-500"
           disabled={!canContinue}
           onClick={() => navigate("/onboarding/usage")}
         >

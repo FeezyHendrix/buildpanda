@@ -19,15 +19,15 @@ import { INVOICE_PILL, counterpartyName, invoiceStatusLabel, isVoided, nextInvoi
 
 const COLUMNS = ["Invoice", "Status", "Date", "Vendor", "Amount"] as const;
 const COLUMN_COUNT = COLUMNS.length + 1;
-const HEADER_CELL = "h-[52px] px-[24px] py-0 text-caption-l font-medium normal-case text-[#525252]";
-const BODY_CELL = "px-[24px] py-0 text-caption-l text-[#1E1E1E]";
+const HEADER_CELL = "h-13 px-6 py-0 text-caption-l font-medium normal-case text-[#525252]";
+const BODY_CELL = "px-6 py-0 text-caption-l text-[#1E1E1E]";
 
 /** Column widths as shares of the 1116px design table (the same grid as Expenses). */
 const COLUMN_WIDTHS = ["18.1%", "20.2%", "17.7%", "21.4%", "16.4%", "6.2%"] as const;
 
 export function StatusPill({ status, className }: { status: InvoiceStatus; className?: string }) {
   return (
-    <span className={cn("inline-flex h-[24px] items-center whitespace-nowrap rounded-full border px-[8px] text-caption-m font-medium", INVOICE_PILL[status], className)}>
+    <span className={cn("inline-flex h-6 items-center whitespace-nowrap rounded-full border px-2 text-caption-m font-medium", INVOICE_PILL[status], className)}>
       {invoiceStatusLabel(status)}
     </span>
   );
@@ -143,7 +143,7 @@ function InvoiceRow({ currency, invoice, canManage, ...handlers }: InvoiceRowPro
   const actions = useMemo(() => invoiceMenuItems(invoice, canManage, handlers), [invoice, canManage, handlers.onView, handlers.onAction, handlers.onDownloadPdf, handlers.onMoveStatus]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <TableRow tone={voided ? "muted" : "default"} onClick={() => handlers.onView(invoice)} className="h-[52px] border-[#EEEEEE]">
+    <TableRow tone={voided ? "muted" : "default"} onClick={() => handlers.onView(invoice)} className="h-13 border-[#EEEEEE]">
       <TableCell className={BODY_CELL}>
         <p className="truncate">{invoice.number ?? "—"}</p>
       </TableCell>

@@ -50,13 +50,13 @@ export function PaymentLedgerTable({
   return (
     <section aria-label="Funding activity">
       <SheetHeading>Funding activity</SheetHeading>
-      <p className="mt-[6px] text-caption-m text-[#737373]">
+      <p className="mt-1.5 text-caption-m text-[#737373]">
         Funding deposits, milestone releases and holds. Invoice receipts are listed separately under Payments.
       </p>
       <Link
         to={paymentsPath}
         className={cn(
-          "mt-[16px] inline-flex h-[36px] items-center border border-[#E5E5E5] bg-white px-[18px]",
+          "mt-4 inline-flex h-9 items-center border border-[#E5E5E5] bg-white px-4.5",
           "text-caption-l font-medium text-[#1E1E1E] outline-none transition-colors hover:bg-[#F6F6F6]",
           "focus-visible:ring-2 focus-visible:ring-[#004DE7]/25",
         )}
@@ -65,7 +65,7 @@ export function PaymentLedgerTable({
       </Link>
 
       {sorted.length > 0 ? (
-        <div className="mt-[16px] border border-[#EEEEEE]">
+        <div className="mt-4 border border-[#EEEEEE]">
           <Table>
             <TableHead>
               <tr>

@@ -155,20 +155,20 @@ export function BillingSheet({
 
   return (
     <>
-      <div className="mt-[40px] flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
         <div className="w-full border border-[#EEEEEE] bg-white sm:max-w-[396px]">
           <SearchInput
             value={search}
             onChange={handleSearch}
             placeholder="Search Phases"
             aria-label="Search phases"
-            className="h-[34px] rounded-none pl-[44px] text-caption-l placeholder:text-[#A3A3A3] lg:text-caption-l"
+            className="h-8.5 rounded-none pl-11 text-caption-l placeholder:text-[#A3A3A3] lg:text-caption-l"
           />
         </div>
         {canBill ? <AddMonthButton periods={periods} onAdd={addPeriod} /> : null}
       </div>
 
-      <div className="mt-[16px] overflow-x-auto border border-[#EEEEEE] bg-white">
+      <div className="mt-4 overflow-x-auto border border-[#EEEEEE] bg-white">
         <Table className="table-fixed" style={{ minWidth: tableWidth }}>
           <colgroup>
             <col style={{ width: 56 }} />

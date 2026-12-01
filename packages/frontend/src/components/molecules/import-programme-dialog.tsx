@@ -56,7 +56,7 @@ function ImportProgrammeDialog({ open, onOpenChange, projectId }: ImportProgramm
         />
         <Dialog.Popup
           className={cn(
-            "fixed left-1/2 top-visible-center z-50 flex max-h-[min(90vh,calc(var(--vv-height,100dvh)-2rem))] w-[min(720px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-line-hair bg-white shadow-lg outline-none",
+            "fixed left-1/2 top-visible-center z-50 flex max-h-[min(90vh,calc(var(--vv-height,100dvh)-2rem))] w-[min(720px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden border border-line-hair bg-white shadow-lg outline-none",
             DIALOG_POPUP_MOTION,
           )}
         >
@@ -74,7 +74,7 @@ function ImportProgrammeDialog({ open, onOpenChange, projectId }: ImportProgramm
                 <button
                   type="button"
                   aria-label="Close"
-                  className="rounded-md p-1.5 text-ink-muted transition-colors hover:bg-black/5 hover:text-ink"
+                  className="p-1.5 text-ink-muted transition-colors hover:bg-black/5 hover:text-ink"
                 >
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path

@@ -12,9 +12,9 @@ import { StageValueDrawer } from "./stage-value-drawer";
 function SummaryCard({ label, value, helper }: { label: string; value: string; helper: string }) {
   return (
     <ExpensePanel title={label}>
-      <div className="px-[24px] pb-[22px] pt-[16px]">
-        <p className="truncate text-[24px] font-medium leading-[32px] tracking-[-0.02em] tabular-nums text-[#1E1E1E]">{value}</p>
-        <p className="mt-[4px] truncate text-caption-l text-[#737373]">{helper}</p>
+      <div className="px-6 pb-5.5 pt-4">
+        <p className="truncate text-2xl font-medium leading-[32px] tracking-[-0.02em] tabular-nums text-[#1E1E1E]">{value}</p>
+        <p className="mt-1 truncate text-caption-l text-[#737373]">{helper}</p>
       </div>
     </ExpensePanel>
   );
@@ -60,7 +60,7 @@ export function BudgetSheetTab() {
 
   return (
     <section aria-label="Budget">
-      <section aria-label="Contract summary" className="grid gap-[24px] sm:grid-cols-2">
+      <section aria-label="Contract summary" className="grid gap-6 sm:grid-cols-2">
         <SummaryCard
           label="Scheduled contract value"
           value={formatCurrency(totals.value.round().toNumber(), project.currency)}
@@ -83,7 +83,7 @@ export function BudgetSheetTab() {
         onOpenSchedule={setScheduleTarget}
       />
 
-      <p className="mt-[16px] text-[11px] leading-[16px] text-[#737373]">
+      <p className="mt-4 text-[11px] leading-[16px] text-[#737373]">
         Each cell is the cumulative % of the phase reached by the end of that month; the amount
         beneath is what the month bills. Recorded, not transacted — BuildPanda logs money that
         moved off-platform.

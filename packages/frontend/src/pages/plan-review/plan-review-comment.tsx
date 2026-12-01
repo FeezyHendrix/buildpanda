@@ -42,7 +42,7 @@ function ModeTab({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors",
+        "flex flex-1 items-center justify-center gap-1.5 px-2 py-1.5 text-xs font-medium transition-colors",
         active ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-900",
       )}
     >
@@ -202,7 +202,7 @@ export function CommentComposerPopover({
       style={{ left: placement.x, top: placement.y }}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
-      className="fixed z-[60] w-[320px] -translate-x-1/2 rounded-lg bg-white p-3 border border-line shadow-card"
+      className="fixed z-[60] w-[320px] -translate-x-1/2 bg-white p-3 border border-line shadow-card"
     >
       <div className="flex items-center gap-2">
         <span
@@ -217,14 +217,14 @@ export function CommentComposerPopover({
           aria-label="Cancel comment"
           title="Cancel comment"
           onClick={onCancel}
-          className="ml-auto flex size-7 items-center justify-center rounded-lg text-gray-400 hover:bg-surface-alt hover:text-gray-700"
+          className="ml-auto flex size-7 items-center justify-center text-gray-400 hover:bg-surface-alt hover:text-gray-700"
         >
           <X size={14} />
         </button>
       </div>
 
       <div
-        className="mt-2.5 flex rounded-lg border border-line-hair bg-surface-alt p-0.5"
+        className="mt-2.5 flex border border-line-hair bg-surface-alt p-0.5"
         role="group"
         aria-label="Comment type"
       >
@@ -246,7 +246,7 @@ export function CommentComposerPopover({
       </div>
 
       {mode !== COMMENT_MODE.TEXT && (
-        <div className="mt-2 rounded-lg border border-line-hair p-2.5">
+        <div className="mt-2 border border-line-hair p-2.5">
           {mode === COMMENT_MODE.VIDEO && (recording || mediaUrl) && (
             <video
               ref={previewRef}
@@ -254,7 +254,7 @@ export function CommentComposerPopover({
               controls={Boolean(mediaUrl)}
               muted={recording}
               playsInline
-              className="mb-2 aspect-video w-full rounded-md bg-gray-900 object-cover"
+              className="mb-2 aspect-video w-full bg-gray-900 object-cover"
             />
           )}
           {mode === COMMENT_MODE.AUDIO && mediaUrl && <audio src={mediaUrl} controls className="mb-2 w-full" />}
@@ -264,7 +264,7 @@ export function CommentComposerPopover({
               <button
                 type="button"
                 onClick={stopRecording}
-                className="flex items-center gap-1.5 rounded-lg bg-negative-500 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-negative-600"
+                className="flex items-center gap-1.5 bg-negative-500 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-negative-600"
               >
                 <Square size={11} fill="currentColor" /> Stop · {formatClock(seconds)}
               </button>
@@ -276,7 +276,7 @@ export function CommentComposerPopover({
                 <button
                   type="button"
                   onClick={resetMedia}
-                  className="ml-auto flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-gray-500 hover:bg-surface-alt hover:text-red-600"
+                  className="ml-auto flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-500 hover:bg-surface-alt hover:text-red-600"
                 >
                   <Trash2 size={11} /> Discard
                 </button>
@@ -336,7 +336,7 @@ export function CommentComposerPopover({
         <button
           type="button"
           onClick={onCancel}
-          className="ml-auto rounded-lg px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-surface-alt"
+          className="ml-auto px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:bg-surface-alt"
         >
           Cancel
         </button>

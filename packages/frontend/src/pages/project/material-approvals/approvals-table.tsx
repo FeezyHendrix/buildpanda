@@ -73,7 +73,7 @@ export function ApprovalsTable({
   onDecide,
 }: ApprovalsTableProps) {
   return (
-    <div className="mt-4 overflow-hidden rounded-lg border border-line-hair bg-white">
+    <div className="mt-4 overflow-hidden border border-line-hair bg-white">
       <Table className="min-w-[1000px]">
         <TableHead>
           <tr>

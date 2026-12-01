@@ -18,8 +18,8 @@ import {
 
 const COLUMNS = ["Purchase order", "Stage", "Expected", "Value", "Received", "Status"] as const;
 const COLUMN_COUNT = COLUMNS.length + 1;
-const HEADER_CELL = "h-[52px] px-[24px] py-0 text-caption-l font-medium normal-case text-[#525252]";
-const BODY_CELL = "px-[24px] py-0 text-caption-l text-[#1E1E1E]";
+const HEADER_CELL = "h-13 px-6 py-0 text-caption-l font-medium normal-case text-[#525252]";
+const BODY_CELL = "px-6 py-0 text-caption-l text-[#1E1E1E]";
 
 /** Column widths as shares of the 1116px design table; Status is wide enough for "Partially received". */
 const COLUMN_WIDTHS = ["14.2%", "15.5%", "16.3%", "19.4%", "17.0%", "12.7%", "4.9%"] as const;
@@ -155,11 +155,11 @@ function PurchaseOrderRow({ purchaseOrder, canManage, currency, onOpen, onEdit, 
       <TableCell className={`${BODY_CELL} whitespace-nowrap tabular-nums`}>{formatCurrency(purchaseOrder.total, currency)}</TableCell>
       <TableCell className={`${BODY_CELL} whitespace-nowrap tabular-nums`}>{formatCurrency(purchaseOrder.receivedTotal, currency)}</TableCell>
       <TableCell className={BODY_CELL}>
-        <Badge tone={meta.tone} size="md" className="h-[24px] whitespace-nowrap text-caption-m font-medium">
+        <Badge tone={meta.tone} size="md" className="h-6 whitespace-nowrap text-caption-m font-medium">
           {meta.label}
         </Badge>
       </TableCell>
-      <TableCell className="py-0 pl-0 pr-[18px]" onClick={(event) => event.stopPropagation()}>
+      <TableCell className="py-0 pl-0 pr-4.5" onClick={(event) => event.stopPropagation()}>
         <div className="flex justify-end">
           <RowActionsMenu ariaLabel={`Actions for ${purchaseOrder.poNumber}`} items={actions} appearance="house" />
         </div>

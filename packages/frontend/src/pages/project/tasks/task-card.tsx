@@ -118,7 +118,7 @@ export function TaskCard({
                 e.stopPropagation();
                 onOpen();
               }}
-              className="flex size-6 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#F6F6F6] hover:text-[#1E1E1E]"
+              className="flex size-6 items-center justify-center text-[#9CA3AF] hover:bg-[#F6F6F6] hover:text-[#1E1E1E]"
               aria-label="Task actions"
             >
               <MoreVertical className="size-3.5" />

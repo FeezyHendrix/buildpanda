@@ -55,9 +55,10 @@ function DropdownMenuContent({
         <Menu.Popup
           className={cn(
             "flex flex-col gap-2 z-50 min-w-[160px] overflow-hidden border border-[#EBEBEB] bg-grey-50 p-1 shadow-xl",
-            "origin-[var(--transform-origin)] transition-[transform,scale,opacity]",
-            "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
-            "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
+            // grows from its trigger: quick in on a strong ease-out, quicker out
+            "origin-[var(--transform-origin)] transition-[scale,opacity] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+            "data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0 data-[ending-style]:duration-[120ms]",
+            "data-[starting-style]:scale-[0.96] data-[starting-style]:opacity-0",
             className,
           )}
         >

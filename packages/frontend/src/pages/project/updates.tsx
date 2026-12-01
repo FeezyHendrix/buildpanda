@@ -1,6 +1,6 @@
+import { SplitButton } from "@/components/molecules/split-button";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ReactSVG } from "react-svg";
-import { Button } from "@/components/atoms/button";
 import {
   UpsertUpdateDialog,
   type UpsertUpdateValues,
@@ -153,21 +153,20 @@ export default function ProjectUpdates() {
         </div>
 
         {canPost && (
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="lg"
-              loading={generateDraft.isPending}
-              onClick={handleGenerateDraft}
-            >
-              <ReactSVG src={icons2.stars} className="shrink-0" />
-              Draft with Panda AI
-            </Button>
-            <Button variant="primary" size="lg" onClick={() => setCreateOpen(true)}>
-              <ReactSVG src={icons2.plus} className="[&_svg]:size-[14px] [&_path]:fill-white shrink-0" />
-              New Update
-            </Button>
-          </div>
+          <SplitButton
+            label="New Update"
+            onClick={() => setCreateOpen(true)}
+            menuLabel="More update actions"
+            busy={generateDraft.isPending}
+            items={[
+              {
+                label: "Draft with Panda AI",
+                description: "Panda AI writes a draft from recent site activity for you to edit.",
+                icon: <ReactSVG src={icons2.stars} />,
+                onSelect: handleGenerateDraft,
+              },
+            ]}
+          />
         )}
       </div>
 
@@ -217,7 +216,7 @@ export default function ProjectUpdates() {
         {/* Search + filter panel */}
         <div className="flex w-full flex-col gap-4 lg:w-[280px] lg:shrink-0 lg:sticky lg:top-8">
           <div className="relative">
-            <ReactSVG src={icons2.search} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-[18px]" />
+            <ReactSVG src={icons2.search} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-4.5" />
             <TextInput
               type="text"
               placeholder="Search updates..."

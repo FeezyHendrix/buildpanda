@@ -26,10 +26,10 @@ interface ChangeRowProps {
 }
 
 const ICON_BUTTON =
-  "flex size-[24px] items-center justify-center border border-[#EEEEEE] bg-white text-[#1E1E1E] outline-none hover:bg-[#F5F5F5] focus-visible:ring-2 focus-visible:ring-gray-900/10 [&_svg]:size-[14px]";
+  "flex size-6 items-center justify-center border border-[#EEEEEE] bg-white text-[#1E1E1E] outline-none hover:bg-[#F5F5F5] focus-visible:ring-2 focus-visible:ring-gray-900/10 [&_svg]:size-3.5";
 
 function Divider() {
-  return <span aria-hidden className="h-[16px] w-px bg-[#1E1E1E]" />;
+  return <span aria-hidden className="h-4 w-px bg-[#1E1E1E]" />;
 }
 
 function TimeClaimFigures({ cr }: { cr: ChangeRequest }) {
@@ -62,16 +62,16 @@ export function ChangeRow({ cr, projectId, canManage, onOpen, onEdit, onDelete }
   const meta = CHANGE_STATUS_META[cr.status];
 
   return (
-    <article className="relative border-b border-[#EEEEEE] px-[24px] pb-[24px] pt-[24px] last:border-b-0">
+    <article className="relative border-b border-[#EEEEEE] px-6 pb-6 pt-6 last:border-b-0">
       <button
         type="button"
         onClick={onOpen}
-        className="block w-full pr-[64px] text-left outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10"
+        className="block w-full pr-16 text-left outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10"
       >
-        <div className="flex flex-wrap items-center gap-[8px]">
+        <div className="flex flex-wrap items-center gap-2">
           <span
             className={cn(
-              "inline-flex h-[22px] items-center rounded-full border px-[8px] text-[12px] font-medium leading-[16px]",
+              "inline-flex h-5.5 items-center rounded-full border px-2 text-[12px] font-medium leading-[16px]",
               STATUS_PILL[cr.status],
             )}
           >
@@ -80,9 +80,9 @@ export function ChangeRow({ cr, projectId, canManage, onOpen, onEdit, onDelete }
           <ChangeTypeBadge type={cr.type} />
           {cr.contractId ? <ContractChip projectId={projectId} contractId={cr.contractId} /> : null}
         </div>
-        <p className="mt-[14px] truncate text-[14px] font-semibold leading-[20px] text-[#1E1E1E]">{cr.title}</p>
-        {cr.description ? <p className="mt-[4px] truncate text-[14px] leading-[20px] text-[#1E1E1E]">{cr.description}</p> : null}
-        <div className="mt-[4px] flex flex-wrap items-center gap-[8px] text-[14px] font-medium leading-[20px] text-[#1E1E1E]">
+        <p className="mt-3.5 truncate text-sm font-semibold leading-[20px] text-[#1E1E1E]">{cr.title}</p>
+        {cr.description ? <p className="mt-1 truncate text-sm leading-[20px] text-[#1E1E1E]">{cr.description}</p> : null}
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-sm font-medium leading-[20px] text-[#1E1E1E]">
           {cr.type === "eot_only" ? (
             <TimeClaimFigures cr={cr} />
           ) : (
@@ -106,7 +106,7 @@ export function ChangeRow({ cr, projectId, canManage, onOpen, onEdit, onDelete }
 
       {canManage ? (
         <>
-          <div className="absolute right-[25px] top-[31px] flex items-center gap-[8px]">
+          <div className="absolute right-[25px] top-[31px] flex items-center gap-2">
             <button type="button" aria-label={`Edit ${cr.title}`} onClick={onEdit} className={ICON_BUTTON}>
               <ReactSVG src={icons2.edit} />
             </button>
@@ -115,7 +115,7 @@ export function ChangeRow({ cr, projectId, canManage, onOpen, onEdit, onDelete }
             </button>
           </div>
           {cr.status !== "Executed" ? (
-            <div className="mt-[16px]">
+            <div className="mt-4">
               <ChangeRequestActions projectId={projectId} cr={cr} appearance="row" />
             </div>
           ) : null}

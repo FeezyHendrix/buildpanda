@@ -78,13 +78,13 @@ export function DateFilterPopover({
           triggerClassName,
         )}
       >
-        <ReactSVG src={icons2.calendar} className="shrink-0 [&_svg]:size-[16px]" />
+        <ReactSVG src={icons2.calendar} className="shrink-0 [&_svg]:size-4" />
         Date
       </button>
 
       {open && (
         <div className="absolute right-0 top-full z-50 mt-2 w-[280px] border border-border bg-white p-5 shadow-xl">
-          <p className="text-[16px] font-bold text-[#111827]">Filter by Date</p>
+          <p className="text-base font-bold text-[#111827]">Filter by Date</p>
 
           <div className="mt-4 flex flex-col gap-1.5">
             <label
@@ -111,7 +111,7 @@ export function DateFilterPopover({
               />
               <ReactSVG
                 src={icons2.calendar}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-[16px]"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-4"
               />
             </div>
           </div>
@@ -141,7 +141,7 @@ export function DateFilterPopover({
               />
               <ReactSVG
                 src={icons2.calendar}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-[16px]"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-4"
               />
             </div>
           </div>

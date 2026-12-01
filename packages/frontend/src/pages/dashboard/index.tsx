@@ -81,7 +81,7 @@ export default function Dashboard() {
   const currentPage = Math.min(page, pageCount);
 
   return (
-    <div className="mx-auto w-full max-w-[1080px] px-4 pb-12 pt-[52px] lg:px-10">
+    <div className="mx-auto w-full max-w-[1080px] px-4 pb-12 pt-13 lg:px-10">
       <div className="mb-6">
         <PendingInvitesBanner />
       </div>
@@ -103,10 +103,10 @@ export default function Dashboard() {
             <DropdownMenuTrigger
               render={
                 <Button variant="primary" size="lg" className="shrink-0 gap-2 pr-0" aria-label="New project options">
-                  <Plus className="size-[16px]" strokeWidth={1.75} aria-hidden />
+                  <Plus className="size-4" strokeWidth={1.75} aria-hidden />
                   New Project
                   <span className="ml-1 flex h-full w-[27px] items-center justify-center border-l border-white/25">
-                    <ChevronDown className="size-[14px]" aria-hidden />
+                    <ChevronDown className="size-3.5" aria-hidden />
                   </span>
                 </Button>
               }
@@ -131,7 +131,7 @@ export default function Dashboard() {
         )}
       </div>
 
-      <div className="mt-[40px]">
+      <div className="mt-10">
         <DashboardToolbar
           filters={filters}
           onFiltersChange={(next) => {
@@ -161,12 +161,12 @@ export default function Dashboard() {
         </div>
       ) : (
         <>
-          <div className="mt-6 grid grid-cols-1 gap-x-[23px] gap-y-[21px] sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-x-5.75 gap-y-5.25 sm:grid-cols-2 lg:grid-cols-3">
             {pageItems.map((project) => (
               <ProjectCard key={project.id} project={project} />
             ))}
           </div>
-          <div className="mt-[32px]">
+          <div className="mt-8">
             <NumberedPagination
               page={currentPage}
               pageSize={PAGE_SIZE}

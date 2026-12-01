@@ -29,9 +29,9 @@ export function DmChannelRow({
       type="button"
       onClick={onClick}
       aria-current={isActive ? "true" : undefined}
-      className={cn(CHANNEL_ROW_CLASS, "gap-[8px] px-[12px]", channelRowTone(isActive, Boolean(channel.muted)))}
+      className={cn(CHANNEL_ROW_CLASS, "gap-2 px-3", channelRowTone(isActive, Boolean(channel.muted)))}
     >
-      <Avatar name={displayName} className="size-[26px] bg-primary text-[9px] text-white" />
+      <Avatar name={displayName} className="size-6.5 bg-primary text-[9px] text-white" />
       <span className="flex-1 truncate">{displayName}</span>
       <UnreadBadge count={channel.unreadCount} />
     </button>

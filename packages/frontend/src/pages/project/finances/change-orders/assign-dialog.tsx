@@ -36,7 +36,7 @@ export function AssignDialog({ change, options, onClose, onSubmit, isSubmitting,
       footerVariant="stacked"
       onSubmit={() => onSubmit(options.find((option) => option.name === name)?.id ?? null)}
     >
-      <div className="flex flex-col gap-[5px]">
+      <div className="flex flex-col gap-1.25">
         <label htmlFor="change-assignee" className={DRAWER_LABEL_CLASS}>
           Assigned to
         </label>

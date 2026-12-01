@@ -9,7 +9,7 @@ import { useDeleteTeamMember, useEditTeamMember, type TeamMember } from "@/hooks
 import { errorMessage } from "@/lib/api-error";
 
 const ICON_BUTTON =
-  "flex size-[24px] items-center justify-center border border-[#F0F0F0] bg-white outline-none transition-colors hover:bg-[#F5F5F5] focus-visible:ring-2 focus-visible:ring-gray-900/10";
+  "flex size-6 items-center justify-center border border-[#F0F0F0] bg-white outline-none transition-colors hover:bg-[#F5F5F5] focus-visible:ring-2 focus-visible:ring-gray-900/10";
 
 /** A reference contact: who they are, how to reach them, what they do. It grants no access. */
 export function ContactCard({ projectId, member }: { projectId: string; member: TeamMember }) {
@@ -23,12 +23,12 @@ export function ContactCard({ projectId, member }: { projectId: string; member: 
   }
 
   return (
-    <article className="border border-[#EEEEEE] bg-white px-[16px] pb-[14px] pt-[16px]">
-      <div className="flex items-center gap-[16px]">
-        <Avatar name={member.name} className="size-[40px] bg-[#E6EDFD] text-[14px] text-[#004DE7]" />
+    <article className="border border-[#EEEEEE] bg-white px-4 pb-3.5 pt-4">
+      <div className="flex items-center gap-4">
+        <Avatar name={member.name} className="size-10 bg-[#E6EDFD] text-sm text-[#004DE7]" />
         <div className="min-w-0 flex-1 text-[12px] leading-[20px]">
           <div className="flex items-center gap-2">
-            <p className="truncate text-[14px] font-semibold text-[#1E1E1E]">{member.name}</p>
+            <p className="truncate text-sm font-semibold text-[#1E1E1E]">{member.name}</p>
             {member.status === "Active" ? null : (
               <Badge tone="neutral" size="sm">
                 {member.status}
@@ -58,17 +58,17 @@ export function ContactCard({ projectId, member }: { projectId: string; member: 
       </div>
 
       {member.responsibilities ? (
-        <p className="mt-[7px] border-t border-[#F6F6F6] pt-[6px] text-[12px] leading-[20px] text-[#737373]">
+        <p className="mt-1.75 border-t border-[#F6F6F6] pt-1.5 text-[12px] leading-[20px] text-[#737373]">
           {member.responsibilities}
         </p>
       ) : null}
 
-      <div className="mt-[23px] flex items-center gap-[8px]">
+      <div className="mt-5.75 flex items-center gap-2">
         <button type="button" onClick={() => setEditOpen(true)} aria-label={`Edit ${member.name}`} className={ICON_BUTTON}>
-          <ReactSVG src={icons2.edit} className="[&_path]:fill-[#737373] [&_svg]:size-[14px]" />
+          <ReactSVG src={icons2.edit} className="[&_path]:fill-[#737373] [&_svg]:size-3.5" />
         </button>
         <button type="button" onClick={() => setDeleteOpen(true)} aria-label={`Delete ${member.name}`} className={ICON_BUTTON}>
-          <ReactSVG src={icons2.delete} className="[&_path]:fill-[#737373] [&_svg]:size-[14px]" />
+          <ReactSVG src={icons2.delete} className="[&_path]:fill-[#737373] [&_svg]:size-3.5" />
         </button>
       </div>
 

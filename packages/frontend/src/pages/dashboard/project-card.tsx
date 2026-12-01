@@ -9,7 +9,7 @@ import { toast } from "@/lib/toast";
 import type { Project } from "@/lib/project-types";
 
 const ICON_BUTTON =
-  "flex size-[24px] items-center justify-center border border-[#EEEEEE] bg-white outline-none hover:bg-[#F5F5F5] focus-visible:ring-2 focus-visible:ring-gray-900/10";
+  "flex size-6 items-center justify-center border border-[#EEEEEE] bg-white outline-none hover:bg-[#F5F5F5] focus-visible:ring-2 focus-visible:ring-gray-900/10";
 
 export function ProjectCard({ project }: { project: Project }) {
   const navigate = useNavigate();
@@ -35,12 +35,12 @@ export function ProjectCard({ project }: { project: Project }) {
           open();
         }
       }}
-      className="relative cursor-pointer border border-[#EEEEEE] bg-white px-[20px] pb-[24px] pt-[22px] transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#004DE7]/20"
+      className="relative cursor-pointer border border-[#EEEEEE] bg-white px-5 pb-6 pt-5.5 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#004DE7]/20"
     >
-      <div className="mb-[33px] flex items-center justify-between">
-        <ReactSVG src={project.name === "Sample Project" ? icons2.folderGrey : icons2.folder} className="[&_svg]:size-[60px] shrink-0" />
+      <div className="mb-8.25 flex items-center justify-between">
+        <ReactSVG src={project.name === "Sample Project" ? icons2.folderGrey : icons2.folder} className="[&_svg]:size-15 shrink-0" />
         {project.name !== "Sample Project" ? (
-          <div className="flex gap-[8px]" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
+          <div className="flex gap-2" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}>
             <button type="button" aria-label={`Edit ${project.name}`} onClick={open} className={ICON_BUTTON}>
               <ReactSVG src={icons2.edit} className="[&_path]:fill-[#A1A1A1] hover:[&_path]:fill-black-500 [&_svg]:size-4" />
             </button>
@@ -60,11 +60,11 @@ export function ProjectCard({ project }: { project: Project }) {
         ) : null}
       </div>
 
-      <Badge variant="outline" size="sm" className="mb-[8px]">
+      <Badge variant="outline" size="sm" className="mb-2">
         {project.progressPercent}% Completed
       </Badge>
-      <p className="line-clamp-1 text-[16px] font-semibold leading-[24px] text-black-700">{project.name}</p>
-      <p className="mt-[4px] truncate text-[12px] font-medium leading-[16px] text-black-500 opacity-50">{project.address}</p>
+      <p className="line-clamp-1 text-base font-semibold leading-[24px] text-black-700">{project.name}</p>
+      <p className="mt-1 truncate text-[12px] font-medium leading-[16px] text-black-500 opacity-50">{project.address}</p>
     </div>
   );
 }

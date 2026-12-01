@@ -63,7 +63,7 @@ export function BuildingRow({ building, stagesHref, canManage, onClone, onEdit, 
                 <button
                   type="button"
                   aria-label={`Actions for ${building.name}`}
-                  className="flex size-8 items-center justify-center rounded-md text-[#1E1E1E] hover:bg-[#F5F5F5]"
+                  className="flex size-8 items-center justify-center text-[#1E1E1E] hover:bg-[#F5F5F5]"
                 >
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
                     <circle cx="7" cy="2.5" r="1.3" />

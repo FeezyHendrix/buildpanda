@@ -55,7 +55,7 @@ export default function SignInForm() {
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+        <p className="bg-red-50 px-4 py-3 text-sm text-red-600">
           {error}
         </p>
       )}
@@ -96,7 +96,7 @@ export default function SignInForm() {
 
 
       <div className="flex flex-col gap-4">
-        <Button type="submit" className="w-full h-[48px]" disabled={loading}>
+        <Button type="submit" className="w-full h-12" disabled={loading}>
           {loading ? "Signing in..." : "Sign In"}
         </Button>
 

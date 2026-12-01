@@ -153,7 +153,7 @@ export default function AcceptInvitation() {
       </p>
 
       {actionError && (
-        <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+        <p className="mt-4 bg-red-50 px-4 py-3 text-sm text-red-600">
           {actionError.message}
         </p>
       )}
@@ -241,7 +241,7 @@ function JoinTeamForm({ invitationId, organizationName, email }: JoinTeamFormPro
       </p>
 
       {error && (
-        <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+        <p className="mt-4 bg-red-50 px-4 py-3 text-sm text-red-600">
           {error}
         </p>
       )}
@@ -283,7 +283,7 @@ function JoinTeamForm({ invitationId, organizationName, email }: JoinTeamFormPro
           <Button 
             type="submit" 
             size='lg' 
-            className="w-full h-[46px]" 
+            className="w-full h-11.5" 
             loading={loading}
             disabled={loading || !firstName.trim() || !lastName.trim() || !password}
           >

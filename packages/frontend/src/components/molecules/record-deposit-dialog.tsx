@@ -86,16 +86,16 @@ export function RecordDepositDialog({ open, onOpenChange, projectId, currency }:
       onSubmit={handleSubmit}
       footerVariant="stacked"
       className="w-[min(430px,100vw)]"
-      headerClassName="px-[24px] pb-[22px] pt-[40px]"
-      bodyClassName="gap-[19px] px-[24px] py-0"
-      footerClassName="gap-[3px] px-[24px] pb-[17px] pt-6 [&>button]:h-[46px]"
+      headerClassName="px-6 pb-5.5 pt-10"
+      bodyClassName="gap-4.75 px-6 py-0"
+      footerClassName="gap-[3px] px-6 pb-4.25 pt-6 [&>button]:h-11.5"
     >
-      <div className="flex flex-col gap-[5px]">
+      <div className="flex flex-col gap-1.25">
         <label htmlFor="deposit-amount" className={LABEL_CLASS}>Amount</label>
         <CurrencyAmountField id="deposit-amount" value={amount} onChange={setAmount} currency={currency} symbol={symbol} autoFocus />
       </div>
 
-      <div className="flex flex-col gap-[5px]">
+      <div className="flex flex-col gap-1.25">
         <label htmlFor="deposit-description" className={LABEL_CLASS}>What this covers</label>
         <input
           id="deposit-description"
@@ -103,11 +103,11 @@ export function RecordDepositDialog({ open, onOpenChange, projectId, currency }:
           onChange={(event) => setDescription(event.target.value)}
           placeholder="Valuation"
           maxLength={200}
-          className="h-[45px] w-full border border-[#EEEEEE] bg-white px-[16px] text-caption-l text-[#1E1E1E] outline-none placeholder:text-[#B0B0B0] focus:border-[#004DE7]"
+          className="h-11.25 w-full border border-[#EEEEEE] bg-white px-4 text-caption-l text-[#1E1E1E] outline-none placeholder:text-[#B0B0B0] focus:border-[#004DE7]"
         />
       </div>
 
-      <div className="flex flex-col gap-[5px]">
+      <div className="flex flex-col gap-1.25">
         <span className={LABEL_CLASS}>
           Photo proof <span className="font-normal text-[#737373]">(optional)</span>
         </span>
@@ -120,8 +120,8 @@ export function RecordDepositDialog({ open, onOpenChange, projectId, currency }:
           className="rounded-none border-[#EEEEEE]"
         >
           {proof ? (
-            <div className="flex w-full items-center gap-[10px] px-[16px]" onClick={(event) => event.stopPropagation()}>
-              <FileImage className="size-[18px] shrink-0 text-primary" aria-hidden />
+            <div className="flex w-full items-center gap-2.5 px-4" onClick={(event) => event.stopPropagation()}>
+              <FileImage className="size-4.5 shrink-0 text-primary" aria-hidden />
               <span className="min-w-0 flex-1 truncate text-caption-l text-[#1E1E1E]">{proof.name}</span>
               <button
                 type="button"
@@ -129,7 +129,7 @@ export function RecordDepositDialog({ open, onOpenChange, projectId, currency }:
                 onClick={() => setProof(null)}
                 className="shrink-0 text-[#737373] hover:text-[#1E1E1E]"
               >
-                <X className="size-[16px]" aria-hidden />
+                <X className="size-4" aria-hidden />
               </button>
             </div>
           ) : undefined}

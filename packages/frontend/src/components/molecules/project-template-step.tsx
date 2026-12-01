@@ -29,7 +29,7 @@ function Pill({ tone, selected, children }: { tone: "info" | "success"; selected
   return (
     <span
       className={cn(
-        "inline-flex h-[24px] items-center rounded-full border px-[8px] text-[12px] font-medium leading-[16px]",
+        "inline-flex h-6 items-center rounded-full border px-2 text-[12px] font-medium leading-[16px]",
         selected
           ? "border-white/40 bg-white/15 text-white"
           : tone === "info"
@@ -65,20 +65,20 @@ function TemplateCard({
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        "flex flex-col items-start bg-white bg-cover bg-center bg-no-repeat px-[21px] pb-[21px] pt-[22px] text-left outline-none transition-colors",
+        "flex flex-col items-start bg-white bg-cover bg-center bg-no-repeat px-5.25 pb-5.25 pt-5.5 text-left outline-none transition-colors",
         "focus-visible:ring-2 focus-visible:ring-[#004DE7]/20",
-        selected ? "border-2 border-[#004DE7] px-[20px] pb-[20px] pt-[21px]" : "border border-[#EEEEEE] hover:border-[#CCCCCC]",
+        selected ? "border-2 border-[#004DE7] px-5 pb-5 pt-5.25" : "border border-[#EEEEEE] hover:border-[#CCCCCC]",
       )}
       style={{ backgroundImage: selected ? `url(${CardBg})` : undefined }}
     >
       <ReactSVG src={icon} className={cn("[&_svg]:size-6", selected ? "[&_path]:fill-white" : "[&_path]:fill-black")} aria-hidden />
-      <span className={cn("mt-[8px] text-[16px] font-medium leading-[20px]", selected ? "text-white" : "text-[#1E1E1E]")}>
+      <span className={cn("mt-2 text-base font-medium leading-[20px]", selected ? "text-white" : "text-[#1E1E1E]")}>
         {title}
       </span>
-      <span className={cn("mb-[8px] mt-[6px] text-[14px] leading-[20px]", selected ? "text-white" : "text-[#737373]")}>
+      <span className={cn("mb-2 mt-1.5 text-sm leading-[20px]", selected ? "text-white" : "text-[#737373]")}>
         {description}
       </span>
-      <span className="mt-auto flex flex-wrap gap-[8px]">
+      <span className="mt-auto flex flex-wrap gap-2">
         <Pill tone="info" selected={selected}>{pills[0]}</Pill>
         <Pill tone="success" selected={selected}>{pills[1]}</Pill>
       </span>
@@ -96,7 +96,7 @@ function ProjectTemplateStep({ selected, onSelect }: ProjectTemplateStepProps) {
       <h1 className="text-h6 font-semibold text-ink text-balance">
         Start from a template?
       </h1>
-      <p className="mt-[4px] max-w-[480px] text-[14px] leading-[20px] text-[#737373]">
+      <p className="mt-1 max-w-[480px] text-sm leading-[20px] text-[#737373]">
         Templates pre-fill your project with typical construction stages and starter
         tasks. You can rename, reorder or delete everything later.
       </p>
@@ -106,7 +106,7 @@ function ProjectTemplateStep({ selected, onSelect }: ProjectTemplateStepProps) {
           <Spinner size="md" />
         </div>
       ) : (
-        <div className="mt-[40px] grid grid-cols-1 gap-[23px] sm:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 gap-5.75 sm:grid-cols-2">
           <TemplateCard
             icon={icons2.plus}
             title="Start blank"

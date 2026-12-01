@@ -59,19 +59,19 @@ function AttentionRow({ item }: { item: AttentionItem }) {
     <li className="last:[&>*]:border-b-0">
       <Link
         to={item.href}
-        className="flex items-center justify-between gap-3 border-b border-[#EEEEEE] px-[14px] pb-[10px] pt-[11px] hover:bg-[#FAFAFA]"
+        className="flex items-center justify-between gap-3 border-b border-[#EEEEEE] px-3.5 pb-2.5 pt-2.75 hover:bg-[#FAFAFA]"
       >
         <div className="min-w-0">
-          <span className={cn("inline-flex h-[20px] items-center rounded-full border px-[8px] text-[12px] font-medium leading-[16px]", tag.className)}>
+          <span className={cn("inline-flex h-5 items-center rounded-full border px-2 text-[12px] font-medium leading-[16px]", tag.className)}>
             {tag.label}
           </span>
-          <p className="mt-[8px] truncate text-[14px] leading-[20px] text-[#1E1E1E]">{item.title}</p>
+          <p className="mt-2 truncate text-sm leading-[20px] text-[#1E1E1E]">{item.title}</p>
           <p className="truncate text-[12px] leading-[16px] text-[#737373]">
             {who ?? KIND_LABEL[item.kind] ?? item.kind}
             {item.dueDate ? ` · due ${item.dueDate}` : ""}
           </p>
         </div>
-        <ChevronRightIcon className="size-[16px] shrink-0 text-[#1E1E1E]" />
+        <ChevronRightIcon className="size-4 shrink-0 text-[#1E1E1E]" />
       </Link>
     </li>
   );

@@ -58,9 +58,9 @@ export function SettlementLine({
 }) {
   const OperatorIcon = operator ? OPERATOR_ICON[operator] : null;
   return (
-    <li className="flex min-h-[53px] items-center border-b border-[#EEEEEE] py-[8px] last:border-b-0">
+    <li className="flex min-h-13.25 items-center border-b border-[#EEEEEE] py-2 last:border-b-0">
       <span aria-hidden="true" className="flex w-[39px] shrink-0 items-center pl-[3px] text-[#A3A3A3]">
-        {OperatorIcon ? <OperatorIcon className="size-[16px]" strokeWidth={1.5} /> : null}
+        {OperatorIcon ? <OperatorIcon className="size-4" strokeWidth={1.5} /> : null}
       </span>
       <div className="min-w-0 flex-1">
         <p className={cn("text-caption-l text-[#1E1E1E]", emphasis && "font-semibold")}>{label}</p>
@@ -86,11 +86,11 @@ export function SettlementStatement({ summary }: { summary: FinanceSummary }) {
         <span>Paid vs adjusted contract</span>
         <span className="text-caption-l font-medium tabular-nums">{paid}%</span>
       </div>
-      <div className="mt-[8px] h-[7px] w-full bg-[#E5E5E5]" role="img" aria-label={`${paid}% of the adjusted contract paid`}>
+      <div className="mt-2 h-1.75 w-full bg-[#E5E5E5]" role="img" aria-label={`${paid}% of the adjusted contract paid`}>
         <div className="h-full bg-[#00A63E] transition-[width] duration-300" style={{ width: `${paid}%` }} />
       </div>
 
-      <ul className="mt-[16px]">
+      <ul className="mt-4">
         <SettlementLine label="Original contract sum" value={money(summary.contractSum)} />
         <SettlementLine
           label="Variations"

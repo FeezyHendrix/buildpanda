@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /** One row of the channel list; `UnreadBadge` is shared with the direct-message rows. */
 export const CHANNEL_ROW_CLASS =
-  "flex h-[32px] w-full items-center text-left text-[12px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gray-900/10";
+  "flex h-8 w-full items-center text-left text-[12px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gray-900/10";
 
 export function channelRowTone(isActive: boolean, muted: boolean): string {
   if (isActive) return "bg-[#E6EDFD] text-primary";
@@ -34,9 +34,9 @@ export function ChannelRow({
       type="button"
       onClick={onClick}
       aria-current={isActive ? "true" : undefined}
-      className={cn(CHANNEL_ROW_CLASS, "gap-[4px] px-[12px]", channelRowTone(isActive, Boolean(channel.muted)))}
+      className={cn(CHANNEL_ROW_CLASS, "gap-1 px-3", channelRowTone(isActive, Boolean(channel.muted)))}
     >
-      <Hash className={cn("size-[16px] shrink-0", isActive ? "text-primary" : "text-[#737373]")} strokeWidth={1.5} />
+      <Hash className={cn("size-4 shrink-0", isActive ? "text-primary" : "text-[#737373]")} strokeWidth={1.5} />
       <span className="flex-1 truncate">{channel.name || "general"}</span>
       <UnreadBadge count={channel.unreadCount} />
     </button>

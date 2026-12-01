@@ -68,8 +68,8 @@ export function MarkupCommentItem({
   const [draft, setDraft] = useState(body);
   if (editing) {
     return (
-      <li className="rounded-lg bg-surface-alt px-2.5 py-2" data-comment-editing>
-        <ImageTextarea aria-label="Edit comment" rows={2} className="w-full rounded-md border border-line px-2 py-1 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} />
+      <li className="bg-surface-alt px-2.5 py-2" data-comment-editing>
+        <ImageTextarea aria-label="Edit comment" rows={2} className="w-full border border-line px-2 py-1 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} />
         <div className="mt-1 flex justify-end gap-1.5 text-xs">
           <button type="button" className="underline" onClick={() => setEditing(false)}>
             Cancel
@@ -90,7 +90,7 @@ export function MarkupCommentItem({
     );
   }
   return (
-    <li className="rounded-lg bg-surface-alt px-2.5 py-2">
+    <li className="bg-surface-alt px-2.5 py-2">
       <p className="flex items-baseline gap-2 text-xs text-gray-500">
         <span className="font-medium text-gray-800">{comment.authorName ?? "Someone"}</span>
         <time dateTime={comment.createdAt}>{formatTimeAgo(comment.createdAt)}</time>

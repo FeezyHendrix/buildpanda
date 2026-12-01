@@ -27,7 +27,7 @@ function formatTick(isoString: string) {
 export function HealthTrendChart({ points, compact = false }: HealthTrendChartProps) {
   if (points.length < 2) {
     return compact ? null : (
-      <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50/50">
+      <div className="flex h-64 items-center justify-center border border-dashed border-gray-200 bg-gray-50/50">
         <p className="text-sm text-gray-500">Not enough data for a trend.</p>
       </div>
     );
@@ -35,7 +35,7 @@ export function HealthTrendChart({ points, compact = false }: HealthTrendChartPr
 
   const latestScore = points[points.length - 1]!.score;
   const color =
-    latestScore >= 80 ? "#16A34A" : latestScore >= 50 ? "#D97706" : "#DC2626";
+    latestScore >= 80 ? "#4FAE7B" : latestScore >= 50 ? "#D99A2B" : "#C4554D";
 
   if (compact) {
     return (
@@ -61,7 +61,7 @@ export function HealthTrendChart({ points, compact = false }: HealthTrendChartPr
     <div className="h-80 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points} margin={{ top: 15, right: 0, left: 0, bottom: 0 }}>
-          <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="#6B6B6B" />
+          <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="#E5E5E5" />
           <XAxis
             dataKey="at"
             tickFormatter={formatTick}

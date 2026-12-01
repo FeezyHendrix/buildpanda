@@ -81,7 +81,7 @@ export function InvoiceCertificatePanel({ projectId, invoiceId, currency }: Invo
 
   if (isError) {
     return (
-      <p className="rounded-lg bg-surface-alt p-4 text-sm text-negative-600">
+      <p className="bg-surface-alt p-4 text-sm text-negative-600">
         {errorMessage(error, "Could not load the certificate structure.")}
       </p>
     );
@@ -89,7 +89,7 @@ export function InvoiceCertificatePanel({ projectId, invoiceId, currency }: Invo
 
   if (!certificate) {
     return (
-      <p className="rounded-lg bg-surface-alt p-4 text-sm text-ink-muted">
+      <p className="bg-surface-alt p-4 text-sm text-ink-muted">
         This invoice is not an interim certificate against the contract, so it has no
         previous / this / cumulative structure.
       </p>

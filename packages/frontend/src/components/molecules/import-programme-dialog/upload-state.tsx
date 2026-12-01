@@ -41,12 +41,12 @@ export function UploadState({
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         className={cn(
-          "flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed bg-white px-6 py-14 text-center transition-colors",
+          "flex w-full cursor-pointer flex-col items-center justify-center border-2 border-dashed bg-white px-6 py-14 text-center transition-colors",
           dragging ? "border-primary-500 bg-primary-50" : "border-line-hair hover:border-primary-500/50",
           isPending && "cursor-not-allowed opacity-60",
         )}
       >
-        <span className="mb-4 inline-flex size-14 items-center justify-center rounded-lg bg-primary-50 text-primary-500">
+        <span className="mb-4 inline-flex size-14 items-center justify-center bg-primary-50 text-primary-500">
           <ReactSVG src={icons.upload} className="size-6" />
         </span>
         <span className="mb-2 text-lg font-semibold text-ink">
@@ -60,7 +60,7 @@ export function UploadState({
         </span>
       </button>
 
-      <div className="mt-4 rounded-lg border border-line-hair bg-primary-50 p-4">
+      <div className="mt-4 border border-line-hair bg-primary-50 p-4">
         <p className="mb-2 text-sm font-semibold text-ink">Using Microsoft Project?</p>
         <ol className="list-decimal space-y-1 pl-4 text-sm text-ink-subtle">
           <li>Open your schedule in Microsoft Project.</li>
@@ -77,7 +77,7 @@ export function UploadState({
       </div>
 
       {error && (
-        <div className="mt-4 rounded-md bg-negative-50 p-3 text-sm text-negative-600">{error}</div>
+        <div className="mt-4 bg-negative-50 p-3 text-sm text-negative-600">{error}</div>
       )}
 
       <input

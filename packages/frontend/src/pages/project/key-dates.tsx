@@ -94,10 +94,12 @@ export default function ProjectKeyDates() {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
-  // KPI counts - map to screenshot: Upcoming, Completed (Met), In progress (Upcoming), Missed
   const upcomingCount = keyDates.filter((k) => k.status === "Upcoming").length;
   const completedCount = keyDates.filter((k) => k.status === "Met").length;
-  const inProgressCount = keyDates.filter((k) => k.status === "Upcoming").length;
+  // upcoming dates whose target falls inside the next 30 days: the ones that need attention now
+  const soon = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  const dueSoonCount = keyDates.filter((k) => k.status === "Upcoming" && k.targetDate !== null && k.targetDate.slice(0, 10) >= today && k.targetDate.slice(0, 10) <= soon).length;
   const missedCount = keyDates.filter((k) => k.status === "Missed").length;
 
   const filtered = useMemo(() => {
@@ -121,12 +123,6 @@ export default function ProjectKeyDates() {
       });
   }, [keyDates, statusFilter, search, fromDate, toDate]);
 
-  // Pagination mock - showing 1 to 10 of 20
-  const total = filtered.length;
-  const pageSize = 10;
-  const page = 1;
-  const showingFrom = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const showingTo = Math.min(page * pageSize, total);
 
   function handleCreate(values: UpsertKeyDateValues): void {
     createKd.mutate({ projectId: project.id, ...values }, { onSuccess: () => setCreateOpen(false) });
@@ -157,7 +153,7 @@ export default function ProjectKeyDates() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard label="Upcoming" value={upcomingCount} helperText="Milestones ahead" />
         <MetricCard label="Completed" value={completedCount} helperText="Milestones Completed" />
-        <MetricCard label="In progress" value={inProgressCount} helperText="Milestones in progress" />
+        <MetricCard label="Due in 30 Days" value={dueSoonCount} helperText="Upcoming, target within 30 days" />
         <MetricCard label="Missed" value={missedCount} helperText="Milestones delayed" />
       </div>
 
@@ -166,7 +162,7 @@ export default function ProjectKeyDates() {
         <div className="relative w-full max-w-[320px]">
           <ReactSVG
             src={icons2.search}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-[18px]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-4.5"
           />
           <TextInput
             type="search"
@@ -212,7 +208,7 @@ export default function ProjectKeyDates() {
               />
               <ReactSVG
                 src={icons2.calendar}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-[16px]"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-4"
               />
             </div>
             <span className="text-xs text-[#9CA3AF]">—</span>
@@ -239,7 +235,7 @@ export default function ProjectKeyDates() {
               />
               <ReactSVG
                 src={icons2.calendar}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-[16px]"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-4"
               />
             </div>
           </div>
@@ -340,7 +336,7 @@ export default function ProjectKeyDates() {
                               render={
                                 <button
                                   type="button"
-                                  className="flex size-7 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#111827]"
+                                  className="flex size-7 items-center justify-center text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#111827]"
                                   aria-label="Row actions"
                                 >
                                   <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
@@ -375,7 +371,7 @@ export default function ProjectKeyDates() {
 
       {filtered.length > 0 && (
         <p className="mt-3 text-xs text-[#9CA3AF]">
-          Showing {showingFrom} to {showingTo} of {total} Key dates
+          Showing {filtered.length} of {keyDates.length} key date{keyDates.length === 1 ? "" : "s"}
         </p>
       )}
 

@@ -239,7 +239,7 @@ function ProjectSummaryStep({ data, onEdit, onStart, isStarting = false, hideMan
               type="button"
               onClick={() => setActivePage(pageIdx)}
               className={cn(
-                "block w-full rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+                "block w-full px-4 py-2 text-sm font-medium transition-colors",
                 activePage === pageIdx
                   ? "bg-surface-alt text-gray-900"
                   : "text-gray-500 hover:text-gray-700",
@@ -284,7 +284,7 @@ function ProjectSummaryStep({ data, onEdit, onStart, isStarting = false, hideMan
                   type="button"
                   onClick={() => setActivePage(pageIdx)}
                   className={cn(
-                    "block w-full rounded-lg px-4 py-2.5 text-left text-sm font-medium transition-colors",
+                    "block w-full px-4 py-2.5 text-left text-sm font-medium transition-colors",
                     activePage === pageIdx
                       ? "bg-surface-alt text-gray-900"
                       : "text-gray-500 hover:text-gray-700",

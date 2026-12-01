@@ -32,7 +32,7 @@ function LineRow({ item, index, currency, canRemove, onChange, onRemove }: {
   onRemove: LineEditorProps["onRemove"];
 }) {
   return (
-    <div className="pl-[20px] pt-[24px]">
+    <div className="pl-5 pt-6">
       <div className="grid items-center" style={{ gridTemplateColumns: ROW_COLUMNS }}>
         <input
           aria-label={`Line ${index + 1} description`}
@@ -51,7 +51,7 @@ function LineRow({ item, index, currency, canRemove, onChange, onRemove }: {
           value={item.quantity}
           onChange={(event) => onChange(index, { quantity: event.target.value })}
           placeholder="100"
-          className={cn(FIELD, "w-[60px] px-[8px] text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none")}
+          className={cn(FIELD, "w-[60px] px-2 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none")}
         />
         <div className="w-[137px]">
           <Select
@@ -59,23 +59,23 @@ function LineRow({ item, index, currency, canRemove, onChange, onRemove }: {
             value={item.unit || null}
             onChange={(unit) => onChange(index, { unit: unit ?? "" })}
             placeholder="Select type"
-            className="h-[45px] border-[#EEEEEE] px-[16px] text-caption-l"
+            className="h-11.25 border-[#EEEEEE] px-4 text-caption-l"
             iconClassName="text-[#A3A3A3]"
           />
         </div>
-        <div className="h-[45px] w-[137px] border border-[#EEEEEE] bg-white focus-within:border-[#004DE7] [&>div]:h-full">
+        <div className="h-11.25 w-[137px] border border-[#EEEEEE] bg-white focus-within:border-[#004DE7] [&>div]:h-full">
           <MoneyInput
             id={`po-line-rate-${index}`}
             value={item.unitPrice}
             onChange={(unitPrice) => onChange(index, { unitPrice })}
             placeholder="0.00"
-            className="h-full w-full rounded-none bg-transparent px-[16px] text-left text-caption-l text-[#1E1E1E] outline-none placeholder:text-[#B0B0B0] lg:text-caption-l"
+            className="h-full w-full rounded-none bg-transparent px-4 text-left text-caption-l text-[#1E1E1E] outline-none placeholder:text-[#B0B0B0] lg:text-caption-l"
           />
         </div>
-        <p className="truncate pr-[8px] text-caption-l tabular-nums text-[#1E1E1E]">{formatCurrency(lineTotal(item), currency)}</p>
+        <p className="truncate pr-2 text-caption-l tabular-nums text-[#1E1E1E]">{formatCurrency(lineTotal(item), currency)}</p>
       </div>
 
-      <div className="mt-[16px] flex flex-wrap items-center gap-x-[16px] gap-y-[8px]">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <AddImageButton onFiles={(files) => onChange(index, { images: [...item.images, ...files] })} />
         {item.images.map((file, imageIndex) => (
           <FileLink
@@ -88,7 +88,7 @@ function LineRow({ item, index, currency, canRemove, onChange, onRemove }: {
           <button
             type="button"
             onClick={() => onRemove(index)}
-            className="ml-auto pr-[20px] text-caption-l font-medium text-error-600 outline-none hover:underline focus-visible:underline"
+            className="ml-auto pr-5 text-caption-l font-medium text-error-600 outline-none hover:underline focus-visible:underline"
           >
             Remove line
           </button>

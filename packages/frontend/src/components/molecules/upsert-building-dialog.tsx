@@ -115,7 +115,7 @@ export function UpsertBuildingDialog({
           value={name}
           onChange={setName}
           placeholder="e.g. Tower A"
-          className="h-[46px] px-4"
+          className="h-11.5 px-4"
         />
       </div>
 
@@ -128,7 +128,7 @@ export function UpsertBuildingDialog({
           value={code}
           onChange={setCode}
           placeholder="e.g. T-A"
-          className="h-[46px] px-4"
+          className="h-11.5 px-4"
         />
       </div>
 
@@ -142,7 +142,7 @@ export function UpsertBuildingDialog({
           value={status}
           onChange={(next) => setStatus(next as BuildingStatus | null)}
           placeholder="Select status"
-          className="h-[46px] px-4 text-caption-l!"
+          className="h-11.5 px-4 text-caption-l!"
         />
       </div>
     </FormDialog>

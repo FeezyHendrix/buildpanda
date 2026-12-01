@@ -25,8 +25,8 @@ const TONE_CLASS: Record<Tone, string> = {
 
 function StatementLine({ operator, label, value, tone = "default" }: { operator?: string; label: string; value: string; tone?: Tone }) {
   return (
-    <li className="flex min-h-[52px] items-center gap-[14px] py-[10px]">
-      <span aria-hidden="true" className="w-[24px] shrink-0 text-center text-[16px] leading-none text-[#737373]">
+    <li className="flex min-h-13 items-center gap-3.5 py-2.5">
+      <span aria-hidden="true" className="w-[24px] shrink-0 text-center text-base leading-none text-[#737373]">
         {operator}
       </span>
       <span className="min-w-0 flex-1 truncate text-caption-l text-[#1E1E1E]">{label}</span>
@@ -41,16 +41,16 @@ export function ContractStatement({ summary }: { summary: FinanceSummary }) {
   const variations = summary.variationsTotal;
 
   return (
-    <div className="pb-[8px] pt-[4px]">
+    <div className="pb-2 pt-1">
       <div className="flex items-center justify-between text-caption-m text-[#1E1E1E]">
         <span>Paid vs adjusted contract</span>
         <span className="font-semibold tabular-nums">{paid}%</span>
       </div>
-      <div className="mt-[8px] h-[6px] w-full bg-[#E5E5E5]" role="img" aria-label={`${paid}% of the adjusted contract paid`}>
+      <div className="mt-2 h-1.5 w-full bg-[#E5E5E5]" role="img" aria-label={`${paid}% of the adjusted contract paid`}>
         <div className="h-full bg-[#00A63E] transition-[width] duration-300" style={{ width: `${paid}%` }} />
       </div>
 
-      <ul className="mt-[12px] divide-y divide-[#EEEEEE]">
+      <ul className="mt-3 divide-y divide-[#EEEEEE]">
         <StatementLine operator="=" label="Original contract sum" value={money(summary.contractSum)} />
         <StatementLine
           operator={variations >= 0 ? "+" : "−"}

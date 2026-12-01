@@ -11,7 +11,7 @@ export function RfiStatusPills<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="tablist" aria-label="Filter RFIs" className="flex flex-wrap items-center gap-[10px]">
+    <div role="tablist" aria-label="Filter RFIs" className="flex flex-wrap items-center gap-2.5">
       {items.map((item) => {
         const selected = item.value === value;
         return (
@@ -22,7 +22,7 @@ export function RfiStatusPills<T extends string>({
             aria-selected={selected}
             onClick={() => onChange(item.value)}
             className={cn(
-              "h-[36px] rounded-full border px-[15px] text-[14px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-gray-900/10",
+              "h-9 rounded-full border px-3.75 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-gray-900/10",
               selected
                 ? "border-primary bg-primary text-white"
                 : "border-[#EEEEEE] bg-white text-[#1E1E1E] hover:bg-[#F5F5F5]",

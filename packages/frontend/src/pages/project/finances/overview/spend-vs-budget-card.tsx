@@ -79,10 +79,10 @@ const TICK = { fontSize: 12, fill: "#737373" } as const;
 
 function Legend() {
   return (
-    <div className="flex items-center gap-[24px]">
+    <div className="flex items-center gap-6">
       {SERIES.map((series) => (
-        <span key={series.key} className="flex items-center gap-[8px] text-caption-m text-[#1E1E1E]">
-          <span aria-hidden="true" className={cn("size-[10px] rounded-full", series.swatch)} />
+        <span key={series.key} className="flex items-center gap-2 text-caption-m text-[#1E1E1E]">
+          <span aria-hidden="true" className={cn("size-2.5 rounded-full", series.swatch)} />
           {series.label}
         </span>
       ))}
@@ -101,7 +101,7 @@ function SpendTooltip({ active, payload, label, currency }: { active?: boolean; 
   if (!active || !payload?.length) return null;
   const byKey = new Map(payload.map((entry) => [entry.dataKey, Number(entry.value ?? 0)]));
   return (
-    <div className="rounded-lg border border-line bg-white px-3 py-2 text-xs shadow-md">
+    <div className="border border-line bg-white px-3 py-2 text-xs shadow-md">
       <p className="font-medium text-ink">{label}</p>
       {SERIES.map((series) => (
         <p key={series.key} className="mt-0.5 flex items-center justify-between gap-4 text-ink-muted">
@@ -142,19 +142,19 @@ export function SpendVsBudgetCard({ projectId, currency, points, budgetCurve, bu
       to={`/project/${projectId}/${BUDGET_INVOICES_PATH}`}
       linkLabel="Budget"
       className={className}
-      bodyClassName="pb-[22px] pt-[34px]"
+      bodyClassName="pb-5.5 pt-8.5"
       actions={
         <SimpleDropdown
           options={RANGES}
           value={range}
           onChange={setRange}
           ariaLabel="Period"
-          className="h-auto gap-[8px] rounded-none border-0 bg-transparent px-0 text-caption-l font-normal text-[#1E1E1E] hover:bg-transparent [&_svg]:size-[16px] [&_svg]:text-[#1E1E1E]"
+          className="h-auto gap-2 rounded-none border-0 bg-transparent px-0 text-caption-l font-normal text-[#1E1E1E] hover:bg-transparent [&_svg]:size-4 [&_svg]:text-[#1E1E1E]"
         />
       }
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p className="flex flex-wrap items-baseline gap-x-[6px]">
+        <p className="flex flex-wrap items-baseline gap-x-1.5">
           <span className="text-caption-l font-semibold tabular-nums text-[#1E1E1E]">{formatCurrency(spentTotal, currency)}</span>
           <span className="text-caption-m text-[#737373]">
             spent of <span className="text-[#1E1E1E]">{formatCurrency(budgetTotal, currency)}</span> budgeted
@@ -163,7 +163,7 @@ export function SpendVsBudgetCard({ projectId, currency, points, budgetCurve, bu
         <Legend />
       </div>
 
-      <div className="mt-[16px] h-[306px] w-full">
+      <div className="mt-4 h-[306px] w-full">
         {isLoading ? (
           <div className="flex h-full items-center justify-center">
             <Spinner size="md" />

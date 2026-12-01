@@ -22,8 +22,8 @@ interface BoardFiltersProps {
  */
 export function BoardFilters({ status, onStatusChange, type, onTypeChange }: BoardFiltersProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-[12px]">
-      <div role="tablist" aria-label="Change order status" className="flex flex-wrap gap-[8px]">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div role="tablist" aria-label="Change order status" className="flex flex-wrap gap-2">
         {STATUS_PILLS.map((pill) => {
           const selected = pill.value === status;
           return (
@@ -34,7 +34,7 @@ export function BoardFilters({ status, onStatusChange, type, onTypeChange }: Boa
               aria-selected={selected}
               onClick={() => onStatusChange(pill.value)}
               className={cn(
-                "h-[36px] rounded-full border px-[16px] text-caption-l font-medium outline-none transition-colors",
+                "h-9 rounded-full border px-4 text-caption-l font-medium outline-none transition-colors",
                 "focus-visible:ring-2 focus-visible:ring-[#004DE7]/25",
                 selected ? "border-[#1E1E1E] bg-[#1E1E1E] text-white" : "border-[#EEEEEE] bg-white text-[#1E1E1E] hover:bg-[#F6F6F6]",
               )}
@@ -49,7 +49,7 @@ export function BoardFilters({ status, onStatusChange, type, onTypeChange }: Boa
           options={TYPE_OPTIONS}
           value={type}
           onChange={(next) => onTypeChange((next ?? "all") as TypePill)}
-          className="h-[36px] border-[#EEEEEE] px-[12px] text-[14px] font-medium"
+          className="h-9 border-[#EEEEEE] px-3 text-sm font-medium"
           iconClassName="size-4 text-[#1E1E1E]"
           popupClassName="min-w-[200px]"
         />

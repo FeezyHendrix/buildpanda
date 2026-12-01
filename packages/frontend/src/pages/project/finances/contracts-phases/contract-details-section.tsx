@@ -77,7 +77,7 @@ export function ContractDetailsSection({ projectId, contract, currency, canManag
     <>
       <section>
         <SheetHeading>Details</SheetHeading>
-        <div className="mt-[18px] grid grid-cols-1 gap-x-[24px] gap-y-[16px] sm:grid-cols-2">
+        <div className="mt-4.5 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
           <SheetMetric label="Kind" value={CONTRACT_KIND_LABEL[contract.kind]} />
           <SheetMetric label="Trade" value={contract.trade ?? "—"} />
           <SheetMetric label="Legal entity" value={contract.legalEntity ?? "—"} />
@@ -87,16 +87,16 @@ export function ContractDetailsSection({ projectId, contract, currency, canManag
         </div>
       </section>
 
-      <section className="mt-[26px]">
+      <section className="mt-6.5">
         <SheetHeading>Document</SheetHeading>
-        <p className="mt-[17px] truncate text-caption-l leading-[22px] text-[#1E1E1E]">{contract.documentName ?? "No document attached"}</p>
+        <p className="mt-4.25 truncate text-caption-l leading-[22px] text-[#1E1E1E]">{contract.documentName ?? "No document attached"}</p>
         <p className="mt-[2px] text-caption-m text-[#737373]">
           {contract.documentId ? "The signed contract on file." : "Attach the signed contract to mark it Signed."}
         </p>
 
         {contract.documentId ? (
           canEditDocument ? (
-            <div className="mt-[8px] flex items-center gap-[8px]">
+            <div className="mt-2 flex items-center gap-2">
               <input ref={replaceRef} type="file" accept={DOCUMENT_ACCEPT} className="hidden" onChange={handleReplace} />
               <Button variant="secondary" size="sm" loading={busy} onClick={() => replaceRef.current?.click()}>
                 Replace
@@ -107,7 +107,7 @@ export function ContractDetailsSection({ projectId, contract, currency, canManag
             </div>
           ) : null
         ) : (
-          <div className="mt-[5px]">
+          <div className="mt-1.25">
             <MediaDropzone
               accept={DOCUMENT_ACCEPT}
               multiple={false}

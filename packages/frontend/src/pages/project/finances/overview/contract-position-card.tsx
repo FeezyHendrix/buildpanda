@@ -58,7 +58,7 @@ export function ContractPositionCard({ summary, contractsHref, className }: Cont
       to={contractsHref}
       linkLabel="Contracts & Phases"
       className={className}
-      bodyClassName="pb-0 pt-[18px]"
+      bodyClassName="pb-0 pt-4.5"
       actions={
         isSettled(summary) ? (
           <Badge tone="success" size="sm" dot>
@@ -67,14 +67,14 @@ export function ContractPositionCard({ summary, contractsHref, className }: Cont
         ) : null
       }
     >
-      <div className="flex flex-wrap items-baseline gap-x-[6px] gap-y-1">
+      <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
         <p className="text-caption-l font-semibold tabular-nums text-[#1E1E1E]">{money(summary.adjustedContract)}</p>
         <p className="text-caption-m text-[#737373]">adjusted contract sum</p>
       </div>
 
       {/* The track is always there; segments fill it once there is something to split. */}
       <div
-        className="mt-[7px] flex h-[8px] w-full gap-0.5 overflow-hidden bg-[#E5E5E5]"
+        className="mt-1.75 flex h-2 w-full gap-0.5 overflow-hidden bg-[#E5E5E5]"
         role="img"
         aria-label="Share of the adjusted contract paid, certified but unpaid, and still to certify"
       >
@@ -83,12 +83,12 @@ export function ContractPositionCard({ summary, contractsHref, className }: Cont
         )}
       </div>
 
-      <OverviewList className="mt-[6px]">
+      <OverviewList className="mt-1.5">
         {SEGMENTS.map((segment) => (
           <OverviewRow
             key={segment.key}
             tall
-            marker={<span className={cn("block size-[12px] rounded-full", segment.dot)} />}
+            marker={<span className={cn("block size-3 rounded-full", segment.dot)} />}
             label={segment.label}
             sub={segment.helper}
             value={money(amounts[segment.key])}
@@ -103,10 +103,10 @@ export function ContractPositionCard({ summary, contractsHref, className }: Cont
           onClick={() => setStatementOpen((open) => !open)}
           aria-expanded={statementOpen}
           aria-controls={statementId}
-          className="flex h-[58px] w-full items-center justify-between gap-3 text-left text-caption-l font-medium text-[#1E1E1E] outline-none focus-visible:underline"
+          className="flex h-14.5 w-full items-center justify-between gap-3 text-left text-caption-l font-medium text-[#1E1E1E] outline-none focus-visible:underline"
         >
           Full Statement
-          {statementOpen ? <ChevronUp className="size-[18px]" aria-hidden /> : <ChevronDown className="size-[18px]" aria-hidden />}
+          {statementOpen ? <ChevronUp className="size-4.5" aria-hidden /> : <ChevronDown className="size-4.5" aria-hidden />}
         </button>
         {statementOpen ? (
           <div id={statementId}>

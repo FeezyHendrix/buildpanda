@@ -114,7 +114,7 @@ function FileViewerDialog({
                   href={url}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-lg bg-[#004DE7] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0041c4]"
+                  className="bg-[#004DE7] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0041c4]"
                 >
                   Open file
                 </a>

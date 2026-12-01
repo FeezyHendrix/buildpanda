@@ -128,7 +128,7 @@ export function OverviewHistory({ proposalId }: { proposalId: string }) {
                 </div>
               </div>
             ) : (
-              <div className="min-w-0 pl-[18px]">
+              <div className="min-w-0 pl-4.5">
                 <p className="text-caption-m font-medium text-ink-muted">{entry.author} wrote</p>
                 <p className="mt-0.5 whitespace-pre-line text-caption-l text-ink"><ContentText value={entry.body} /></p>
               </div>

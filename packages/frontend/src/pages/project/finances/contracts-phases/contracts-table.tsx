@@ -26,8 +26,8 @@ import { CONTRACT_STATUS_META, contractSubtitle, formatSignedDateLong, isPlaceho
  */
 
 const COLUMN_COUNT = 6;
-const HEADER_CELL = "h-[52px] px-[24px] py-0 text-caption-l font-medium normal-case text-[#525252]";
-const BODY_CELL = "px-[24px] py-0 text-caption-l text-[#1E1E1E]";
+const HEADER_CELL = "h-13 px-6 py-0 text-caption-l font-medium normal-case text-[#525252]";
+const BODY_CELL = "px-6 py-0 text-caption-l text-[#1E1E1E]";
 
 /** Column widths as shares of the 1117px design table. */
 const COLUMN_WIDTHS = ["22.1%", "19.4%", "21.1%", "14.8%", "16.7%", "5.9%"] as const;
@@ -141,7 +141,7 @@ function ContractRow({ currency, contract, canManage, onView, onEdit, onDelete }
   );
 
   return (
-    <TableRow onClick={() => onView(contract)} className="h-[52px] border-[#EEEEEE]">
+    <TableRow onClick={() => onView(contract)} className="h-13 border-[#EEEEEE]">
       <TableCell className={BODY_CELL}>
         <p className="truncate">{contract.title}</p>
         <p className="truncate text-caption-m text-[#737373]">{contractSubtitle(contract)}</p>

@@ -70,7 +70,7 @@ function ComboInput({
       <div
         ref={anchorRef}
         className={cn(
-          "flex h-11 w-full items-center gap-2 rounded-lg bg-[#F6F6F6] px-4 text-sm text-gray-900",
+          "flex h-11 w-full items-center gap-2 bg-[#F6F6F6] px-4 text-sm text-gray-900",
           "focus-within:ring-2 focus-within:ring-gray-900/10",
           className,
         )}
@@ -98,7 +98,7 @@ function ComboInput({
           <Combobox.Popup
             className={cn(
               "w-[var(--anchor-width)] max-h-[20rem] origin-[var(--transform-origin)]",
-              "rounded-lg bg-white text-gray-900 shadow-lg shadow-gray-200/60",
+              "bg-white text-gray-900 shadow-lg shadow-gray-200/60",
               "outline outline-1 outline-gray-200",
             )}
           >

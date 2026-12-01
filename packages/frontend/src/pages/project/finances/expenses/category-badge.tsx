@@ -8,7 +8,7 @@ export function CategoryBadge({ categoryLabel, categoryColor }: { categoryLabel:
   const hex = categoryColor || FALLBACK_COLOR;
   return (
     <span
-      className="inline-flex h-[24px] items-center whitespace-nowrap rounded-full border px-[8px] text-caption-m font-medium"
+      className="inline-flex h-6 items-center whitespace-nowrap rounded-full border px-2 text-caption-m font-medium"
       style={{
         borderColor: `${hex}4D`,
         backgroundColor: `${hex}14`,

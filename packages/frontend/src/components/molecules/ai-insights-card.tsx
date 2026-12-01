@@ -56,9 +56,9 @@ function AiInsightsCard({
         {insights.map((insight) => (
           <li
             key={insight.id}
-            className="flex items-start gap-3 rounded-lg border border-line-hair bg-surface-alt p-3"
+            className="flex items-start gap-3 border border-line-hair bg-surface-alt p-3"
           >
-            <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white text-ink-muted">
+            <div className="flex size-7 shrink-0 items-center justify-center bg-white text-ink-muted">
               {ICON_BY_KIND[insight.kind]}
             </div>
             <p className="text-sm leading-snug text-ink text-pretty">

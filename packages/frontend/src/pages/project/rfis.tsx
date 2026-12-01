@@ -120,23 +120,23 @@ export default function ProjectRfis() {
   }
 
   return (
-    <div className="w-full px-4 pb-8 pt-[40px] lg:pl-8 lg:pr-[40px]">
-      <div className="grid items-start gap-x-[40px] gap-y-[24px] lg:grid-cols-[minmax(0,1fr)_290px]">
+    <div className="w-full px-4 pb-8 pt-10 lg:pl-8 lg:pr-10">
+      <div className="grid items-start gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_290px]">
         <div className="flex flex-wrap items-center justify-between gap-3 lg:col-start-1">
           <RfiStatusPills items={statusFilters} value={filter} onChange={(v) => { setFilter(v); setPage(1); }} />
-          <div className="flex items-center gap-[10px]">
-            <Button type="button" variant="ghost" onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen} className="h-[36px] border border-[#EEEEEE] px-[16px] text-[14px] lg:hidden">
+          <div className="flex items-center gap-2.5">
+            <Button type="button" variant="ghost" onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen} className="h-9 border border-[#EEEEEE] px-4 text-sm lg:hidden">
               Filters
             </Button>
             {canRaise ? (
-              <Button type="button" variant="primary" onClick={() => setCreateOpen(true)} className="h-[36px] px-[15px] text-[14px]">
+              <Button type="button" variant="primary" onClick={() => setCreateOpen(true)} className="h-9 px-3.75 text-sm">
                 Raise RFI
               </Button>
             ) : null}
           </div>
         </div>
 
-        <div className={filtersOpen ? "lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-[58px]" : "hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-[58px] lg:block"}>
+        <div className={filtersOpen ? "lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-14.5" : "hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-14.5 lg:block"}>
           <RfiFilterPanel key={`${applied.priority}|${applied.dueFrom}|${applied.dueTo}`} search={search} onSearchChange={(v) => { setSearch(v); setPage(1); }} applied={applied} onApply={(v) => { setApplied(v); setPage(1); }} />
         </div>
 

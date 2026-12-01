@@ -12,7 +12,7 @@ export interface AssigneeOption {
 }
 
 export const FIELD =
-  "h-11 rounded-lg bg-[#F6F6F6] px-3 text-sm text-gray-900 outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10";
+  "h-11 bg-[#F6F6F6] px-3 text-sm text-gray-900 outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10";
 
 export function htmlToText(html: string): string {
   const el = document.createElement("div");

@@ -51,7 +51,7 @@ CommentPin.displayName = "CommentPin";
 
 export function MediaNotePlayer({ url, mode }: { url: string; mode: CommentMode }) {
   if (mode === COMMENT_MODE.VIDEO) {
-    return <video src={url} controls playsInline className="mt-2 w-full rounded-md bg-gray-900" />;
+    return <video src={url} controls playsInline className="mt-2 w-full bg-gray-900" />;
   }
   return <audio src={url} controls className="mt-2 w-full" />;
 }

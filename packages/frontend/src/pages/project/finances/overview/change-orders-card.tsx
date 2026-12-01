@@ -36,7 +36,7 @@ export function ChangeOrdersCard({ projectId }: { projectId: string }) {
     <OverviewCard title="Change orders" to={to}>
       <OverviewList>
         {CHANGE_ORDER_COUNT_CARDS.map((card) => (
-          <OverviewRow key={card.key} marker={<span className={`block size-[12px] rounded-full ${card.dot}`} />} label={card.label} value={counts[card.key]} to={to} />
+          <OverviewRow key={card.key} marker={<span className={`block size-3 rounded-full ${card.dot}`} />} label={card.label} value={counts[card.key]} to={to} />
         ))}
       </OverviewList>
     </OverviewCard>

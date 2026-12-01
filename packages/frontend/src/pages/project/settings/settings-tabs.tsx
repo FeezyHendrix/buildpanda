@@ -124,7 +124,7 @@ export function SaveRow({
   return (
     <>
       {error ? (
-        <p className="mt-4 rounded-lg bg-negative-50 px-3 py-2 text-xs text-negative-600">
+        <p className="mt-4 bg-negative-50 px-3 py-2 text-xs text-negative-600">
           {errorMessage(error)}
         </p>
       ) : null}
@@ -134,7 +134,7 @@ export function SaveRow({
           type="button"
           variant="primary"
           size="md"
-          className="h-[46px]"
+          className="h-11.5"
           disabled={!dirty || disabled || loading}
           loading={loading}
           onClick={onSave}

@@ -13,13 +13,13 @@ export default function ProjectBudgetInvoicesPage() {
   const tabs = <SectionTabs items={visible} value={tab} onChange={setTab} ariaLabel="Budget and invoice sections" />;
 
   return (
-    <div className="w-full px-4 pb-8 pt-[24px] sm:px-10 lg:px-[40px]">
+    <div className="w-full px-4 pb-8 pt-6 sm:px-10 lg:px-10">
       {tab === "invoices" ? (
         <InvoicesTab tabs={tabs} />
       ) : (
         <>
           <div className="flex">{tabs}</div>
-          <div className="mt-[24px]">
+          <div className="mt-6">
             {tab === "budget" ? <BudgetSheetTab /> : null}
             {tab === "payments" ? <PaymentsTab /> : null}
           </div>

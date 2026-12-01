@@ -68,7 +68,7 @@ function FileUpload({
         onDrop={handleDrop}
         style={{ height }}
         className={cn(
-          "flex w-full items-center justify-center rounded-xl border border-dashed border-[#C8C8C8]",
+          "flex w-full items-center justify-center border border-dashed border-[#C8C8C8]",
           compact ? "flex-row gap-2 px-4" : "flex-col gap-3",
           "outline-none transition-colors",
           "focus-visible:ring-2 focus-visible:ring-gray-900/10",

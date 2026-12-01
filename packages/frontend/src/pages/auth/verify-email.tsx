@@ -231,12 +231,12 @@ export default function VerifyEmailPage() {
           </p>
         </div>
 
-        <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-600">
+        <p className="bg-green-50 px-4 py-3 text-sm text-green-600">
           Email verified!
         </p>
 
         <Link to={pendingRedirect ?? "/"}>
-          <Button type="button" className="w-full h-[48px]">
+          <Button type="button" className="w-full h-12">
             Continue
           </Button>
         </Link>
@@ -255,12 +255,12 @@ export default function VerifyEmailPage() {
         </p>
       </div>
 
-      <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+      <p className="bg-red-50 px-4 py-3 text-sm text-red-600">
         {error}
       </p>
 
       <Link to="/auth/sign-in">
-        <Button type="button" variant="secondary" className="w-full h-[48px]">
+        <Button type="button" variant="secondary" className="w-full h-12">
           Back to sign in
         </Button>
       </Link>

@@ -1,61 +1,15 @@
-import { useState, useMemo } from "react";
-import { Avatar } from "@/components/atoms/avatar";
+import { useState } from "react";
+import { Mail } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
-import { Button } from "@/components/atoms/button";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
-import { TextInput } from "@/components/atoms/text-input";
-import { EmptyState } from "@/components";
+import { Spinner } from "@/components/atoms/spinner";
+import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/atoms/table";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { RowActionsMenu } from "@/components/molecules/row-actions-menu";
+import { formatShortDate } from "@/lib/formatters";
+import { toast } from "@/lib/toast";
 import { formatRoleLabel } from "./utils";
-import { RowMessage } from "./section";
 import type { Invitation } from "./types";
-import { Search } from "lucide-react";
-import { ReactSVG } from "react-svg";
-import { icons2 } from "@/assets/icons2/icon2";
-import emptyIcon from "@/assets/images/empty-invitations.png";
-
-// ─── Invitation Row ─────────────────────────────────────────────────────────
-
-interface InvitationRowProps {
-  invitation: Invitation;
-  canManage: boolean;
-  onRequestCancel: (invitation: Invitation) => void;
-}
-
-export function InvitationRow({
-  invitation,
-  canManage,
-  onRequestCancel,
-}: InvitationRowProps) {
-  return (
-    <div className="flex items-center gap-4 px-6 py-3.5 border-b border-[#F0F0F0] last:border-b-0">
-      <Avatar name={invitation.email} size="md" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-caption-l font-semibold text-black-500">
-          {invitation.email}
-        </p>
-        <p className="truncate text-caption-m text-grey-450">
-          Invited as {formatRoleLabel(invitation.role ?? "member")}
-        </p>
-      </div>
-
-      <Badge tone="warning" variant="soft">
-        Pending
-      </Badge>
-
-      {canManage && (
-        <Button
-          variant="danger-outline"
-          size="md"
-          onClick={() => onRequestCancel(invitation)}
-        >
-          Cancel
-        </Button>
-      )}
-    </div>
-  );
-}
-
-// ─── Invitations Section ────────────────────────────────────────────────────
 
 interface InvitationsSectionProps {
   invitations: Invitation[];
@@ -63,94 +17,101 @@ interface InvitationsSectionProps {
   canManage: boolean;
   isCancelling: boolean;
   onCancel: (invitationId: string, options?: { onSuccess?: () => void }) => void;
+  /** Offered on the empty state where the page has an invite dialog to open. */
+  onInvite?: () => void;
 }
 
-export function InvitationsSection({
-  invitations,
-  isLoading,
-  canManage,
-  isCancelling,
-  onCancel,
-}: InvitationsSectionProps) {
-  const [search, setSearch] = useState("");
-  const [invitationToCancel, setInvitationToCancel] = useState<Invitation | null>(null);
+/** The address the invitation email points to. Only the invited email can accept it. */
+function inviteLink(invitation: Invitation): string {
+  return `${window.location.origin}/accept-invitation/${invitation.id}`;
+}
 
-  const filtered = useMemo(() => {
-    if (!search.trim()) return invitations;
-    const q = search.toLowerCase();
-    return invitations.filter((i) => i.email.toLowerCase().includes(q));
-  }, [invitations, search]);
+/** Invitations that have been sent and not yet accepted. */
+export function InvitationsSection({ invitations, isLoading, canManage, isCancelling, onCancel, onInvite }: InvitationsSectionProps) {
+  const [toCancel, setToCancel] = useState<Invitation | null>(null);
 
-  function handleConfirmCancel(): void {
-    if (!invitationToCancel) return;
-    onCancel(invitationToCancel.id, {
-      onSuccess: () => setInvitationToCancel(null),
-    });
+  function copyLink(invitation: Invitation) {
+    navigator.clipboard.writeText(inviteLink(invitation)).then(
+      () => toast(`Invite link copied. Only ${invitation.email} can use it.`, "success"),
+      () => toast("Could not copy the link. It is also in the invitation email."),
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-16">
+        <Spinner size="md" />
+      </div>
+    );
   }
 
   if (invitations.length === 0) {
     return (
       <EmptyState
-        illustration={<img src={emptyIcon} alt="" className="mb-4 h-auto w-100 max-w-full" />}
-        title="Invitations"
-        description="You haven't sent any invitations yet. Invite team members to collaborate on your projects."
-        className="flex flex-col gap-8 max-w-4xl"
+        icon={<Mail />}
+        title="No pending invitations"
+        description="People you invite appear here until they accept. Each invitation has a link you can copy and send yourself."
+        action={canManage && onInvite ? { label: "Invite member", onClick: onInvite } : undefined}
       />
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-none border border-[#F0F0F0]">
-      {/* Toolbar */}
-      <div className="flex items-center justify-between gap-3 border-b-[0.5px] border-border px-6 py-3">
-        {/* Invitation count */}
-        <div className="flex items-center gap-1 bg-grey-50 px-3 py-1.5 h-[36px]">
-          <ReactSVG src={icons2.person} className='[&_svg]:size-[16px]' />
-          <span className="text-caption-l font-semibold text-black-500">{invitations.length}</span>
-        </div>
-
-        {/* Search */}
-        <div className="relative flex-1 max-w-[311px] h-[36px]">
-          <Search className="pointer-events-none absolute left-3 top-2.5 size-5 text-black-500" />
-          <TextInput
-            type="text"
-            placeholder="Search invitations"
-            value={search}
-            onChange={setSearch}
-            className='h-[36px] indent-8'
-          />
-        </div>
+    <section aria-label="Invitations">
+      <div className="border-[0.5px] border-border bg-white">
+        <Table>
+          <TableHead>
+            <tr>
+              <TableHeaderCell>Email</TableHeaderCell>
+              <TableHeaderCell>Role</TableHeaderCell>
+              <TableHeaderCell>Status</TableHeaderCell>
+              <TableHeaderCell>Expires</TableHeaderCell>
+              <TableHeaderCell align="right">
+                <span className="sr-only">Actions</span>
+              </TableHeaderCell>
+            </tr>
+          </TableHead>
+          <TableBody>
+            {invitations.map((invitation) => (
+              <TableRow key={invitation.id}>
+                <TableCell className="text-caption-l font-semibold text-black-500">{invitation.email}</TableCell>
+                <TableCell>{formatRoleLabel(invitation.role ?? "member")}</TableCell>
+                <TableCell>
+                  <Badge tone="warning" size="sm" dot>
+                    Pending
+                  </Badge>
+                </TableCell>
+                <TableCell className="whitespace-nowrap text-grey-450 tabular-nums">
+                  {invitation.expiresAt ? formatShortDate(invitation.expiresAt) : "No expiry"}
+                </TableCell>
+                <TableCell align="right">
+                  {canManage ? (
+                    <RowActionsMenu
+                      appearance="house"
+                      ariaLabel={`Actions for the invitation to ${invitation.email}`}
+                      items={[
+                        { label: "Copy invite link", onSelect: () => copyLink(invitation) },
+                        { label: "Cancel invitation", tone: "danger", onSelect: () => setToCancel(invitation) },
+                      ]}
+                    />
+                  ) : null}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </div>
 
-      {/* Rows */}
-      {isLoading && <RowMessage>Loading invitations…</RowMessage>}
-      {!isLoading && filtered.length === 0 && (
-        <RowMessage>{search ? "No invitations match your search." : "No invitations yet."}</RowMessage>
-      )}
-      {!isLoading &&
-        filtered.map((invitation) => (
-          <InvitationRow
-            key={invitation.id}
-            invitation={invitation}
-            canManage={canManage}
-            onRequestCancel={setInvitationToCancel}
-          />
-        ))}
-
       <ConfirmDialog
-        open={invitationToCancel !== null}
-        onOpenChange={(open) => !open && setInvitationToCancel(null)}
-        title="Cancel invitation"
-        description={
-          invitationToCancel
-            ? `Cancel the invitation sent to ${invitationToCancel.email}? They will no longer be able to join using this link.`
-            : ""
-        }
+        open={toCancel !== null}
+        onOpenChange={(open) => !open && setToCancel(null)}
+        title="Cancel this invitation?"
+        description={toCancel ? `${toCancel.email} will no longer be able to join with the link they were sent.` : ""}
         confirmLabel="Cancel invitation"
         variant="danger"
         loading={isCancelling}
-        onConfirm={handleConfirmCancel}
+        onConfirm={() => toCancel && onCancel(toCancel.id, { onSuccess: () => setToCancel(null) })}
       />
-    </div>
+    </section>
   );
 }
