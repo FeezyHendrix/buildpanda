@@ -44,6 +44,7 @@ export function TakeoffDrawings({ folder, loading }: Props) {
       canEdit={canMeasure}
       initialMode={plain ? "manual" : "ai"}
       plainLanguage={plain}
+      measureByHand={plain}
       addPlan={(input) => add.mutateAsync(input)}
       updatePlan={(planId, input) => update.mutateAsync({ planId, ...input })}
       removePlan={(planId) => remove.mutateAsync(planId)}
