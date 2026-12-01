@@ -1,11 +1,15 @@
-import { useState } from "react";
-import { CreateButton } from "@/components/molecules/create-button";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, Info, Plus } from "lucide-react";
+import { ReactSVG } from "react-svg";
+import { icons2 } from "@/assets/icons2/icon2";
+import { Button } from "@/components/atoms/button";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
-import { SearchInput } from "@/components/atoms/search-input";
-import { PageHeader } from "@/components/molecules/page-header";
-import { SimpleDropdown } from "@/components/molecules/simple-dropdown";
+import { Spinner } from "@/components/atoms/spinner";
+import { TextInput } from "@/components/atoms/text-input";
+import { EmptyState } from "@/components/molecules/empty-state";
 import { UpsertSupplierDialog } from "@/components/molecules/upsert-supplier-dialog";
 import { useProjectContext } from "@/layouts/project-layout";
+import { useSetPageTitle } from "@/contexts/page-title-context";
 import {
   useCreateSupplier,
   useDeleteSupplier,
@@ -13,63 +17,67 @@ import {
   useUpdateSupplier,
   type SupplierInput,
 } from "@/hooks/use-suppliers";
+import { cn } from "@/lib/utils";
 import { canResourceAction } from "@/lib/project-types";
 import type { Supplier } from "@/lib/project-types";
-import { errorMessage } from "@/lib/api-error";
 import { toast } from "@/lib/toast";
-import { DuplicateSupplierNotice } from "./suppliers/duplicate-supplier-notice";
-import { SuppliersTable } from "./suppliers/suppliers-table";
-import {
-  EMPTY_SUPPLIER_FILTERS,
-  filterSuppliers,
-  isFiltering,
-  readDuplicate,
-  supplierTrades,
-  SUPPLIER_APPROVAL_OPTIONS,
-  SUPPLIER_SCOPE_OPTIONS,
-  type DuplicateSupplier,
-  type SupplierApprovalFilter,
-  type SupplierFilters,
-  type SupplierScopeFilter,
-} from "./suppliers/supplier-helpers";
 
-/**
- * The supplier register. The list holds both the company-wide accounts and the
- * ones raised on this job, so the scope filter is how a PM tells them apart.
- */
+const PAGE_SIZE = 10;
+
+function pageNumbers(page: number, totalPages: number): (number | "…")[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  const window = [page - 1, page, page + 1].filter((n) => n > 1 && n < totalPages);
+  const pages = new Set([1, totalPages, ...window]);
+  const sorted = [...pages].sort((a, b) => a - b);
+  const out: (number | "…")[] = [];
+  sorted.forEach((n, i) => {
+    if (i > 0 && n - sorted[i - 1]! > 1) out.push("…");
+    out.push(n);
+  });
+  return out;
+}
+
 export default function ProjectSuppliers() {
+  useSetPageTitle(
+    "Suppliers",
+    "Your directory of material and equipment suppliers for this project.",
+  );
+
   const { project, access } = useProjectContext();
   const canManage = canResourceAction(access, "materials", "manage");
   const { data: suppliers = [], isLoading } = useSuppliers(project.id);
 
-  const [filters, setFilters] = useState<SupplierFilters>(EMPTY_SUPPLIER_FILTERS);
   const [formOpen, setFormOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<Supplier | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Supplier | null>(null);
-
-  const [duplicate, setDuplicate] = useState<DuplicateSupplier | null>(null);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
 
   const createSupplier = useCreateSupplier();
   const updateSupplier = useUpdateSupplier();
   const deleteSupplier = useDeleteSupplier();
 
-  const tradeOptions = [
-    { value: "all", label: "All trades" },
-    ...supplierTrades(suppliers).map((trade) => ({ value: trade, label: trade })),
-  ];
-  const visible = filterSuppliers(suppliers, filters);
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
 
-  function openCreate(): void {
-    setEditTarget(null);
-    setDuplicate(null);
-    setFormOpen(true);
-  }
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return suppliers;
+    return suppliers.filter((supplier) =>
+      [supplier.name, supplier.contactName ?? "", supplier.email ?? "", supplier.phone ?? ""].some(
+        (field) => field.toLowerCase().includes(q),
+      ),
+    );
+  }, [suppliers, search]);
 
-  function openEdit(supplier: Supplier): void {
-    setEditTarget(supplier);
-    setDuplicate(null);
-    setFormOpen(true);
-  }
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paged = visible.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const showingFrom = visible.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
+  const showingTo = Math.min(safePage * PAGE_SIZE, visible.length);
 
   function handleSubmit(values: SupplierInput): void {
     if (editTarget) {
@@ -81,127 +89,236 @@ export default function ProjectSuppliers() {
             setEditTarget(null);
             toast("Supplier updated", "success");
           },
+          onError: () => toast("Could not update supplier"),
         },
       );
-      return;
-    }
-    createSupplier.mutate(
-      { projectId: project.id, ...values },
-      {
-        onSuccess: () => {
-          setFormOpen(false);
-          setDuplicate(null);
-          toast("Supplier added", "success");
+    } else {
+      createSupplier.mutate(
+        { projectId: project.id, ...values },
+        {
+          onSuccess: () => {
+            setFormOpen(false);
+            toast("Supplier added", "success");
+          },
+          onError: () => toast("Could not add supplier"),
         },
-        // The server answers a same-email/phone match with the row it matched;
-        // naming it beats a bare 409 and lets the user open it instead.
-        onError: (error) => setDuplicate(readDuplicate(error)),
-      },
-    );
+      );
+    }
   }
 
-  /** Jump to the supplier the server says already covers this account. */
-  function openDuplicate(): void {
-    const existing = suppliers.find((supplier) => supplier.id === duplicate?.existingId);
-    if (!existing) return;
-    setDuplicate(null);
-    openEdit(existing);
+  function openEdit(supplier: Supplier): void {
+    setEditTarget(supplier);
+    setFormOpen(true);
   }
 
   return (
-    <div className="w-full px-4 lg:px-6 pt-4 pb-8 sm:px-10">
-      <PageHeader
-        title="Suppliers"
-        actions={
-          canManage ? (
-            <CreateButton onClick={openCreate}>
-              Add supplier
-      </CreateButton>
-          ) : undefined
-        }
-      />
-
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="w-full max-w-xs rounded-lg border border-line-hair bg-white">
-          <SearchInput
-            value={filters.search}
-            onChange={(event) =>
-              setFilters((current) => ({ ...current, search: event.target.value }))
-            }
-            placeholder="Search by name, trade or contact"
-            aria-label="Search suppliers"
-          />
+    <div className="w-full px-4 py-6 lg:px-8">
+      {canManage && (
+        <div className="flex justify-end">
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => {
+              setEditTarget(null);
+              setFormOpen(true);
+            }}
+          >
+            <Plus className="size-4" />
+            Add Supplier
+          </Button>
         </div>
-        <SimpleDropdown
-          options={tradeOptions}
-          value={filters.trade}
-          onChange={(trade) => setFilters((current) => ({ ...current, trade }))}
-          ariaLabel="Filter by trade"
+      )}
+
+      <div className="relative mt-4 w-full sm:max-w-[320px]">
+        <ReactSVG
+          src={icons2.search}
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-[18px]"
         />
-        <SimpleDropdown
-          options={SUPPLIER_SCOPE_OPTIONS}
-          value={filters.scope}
-          onChange={(scope: SupplierScopeFilter) =>
-            setFilters((current) => ({ ...current, scope }))
-          }
-          ariaLabel="Filter by scope"
+        <TextInput
+          type="search"
+          placeholder="Search suppliers"
+          value={search}
+          onChange={setSearch}
+          aria-label="Search suppliers"
+          className="h-9 w-full indent-8"
         />
-        <SimpleDropdown
-          options={SUPPLIER_APPROVAL_OPTIONS}
-          value={filters.approval}
-          onChange={(approval: SupplierApprovalFilter) =>
-            setFilters((current) => ({ ...current, approval }))
-          }
-          ariaLabel="Filter by approval"
-        />
-        <p className="ml-auto text-sm text-ink-muted">
-          {visible.length} of {suppliers.length} supplier{suppliers.length === 1 ? "" : "s"}
-        </p>
       </div>
 
-      <SuppliersTable
-        suppliers={visible}
-        isPending={isLoading}
-        isFiltered={isFiltering(filters)}
-        canManage={canManage}
-        onAdd={openCreate}
-        onClearFilters={() => setFilters(EMPTY_SUPPLIER_FILTERS)}
-        onEdit={openEdit}
-        onDelete={setDeleteTarget}
-      />
+      <div className="mt-4">
+        {isLoading ? (
+          <div className="flex justify-center border border-[#EBEBEB] bg-white py-16">
+            <Spinner size="md" />
+          </div>
+        ) : visible.length === 0 ? (
+          <div className="border border-[#EBEBEB] bg-white">
+            <EmptyState
+              title="No suppliers yet"
+              description="Add the suppliers you work with to keep contact details and reorder policies in one place."
+              action={
+                canManage ? (
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    onClick={() => {
+                      setEditTarget(null);
+                      setFormOpen(true);
+                    }}
+                  >
+                    <Plus className="size-4" />
+                    Add supplier
+                  </Button>
+                ) : undefined
+              }
+              className="py-10"
+            />
+          </div>
+        ) : (
+          <>
+            <div className="overflow-hidden border border-[#EBEBEB] bg-white">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[760px] table-fixed text-left">
+                  <colgroup>
+                    <col className="w-[22%]" />
+                    <col className="w-[24%]" />
+                    <col className="w-[18%]" />
+                    <col />
+                    <col className="w-12" />
+                  </colgroup>
+                  <thead className="bg-[#F9FAFB]">
+                    <tr className="border-b border-[#E5E7EB]">
+                      <th className="px-4 py-3 text-[11px] font-medium text-[#6B7280]">Supplier</th>
+                      <th className="px-3 py-3 text-[11px] font-medium text-[#6B7280]">
+                        Contact Name
+                      </th>
+                      <th className="px-3 py-3 text-[11px] font-medium text-[#6B7280]">
+                        Phone Number
+                      </th>
+                      <th className="px-3 py-3 text-[11px] font-medium text-[#6B7280]">Address</th>
+                      <th className="px-3 py-3" />
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#F0F0F0] bg-white">
+                    {paged.map((supplier) => (
+                      <tr key={supplier.id} className="group hover:bg-[#FAFAFA]">
+                        <td className="px-4 py-3.5">
+                          <span className="block truncate text-sm font-medium text-[#111827]">
+                            {supplier.name}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3.5">
+                          <p className="truncate text-sm font-medium text-[#111827]">
+                            {supplier.contactName || "—"}
+                          </p>
+                          {supplier.email && (
+                            <p className="mt-0.5 truncate text-xs text-[#767676]">
+                              {supplier.email}
+                            </p>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-3.5 text-sm text-[#6B7280]">
+                          {supplier.phone || "—"}
+                        </td>
+                        <td className="px-3 py-3.5">
+                          <span className="block truncate text-sm text-[#6B7280]">
+                            {supplier.address || "—"}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3.5">
+                          <div className="flex items-center justify-end">
+                            <button
+                              type="button"
+                              onClick={() => openEdit(supplier)}
+                              aria-label={`View ${supplier.name}`}
+                              className="flex size-7 items-center justify-center rounded-md text-[#9CA3AF] outline-none transition-colors hover:bg-[#F3F4F6] hover:text-[#111827]"
+                            >
+                              <Info className="size-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-[#767676]">
+                Showing {showingFrom} to {showingTo} of {visible.length} Suppliers
+              </p>
+              {totalPages > 1 && (
+                <nav aria-label="Suppliers pages" className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="Previous page"
+                    disabled={safePage === 1}
+                    onClick={() => setPage(safePage - 1)}
+                    className="flex size-7 items-center justify-center rounded-full text-[#1E1E1E] outline-none transition-colors hover:bg-[#F5F5F5] disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <ChevronLeft className="size-4" />
+                  </button>
+                  {pageNumbers(safePage, totalPages).map((n, i) =>
+                    n === "…" ? (
+                      <span key={`gap-${i}`} className="px-1 text-xs text-[#9CA3AF]">
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-label={`Page ${n}`}
+                        aria-current={n === safePage ? "page" : undefined}
+                        onClick={() => setPage(n)}
+                        className={cn(
+                          "flex size-7 items-center justify-center rounded-full text-[13px] font-medium outline-none transition-colors",
+                          n === safePage
+                            ? "bg-[#1E1E1E] text-white"
+                            : "text-[#1E1E1E] hover:bg-[#F5F5F5]",
+                        )}
+                      >
+                        {n}
+                      </button>
+                    ),
+                  )}
+                  <button
+                    type="button"
+                    aria-label="Next page"
+                    disabled={safePage === totalPages}
+                    onClick={() => setPage(safePage + 1)}
+                    className="flex size-7 items-center justify-center rounded-full text-[#1E1E1E] outline-none transition-colors hover:bg-[#F5F5F5] disabled:cursor-not-allowed disabled:opacity-30"
+                  >
+                    <ChevronRight className="size-4" />
+                  </button>
+                </nav>
+              )}
+            </div>
+          </>
+        )}
+      </div>
 
       <UpsertSupplierDialog
         open={formOpen}
         onOpenChange={(next) => {
           setFormOpen(next);
-          if (!next) {
-            setEditTarget(null);
-            setDuplicate(null);
-          }
+          if (!next) setEditTarget(null);
         }}
         initial={editTarget}
         isSubmitting={createSupplier.isPending || updateSupplier.isPending}
         error={
-          duplicate
-            ? null
-            : createSupplier.error
-              ? errorMessage(createSupplier.error)
-              : updateSupplier.error
-                ? errorMessage(updateSupplier.error)
-                : null
-        }
-        force={duplicate !== null}
-        banner={
-          duplicate ? (
-            <DuplicateSupplierNotice
-              message={duplicate.message}
-              canOpen={suppliers.some((supplier) => supplier.id === duplicate.existingId)}
-              onOpen={openDuplicate}
-              onDismiss={() => setDuplicate(null)}
-            />
-          ) : null
+          createSupplier.error
+            ? (createSupplier.error as Error).message
+            : updateSupplier.error
+              ? (updateSupplier.error as Error).message
+              : null
         }
         onSubmit={handleSubmit}
+        onDelete={
+          editTarget && canManage
+            ? () => {
+                setFormOpen(false);
+                setDeleteTarget(editTarget);
+              }
+            : undefined
+        }
       />
 
       <ConfirmDialog
@@ -221,9 +338,10 @@ export default function ProjectSuppliers() {
             {
               onSuccess: () => {
                 setDeleteTarget(null);
+                setEditTarget(null);
                 toast("Supplier deleted", "success");
               },
-              onError: (error) => toast(errorMessage(error)),
+              onError: () => toast("Could not delete supplier"),
             },
           );
         }}

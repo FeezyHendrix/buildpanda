@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { Badge } from "@/components/atoms/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/atoms/table";
 import { FilterTabs } from "@/components/molecules/filter-tabs";
-import { ContentText } from "@/components/molecules/rich-content";
 import { RowFocusAvatars, focusByRow } from "@/components/molecules/precon-session/presence-avatars";
 import { buildSchedule, type ScheduleGroup } from "@/components/molecules/precon-session/schedule-model";
 import type { PreconBoqRow, PreconSnapshot, PresenceUser } from "@/api/precon";
@@ -71,15 +70,15 @@ function ScheduleRow({ row, sessionId, selected, traced, canEdit, lengthUnit, fo
               e.stopPropagation();
               onSelect();
             }}
-            className={cn("min-w-0 truncate text-left font-medium outline-none focus-visible:underline", selected ? "text-primary-700" : "text-gray-900")}
+            className={cn("min-w-0 truncate text-left font-medium outline-none focus-visible:underline", selected ? "text-primary-700" : "text-ink")}
           >
-            <ContentText value={row.description} />
+            {row.description}
           </button>
           <RowFocusAvatars users={focusedBy} />
           {traced ? null : <Badge tone="warning">No shape</Badge>}
         </div>
       </TableCell>
-      <TableCell align="right" className="whitespace-nowrap tabular-nums text-gray-700">
+      <TableCell align="right" className="whitespace-nowrap tabular-nums text-ink-subtle">
         {displayMeasure(row.qty, row.unit, lengthUnit)}
       </TableCell>
       <TableCell align="right">
@@ -96,14 +95,14 @@ function ScheduleRow({ row, sessionId, selected, traced, canEdit, lengthUnit, fo
               if (e.key === "Enter") e.currentTarget.blur();
               if (e.key === "Escape") setRateDraft(null);
             }}
-            className="h-8 w-24 rounded-md border border-transparent bg-transparent px-2 text-right text-[13px] tabular-nums text-gray-800 outline-none placeholder:text-gray-400 hover:border-line focus:border-primary-500 focus:bg-white"
+            className="h-8 w-24 rounded-none border border-transparent bg-transparent px-2 text-right text-caption-l tabular-nums text-ink outline-none placeholder:text-ink-muted hover:border-line focus:border-primary-500 focus:bg-white"
           />
         ) : (
-          <span className="tabular-nums text-gray-700">{row.rate !== null ? row.rate.toLocaleString("en") : "—"}</span>
+          <span className="tabular-nums text-ink-subtle">{row.rate !== null ? row.rate.toLocaleString("en") : "—"}</span>
         )}
       </TableCell>
-      <TableCell align="right" className="whitespace-nowrap font-medium tabular-nums text-gray-900">
-        {row.amount !== null ? naira.format(row.amount) : <span className="font-normal text-gray-400">Unpriced</span>}
+      <TableCell align="right" className="whitespace-nowrap font-medium tabular-nums text-ink">
+        {row.amount !== null ? naira.format(row.amount) : <span className="font-normal text-ink-muted">Unpriced</span>}
       </TableCell>
     </TableRow>
   );
@@ -116,11 +115,11 @@ function GroupHeading({ group, lengthUnit }: { group: ScheduleGroup; lengthUnit:
     .join(" · ");
   return (
     <tr className="border-b border-line-hair bg-surface-alt">
-      <th scope="colgroup" colSpan={2} className="px-4 py-2 text-left text-[13px] font-semibold text-gray-900">
+      <th scope="colgroup" colSpan={2} className="px-4 py-2 text-left text-caption-l font-semibold text-ink">
         {group.name}
         <span className="ml-2 font-normal text-ink-muted">{quantities}</span>
       </th>
-      <td colSpan={2} className="px-4 py-2 text-right text-[13px] font-semibold tabular-nums text-gray-900">
+      <td colSpan={2} className="px-4 py-2 text-right text-caption-l font-semibold tabular-nums text-ink">
         {group.amount !== null ? naira.format(group.amount) : ""}
       </td>
     </tr>
@@ -148,10 +147,10 @@ export function PreconSchedule({ sessionId, snapshot, selectedRowId, onSelectRow
   const total = plain ? snapshot.summary.measuredTotal : snapshot.summary.grandTotal;
 
   return (
-    <aside className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-white" aria-label="Schedule">
+    <aside className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-none border border-line bg-white" aria-label="Schedule">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line p-3">
-        <h2 className="text-sm font-semibold text-gray-900">Schedule</h2>
-        <p className="text-xs text-ink-muted">
+        <h2 className="text-caption-l font-semibold text-ink">Schedule</h2>
+        <p className="text-caption-m text-ink-muted">
           {schedule.rowCount} line{schedule.rowCount === 1 ? "" : "s"}
           {others > 0 ? ` · ${others} other ${others === 1 ? "person" : "people"} here now` : ""}
         </p>
@@ -168,7 +167,7 @@ export function PreconSchedule({ sessionId, snapshot, selectedRowId, onSelectRow
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {schedule.rowCount === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-ink-muted">Nothing measured yet. Draw on the sheet and each shape becomes a line here.</p>
+          <p className="px-4 py-10 text-center text-caption-l text-ink-muted">Nothing measured yet. Draw on the sheet and each shape becomes a line here.</p>
         ) : (
           <Table>
             <TableHead>
@@ -201,12 +200,12 @@ export function PreconSchedule({ sessionId, snapshot, selectedRowId, onSelectRow
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-gray-50 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-grey-50 p-3">
         <div>
-          <p className="text-xs text-ink-muted">
+          <p className="text-caption-m text-ink-muted">
             {plain ? "Total" : "Draft total"} · {schedule.pricedCount} of {schedule.rowCount} priced
           </p>
-          <p className="text-lg font-medium tabular-nums text-gray-900">{naira.format(total)}</p>
+          <p className="text-lg font-medium tabular-nums text-ink">{naira.format(total)}</p>
         </div>
         {schedule.rowCount === 0 ? null : schedule.untracedCount === 0 ? (
           <Badge tone="success" dot>

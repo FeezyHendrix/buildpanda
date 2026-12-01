@@ -56,6 +56,11 @@ export interface LineItemValues {
   description: string;
   quantity: string;
   unitPrice: string;
+  /** Unit of measure (bags, m³…). Held on the form; the API has no field for it yet. */
+  unit: string;
+  /** Photos attached to the line. Held on the form; the API has no field for them yet. */
+  images: File[];
+  imageFileIds?: string[]; attachmentFileIds?: string[];
 }
 
 export interface UpsertPurchaseOrderValues {
@@ -66,8 +71,13 @@ export interface UpsertPurchaseOrderValues {
   expectedDate: string;
   notes: string;
   stageId: string;
+  /** Photos attached to the order as a whole. Held on the form; not sent. */
+  images: File[];
+  imageFileIds?: string[]; attachmentFileIds?: string[];
   items: LineItemValues[];
 }
+
+export const EMPTY_LINE: LineItemValues = { description: "", quantity: "1", unitPrice: "", unit: "", images: [] };
 
 export const EMPTY_PO: UpsertPurchaseOrderValues = {
   poNumber: "",
@@ -77,7 +87,8 @@ export const EMPTY_PO: UpsertPurchaseOrderValues = {
   expectedDate: "",
   notes: "",
   stageId: "",
-  items: [{ description: "", quantity: "1", unitPrice: "" }],
+  images: [],
+  items: [EMPTY_LINE],
 };
 
 export function lineTotal(item: LineItemValues): number {
@@ -103,6 +114,7 @@ export function toInput(values: UpsertPurchaseOrderValues): PurchaseOrderInput {
   return {
     // Left blank the server sequences it as PO-<n> for this project.
     poNumber: values.poNumber.trim() || undefined,
+    attachmentFileIds: values.attachmentFileIds ?? [],
     vendorName: values.vendorName,
     supplierId: values.supplierId,
     orderDate: values.orderDate || undefined,
@@ -111,6 +123,7 @@ export function toInput(values: UpsertPurchaseOrderValues): PurchaseOrderInput {
     stageId: values.stageId || null,
     items: values.items.map((item) => ({
       description: item.description,
+      unit: item.unit || null, imageFileIds: item.imageFileIds ?? [],
       quantity: Number(item.quantity || "1"),
       unitPrice: Number(item.unitPrice || "0"),
     })),
@@ -120,16 +133,21 @@ export function toInput(values: UpsertPurchaseOrderValues): PurchaseOrderInput {
 export function toValues(purchaseOrder: PurchaseOrder): UpsertPurchaseOrderValues {
   return {
     poNumber: purchaseOrder.poNumber,
+    attachmentFileIds: purchaseOrder.attachmentFileIds ?? [],
     vendorName: purchaseOrder.vendorName,
     supplierId: purchaseOrder.supplierId,
     orderDate: purchaseOrder.orderDate ?? "",
     expectedDate: purchaseOrder.expectedDate ?? "",
     notes: purchaseOrder.notes ?? "",
     stageId: purchaseOrder.stageId ?? "",
+    images: [],
     items: purchaseOrder.items.map((item) => ({
       description: item.description,
       quantity: String(item.quantity),
       unitPrice: String(item.unitPrice),
+      unit: item.unit ?? "",
+      imageFileIds: item.imageFileIds ?? [],
+      images: [],
     })),
   };
 }

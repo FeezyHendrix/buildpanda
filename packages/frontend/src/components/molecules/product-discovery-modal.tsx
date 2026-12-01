@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { DIALOG_BACKDROP, DIALOG_POPUP_MOTION, DIALOG_TITLE } from "@/components/atoms/dialog-motion";
 import { Dialog } from "@base-ui/react/dialog";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/atoms/button";
@@ -147,14 +149,14 @@ export function ProductDiscoveryModal() {
   return (
     <Dialog.Root open onOpenChange={(isOpen) => (isOpen ? undefined : dismiss())} disablePointerDismissal>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
-        <Dialog.Popup className="fixed left-1/2 top-visible-center z-50 flex max-h-visible w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-white shadow-xl outline-none">
+        <Dialog.Backdrop className={cn(DIALOG_BACKDROP, "z-50")} />
+        <Dialog.Popup className={cn("fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden bg-white shadow-xl outline-none", DIALOG_POPUP_MOTION)}>
           <header className="flex items-start justify-between gap-4 px-6 pt-6">
             <div>
               <p className="text-xs font-medium text-gray-500">
                 Step {step + 1} of {DEMO_STEP + 1}
               </p>
-              <Dialog.Title className="mt-1 text-lg font-semibold text-gray-900">
+              <Dialog.Title className={cn(DIALOG_TITLE, "mt-1")}>
                 {current ? current.title : "Want a 30 minute walkthrough?"}
               </Dialog.Title>
               <Dialog.Description className="mt-1.5 text-sm text-gray-500 text-pretty">

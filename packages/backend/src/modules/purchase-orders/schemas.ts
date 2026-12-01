@@ -1,3 +1,5 @@
+const fileIds = { type: "array", maxItems: 20, uniqueItems: true, items: { type: "string", minLength: 1, maxLength: 100 } } as const;
+const fileInfo = { type: "object", properties: { fileId: { type: "string" }, fileName: { type: "string" } } } as const;
 import { PURCHASE_ORDER_STATUSES } from "./types.ts";
 
 export const purchaseOrderParams = {
@@ -25,6 +27,7 @@ const lineItemSchema = {
   required: ["description"],
   additionalProperties: false,
   properties: {
+    unit: { type: ["string", "null"], minLength: 1, maxLength: 40 }, imageFileIds: fileIds,
     description: { type: "string", minLength: 1, maxLength: 500 },
     quantity: { type: "number", exclusiveMinimum: 0 },
     unitPrice: { type: "number", minimum: 0 },
@@ -38,6 +41,7 @@ export const createPurchaseOrderBody = {
   required: ["vendorName", "items"],
   additionalProperties: false,
   properties: {
+    attachmentFileIds: fileIds,
     poNumber: { type: "string", maxLength: 100 },
     sourceFileId: { type: "string", minLength: 1, maxLength: 100 },
     vendorName: { type: "string", minLength: 1, maxLength: 200 },
@@ -82,6 +86,7 @@ export const receiveBody = {
       },
     },
     sourceFileId: { type: "string", minLength: 1, maxLength: 100 },
+    attachmentFileIds: fileIds,
     receivedAt: { type: "string", maxLength: 30 },
     note: { type: "string", maxLength: 1000 },
   },
@@ -108,6 +113,8 @@ export const purchaseOrderResponse = {
   type: "object",
   properties: {
     id: { type: "string" },
+    attachmentFileIds: fileIds, attachments: { type: "array", items: fileInfo },
+    receipts: { type: "array", items: { type: "object", properties: { id: { type: "string" }, note: { type: ["string", "null"] }, receivedAt: { type: "string" }, createdAt: { type: "string" }, createdById: { type: ["string", "null"] }, attachmentFileIds: fileIds, attachments: { type: "array", items: fileInfo }, lines: receiveBody.properties.lines } } },
     poNumber: { type: "string" },
     sourceFileId: { type: ["string", "null"] },
     vendorName: { type: "string" },
@@ -135,6 +142,7 @@ export const purchaseOrderResponse = {
         properties: {
           id: { type: "string" },
           description: { type: "string" },
+          unit: { type: ["string", "null"] }, imageFileIds: fileIds, images: { type: "array", items: fileInfo },
           quantity: { type: "number" },
           unitPrice: { type: "number" },
           lineTotal: { type: "number" },

@@ -43,7 +43,7 @@ export function AskPandaBar({ onAsk, starters, placeholder, className, disabled 
       <ul
         aria-label="Example requests"
         className={cn(
-          "invisible absolute bottom-full left-0 z-20 mb-1.5 flex max-w-full flex-wrap gap-1.5 rounded-xl border border-line bg-white p-2 opacity-0 shadow-drawer transition-opacity duration-150",
+          "invisible absolute bottom-full left-0 z-20 mb-1.5 flex max-w-full flex-wrap gap-1.5 rounded-none border border-line bg-white p-2 opacity-0 shadow-drawer transition-opacity duration-150",
           !disabled && "group-focus-within:visible group-focus-within:opacity-100",
         )}
       >
@@ -55,14 +55,14 @@ export function AskPandaBar({ onAsk, starters, placeholder, className, disabled 
                 send(starter);
                 e.currentTarget.blur();
               }}
-              className="rounded-full border border-line px-2.5 py-1 text-xs text-ink-subtle outline-none hover:border-line-hover hover:bg-gray-50 focus-visible:shadow-focus"
+              className="rounded-full border border-line px-2.5 py-1 text-caption-m text-ink-subtle outline-none hover:border-line-hover hover:bg-grey-50 focus-visible:shadow-focus"
             >
               {starter}
             </button>
           </li>
         ))}
       </ul>
-      <div className={cn("flex h-11 items-center gap-2 rounded-xl border border-line bg-white pl-3 pr-1.5 shadow-card focus-within:border-accent-500", disabled && "bg-surface-alt")}>
+      <div className={cn("flex h-11 items-center gap-2 rounded-none border border-line bg-white pl-3 pr-1.5 shadow-card focus-within:border-accent-500", disabled && "bg-surface-alt")}>
         <Sparkles className="size-4 shrink-0 text-accent-500" aria-hidden="true" />
         <input
           value={text}
@@ -75,14 +75,14 @@ export function AskPandaBar({ onAsk, starters, placeholder, className, disabled 
           aria-label={label}
           disabled={disabled}
           maxLength={600}
-          className="h-full min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
+          className="h-full min-w-0 flex-1 bg-transparent text-caption-l text-ink outline-none placeholder:text-ink-muted"
         />
         <button
           type="submit"
           aria-label="Send to Panda AI"
           disabled={!ready}
           className={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-lg outline-none focus-visible:shadow-focus",
+            "flex size-8 shrink-0 items-center justify-center rounded-none outline-none focus-visible:shadow-focus",
             ready ? "bg-accent-500 text-white hover:bg-accent-600" : "bg-surface-alt text-ink-disabled",
           )}
         >

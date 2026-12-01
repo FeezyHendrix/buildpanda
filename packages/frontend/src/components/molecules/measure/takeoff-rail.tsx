@@ -19,8 +19,8 @@ export function TakeoffRail({ folder, activeSessionId }: Props) {
   const live = folder.sessions.filter((s) => s.supersededBy === null);
 
   return (
-    <nav aria-label="Drawings in this take-off" className="hidden w-48 shrink-0 flex-col gap-1 overflow-y-auto rounded-lg bg-surface-alt p-2 xl:flex">
-      <p className="px-2 pb-1 pt-1 text-[11px] font-semibold text-ink-muted">Drawings</p>
+    <nav aria-label="Drawings in this take-off" className="hidden w-48 shrink-0 flex-col gap-1 overflow-y-auto rounded-none bg-surface-alt p-2 xl:flex">
+      <p className="px-2 pb-1 pt-1 text-caption-m font-semibold text-ink-muted">Drawings</p>
       {drawings.map((drawing) => {
         const sessions = live.filter((s) => s.planId === drawing.id);
         const active = sessions.some((s) => s.id === activeSessionId);
@@ -33,12 +33,12 @@ export function TakeoffRail({ folder, activeSessionId }: Props) {
             to={target ? `/measure/takeoff/${target.id}` : `/measure/${folder.takeoff.id}`}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-lg px-2 py-2 outline-none focus-visible:shadow-focus",
+              "rounded-none px-2 py-2 outline-none focus-visible:shadow-focus",
               active ? "bg-white shadow-card" : "hover:bg-white/70",
             )}
           >
-            <span className="block truncate text-xs font-semibold text-gray-900">{drawing.label ?? drawing.fileName}</span>
-            <span className="block truncate text-[11px] text-ink-muted">
+            <span className="block truncate text-caption-m font-semibold text-ink">{drawing.label ?? drawing.fileName}</span>
+            <span className="block truncate text-caption-m text-ink-muted">
               {[drawing.revision ? `Rev ${drawing.revision}` : null, target ? `${measured} measured` : "Not measured"].filter(Boolean).join(" · ")}
             </span>
           </Link>

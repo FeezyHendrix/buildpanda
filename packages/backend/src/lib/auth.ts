@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { createAuthMiddleware } from "better-auth/api";
 import { admin, organization } from "better-auth/plugins";
 import { expo } from "@better-auth/expo";
 import { Pool } from "pg";
@@ -15,9 +16,11 @@ import {
 } from "./email-templates.ts";
 import { db } from "../db/connection.ts";
 import { logger } from "./logger.ts";
-import { provisionSampleProject } from "./sample-project.ts";
 import { generateId } from "./ids.ts";
 import { ac, isEmployeeRole, roles } from "./permissions.ts";
+import { captureBug } from "./sentry.ts";
+import { sampleProjectRepository } from "../modules/sample-project/repository.ts";
+import { sampleProjectService } from "../modules/sample-project/service.ts";
 import { invalidateAccessContext } from "../plugins/access-cache.ts";
 
 const pool =
@@ -29,6 +32,23 @@ function appUrlFor(path: string, params: Record<string, string> = {}): string {
   const url = new URL(path, config.mail.appUrl);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   return url.toString();
+}
+
+/**
+ * Sign-up takes an email and a password only; the real name arrives later, on
+ * the onboarding wizard's "Representative" step, which overwrites `user.name`.
+ * Until then `name` must still hold something — it is NOT NULL and it greets
+ * the user in the verification email and on the dashboard — so derive a
+ * stand-in from the email's local part: "jane.doe+builds@acme.com" -> "Jane Doe".
+ */
+function displayNameFromEmail(email: string): string {
+  const localPart = (email.split("@")[0] ?? "").replace(/\+.*$/, "");
+  const name = localPart
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+  return name || localPart || "New user";
 }
 
 function slugify(value: string): string {
@@ -59,29 +79,23 @@ async function uniqueOrgSlug(base: string): Promise<string> {
 export async function ensureUserOrganization(
   userId: string,
   knownName?: string,
-  companyName?: string | null,
 ): Promise<string> {
   const existing = await db("member")
     .where({ userId })
     .first<{ organizationId: string }>();
   if (existing) return existing.organizationId;
 
-  // A construction firm's own company name becomes the workspace name verbatim
-  // (e.g. "Acme Construction"). Otherwise fall back to "<person>'s Workspace".
-  const trimmedCompany = companyName?.trim();
-  let orgName: string;
-  if (trimmedCompany) {
-    orgName = trimmedCompany;
-  } else {
-    let name = knownName;
-    if (!name) {
-      const user = await db("user")
-        .where({ id: userId })
-        .first<{ name: string }>();
-      name = user?.name ?? "My";
-    }
-    orgName = `${name}'s Workspace`;
+  // Sign-up has no company name to work with any more, so the workspace starts
+  // as "<person>'s Workspace"; the onboarding wizard renames it to the real
+  // company (onboarding/repository.ts -> completeOnboarding).
+  let name = knownName;
+  if (!name) {
+    const user = await db("user")
+      .where({ id: userId })
+      .first<{ name: string }>();
+    name = user?.name ?? "My";
   }
+  const orgName = `${name}'s Workspace`;
   const orgId = generateId("org");
   const slug = await uniqueOrgSlug(slugify(orgName));
   const now = new Date();
@@ -101,12 +115,22 @@ export async function ensureUserOrganization(
     createdAt: now,
   });
 
-  // A sample project failing to provision must never block the sign-up itself.
-  await provisionSampleProject(db, orgId).catch((error: unknown) => {
-    logger.error({ err: error, orgId }, "Failed to provision sample project for new organization");
-  });
+  // Not awaited on purpose: a failure here must never fail the sign-up. Nothing
+  // races it either — sign-in is gated on email verification.
+  void provisionSampleProject(orgId, userId);
 
   return orgId;
+}
+
+async function provisionSampleProject(orgId: string, userId: string): Promise<void> {
+  try {
+    await sampleProjectService(sampleProjectRepository(db)).provisionFor({
+      organizationId: orgId,
+      ownerId: userId,
+    });
+  } catch (error) {
+    captureBug(error, { tags: { area: "sample-project" }, extra: { orgId, userId } });
+  }
 }
 
 /**
@@ -238,7 +262,6 @@ async function notifyOfSignup(signup: NewSignup): Promise<void> {
   }
 }
 
-
 export const auth = betterAuth({
   database: pool,
   secret: config.auth.secret,
@@ -279,6 +302,27 @@ export const auth = betterAuth({
     // Railway's edge sets X-Real-IP to the caller and replaces client copies. A multi-hop
     // X-Forwarded-For resolves to no IP, which put every sign-in in one shared bucket.
     ipAddress: { ipAddressHeaders: ["x-real-ip", "x-forwarded-for"] },
+  },
+
+  // better-auth's /sign-up/email body schema requires `name`, but the sign-up
+  // form only asks for an email and a password. Derive it here, and do so
+  // unconditionally: any `name` a client sends is discarded, so the placeholder
+  // can never drift between clients and no frontend can reintroduce a worse one
+  // by deriving its own. Must be a before-hook — those run ahead of endpoint
+  // validation, which a databaseHook does not. Social sign-in uses a different
+  // path, so a Google account's real name is left alone.
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email") return;
+      const body = ctx.body as { email?: unknown };
+      if (typeof body.email !== "string") return;
+      return {
+        context: {
+          ...ctx,
+          body: { ...body, name: displayNameFromEmail(body.email) },
+        },
+      };
+    }),
   },
 
   emailAndPassword: {
@@ -331,32 +375,36 @@ export const auth = betterAuth({
     },
   },
 
+  // Declared so they ride on the session user (route guards read accountType),
+  // but `input: false` — sign-up no longer submits any of them: `country`/`phone`
+  // are written by the onboarding module, and `accountType` is derived from the
+  // invitation accepted, never self-declared by the client.
   user: {
     additionalFields: {
       country: {
         type: "string",
         required: false,
-        input: true,
+        input: false,
       },
       phone: {
         type: "string",
         required: false,
-        input: true,
+        input: false,
       },
       accountType: {
         type: "string",
         required: false,
-        input: true,
+        input: false,
       },
       profession: {
         type: "string",
         required: false,
-        input: true,
+        input: false,
       },
       companyName: {
         type: "string",
         required: false,
-        input: true,
+        input: false,
       },
     },
   },
@@ -419,8 +467,7 @@ export const auth = betterAuth({
           // invite, so an invited employee never lands in their own empty org.
           const invited = await hasPendingInvitation(user.email);
           if (!invited) {
-            const companyName = (user as { companyName?: string | null }).companyName ?? null;
-            await ensureUserOrganization(user.id, user.name, companyName);
+            await ensureUserOrganization(user.id, user.name);
           }
           const ctx = getRequestContext();
           if (ctx && (ctx.ip || ctx.country)) {
@@ -429,14 +476,12 @@ export const auth = betterAuth({
               .update({ signup_ip: ctx.ip, signup_country: ctx.country })
               .catch(() => undefined);
           }
-
-          // Told after the account exists, never before: a failed notification
-          // must not cost somebody their sign-up, so it is fired and forgotten
-          // like the welcome email rather than awaited.
+          // Not awaited: an internal notice must never cost somebody their
+          // sign-up. No company name to report — v2 asks for it on the
+          // onboarding wizard, and `name` is still the email-derived stand-in.
           void notifyOfSignup({
             name: user.name,
             email: user.email,
-            companyName: (user as { companyName?: string | null }).companyName ?? null,
             country: ctx?.country ?? null,
             invited,
           });

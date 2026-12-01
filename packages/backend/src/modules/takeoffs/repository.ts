@@ -61,6 +61,9 @@ export function takeoffsRepository(db: Knex) {
       return updated!;
     },
 
+    // drawings and documents go with the folder (ON DELETE CASCADE)
+    remove: (id: string) => db<TakeoffRow>("takeoffs").where({ id }).delete(),
+
     touch: (id: string) => db<TakeoffRow>("takeoffs").where({ id }).update({ updated_at: db.fn.now() }),
   };
 }

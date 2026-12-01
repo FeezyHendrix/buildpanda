@@ -1,11 +1,11 @@
-import { features } from "@/lib/feature-access";
-import { loadPendingMedia } from "@/lib/pending-media";
+import { eq } from "drizzle-orm";
+import { File } from "expo-file-system";
 import { uploadProjectFile } from "@/api/files";
 import { updatesApi, type CreateUpdateMediaInput, type UpdateCategory } from "@/api/updates";
 import { API_BASE_URL } from "@/lib/auth-client";
 import type { Db } from "./client";
-import { dropItem, finishItem, PermanentOutboxError, skipped, type OutboxHandlerResult } from "./outbox-handler";
-import { type OutboxRow } from "./schema";
+import { done, PermanentOutboxError, skipped, type OutboxHandlerResult } from "./outbox-handler";
+import { outbox, type OutboxRow } from "./schema";
 import { UPDATES_RESOURCE, updatesRepository } from "./updates-repository";
 
 export { UPDATES_RESOURCE };
@@ -26,7 +26,10 @@ export async function pushUpdateOutboxItem(db: Db, item: OutboxRow): Promise<Out
   }
 
   const row = await updatesRepository.findById(db, item.entityId);
-  if (!row) return dropItem(db, item);
+  if (!row) {
+    await db.delete(outbox).where(eq(outbox.id, item.id));
+    return done(false);
+  }
 
   const media: CreateUpdateMediaInput[] = [];
   for (const file of await updatesRepository.mediaFor(db, row.id)) {
@@ -35,17 +38,16 @@ export async function pushUpdateOutboxItem(db: Db, item: OutboxRow): Promise<Out
       media.push({ type, url: file.url });
       continue;
     }
-    if (!file.stagedUri) {
+    if (!file.stagedUri || !new File(file.stagedUri).exists) {
       throw new PermanentOutboxError(
         "A photo attached to this update is no longer on this device.",
       );
     }
     const uploaded = await uploadProjectFile(
       item.projectId,
-      await loadPendingMedia(file.stagedUri),
+      file.stagedUri,
       file.fileName,
       file.mimeType ?? "application/octet-stream",
-      features.updates.actions.create,
     );
     const url = `${API_BASE_URL}/files/${uploaded.id}/view`;
     await updatesRepository.setMediaUrl(db, file.id, url);
@@ -57,11 +59,11 @@ export async function pushUpdateOutboxItem(db: Db, item: OutboxRow): Promise<Out
     title: row.title,
     description: row.description,
     ...(row.descriptionHtml ? { descriptionHtml: row.descriptionHtml } : {}),
-    ...(row.stageId ? { stageId: row.stageId } : {}),
     ...(media.length > 0 ? { media } : {}),
   });
 
   // swaps the local row for the server's and drops the staged copies
   await updatesRepository.reconcileCreate(db, item.projectId, row.id, server);
-  return finishItem(db, item);
+  await db.delete(outbox).where(eq(outbox.id, item.id));
+  return done(true);
 }

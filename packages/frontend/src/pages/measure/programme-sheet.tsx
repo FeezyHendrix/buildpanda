@@ -42,7 +42,7 @@ export default function ProgrammeSheetPage() {
     <div className="min-h-full bg-surface-alt pb-16 print:bg-white print:pb-0">
       <div className="sticky top-0 z-10 border-b border-line bg-white print:hidden">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-2 px-6 py-2.5">
-          <Link to={`/measure/takeoff/${sessionId}?step=programme`} className="inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:underline">
+          <Link to={`/measure/takeoff/${sessionId}?step=programme`} className="inline-flex items-center gap-1 text-caption-l font-medium text-primary-600 hover:underline">
             <ChevronLeft className="size-4" aria-hidden="true" />
             Programme
           </Link>
@@ -53,13 +53,13 @@ export default function ProgrammeSheetPage() {
         </div>
       </div>
       {unchecked > 0 ? (
-        <p className="mx-auto mt-4 max-w-4xl px-6 text-sm text-warning-700 print:hidden">
+        <p className="mx-auto mt-4 max-w-4xl px-6 text-caption-l text-warning-700 print:hidden">
           {unchecked} task{unchecked === 1 ? " is" : "s are"} still a draft. Check them on the Programme step before you send this.
         </p>
       ) : null}
-      <article className="mx-auto mt-4 max-w-4xl rounded-lg border border-line bg-white px-10 py-10 shadow-card print:mt-0 print:max-w-none print:border-0 print:p-0 print:shadow-none">
-        <h1 className="text-2xl font-semibold text-gray-900">Programme of work</h1>
-        <p className="mt-1 text-sm text-ink-muted">
+      <article className="mx-auto mt-4 max-w-4xl rounded-none border border-line bg-white px-10 py-10 shadow-card print:mt-0 print:max-w-none print:border-0 print:p-0 print:shadow-none">
+        <h1 className="text-2xl font-semibold text-ink">Programme of work</h1>
+        <p className="mt-1 text-caption-l text-ink-muted">
           {snapshot?.session.title ? `${snapshot.session.title} · ` : ""}
           {day(programme.startDate)} to {day(programme.finishDate)}
         </p>
@@ -78,7 +78,7 @@ export default function ProgrammeSheetPage() {
                 <TableRow key={task.id}>
                   <TableCell className={cn(INDENT[task.outlineLevel] ?? "pl-14", parents.has(task.id) && "font-semibold")}>
                     {task.name}
-                    {task.isMilestone ? <span className="ml-2 text-xs font-normal text-ink-muted">milestone</span> : null}
+                    {task.isMilestone ? <span className="ml-2 text-caption-m font-normal text-ink-muted">milestone</span> : null}
                   </TableCell>
                   <TableCell align="right" className="tabular-nums">{task.isMilestone || parents.has(task.id) ? "" : task.durationDays}</TableCell>
                   <TableCell align="right" className="tabular-nums">{day(task.startAt)}</TableCell>
@@ -88,7 +88,7 @@ export default function ProgrammeSheetPage() {
             </TableBody>
           </Table>
         </div>
-        <p className="mt-6 text-xs text-ink-muted">Durations are working days and exclude weekends.</p>
+        <p className="mt-6 text-caption-m text-ink-muted">Durations are working days and exclude weekends.</p>
       </article>
     </div>
   );

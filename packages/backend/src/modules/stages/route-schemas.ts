@@ -19,7 +19,7 @@ export const stageParams = {
 export const buildingQuery = {
   type: "object",
   additionalProperties: false,
-  properties: { buildingId: { type: "string", minLength: 1 } },
+  properties: { buildingId: { type: "string", minLength: 1 }, buildingPhaseId: { type: "string", minLength: 1 } },
 } as const;
 
 export const STATUS = ["Done", "InProgress", "Pending"] as const;
@@ -30,6 +30,7 @@ export const createStageBody = {
   additionalProperties: false,
   properties: {
     name: { type: "string", minLength: 1, maxLength: 120 },
+    buildingPhaseId: { type: ["string", "null"], minLength: 1, maxLength: 100 },
     buildingId: { type: ["string", "null"], minLength: 1, maxLength: 100 },
     status: { type: "string", enum: STATUS },
     startDate: { type: ["string", "null"], maxLength: 40 },
@@ -45,6 +46,7 @@ export const updateStageBody = {
   minProperties: 1,
   properties: {
     name: { type: "string", minLength: 1, maxLength: 120 },
+    buildingPhaseId: { type: ["string", "null"], minLength: 1, maxLength: 100 },
     status: { type: "string", enum: STATUS },
     startDate: { type: ["string", "null"], maxLength: 40 },
     endDate: { type: ["string", "null"], maxLength: 40 },
@@ -68,6 +70,8 @@ export const reorderBody = {
       items: { type: "string", minLength: 1 },
       maxItems: 200,
     },
+    buildingPhaseId: { type: "string", minLength: 1 },
+    buildingId: { type: "string", minLength: 1 },
   },
 } as const;
 

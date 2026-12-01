@@ -2,7 +2,8 @@ import { assertTaskBoardAccess, canSeeFullTaskBoard } from "../tasks/access.ts";
 import { expenseReaderId } from "../transactions/access.ts";
 import type { AuthorizationRequest } from "../../lib/authorization-request.ts";
 import { assertOrganizationPermission, canProjectPermission } from "../../lib/authorization.ts";
-import { ForbiddenError, NotFoundError } from "../../lib/errors.ts";
+import { BadRequestError, ForbiddenError, NotFoundError } from "../../lib/errors.ts";
+import type { FilesRepository } from "./repository.ts";
 import { requireConversationPermission } from "../messaging/permission.ts";
 import type { FileAccessRepository } from "./access-repository.ts";
 import type { UploadedFileRow } from "./types.ts";
@@ -73,4 +74,21 @@ export async function requireFileRead(request: AuthorizationRequest, file: Uploa
     return;
   }
   throw new ForbiddenError("You do not have permission to view the record containing this file.");
+}
+
+const MAX_PROOF = 10 * 1024 * 1024;
+export const FINANCE_IMAGE_TYPES = ["image/jpeg", "image/png"] as const;
+
+/** Several staged files joining one record: each must belong to the project, be readable by the caller, and fit the type and size the record accepts. */
+export async function requireFileAttachments(request: AuthorizationRequest, projectId: string, ids: (string | null | undefined)[], files: Pick<FilesRepository, "findByIds">, access: FileAccessRepository, types?: readonly string[], maxBytes = MAX_PROOF) {
+  const unique = [...new Set(ids.filter((id): id is string => Boolean(id)))];
+  if (!unique.length) return;
+  if (unique.length > 50) throw new BadRequestError("Attach at most 50 files to a record.");
+  const rows = await files.findByIds(unique);
+  if (rows.length !== unique.length) throw new NotFoundError("Attachment");
+  for (const file of rows) {
+    if (file.project_id !== projectId) throw new ForbiddenError("The attachment belongs to another project.");
+    await requireFileRead(request, file, access);
+    if (Number(file.size_bytes) > maxBytes || (types && !types.includes(file.mime_type))) throw new BadRequestError(`This attachment must use an accepted file type and be ${Math.round(maxBytes / 1024 / 1024)}MB or smaller.`);
+  }
 }

@@ -68,17 +68,17 @@ function BidSummaryCard({ snapshot }: { snapshot: PreconSnapshot }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-sm font-semibold text-gray-900">Bid summary</h2>
-        <p className="text-xs text-gray-500">
+        <h2 className="text-caption-l font-semibold text-ink">Bid summary</h2>
+        <p className="text-caption-m text-ink-muted">
           {progress.verified} of {progress.total} items verified ({complete}%). Figures below are recorded draft amounts —
           BuildPanda logs them; no money moves here.
         </p>
       </div>
-      <dl className="space-y-1.5 text-sm">
+      <dl className="space-y-1.5 text-caption-l">
         {lines.map((line) => (
           <div key={line.label} className="flex justify-between">
-            <dt className={line.strong ? "font-semibold text-gray-900" : "text-gray-500"}>{line.label}</dt>
-            <dd className={line.strong ? "text-lg font-medium text-gray-900" : "tabular-nums text-gray-800"}>
+            <dt className={line.strong ? "font-semibold text-ink" : "text-ink-muted"}>{line.label}</dt>
+            <dd className={line.strong ? "text-lg font-medium text-ink" : "tabular-nums text-black-500"}>
               {naira.format(line.value)}
             </dd>
           </div>
@@ -86,7 +86,7 @@ function BidSummaryCard({ snapshot }: { snapshot: PreconSnapshot }) {
       </dl>
       <div className="grid grid-cols-3 gap-2 border-t border-line-hair pt-3">
         {SETTING_FIELDS.map(({ key, label }) => (
-          <label key={key} className="text-xs text-gray-500">
+          <label key={key} className="text-caption-m text-ink-muted">
             {label}
             <input
               className={cn(INPUT_SM_CLASS, "mt-0.5")}
@@ -110,19 +110,19 @@ function AreasSummaryCard({ snapshot }: { snapshot: PreconSnapshot }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-sm font-semibold text-gray-900">Measured areas</h2>
-        <p className="text-xs text-gray-500">
+        <h2 className="text-caption-l font-semibold text-ink">Measured areas</h2>
+        <p className="text-caption-m text-ink-muted">
           {progress.verified} of {progress.total} spaces verified. Nothing is priced — this sheet lists floor areas only.
         </p>
       </div>
-      <dl className="space-y-1.5 text-sm">
+      <dl className="space-y-1.5 text-caption-l">
         <div className="flex justify-between">
-          <dt className="text-gray-500">Spaces identified</dt>
-          <dd className="tabular-nums text-gray-800">{spaces.length}</dd>
+          <dt className="text-ink-muted">Spaces identified</dt>
+          <dd className="tabular-nums text-black-500">{spaces.length}</dd>
         </div>
         <div className="flex justify-between">
-          <dt className="font-semibold text-gray-900">Total floor area</dt>
-          <dd className="text-lg font-medium text-gray-900">{squareMetres.format(totalM2)} m²</dd>
+          <dt className="font-semibold text-ink">Total floor area</dt>
+          <dd className="text-lg font-medium text-ink">{squareMetres.format(totalM2)} m²</dd>
         </div>
       </dl>
     </div>
@@ -212,12 +212,12 @@ export function PreconOutputPanel({ snapshot }: OutputProps) {
                 {applyLabel}
               </Button>
             ) : (
-              <p className="text-xs text-ink-muted" data-no-apply-permission>
+              <p className="text-caption-m text-ink-muted" data-no-apply-permission>
                 {linked ? "Bringing lines into the estimate" : "Starting a proposal from this take-off"} needs the take-off apply permission.
               </p>
             )}
             {!plain && unverified > 0 ? (
-              <p className="mt-2 text-xs text-amber-700">
+              <p className="mt-2 text-caption-m text-warning-500">
                 {unverified} line{unverified === 1 ? "" : "s"} still unverified. Unreviewed AI lines are applied as drafted.
               </p>
             ) : null}

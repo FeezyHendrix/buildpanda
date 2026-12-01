@@ -12,11 +12,9 @@ import {
   type RespondInput,
   type UpdateRfiInput,
 } from "./service.ts";
-import {
-  type RfiListQuery,
-} from "./types.ts";
+import rfiListRoutes from "./list-routes.ts";
 
-import { TRANSITION_TARGETS, EXTERNAL_REPLY_TTL_DAYS, rfiParams, listQuery, createBody, updateBody, respondBody, transitionBody, convertBody, eventsResponse, commentBody, distributionBody } from "./route-schemas.ts";
+import { TRANSITION_TARGETS, EXTERNAL_REPLY_TTL_DAYS, rfiParams, createBody, updateBody, respondBody, transitionBody, convertBody, eventsResponse, commentBody, distributionBody } from "./route-schemas.ts";
 
 const rfiRoutes: FastifyPluginAsync = async (fastify) => {
   const { service, sendBallInCourtEmail } = buildRfiServices(fastify.db, fastify.queue);
@@ -29,20 +27,7 @@ const rfiRoutes: FastifyPluginAsync = async (fastify) => {
     await service.get(id, rfiId, !isCompanyCaller(request, project));
   });
 
-  fastify.get<{ Params: { id: string }; Querystring: RfiListQuery }>(
-    "/projects/:id/rfis",
-    { schema: { params: projectIdParams, querystring: listQuery } },
-    async (request) => {
-      const project = await request.requireProjectPermission(request.params.id, "rfis", "view");
-      const user = request.requireAuth();
-      return service.list(project.id, {
-        status: request.query.status,
-        stageId: request.query.stageId,
-        ballInCourtId: request.query.ballInCourt === "mine" ? user.id : undefined,
-        sharedOnly: !isCompanyCaller(request, project),
-      });
-    },
-  );
+  await fastify.register(rfiListRoutes);
 
   fastify.post<{ Params: { id: string }; Body: CreateRfiInput }>(
     "/projects/:id/rfis",

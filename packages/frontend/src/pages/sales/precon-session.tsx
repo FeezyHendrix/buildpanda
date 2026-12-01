@@ -215,12 +215,14 @@ export default function PreconSessionPage() {
         takeoffTitle={session.proposalId ? null : (folder?.takeoff.title ?? null)}
         onAskPanda={onSheet ? undefined : () => setAssistOpen(true)}
         viewControl={
-          onSheet && hasDrawings ? (
+          reviewing && hasDrawings ? (
             <WorkspaceViewControl
               mode={effectiveMode}
               companion={companion}
-              plain={profile.plain}
+              current={onSheet}
               onChange={(nextMode, nextCompanion) => {
+                // from the Programme or Results step, a view choice goes back to the workspace
+                if (!onSheet) setStep(workspaceStep);
                 source.returnToWorkbook();
                 setMode(nextMode);
                 setCompanion(nextCompanion);

@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/atoms/button";
-import { Label } from "@/components/atoms/label";
-import { INPUT_CLASS } from "@/components/atoms/input";
 import { toast } from "@/lib/toast";
+import { FormSection } from "@/components/atoms/form-section";
+import { TextInput } from "@/components/atoms/text-input";
+import { ReactSVG } from "react-svg";
+import { icons2 } from "@/assets/icons2/icon2";
+import { cn } from "@/lib/utils";
+import { FormField } from "@/components";
 
 export function AccountTab() {
   const { data: session } = authClient.useSession();
@@ -51,110 +55,85 @@ export function AccountTab() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-lg border border-line-hair bg-white shadow-card">
-        <div className="border-b border-line-hair px-6 py-4">
-          <h3 className="text-base font-semibold text-ink">
-            Your profile
-          </h3>
-          <p className="mt-1 text-sm text-ink-muted">
-            Your personal information and email address.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 px-6 py-5">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="user-name">Name</Label>
-              <input
-                id="user-name"
-                value={user?.name ?? ""}
-                disabled
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="user-email">Email</Label>
-              <input
-                id="user-email"
-                value={user?.email ?? ""}
-                disabled
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="user-phone">Phone</Label>
-              <input
-                id="user-phone"
-                value={user?.phone ?? ""}
-                disabled
-                className={INPUT_CLASS}
-              />
-            </div>
-          </div>
-          <p className="text-xs text-ink-muted">
-            To update your profile information or email address, please contact support.
-          </p>
-        </div>
-      </div>
+      <FormSection title="Your profile">
+        <TextInput
+          label="Name"
+          placeholder="Enter your name"
+          value={user?.name ?? ""}
+          disabled
+        />
+        <TextInput
+          label="Email"
+          placeholder="Enter your email"
+          value={user?.email ?? ""}
+          disabled
+        />
+        <TextInput
+          label="Phone Number"
+          placeholder="Enter your mobile number"
+          value={user?.phone ?? ""}
+          disabled
+        />
 
-      <div className="rounded-lg border border-line-hair bg-white shadow-card">
-        <div className="border-b border-line-hair px-6 py-4">
-          <h3 className="text-base font-semibold text-ink">
-            Change password
-          </h3>
-          <p className="mt-1 text-sm text-ink-muted">
-            Ensure your account is using a long, random password to stay secure.
-          </p>
-        </div>
-        <form onSubmit={handleChangePassword}>
-          <div className="flex flex-col gap-4 px-6 py-5">
-            <div className="flex flex-col gap-1.5 sm:w-1/2">
-              <Label htmlFor="current-password">Current password</Label>
-              <input
-                id="current-password"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                required
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5 sm:w-1/2">
-              <Label htmlFor="new-password">New password</Label>
-              <input
-                id="new-password"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                required
-                className={INPUT_CLASS}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5 sm:w-1/2">
-              <Label htmlFor="confirm-password">Confirm new password</Label>
-              <input
-                id="confirm-password"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                className={INPUT_CLASS}
-              />
-            </div>
-            {passwordError && (
-              <p className="text-sm text-negative-600">{passwordError}</p>
+        <p className="flex items-center justify-center gap-2 text-caption-m text-grey-450">
+          <ReactSVG src={icons2.attention} className="[&_svg]:size-[14px]" />
+          To update your profile information or email address, please contact support.
+        </p>
+      </FormSection>
+      <FormSection title="Change password" description='Ensure your account is using a long, random password to stay secure.'>
+        <form onSubmit={handleChangePassword} className="flex flex-col gap-4">
+        <FormField
+          label="Current Password"
+          name="password"
+          type="password"
+          placeholder="Create a strong password"
+          autoComplete="new-password"
+          value={currentPassword}
+          onChange={(e) => setCurrentPassword(e.target.value)}
+          required
+        />
+        <FormField
+          label="New Password"
+          name="password"
+          type="password"
+          placeholder="Create a strong password"
+          autoComplete="new-password"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          required
+        />
+        <FormField
+          label="Confirm Password"
+          name="password"
+          type="password"
+          placeholder="Create a strong password"
+          autoComplete="new-password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          required
+        />
+
+        {passwordError && (
+          <p className="text-caption-l text-red-600">{passwordError}</p>
+        )}
+
+        <div className="flex justify-end rounded-b-xl">
+          <Button
+            size='lg'
+            type="submit"
+            loading={isSubmitting}
+            disabled={!currentPassword || !newPassword || !confirmPassword}
+            className={cn(
+              isSubmitting
+                ? "disabled:bg-primary-500 disabled:text-white disabled:opacity-100"
+                : "disabled:bg-grey-50 disabled:text-black-500 disabled:opacity-100"
             )}
-          </div>
-          <div className="border-t border-line-hair bg-surface-alt px-6 py-4 flex justify-end rounded-b-lg">
-            <Button
-              type="submit"
-              loading={isSubmitting}
-              disabled={!currentPassword || !newPassword || !confirmPassword}
-            >
-              Update password
-            </Button>
+          >
+            Update password
+          </Button>
           </div>
         </form>
-      </div>
+      </FormSection>
     </div>
   );
 }

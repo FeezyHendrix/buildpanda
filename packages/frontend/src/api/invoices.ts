@@ -106,6 +106,7 @@ export interface Invoice {
   invoiceType: InvoiceType;
   currency: string;
   vendorName: string;
+  vendorPhone?: string | null;
   trade: string;
   number: string | null;
   status: InvoiceStatus;
@@ -168,6 +169,7 @@ export interface InvoicePaymentsRow {
   id: string;
   number: string | null;
   vendorName: string;
+  vendorPhone?: string | null;
   invoiceType: InvoiceType;
   status: InvoiceStatus;
   workflowStatus?: InvoiceStatus;
@@ -211,6 +213,7 @@ export interface InvoiceInput {
   counterparty?: string | null;
   contractId?: string | null;
   vendorName: string;
+  vendorPhone?: string | null;
   trade: string;
   number?: string;
   status?: InvoiceStatus;

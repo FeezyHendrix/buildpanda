@@ -1,3 +1,4 @@
+import { invoiceAccessHook, canReadInvoiceCosts } from "./access.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { addPaymentBody } from "./payment-schemas.ts";
 import { notificationsRepository } from "../notifications/repository.ts";
@@ -96,6 +97,7 @@ const overviewResponse = {
 // Invoice payments: reading them (the Payments tab) and recording one. A
 // payment is a LOG of money the client moved off-platform; nothing is charged.
 const invoicePaymentRoutes: FastifyPluginAsync = async (fastify) => {
+  invoiceAccessHook(fastify);
   const repository = invoicesRepository(fastify.db);
   const invoices = invoicesService(repository);
   const service = invoicePaymentsService(invoices);
@@ -108,7 +110,9 @@ const invoicePaymentRoutes: FastifyPluginAsync = async (fastify) => {
     { schema: { params: projectIdParams, response: overviewResponse } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "view");
-      return service.overview(project.id);
+      const result = await service.overview(project.id);
+      const invoices = result.invoices.filter((invoice) => invoice.direction === "receivable" || canReadInvoiceCosts(request, project));
+      return { ...result, invoices, totals: { invoiced: invoices.reduce((sum, row) => sum + row.netPayable, 0), paid: invoices.reduce((sum, row) => sum + row.amountPaid, 0), outstanding: invoices.reduce((sum, row) => sum + row.balanceDue, 0) } };
     },
   );
 

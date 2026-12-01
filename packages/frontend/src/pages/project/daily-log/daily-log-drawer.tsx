@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_TITLE, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { type ReactNode } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
@@ -53,8 +54,8 @@ function DailyLogDrawer({
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-black/30 backdrop-blur-sm transition-opacity duration-300",
-            "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+            DIALOG_BACKDROP,
+            "z-50",
           )}
         />
         <Dialog.Popup
@@ -63,13 +64,12 @@ function DailyLogDrawer({
           initialFocus={focusComposer ? false : true}
           className={cn(
             "fixed inset-y-visible right-0 z-50 flex w-full flex-col border-l border-line-hair bg-white shadow-drawer outline-none md:w-[min(750px,100vw)]",
-            "transition-transform duration-300 ease-out",
-            "data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
+            DRAWER_POPUP_MOTION,
           )}
         >
           <header className="flex items-start justify-between gap-4 border-b border-line-hair px-6 py-5">
             <div className="min-w-0">
-              <Dialog.Title className="text-lg font-semibold text-gray-900">
+              <Dialog.Title className={DIALOG_TITLE}>
                 Daily log · {logDate ? formatDayDate(logDate) : ""}
               </Dialog.Title>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500">

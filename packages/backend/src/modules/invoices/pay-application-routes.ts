@@ -1,3 +1,4 @@
+import { invoiceAccessHook } from "./access.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { stagesRepository } from "../stages/repository.ts";
 import { stagesService } from "../stages/service.ts";
@@ -52,6 +53,7 @@ const payApplicationBody = {
 } as const;
 
 const payApplicationRoutes: FastifyPluginAsync = async (fastify) => {
+  invoiceAccessHook(fastify);
   const stages = stagesRepository(fastify.db);
   const repository = invoicesRepository(fastify.db);
   const invoices = invoicesService(repository);

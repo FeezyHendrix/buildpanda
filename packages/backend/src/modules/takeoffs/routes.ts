@@ -171,6 +171,16 @@ const takeoffRoutes: FastifyPluginAsync = async (fastify) => {
     },
   );
 
+  // Deleting a take-off removes its drawings, measurements and documents for
+  // everyone, so it needs the senior take-off action, as linking does.
+  fastify.delete<{ Params: { id: string } }>("/takeoffs/:id", { schema: { params: idParams } }, async (request, reply) => {
+    const user = request.requireAuth();
+    const orgId = request.requireOrgPermission("takeoffs", "apply");
+    await fastify.db.transaction((trx) => composeTakeoffs(trx).remove(request.params.id, orgId));
+    request.log.info({ takeoffId: request.params.id, userId: user.id }, "take-off deleted");
+    return reply.status(204).send();
+  });
+
   // Putting a take-off on a proposal is a sales action as well as a take-off
   // one, so it needs both permissions.
   fastify.post<{ Params: { id: string }; Body: LinkProposalBody }>(

@@ -31,6 +31,7 @@ function toItem(row: PurchaseOrderItemRow): PurchaseOrderItem {
   return {
     id: row.id,
     description: row.description,
+    unit: row.unit ?? null, imageFileIds: row.image_file_ids ?? [],
     quantity,
     unitPrice,
     lineTotal: round2(quantity * unitPrice),
@@ -53,6 +54,7 @@ export function toPurchaseOrder(
     id: row.id,
     poNumber: row.po_number,
     sourceFileId: row.source_file_id ?? null,
+    attachmentFileIds: row.attachment_file_ids ?? [],
     vendorName: row.vendor_name,
     supplierId: row.supplier_id ?? null,
     materialOrderId: row.material_order_id ?? null,

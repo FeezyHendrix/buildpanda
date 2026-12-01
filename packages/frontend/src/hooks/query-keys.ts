@@ -1,6 +1,7 @@
 export const projectKeys = {
   all: ["projects"] as const,
   list: () => [...projectKeys.all, "list"] as const,
+  page: (query: unknown) => [...projectKeys.all, "page", query] as const,
   detail: (id: string) => [...projectKeys.all, "detail", id] as const,
   settings: (id: string) => [...projectKeys.all, "settings", id] as const,
   profile: (id: string) => [...projectKeys.all, "profile", id] as const,
@@ -198,6 +199,7 @@ export const rfiKeys = {
   all: (projectId: string) => ["projects", projectId, "rfis"] as const,
   list: (projectId: string, status?: string, stageId?: string) =>
     [...rfiKeys.all(projectId), "list", status ?? "all", ...(stageId ? [{ stageId }] : [])] as const,
+  page: (projectId: string, query: unknown) => [...rfiKeys.all(projectId), "page", query] as const,
   detail: (projectId: string, rfiId: string) =>
     [...rfiKeys.all(projectId), "detail", rfiId] as const,
   events: (projectId: string, rfiId: string) =>
@@ -217,6 +219,9 @@ export const approvalKeys = {
   all: (projectId: string) => ["projects", projectId, "approvals"] as const,
   list: (projectId: string, status?: string) =>
     [...approvalKeys.all(projectId), "list", status ?? "all"] as const,
+  page: (projectId: string, query: unknown) => [...approvalKeys.all(projectId), "page", query] as const,
+  approvers: (projectId: string) => [...approvalKeys.all(projectId), "approvers"] as const,
+  categories: (projectId: string) => [...approvalKeys.all(projectId), "categories"] as const,
   detail: (projectId: string, approvalId: string) =>
     [...approvalKeys.all(projectId), "detail", approvalId] as const,
 };
@@ -241,6 +246,7 @@ export const changeRequestKeys = {
   all: (projectId: string) => ["projects", projectId, "change-requests"] as const,
   list: (projectId: string, status?: string) =>
     [...changeRequestKeys.all(projectId), "list", status ?? "all"] as const,
+  page: (projectId: string, query: unknown) => [...changeRequestKeys.all(projectId), "page", query] as const,
   detail: (projectId: string, changeId: string) =>
     [...changeRequestKeys.all(projectId), "detail", changeId] as const,
   summary: (projectId: string) => [...changeRequestKeys.all(projectId), "summary"] as const,
@@ -329,41 +335,8 @@ export const reportingKeys = {
     [...reportingKeys.all(projectId), "snapshot"] as const,
 };
 
-export const leadKeys = {
-  all: ["leads"] as const,
-  list: (filters?: { status?: string }) =>
-    filters
-      ? ([...leadKeys.all, "list", filters] as const)
-      : ([...leadKeys.all, "list"] as const),
-};
-
-export const orgProfileKeys = {
-  all: ["org-profile"] as const,
-  detail: () => [...orgProfileKeys.all, "detail"] as const,
-};
-
-export const takeoffKeys = {
-  all: ["takeoffs"] as const,
-  list: () => [...takeoffKeys.all, "list"] as const,
-  folder: (id: string) => [...takeoffKeys.all, "folder", id] as const,
-  documents: (id: string) => [...takeoffKeys.all, "documents", id] as const,
-  document: (id: string, documentId: string) => [...takeoffKeys.documents(id), documentId] as const,
-};
-
-export const proposalKeys = {
-  all: ["proposals"] as const,
-  list: (filters?: { status?: string; limit?: number; offset?: number }) =>
-    filters
-      ? ([...proposalKeys.all, "list", filters] as const)
-      : ([...proposalKeys.all, "list"] as const),
-  detail: (id: string) => [...proposalKeys.all, "detail", id] as const,
-  comments: (id: string) => [...proposalKeys.detail(id), "comments"] as const,
-  plans: (id: string) => [...proposalKeys.detail(id), "plans"] as const,
-  boq: (id: string) => [...proposalKeys.detail(id), "boq"] as const,
-  takeoffs: (id: string) => [...proposalKeys.detail(id), "automated-takeoff"] as const,
-  publicView: (token: string) => [...proposalKeys.all, "public", token] as const,
-  convertPreview: (id: string) => [...proposalKeys.detail(id), "convert-preview"] as const,
-};
+// The sales surface keeps its keys in one module of its own.
+export * from "./query-keys-sales";
 
 export const channelKeys = {
   all: ["channels"] as const,
@@ -414,3 +387,12 @@ export const productDiscoveryKeys = {
 
 // The take-off surface keeps its keys in one module of its own.
 export * from "./query-keys-precon";
+
+export const onboardingKeys = {
+  all: ["onboarding"] as const,
+  // Scoped by org: completion lives on the organization, and the active org is
+  // switchable mid-session. A bare key would serve the previous org's answer
+  // after a switch — enough to open the wizard against the wrong company.
+  status: (orgId: string | undefined) =>
+    [...onboardingKeys.all, "status", orgId ?? "none"] as const,
+};

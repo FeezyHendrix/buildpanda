@@ -20,52 +20,49 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   dot?: boolean;
 }
 
-/**
- * Tones come from the status tokens, so a badge, a table cell and a chart
- * series all say "at risk" in exactly the same amber.
- */
 const softStyles: Record<BadgeTone, string> = {
-  neutral: "bg-gray-50 text-gray-700",
-  success: "bg-success-50 text-success-500",
-  warning: "bg-warning-50 text-warning-500",
-  danger: "bg-negative-50 text-negative-500",
-  info: "bg-primary-50 text-primary-500",
-  accent: "bg-accent-50 text-accent-500",
+  neutral: "bg-[#F5F5F5] border border-border text-[#1E1E1E]",
+  success: "bg-[#F0FDF4] border border-success-100 text-[#008236]",
+  warning: "bg-[#FFFBEB] border border-waring-100 text-[#BB4D00]",
+  danger:  "bg-[#FEF2F2] border border-[#FFC9C9]/50 text-[#C10007]",
+  info:    "bg-[#E6EDFD] text-[#004DE7]",
+  accent:  "bg-[#EDE7FF] text-[#5A3DD0]",
 };
 
 const solidStyles: Record<BadgeTone, string> = {
-  neutral: "bg-gray-700 text-white",
-  success: "bg-success-500 text-white",
-  warning: "bg-warning-500 text-white",
-  danger: "bg-negative-500 text-white",
-  info: "bg-primary-500 text-white",
-  accent: "bg-accent-500 text-white",
+  neutral: "bg-[#1E1E1E] text-white",
+  success: "bg-[#008236] text-white",
+  warning: "bg-[#BB4D00] text-white",
+  danger:  "bg-[#C10007] text-white",
+  info:    "bg-[#004DE7] text-white",
+  accent:  "bg-[#5A3DD0] text-white",
 };
 
 const outlineStyles: Record<BadgeTone, string> = {
-  neutral: "border border-gray-300 text-gray-700",
-  success: "border border-success-500/40 text-success-500",
-  warning: "border border-warning-500/40 text-warning-500",
-  danger: "border border-negative-500/40 text-negative-500",
-  info: "border border-primary-500/40 text-primary-500",
-  accent: "border border-accent-500/40 text-accent-500",
+  neutral: "border-[0.2px] border-border text-[#1E1E1E]",
+  success: "border-[0.2px] border-border text-[#008236]",
+  warning: "border-[0.2px] border-border text-[#BB4D00]",
+  danger:  "border-[0.2px] border-border text-[#C10007]",
+  info:    "border-[0.2px] border-border text-[#004DE7]",
+  accent:  "border-[0.2px] border-border text-[#5A3DD0]",
 };
 
 const dotStyles: Record<BadgeTone, string> = {
-  neutral: "bg-gray-500",
-  success: "bg-success-500",
-  warning: "bg-warning-500",
-  danger: "bg-negative-500",
-  info: "bg-primary-500",
-  accent: "bg-accent-500",
+  neutral: "bg-[#1E1E1E]",
+  success: "bg-[#008236]",
+  warning: "bg-[#BB4D00]",
+  danger:  "bg-[#C10007]",
+  info:    "bg-[#004DE7]",
+  accent:  "bg-[#5A3DD0]",
 };
 
 const sizeStyles: Record<BadgeSize, string> = {
-  sm: "h-5 gap-1 rounded-full px-2 text-[11px]",
-  md: "h-6 gap-1.5 rounded-full px-2.5 text-xs",
+  sm: "h-5 gap-1 rounded-full px-2",
+  md: "h-6 gap-1.5 rounded-full px-2.5",
 };
 
-const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
+const 
+Badge = forwardRef<HTMLSpanElement, BadgeProps>(
   (
     {
       tone = "neutral",
@@ -89,7 +86,7 @@ const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       <span
         ref={ref}
         className={cn(
-          "inline-flex items-center font-medium leading-none whitespace-nowrap",
+          "inline-flex items-center font-medium leading-none whitespace-nowrap text-caption-m!",
           sizeStyles[size],
           variantClass,
           className,

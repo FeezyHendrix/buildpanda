@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, LayoutGrid } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/atoms/button";
 import { useMeasureProfile } from "@/lib/measure-profile";
-import { PRECON_TOOL_BY_KEY, PRECON_TOOL_META, type PreconTool, type PreconToolMeta } from "@/lib/precon-meta";
+import { PRECON_TOOL_BY_KEY, type PreconTool, type PreconToolMeta } from "@/lib/precon-meta";
 import { TOOL_ICONS } from "./tool-icons";
 import { ToolPicker } from "./tool-picker";
 
@@ -23,11 +24,10 @@ const NO_TOGGLES: Partial<Record<PreconTool, boolean>> = {};
 
 // The rail holds the tools a person reaches for all day and fits without
 // scrolling; every tool is still one click away under More.
-const PLAIN_RAIL: readonly PreconTool[] = ["select", "length", "linear", "area", "count", "scale", "comment"];
+export const PLAIN_RAIL: readonly PreconTool[] = ["select", "length", "linear", "area", "count", "scale", "comment"];
 const SURVEYOR_RAIL: readonly PreconTool[] = ["select", "length", "linear", "area", "room_fill", "count", "volume", "wall_area", "deduct", "scale"];
 /** The same tools in the words of someone who does not draft bills. */
-const PLAIN_LABEL: Partial<Record<PreconTool, string>> = { linear: "Run", comment: "Note", scale: "Scale" };
-const TOTAL_TOOLS = PRECON_TOOL_META.length;
+export const PLAIN_LABEL: Partial<Record<PreconTool, string>> = { linear: "Run", comment: "Note", scale: "Scale" };
 
 /** "Length · m · L", with the reason appended when the tool is disabled. */
 export function toolTooltip(meta: PreconToolMeta, blocked: string | null): string {
@@ -35,7 +35,7 @@ export function toolTooltip(meta: PreconToolMeta, blocked: string | null): strin
   if (meta.unit) parts.push(meta.unit);
   parts.push(meta.shortcut);
   const base = parts.join(" · ");
-  return blocked ? `${base} — ${blocked}` : `${base} — ${meta.hint}`;
+  return `${base}. ${blocked ?? meta.hint}`;
 }
 
 /** Live scroll position of the rail, so an overflow control only shows when it would do something. */
@@ -57,22 +57,24 @@ function useScrollEdges(ref: React.RefObject<HTMLElement | null>) {
   return edges;
 }
 
-function PaletteButton({ meta, active, blocked, onChoose, label = meta.label }: { meta: PreconToolMeta; active: boolean; blocked: string | null; onChoose: () => void; label?: string }) {
+function PaletteButton({ meta, active, blocked, needs = null, onChoose, label = meta.label }: { meta: PreconToolMeta; active: boolean; blocked: string | null; needs?: string | null; onChoose: () => void; label?: string }) {
   const Icon = TOOL_ICONS[meta.key];
   return (
-    <button
+    <Button
       type="button"
+      size="sm"
+      variant="ghost"
       data-tool-key={meta.key}
-      title={toolTooltip(meta, blocked)}
-      aria-label={blocked ? `${label} (${meta.shortcut}) — ${blocked}` : `${label} (${meta.shortcut})`}
+      title={toolTooltip(meta, blocked ?? needs)}
+      aria-label={blocked ?? needs ? `${label} (${meta.shortcut}). ${blocked ?? needs}` : `${label} (${meta.shortcut})`}
       aria-pressed={active}
-      // aria-disabled, not `disabled`: a blocked tool stays focusable and clickable
-      // so it can explain itself; `onChoose` still refuses the mode change.
+      // aria-disabled, not `disabled`: a tool that does not exist yet stays focusable
+      // and clickable so it can explain itself; `onChoose` still refuses the mode change.
       aria-disabled={blocked ? true : undefined}
       onClick={onChoose}
       className={cn(
-        "relative flex w-full flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[10px]",
-        active ? "bg-primary-500 font-semibold text-white" : "font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900",
+        "relative h-auto w-full flex-col gap-0.5 px-1 py-1.5",
+        active ? "bg-primary-500 font-semibold text-white hover:bg-primary-500 hover:text-white" : "font-medium text-ink-muted hover:bg-grey-100 hover:text-ink",
         // Dim the icon, never the name: `opacity-40` on the button measured 2.5:1 on the label.
         blocked && "cursor-not-allowed font-normal text-ink-muted hover:bg-transparent hover:text-ink-muted",
       )}
@@ -80,11 +82,11 @@ function PaletteButton({ meta, active, blocked, onChoose, label = meta.label }: 
       <Icon className={cn("size-4 shrink-0", blocked && "opacity-40")} aria-hidden="true" />
       <span className="w-full text-balance break-words text-center leading-tight">{label}</span>
       {meta.deferred ? (
-        <span className="absolute right-0.5 top-0.5 rounded bg-gray-100 px-0.5 text-[8px] font-semibold text-gray-500" aria-hidden="true">
+        <span className="absolute right-0.5 top-0.5 rounded-none bg-grey-100 px-0.5 text-caption-s font-semibold text-ink-muted" aria-hidden="true">
           {meta.deferred}
         </span>
       ) : null}
-    </button>
+    </Button>
   );
 }
 PaletteButton.displayName = "PaletteButton";
@@ -92,41 +94,23 @@ PaletteButton.displayName = "PaletteButton";
 function RailScrollButton({ dir, onClick }: { dir: "up" | "down"; onClick: () => void }) {
   const Icon = dir === "up" ? ChevronUp : ChevronDown;
   return (
-    <button
+    <Button
       type="button"
+      size="sm"
+      variant="ghost"
       data-tool-scroll={dir}
       aria-label={dir === "up" ? "Scroll tools up" : "Scroll tools down"}
       onClick={onClick}
       className={cn(
-        "flex h-6 shrink-0 items-center justify-center bg-white text-gray-600 hover:bg-gray-100",
+        "h-6 w-full shrink-0 bg-white px-0 text-ink-muted",
         dir === "up" ? "border-b border-line" : "border-t border-line",
       )}
     >
       <Icon className="size-4" aria-hidden="true" />
-    </button>
+    </Button>
   );
 }
 RailScrollButton.displayName = "RailScrollButton";
-
-function PickerTrigger({ onOpen, className }: { onOpen: () => void; className?: string }) {
-  return (
-    <button
-      type="button"
-      data-tool-picker-trigger="true"
-      aria-haspopup="dialog"
-      aria-label={`More tools (${TOTAL_TOOLS} in all)`}
-      onClick={onOpen}
-      className={cn(
-        "flex shrink-0 flex-col items-center gap-0.5 border-t border-line px-1 py-1.5 text-[10px] font-medium text-gray-600 hover:bg-gray-100",
-        className,
-      )}
-    >
-      <LayoutGrid className="size-4 shrink-0" aria-hidden="true" />
-      <span className="w-full text-balance break-words text-center leading-tight">More</span>
-    </button>
-  );
-}
-PickerTrigger.displayName = "PickerTrigger";
 
 /**
  * The tool palette. On a wide viewport it is the vertical rail on the left edge
@@ -141,10 +125,13 @@ PickerTrigger.displayName = "PickerTrigger";
 export function ToolPalette({ tool, onToolChange, blockedReasonFor, legendOpen, onToggleLegend, toggles = NO_TOGGLES, onBlockedAttempt }: Props) {
   const railRef = useRef<HTMLElement>(null);
   const edges = useScrollEdges(railRef);
-  const [pickerOpen, setPickerOpen] = useState(false);
 
   const activeFor = (meta: PreconToolMeta) => (meta.key === "legend" ? legendOpen : (toggles[meta.key] ?? tool === meta.key));
-  const blockedFor = (meta: PreconToolMeta) => (meta.deferred ? `Arrives in ${meta.deferred}` : blockedReasonFor(meta));
+  // Only a tool that does not exist yet refuses the click. A tool that needs
+  // something first (a scale, a selected row) can still be picked: the status
+  // line then says what it needs and offers the way to set it.
+  const blockedFor = (meta: PreconToolMeta) => (meta.deferred ? `Arrives in ${meta.deferred}` : null);
+  const needsFor = (meta: PreconToolMeta) => (meta.deferred ? null : blockedReasonFor(meta));
   const activate = (meta: PreconToolMeta) => (meta.key === "legend" ? onToggleLegend() : onToolChange(meta.key));
   const choose = (meta: PreconToolMeta) => {
     const blocked = blockedFor(meta);
@@ -166,9 +153,9 @@ export function ToolPalette({ tool, onToolChange, blockedReasonFor, legendOpen, 
   return (
     <>
       <div data-tool-strip="true" className="flex w-14 shrink-0 flex-col gap-0.5 border-r border-line bg-white px-1 py-1.5 md:hidden">
-        <PaletteButton meta={selectMeta} active={activeFor(selectMeta)} blocked={blockedFor(selectMeta)} onChoose={() => choose(selectMeta)} />
-        {tool === "select" ? null : <PaletteButton meta={activeMeta} active blocked={blockedFor(activeMeta)} onChoose={() => choose(activeMeta)} />}
-        <PickerTrigger onOpen={() => setPickerOpen(true)} className="mt-auto" />
+        <PaletteButton meta={selectMeta} active={activeFor(selectMeta)} blocked={blockedFor(selectMeta)} needs={needsFor(selectMeta)} onChoose={() => choose(selectMeta)} />
+        {tool === "select" ? null : <PaletteButton meta={activeMeta} active blocked={blockedFor(activeMeta)} needs={needsFor(activeMeta)} onChoose={() => choose(activeMeta)} />}
+        <ToolPicker activeFor={activeFor} blockedFor={blockedFor} needsFor={needsFor} onActivate={activate} onBlockedAttempt={onBlockedAttempt} triggerClassName="mt-auto" />
       </div>
 
       <div className="hidden w-16 shrink-0 flex-col border-r border-line bg-white md:flex">
@@ -181,17 +168,15 @@ export function ToolPalette({ tool, onToolChange, blockedReasonFor, legendOpen, 
               label={plain ? (PLAIN_LABEL[meta.key] ?? meta.label) : meta.label}
               active={activeFor(meta)}
               blocked={blockedFor(meta)}
+              needs={needsFor(meta)}
               onChoose={() => choose(meta)}
             />
           ))}
         </nav>
         {edges.down ? <RailScrollButton dir="down" onClick={() => scrollRail(1)} /> : null}
-        <PickerTrigger onOpen={() => setPickerOpen(true)} />
+        <ToolPicker activeFor={activeFor} blockedFor={blockedFor} needsFor={needsFor} onActivate={activate} onBlockedAttempt={onBlockedAttempt} />
       </div>
 
-      {pickerOpen ? (
-        <ToolPicker activeFor={activeFor} blockedFor={blockedFor} onActivate={activate} onBlockedAttempt={onBlockedAttempt} onClose={() => setPickerOpen(false)} />
-      ) : null}
     </>
   );
 }

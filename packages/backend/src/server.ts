@@ -1,4 +1,8 @@
 import "./instrument.ts";
+import { randomUUID } from "node:crypto";
+import { captureError, captureErrorLog, flushErrorSink } from "./modules/error-reports/runtime.ts";
+import errorReportsPlugin from "./plugins/error-reports.ts";
+import errorReportRoutes from "./modules/error-reports/routes.ts";
 import * as Sentry from "@sentry/node";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
@@ -42,6 +46,7 @@ import notificationRoutes from "./modules/notifications/routes.ts";
 import searchRoutes from "./modules/search/routes.ts";
 import fileRoutes from "./modules/files/routes.ts";
 import activityRoutes from "./modules/activities/routes.ts";
+import programmeExportRoutes from "./modules/activities/export-routes.ts";
 import activityReferencesRoutes from "./modules/activities/references-routes.ts";
 import dailyLogRoutes from "./modules/daily-logs/routes.ts";
 import dailyLogTemplateRoutes from "./modules/daily-log-templates/routes.ts";
@@ -55,6 +60,7 @@ import paymentClaimRoutes from "./modules/payment-claims/routes.ts";
 import purchaseOrderRoutes from "./modules/purchase-orders/routes.ts";
 import budgetRoutes from "./modules/budget/routes.ts";
 import adminRoutes from "./modules/admin/routes.ts";
+import buildingPhaseRoutes from "./modules/building-phases/routes.ts";
 import stageRoutes from "./modules/stages/routes.ts";
 import buildingRoutes from "./modules/buildings/routes.ts";
 import rfiRoutes from "./modules/rfis/routes.ts";
@@ -68,6 +74,7 @@ import permitRoutes from "./modules/permits/index.ts";
 import keyDateRoutes from "./modules/key-dates/index.ts";
 import insightsRoutes from "./modules/insights/index.ts";
 import reportingRoutes from "./modules/reporting/routes.ts";
+import attentionRoutes from "./modules/attention/routes.ts";
 import weatherRoutes from "./modules/weather/routes.ts";
 import maintenanceRoutes from "./modules/maintenance/routes.ts";
 import featureFlagRoutes from "./modules/feature-flags/routes.ts";
@@ -98,6 +105,7 @@ import materialsLedgerRoutes from "./modules/materials-ledger/routes.ts";
 import suppliersRoutes from "./modules/suppliers/routes.ts";
 import lookAheadRoutes from "./modules/look-aheads/routes.ts";
 import transactionRoutes from "./modules/transactions/routes.ts";
+import onboardingRoutes from "./modules/onboarding/routes.ts";
 import otaRoutes from "./modules/ota/routes.ts";
 import invitationRoutes from "./modules/invitations/routes.ts";
 import messagingAgentRoutes from "./modules/messaging-agent/routes.ts";
@@ -105,8 +113,10 @@ import { besmmRag } from "./lib/besmm-rag.ts";
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
+    genReqId: () => randomUUID(),
     logger: {
       level: config.http.logLevel,
+      hooks: { logMethod(args, method, level) { if (level >= 40) captureErrorLog(args, this.bindings(), level); method.apply(this, args); } },
       // Strip credentials and client PII from logs at the serializer level so
       // session tokens / passwords / personal data never reach log storage,
       // regardless of what a handler passes to request.log.
@@ -142,6 +152,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   setLogger(app.log);
+  await app.register(errorReportsPlugin);
 
   if (config.sentry.enabled) {
     Sentry.setupFastifyErrorHandler(app);
@@ -150,6 +161,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(cors, {
     origin: config.http.corsOrigins,
     credentials: true,
+    exposedHeaders: ["X-Request-ID"],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });
 
@@ -174,6 +186,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(queuePlugin);
   await app.register(realtimePlugin);
 
+  await app.register(errorReportRoutes);
   await app.register(authRoutes);
   await app.register(assetRoutes);
   await app.register(healthRoutes);
@@ -199,6 +212,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(searchRoutes);
   await app.register(fileRoutes);
   await app.register(activityRoutes);
+  await app.register(programmeExportRoutes);
   await app.register(activityReferencesRoutes);
   await app.register(dailyLogRoutes);
   await app.register(dailyLogTemplateRoutes);
@@ -213,6 +227,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(budgetRoutes);
   await app.register(adminRoutes);
   await app.register(stageRoutes);
+  await app.register(buildingPhaseRoutes);
   await app.register(buildingRoutes);
   await app.register(rfiRoutes);
   await app.register(publicRfiRoutes);
@@ -225,6 +240,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(keyDateRoutes);
   await app.register(insightsRoutes);
   await app.register(reportingRoutes);
+  await app.register(attentionRoutes);
   await app.register(weatherRoutes);
   await app.register(maintenanceRoutes);
   await app.register(featureFlagRoutes);
@@ -255,6 +271,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(suppliersRoutes);
   await app.register(lookAheadRoutes);
   await app.register(transactionRoutes);
+  await app.register(onboardingRoutes);
   await app.register(otaRoutes);
   await app.register(invitationRoutes);
   await app.register(messagingAgentRoutes);
@@ -275,6 +292,7 @@ export async function start(): Promise<void> {
   const shutdown = async (signal: NodeJS.Signals): Promise<void> => {
     app.log.info({ signal }, "Shutting down");
     try {
+      await flushErrorSink(2000);
       await app.close();
       process.exit(0);
     } catch (error) {
@@ -289,24 +307,25 @@ export async function start(): Promise<void> {
   process.on("uncaughtException", (error) => {
     app.log.fatal({ err: error }, "Uncaught exception");
     Sentry.captureException(error, { level: "fatal", tags: { lifecycle: "uncaughtException" } });
-    void Sentry.flush(2000).finally(() => process.exit(1));
+    void Promise.allSettled([Sentry.flush(2000), flushErrorSink(2000)]).finally(() => process.exit(1));
   });
 
   process.on("unhandledRejection", (reason) => {
     app.log.fatal({ err: reason }, "Unhandled rejection");
     Sentry.captureException(reason, { level: "fatal", tags: { lifecycle: "unhandledRejection" } });
-    void Sentry.flush(2000).finally(() => process.exit(1));
+    void Promise.allSettled([Sentry.flush(2000), flushErrorSink(2000)]).finally(() => process.exit(1));
   });
 
   try {
     await app.listen({ host: config.http.host, port: config.http.port });
   } catch (error) {
     app.log.fatal({ err: error }, "Failed to start server");
+    await flushErrorSink(2000);
     process.exit(1);
   }
 }
 
 const isEntrypoint = import.meta.url === `file://${process.argv[1]}`;
 if (isEntrypoint) {
-  void start();
+  void start().catch(async (error) => { captureError(error, { kind: "fatal", operation: "startup" }); await flushErrorSink(2000); console.error("Server startup failed"); process.exit(1); });
 }

@@ -7,8 +7,10 @@ import type { PreconSnapshot } from "@/api/precon";
 import { usePreconPresence } from "@/hooks/use-precon";
 import { useMeasureProfile } from "@/lib/measure-profile";
 import { PRECON_STATUS_LABEL, PRECON_STATUS_TONE, describeScope } from "@/lib/precon-meta";
-import { useSession } from "@/stores/auth";
 import { cn } from "@/lib/utils";
+import { NotificationsMenu } from "@/components/molecules/notifications-menu";
+import { UserMenu } from "@/components/molecules/user-menu";
+import { useAuthGuard } from "@/hooks/use-auth-guard";
 import { PresenceAvatars } from "./presence-avatars";
 import type { PreconStep, PreconStepKey } from "./precon-stepper";
 
@@ -35,7 +37,9 @@ export function WorkspaceBar({ snapshot, step, steps, reachable, reviewing, onSe
   const { session, progress } = snapshot;
   const { plain } = useMeasureProfile();
   const presence = usePreconPresence(session.id);
-  const { data: auth } = useSession();
+  const { session: auth, logout } = useAuthGuard();
+  // your own avatar is the user menu; the stack is for the other people here
+  const others = presence.filter((user) => user.id !== auth?.user?.id);
   const manual = session.takeoffKind === "manual";
   const running = session.status === "generating" || session.status === "uploading";
   // back goes where the person came from: the proposal when there is one, else the take-off folder
@@ -62,13 +66,13 @@ export function WorkspaceBar({ snapshot, step, steps, reachable, reviewing, onSe
         to={back.to}
         aria-label={back.label}
         title={back.label}
-        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-gray-600 outline-none hover:bg-gray-100 focus-visible:shadow-focus"
+        className="flex size-8 shrink-0 items-center justify-center rounded-none text-ink-muted outline-none hover:bg-grey-100 focus-visible:shadow-focus"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
       </Link>
       <div className="min-w-0 shrink">
-        <h1 className="truncate text-sm font-semibold leading-tight text-gray-900">{takeoffTitle ?? session.title}</h1>
-        <p className="truncate text-[11px] leading-tight text-ink-muted">{meta}</p>
+        <h1 className="truncate text-caption-l font-semibold leading-tight text-ink">{takeoffTitle ?? session.title}</h1>
+        <p className="truncate text-caption-m leading-tight text-ink-muted">{meta}</p>
       </div>
       {/* a take-off that is working or has failed says so; a ready one needs no badge */}
       {reviewing ? null : (
@@ -91,8 +95,8 @@ export function WorkspaceBar({ snapshot, step, steps, reachable, reviewing, onSe
               disabled={!open}
               onClick={() => onSelectStep(s.key)}
               className={cn(
-                "h-8 rounded-lg px-3 text-xs font-semibold outline-none focus-visible:shadow-focus",
-                active ? "bg-primary-50 text-primary-700" : open ? "text-ink-subtle hover:bg-gray-100" : "text-ink-disabled",
+                "h-8 rounded-none px-3 text-caption-m font-semibold outline-none focus-visible:shadow-focus",
+                active ? "bg-primary-50 text-primary-700" : open ? "text-ink-subtle hover:bg-grey-100" : "text-ink-disabled",
               )}
             >
               {s.label}
@@ -102,7 +106,7 @@ export function WorkspaceBar({ snapshot, step, steps, reachable, reviewing, onSe
       </nav>
 
       <div className="flex min-w-0 items-center justify-end gap-2">
-        {reviewing ? <PresenceAvatars users={presence} currentUserId={auth?.user?.id ?? null} /> : null}
+        {reviewing ? <PresenceAvatars users={others} currentUserId={auth?.user?.id ?? null} /> : null}
         {viewControl}
         {reviewing && onAskPanda ? (
           <Button size="sm" variant="secondary" onClick={onAskPanda}>
@@ -111,11 +115,14 @@ export function WorkspaceBar({ snapshot, step, steps, reachable, reviewing, onSe
           </Button>
         ) : null}
         {reviewing && next && reachable.has(next.key) ? (
-          <Button size="sm" className="max-lg:hidden" onClick={() => onSelectStep(next.key)}>
+          <Button size="sm" className="max-2xl:hidden" onClick={() => onSelectStep(next.key)}>
             {next.label}
             <ArrowRight className="ml-1.5 size-3.5" aria-hidden="true" />
           </Button>
         ) : null}
+        {/* the same bell and account pairing as every other top bar */}
+        <NotificationsMenu />
+        {auth ? <UserMenu name={auth.user.name} email={auth.user.email} avatarUrl={auth.user.image} onLogout={logout} showName={false} /> : null}
       </div>
     </header>
   );

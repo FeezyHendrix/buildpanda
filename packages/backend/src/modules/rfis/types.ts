@@ -1,12 +1,6 @@
 export const RFI_STATUSES = ["Draft", "Open", "InReview", "Answered", "Closed", "Void"] as const;
 export type RfiStatus = (typeof RFI_STATUSES)[number];
 
-export interface RfiListQuery {
-  status?: RfiStatus;
-  ballInCourt?: "mine";
-  stageId?: string;
-}
-
 export interface RfiListFilters {
   status?: RfiStatus;
   ballInCourtId?: string;
@@ -45,7 +39,13 @@ export interface Rfi {
   changeRequestId: string | null;
   reopenedCount: number;
   createdById: string | null;
+  createdByName: string | null;
+  /** Awaiting an answer past its due date, judged on the project's local day. */
+  isOverdue: boolean;
+  overdueDays: number;
   commentCount: number;
+  /** Same figure under the name the page uses; commentCount stays as an alias. */
+  responseCount: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -115,6 +115,7 @@ export interface RfiRow {
   change_request_id: string | null;
   reopened_count: number;
   created_by_id: string | null;
+  created_by_name?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -237,4 +238,38 @@ export interface ChangeRequestCreator {
   ): Promise<{ id: string }>;
   /** Linking an RFI to a change the commercial team already raised. */
   get(projectId: string, changeRequestId: string): Promise<{ id: string }>;
+}
+
+export const RFI_SORTS = ["number", "dueDate"] as const;
+export type RfiSort = (typeof RFI_SORTS)[number];
+
+export interface RfiListQuery {
+  status?: RfiStatus[];
+  overdue?: boolean;
+  q?: string;
+  priority?: RfiPriority[];
+  dueFrom?: string;
+  dueTo?: string;
+  page?: number;
+  pageSize?: number;
+  sort?: RfiSort;
+  stageId?: string;
+  /** The caller's own ball-in-court items only. */
+  ballInCourtId?: string;
+}
+
+export interface RfiCounts {
+  all: number;
+  open: number;
+  answered: number;
+  closed: number;
+  overdue: number;
+}
+
+export interface RfiPage {
+  items: Rfi[];
+  total: number;
+  page: number;
+  pageSize: number;
+  counts: RfiCounts;
 }

@@ -1,5 +1,4 @@
 import api from "./client";
-import type { AdminSignupJourney } from "./signup-journey";
 import type { AdminProductDiscovery } from "./product-discovery";
 
 export interface Paginated<T> {
@@ -368,8 +367,6 @@ export const adminApi = {
     api.get<AdminMetricsOverview>("/admin/metrics/overview", { params: args }).then((r) => r.data),
   metricsGrowth: (args?: { from?: string; to?: string }) =>
     api.get<AdminMetricsGrowth>("/admin/metrics/growth", { params: args }).then((r) => r.data),
-  metricsSignupJourney: (args?: { from?: string; to?: string }) =>
-    api.get<AdminSignupJourney>("/admin/metrics/signup-journey", { params: args }).then((r) => r.data),
   productDiscovery: () => api.get<AdminProductDiscovery>("/admin/product-discovery").then((r) => r.data),
   metricsEngagement: (args?: { from?: string; to?: string }) =>
     api.get<AdminMetricsEngagement>("/admin/metrics/engagement", { params: args }).then((r) => r.data),

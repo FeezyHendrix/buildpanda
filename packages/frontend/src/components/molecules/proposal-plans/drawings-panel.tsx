@@ -172,7 +172,7 @@ export function DrawingsPanel({
           description={emptyDescription}
         />
       ) : (
-        <div className="rounded-lg border border-line bg-white">
+        <div className="rounded-none border border-line bg-white">
           <ul className="divide-y divide-line-hair">
             {visible.map((plan) => (
               <PlanRow
@@ -198,7 +198,7 @@ export function DrawingsPanel({
           {superseded.length > 0 ? (
             <button
               type="button"
-              className="w-full border-t border-line-hair px-4 py-2 text-left text-xs font-medium text-gray-500 hover:bg-gray-50"
+              className="w-full border-t border-line-hair px-4 py-2 text-left text-caption-m font-medium text-ink-muted hover:bg-grey-50"
               onClick={() => setShowSuperseded((v) => !v)}
             >
               {showSuperseded ? "Hide" : "Show"} {superseded.length} superseded revision{superseded.length === 1 ? "" : "s"}
