@@ -1,26 +1,11 @@
-import { Cloud, CloudFog, CloudLightning, CloudRain, Sun, ThermometerSun, type LucideIcon } from "lucide-react";
+import { WeatherConditionIcon } from "@/components/molecules/weather-condition-icon";
 import { Spinner } from "@/components/atoms/spinner";
 import type { WeatherForecast, WeatherForecastDay } from "@/hooks/use-weather";
-import type { WeatherCondition } from "@/lib/project-types";
 import { cn } from "@/lib/utils";
 import { OverviewCard } from "./overview-card";
 
 /** Today plus the six days after it. */
 const FORECAST_DAYS = 7;
-
-const CONDITION_ICON: Record<WeatherCondition, LucideIcon> = {
-  Sunny: Sun,
-  Cloudy: Cloud,
-  Rain: CloudRain,
-  Storm: CloudLightning,
-  Fog: CloudFog,
-  ExtremeHeat: ThermometerSun,
-};
-
-function ConditionIcon({ condition, className }: { condition: WeatherCondition; className?: string }) {
-  const Icon = CONDITION_ICON[condition];
-  return <Icon className={className} strokeWidth={1.5} aria-hidden />;
-}
 
 function dayLabel(date: string, index: number): string {
   if (index === 0) return "Today";
@@ -39,7 +24,7 @@ function ForecastRow({ day, index }: { day: WeatherForecastDay; index: number })
       )}
     >
       <span className="flex items-center gap-2.5">
-        <ConditionIcon condition={day.condition} className="size-4 shrink-0 text-grey-450" />
+        <WeatherConditionIcon condition={day.condition} className="size-4 shrink-0 text-grey-450" />
         {dayLabel(day.date, index)}
       </span>
       <span className="flex items-center gap-2 text-[12px] font-normal tabular-nums text-[#737373]">
@@ -72,7 +57,7 @@ export function WeatherForecastCard({ forecast, isLoading }: { forecast: Weather
               </span>
             </p>
           </div>
-          <ConditionIcon condition={current.condition} className="size-7 shrink-0 text-grey-450" />
+          <WeatherConditionIcon condition={current.condition} className="size-7 shrink-0 text-grey-450" />
         </div>
       ) : null}
       {isLoading ? (
