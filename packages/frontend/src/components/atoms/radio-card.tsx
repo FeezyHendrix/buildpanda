@@ -16,9 +16,9 @@ interface RadioCardProps {
 
 const CARD_STYLES: Record<RadioCardVariant, { base: string; selected: string; idle: string }> = {
   default: {
-    base: "gap-4 rounded-xl border-2 p-6",
+    base: "gap-3 rounded-none border px-4 py-3",
     selected: "border-[#004DE7] bg-[#F0F4FF]",
-    idle: "border-[#F6F6F6] bg-white hover:border-gray-300",
+    idle: "border-[#EBEBEB] bg-white hover:bg-[#F9FAFB]",
   },
   square: {
     base: "gap-[16px] rounded-none border px-[23px] py-[24px]",
@@ -28,7 +28,7 @@ const CARD_STYLES: Record<RadioCardVariant, { base: string; selected: string; id
 };
 
 const INDICATOR_STYLES: Record<RadioCardVariant, { base: string; idle: string }> = {
-  default: { base: "size-5", idle: "border-gray-300" },
+  default: { base: "size-[18px]", idle: "border-[#737373]" },
   square: { base: "size-[24px]", idle: "border-[#737373]" },
 };
 
@@ -70,15 +70,15 @@ function RadioCard({
         {selected && <div className={cn("rounded-full bg-white", square ? "size-[10px]" : "size-2")} />}
       </div>
 
-      <div className={cn("flex flex-1 flex-col", square ? "gap-[6px]" : "gap-1.5")}>
+      <div className={cn("flex flex-1 flex-col", square ? "gap-[6px]" : "gap-0.5")}>
         <span
           className={cn(
-            square ? "text-[16px] leading-[24px] font-medium text-[#1E1E1E]" : "text-sm font-semibold text-gray-900",
+            square ? "text-[16px] leading-[24px] font-medium text-[#1E1E1E]" : "text-caption-l font-semibold text-black-500",
           )}
         >
           {title}
         </span>
-        <p className={cn("text-pretty", square ? "text-[14px] leading-[20px] text-[#737373]" : "text-sm text-gray-500")}>
+        <p className={cn("text-pretty", square ? "text-[14px] leading-[20px] text-[#737373]" : "text-caption-l text-grey-450")}>
           {description}
         </p>
       </div>
