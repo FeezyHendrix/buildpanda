@@ -28,36 +28,40 @@ export function InputBar({
   };
 
   return (
-    <div className="shrink-0 border-t border-line-hair bg-white p-4">
+    <div className="shrink-0 border-t border-[#EBEBEB] bg-white p-4">
       {error && (
-        <div className="mb-3 rounded-lg bg-red-50 p-2 text-xs text-red-700">
+        <div role="alert" className="mb-3 bg-negative-50 px-3 py-2 text-xs text-negative-600">
           {error}
         </div>
       )}
 
-      <div className="relative flex items-end rounded-xl border border-line-hair bg-surface-alt p-1 focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500">
+      <div className="relative flex items-end border border-[#EBEBEB] bg-white transition-colors focus-within:border-[#111827]">
         <textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask Panda AI..."
-          className="max-h-32 min-h-[44px] w-full resize-none bg-transparent py-3 pl-3 pr-12 text-sm text-gray-900 outline-none placeholder:text-gray-400 no-scrollbar"
+          placeholder="Ask Panda AI"
+          aria-label="Ask Panda AI"
+          className="max-h-32 min-h-[44px] w-full resize-none bg-transparent py-3 pl-3 pr-12 text-caption-l text-black-500 outline-none placeholder:text-grey-450 no-scrollbar"
           rows={1}
         />
-        <div className="absolute bottom-2 right-2">
+        <div className="absolute bottom-1.5 right-1.5">
           {streaming ? (
             <button
+              type="button"
               onClick={onStop}
-              className="flex size-8 items-center justify-center rounded-lg bg-gray-900 text-white transition-colors hover:bg-gray-800"
-              title="Stop generating"
+              className="flex size-8 items-center justify-center bg-[#111827] text-white transition-[background-color,scale] hover:bg-black active:scale-[0.97]"
+              aria-label="Stop generating"
             >
               <SquareIcon className="size-4" />
             </button>
           ) : (
             <button
+              type="button"
               onClick={onSend}
               disabled={!input.trim()}
-              className="flex size-8 items-center justify-center rounded-lg bg-primary-500 text-white transition-colors hover:bg-primary-600 disabled:opacity-50 disabled:hover:bg-primary-500"
+              aria-label="Send"
+              className="flex size-8 items-center justify-center bg-primary-500 text-white transition-[background-color,scale] hover:bg-primary-600 active:scale-[0.97] disabled:opacity-40 disabled:hover:bg-primary-500 disabled:active:scale-100"
             >
               <SendIcon className="ml-0.5 size-4" />
             </button>
@@ -65,14 +69,15 @@ export function InputBar({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-between px-1">
-        <span className="text-[10px] text-gray-400">
+      <div className="mt-2 flex items-center justify-between">
+        <span className="text-xs text-grey-450">
           AI can make mistakes. Verify important info.
         </span>
         {hasMessages && (
           <button
+            type="button"
             onClick={onReset}
-            className="text-[11px] font-medium text-gray-500 transition-colors hover:text-gray-900"
+            className="text-xs font-semibold text-black-500 underline-offset-2 hover:underline"
           >
             New chat
           </button>

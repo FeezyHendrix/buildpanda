@@ -63,10 +63,10 @@ export function PandaAiPane({ projectId }: { projectId: string }) {
       <div
         data-testid="panda-ai-pane"
         className={cn(
-          "fixed inset-y-visible right-0 z-50 flex w-full flex-col bg-surface-alt shadow-lg transition-all duration-300",
-          "lg:static lg:z-auto lg:h-full lg:shrink-0 lg:overflow-hidden lg:shadow-none lg:transition-[width]",
+          "fixed inset-y-visible right-0 z-50 flex w-full flex-col bg-white transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+          "lg:static lg:z-auto lg:h-full lg:shrink-0 lg:overflow-hidden lg:transition-[width]",
           open
-            ? "translate-x-0 lg:w-[440px] lg:border-l lg:border-line-hair"
+            ? "translate-x-0 lg:w-[440px] lg:border-l lg:border-[#EBEBEB]"
             : "translate-x-full lg:w-0 lg:translate-x-0 lg:border-none",
         )}
       >
@@ -89,15 +89,15 @@ export function PandaAiPane({ projectId }: { projectId: string }) {
                 ))}
 
                 {activeToolLabel && (
-                  <div className="mr-auto flex max-w-[85%] items-center gap-2 rounded-full border border-line-hair bg-white px-3 py-1.5 text-xs text-gray-500 shadow-sm">
+                  <div className="mr-auto flex max-w-[85%] items-center gap-2 border-[0.5px] border-[#EBEBEB] bg-white px-3 py-1.5 text-xs font-medium text-grey-450">
                     <Spinner size="sm" />
                     {activeToolLabel}
                   </div>
                 )}
 
                 {pendingNavigate && (
-                  <div className="mr-auto flex w-full max-w-[85%] flex-col gap-2 rounded-xl border border-line-hair bg-white p-3 shadow-sm">
-                    <p className="text-sm font-medium text-gray-900">
+                  <div className="mr-auto flex w-full max-w-[85%] flex-col gap-2 border-[0.5px] border-[#EBEBEB] bg-white p-3">
+                    <p className="text-caption-l font-semibold text-black-500">
                       I can take you to that page.
                     </p>
                     <Button
@@ -109,7 +109,7 @@ export function PandaAiPane({ projectId }: { projectId: string }) {
                         clearNavigate();
                       }}
                     >
-                      Open page →
+                      Open page
                     </Button>
                   </div>
                 )}

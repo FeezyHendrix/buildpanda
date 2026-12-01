@@ -2,20 +2,22 @@ import { ChevronRightIcon, PandaMarkIcon } from "./icons";
 
 export function PandaAiHeader({ onClose }: { onClose: () => void }) {
   return (
-    <div className="flex shrink-0 items-center justify-between border-b border-line-hair bg-white px-4 py-3">
+    <div className="flex shrink-0 items-center justify-between border-b border-[#EBEBEB] bg-white px-4 py-2.5">
       <div className="flex items-center gap-3">
-        <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 text-primary-500">
+        <div className="flex size-8 items-center justify-center bg-primary-50 text-primary-500">
           <PandaMarkIcon className="h-5 w-auto" />
         </div>
         <div>
-          <h2 className="text-sm font-bold text-gray-900">Panda AI</h2>
-          <p className="text-xs text-gray-500">Project assistant</p>
+          <h2 className="text-caption-l font-semibold text-black-500">Panda AI</h2>
+          <p className="text-xs font-medium text-grey-450">Project assistant</p>
         </div>
       </div>
       <button
         onClick={onClose}
+        type="button"
         data-testid="panda-ai-collapse"
-        className="flex size-8 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
+        aria-label="Close Panda AI"
+        className="flex size-8 items-center justify-center text-grey-450 outline-none transition-colors hover:bg-[#F5F5F5] hover:text-black-500 focus-visible:ring-2 focus-visible:ring-gray-900/10"
       >
         <ChevronRightIcon className="size-5" />
       </button>

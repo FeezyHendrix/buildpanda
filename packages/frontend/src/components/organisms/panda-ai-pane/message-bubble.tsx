@@ -24,10 +24,10 @@ export function MessageBubble({
     >
       <div
         className={cn(
-          "rounded-lg px-4 py-2.5 text-sm shadow-sm",
+          "px-3 py-2 text-caption-l",
           message.role === "user"
             ? "bg-primary-500 text-white"
-            : "border border-line-hair bg-white text-gray-900",
+            : "border-[0.5px] border-[#EBEBEB] bg-[#F9FAFB] text-black-500",
         )}
       >
         {message.role === "assistant" ? (
