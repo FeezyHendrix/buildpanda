@@ -1,4 +1,6 @@
 import { generateId } from "../../lib/ids.ts";
+import { statusFromVariance } from "../projects/standing.ts";
+import type { ProjectStatus } from "../projects/types.ts";
 import type { ProgressRepository } from "./repository.ts";
 import type { ProgressBasis, ProgressFigures, ProgressStage, ProjectProgress } from "./types.ts";
 
@@ -55,14 +57,19 @@ export function endOfPreviousMonth(today: string): string {
 export interface ProgressDeps {
   /** The project's stages, read through the stages module. */
   stages: (projectId: string, buildingId?: string) => Promise<ProgressStage[]>;
+  /** Stores the project status the programme implies. */
+  setStatus?: (projectId: string, status: ProjectStatus) => Promise<void>;
   today?: () => string;
 }
 
 export function progressService(repository: ProgressRepository, deps: ProgressDeps) {
   const today = deps.today ?? (() => new Date().toISOString().slice(0, 10));
 
+  const variance = (figures: ProgressFigures) => (figures.plannedPercent === null ? null : figures.percent - figures.plannedPercent);
+
   async function record(projectId: string): Promise<void> {
     const figures = progressFigures(await deps.stages(projectId), today());
+    await deps.setStatus?.(projectId, statusFromVariance(variance(figures)));
     await repository.upsertSnapshot({
       id: generateId("pps"),
       project_id: projectId,
@@ -79,10 +86,12 @@ export function progressService(repository: ProgressRepository, deps: ProgressDe
 
     async get(projectId: string, buildingId?: string): Promise<ProjectProgress> {
       const figures = progressFigures(await deps.stages(projectId, buildingId), today());
-      const varianceFromPlan = figures.plannedPercent === null ? null : figures.percent - figures.plannedPercent;
+      const varianceFromPlan = variance(figures);
       // shortcut: readings are kept for the whole project only, so one building of a
       // multi-building project has no month comparison. Add a building column when that is wanted.
       if (buildingId) return { ...figures, varianceFromPlan, lastMonth: null, changeSinceLastMonth: null };
+      // Time alone moves the plan, so a project can fall behind with no edit. Reading progress keeps its status honest.
+      await deps.setStatus?.(projectId, statusFromVariance(varianceFromPlan));
       // A project that predates this table gets its first reading on first view, so next month has something to compare with.
       if (!(await repository.hasAny(projectId))) await record(projectId);
       const previous = await repository.latestOnOrBefore(projectId, endOfPreviousMonth(today()));

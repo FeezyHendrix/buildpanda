@@ -30,19 +30,6 @@ export default function ProjectDocuments() {
   const uploadFile = useUploadFile();
   const createDocument = useCreateDocument();
 
-  // Frontend-only category mock until POST /document-categories lands
-  // (see docs/documents-add-category-backend.md). Locally added categories
-  // aren't persisted and reset on reload.
-  const [localCategories, setLocalCategories] = useState<
-    Array<{ id: string; name: string; group: CategoryGroup }>
-  >([]);
-
-  function handleCreateCategory(name: string): string {
-    const id = `local-${Date.now()}`;
-    setLocalCategories((prev) => [...prev, { id, name, group: tab }]);
-    return id;
-  }
-
   const isPlans = tab === "plan";
 
   useSetPageTitle(
@@ -52,12 +39,7 @@ export default function ProjectDocuments() {
       : "Secure, centralized management for project compliance.",
   );
 
-  const visibleCategories = [
-    ...categories.filter((c) => c.group === tab),
-    ...localCategories
-      .filter((c) => c.group === tab)
-      .map((c) => ({ id: c.id, name: c.name, fileCount: 0, totalSize: "0 MB", tone: "brand" as const, group: c.group })),
-  ];
+  const visibleCategories = categories.filter((c) => c.group === tab);
   const visibleDocuments = documents.filter((d) => d.group === tab);
   const isUploading = uploadFile.isPending || createDocument.isPending;
   const uploadError = uploadFile.error
@@ -154,7 +136,6 @@ export default function ProjectDocuments() {
         progress={uploadProgress}
         error={uploadError}
         onSubmit={handleUpload}
-        onCreateCategory={handleCreateCategory}
       />
 
       <section className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">

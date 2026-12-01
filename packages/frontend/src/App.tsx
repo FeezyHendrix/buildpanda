@@ -345,14 +345,6 @@ export const router = sentryCreateBrowserRouter([
     ),
   },
   {
-    path: "/plan-review",
-    element: (
-      <RequireAuth>
-        <DrawingReviewWorkspace />
-      </RequireAuth>
-    ),
-  },
-  {
     path: "/project/:projectId/plans/review",
     element: (
       <RequireAuth>
