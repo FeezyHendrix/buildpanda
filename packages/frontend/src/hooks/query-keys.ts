@@ -175,6 +175,8 @@ export const activityKeys = {
 export const stageKeys = {
   all: (projectId: string) => ["projects", projectId, "stages"] as const,
   list: (projectId: string, buildingId?: string) => [...stageKeys.all(projectId), "list", buildingId ?? "all"] as const,
+  // under stageKeys.all, so every stage write refetches it
+  progress: (projectId: string, buildingId?: string) => [...stageKeys.all(projectId), "progress", buildingId ?? "all"] as const,
   scheduleOfValues: (projectId: string, stageId?: string) =>
     [...stageKeys.all(projectId), "schedule-of-values", stageId ?? "__none__"] as const,
   // Its own key: sharing one with a disabled per-stage query let that query's

@@ -62,6 +62,7 @@ import budgetRoutes from "./modules/budget/routes.ts";
 import adminRoutes from "./modules/admin/routes.ts";
 import buildingPhaseRoutes from "./modules/building-phases/routes.ts";
 import stageRoutes from "./modules/stages/routes.ts";
+import progressRoutes from "./modules/progress/routes.ts";
 import buildingRoutes from "./modules/buildings/routes.ts";
 import rfiRoutes from "./modules/rfis/routes.ts";
 import publicRfiRoutes from "./modules/rfis/public-routes.ts";
@@ -227,6 +228,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(budgetRoutes);
   await app.register(adminRoutes);
   await app.register(stageRoutes);
+  await app.register(progressRoutes);
   await app.register(buildingPhaseRoutes);
   await app.register(buildingRoutes);
   await app.register(rfiRoutes);

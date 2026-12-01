@@ -9,6 +9,7 @@ import {
   type StageValueSummary,
   type UpdateScheduleProgressInput,
 } from "@/api/stages";
+import { progressApi } from "@/api/progress";
 import { stageKeys } from "./query-keys";
 
 export type {
@@ -23,6 +24,15 @@ export function useStages(projectId: string | undefined, buildingId?: string) {
   return useProtectedProjectQuery(projectId, "stagesRead", {
     queryKey: stageKeys.list(projectId ?? "__none__", buildingId),
     queryFn: () => stagesApi.list(projectId!, buildingId),
+    enabled: Boolean(projectId),
+  });
+}
+
+/** Overall construction progress, worked out on the server from the stages. */
+export function useProjectProgress(projectId: string | undefined, buildingId?: string) {
+  return useProtectedProjectQuery(projectId, "stagesRead", {
+    queryKey: stageKeys.progress(projectId ?? "__none__", buildingId),
+    queryFn: () => progressApi.get(projectId!, buildingId),
     enabled: Boolean(projectId),
   });
 }

@@ -1,3 +1,4 @@
+import { buildProgressService } from "../progress/wiring.ts";
 import { buildStagesService } from "./wiring.ts";
 import { expenseReaderId } from "../transactions/access.ts";
 import type { FastifyPluginAsync } from "fastify";
@@ -20,6 +21,14 @@ const stageRoutes: FastifyPluginAsync = async (fastify) => {
     certificateForPeriod: (projectId, period) => certificates.certificateForPeriod(projectId, period),
   });
   const service = (readerId: string | undefined) => buildStagesService(fastify.db, readerId);
+
+  // Any successful write to a stage can move the project's progress, so take
+  // today's reading afterwards. It runs after the response and never fails the request.
+  fastify.addHook("onResponse", async (request, reply) => {
+    const projectId = (request.params as { id?: string }).id;
+    if (request.method === "GET" || reply.statusCode >= 300 || !projectId) return;
+    await buildProgressService(fastify.db).record(projectId).catch((err) => request.log.warn({ err, projectId }, "progress reading failed"));
+  });
 
   fastify.get<{ Params: { id: string }; Querystring: { buildingId?: string; buildingPhaseId?: string } }>(
     "/projects/:id/stages",

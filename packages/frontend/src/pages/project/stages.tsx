@@ -11,16 +11,38 @@ import { PlusIcon } from "@/components/atoms/project-nav-icons";
 import { useProjectContext } from "@/layouts/project-layout";
 import { useSetPageTitle } from "@/contexts/page-title-context";
 import { useParams } from "react-router-dom";
-import { useCreateStage, useDeleteStage, useReorderStages, useStages, useUpdateStage } from "@/hooks/use-stages";
+import { useCreateStage, useDeleteStage, useReorderStages, useProjectProgress, useStages, useUpdateStage } from "@/hooks/use-stages";
 import { cn } from "@/lib/utils";
 import { canResourceAction } from "@/lib/project-types";
 import { ListFilterBar } from "@/components/molecules/list-filter-bar";
 
-import { MetricCard } from "@/components/molecules/metric-card";
+import { MetricCard, type MetricCardProps } from "@/components/molecules/metric-card";
+import type { ProjectProgress } from "@/api/progress";
 
 import { ProgressBar } from "@/components";
 import { ReactSVG } from "react-svg";
 import { icons2 } from "@/assets/icons2/icon2";
+
+const points = (n: number) => `${Math.abs(n)} pt${Math.abs(n) === 1 ? "" : "s"}`;
+const BASIS_LABEL: Record<ProjectProgress["basis"], string> = {
+  value: "Weighted by stage value",
+  duration: "Weighted by planned duration",
+  count: "Every stage counted equally",
+};
+
+/** The one line under the progress figure: the month's movement, else the plan, else how it is weighted. */
+function progressLine(progress: ProjectProgress | undefined): Pick<MetricCardProps, "trend" | "helperText"> {
+  if (!progress) return {};
+  if (progress.stageCount === 0) return { helperText: "No stages yet" };
+  const change = progress.changeSinceLastMonth;
+  if (change !== null && change !== 0) {
+    return { trend: { label: `${points(change)} vs last month`, direction: change > 0 ? "up" : "down", tone: change > 0 ? "positive" : "negative" } };
+  }
+  if (change === 0) return { helperText: "No change since last month" };
+  const variance = progress.varianceFromPlan;
+  if (variance !== null) return { helperText: variance === 0 ? "On plan" : `${points(variance)} ${variance > 0 ? "ahead of" : "behind"} plan` };
+  return { helperText: BASIS_LABEL[progress.basis] };
+}
 
 type BuildStageFilter = "all" | "completed" | "in-progress" | "not-started";
 
@@ -59,12 +81,7 @@ export default function ProjectStages() {
 
   const complete = stages.filter((s) => s.status === "Done").length;
   const inProgress = stages.filter((s) => s.status === "InProgress").length;
-  const overall =
-    stages.length === 0
-      ? 0
-      : Math.round(
-          stages.reduce((sum, s) => sum + s.progressPercent, 0) / stages.length,
-        );
+  const { data: progress } = useProjectProgress(project.id, buildingId);
 
   // Search + filter
   const filtered = useMemo(() => {
@@ -141,8 +158,8 @@ export default function ProjectStages() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           label="Construction Progress"
-          value={`${overall}%`}
-          trend={{ label: "10% vs Last month" }}
+          value={progress ? `${progress.percent}%` : "—"}
+          {...progressLine(progress)}
         />
         <MetricCard
           label="Total Stages"
