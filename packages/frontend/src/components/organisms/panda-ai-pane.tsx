@@ -11,10 +11,11 @@ import { SuggestionChips } from "./panda-ai-pane/suggestion-chips";
 import { MessageBubble } from "./panda-ai-pane/message-bubble";
 import { InputBar } from "./panda-ai-pane/input-bar";
 
-export function PandaAiPane({ projectId }: { projectId: string }) {
+export function PandaAiPane({ projectId, projectName }: { projectId: string; projectName: string }) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const navigate = useNavigate();
 
   const {
@@ -34,6 +35,11 @@ export function PandaAiPane({ projectId }: { projectId: string }) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, streaming, activeTool]);
+
+  // Opening the pane is a request to type. Skip touch screens, where focus raises the keyboard over the answer.
+  useEffect(() => {
+    if (open && window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
+  }, [open]);
 
   const handleSend = () => {
     if (!input.trim() || streaming) return;
@@ -62,6 +68,11 @@ export function PandaAiPane({ projectId }: { projectId: string }) {
 
       <div
         data-testid="panda-ai-pane"
+        // A closed pane is only moved off screen, so take it out of tab order and the accessibility tree.
+        inert={!open}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setOpen(false);
+        }}
         className={cn(
           "fixed inset-y-visible right-0 z-50 flex w-full flex-col bg-white transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
           "lg:static lg:z-auto lg:h-full lg:shrink-0 lg:overflow-hidden lg:transition-[width]",
@@ -71,13 +82,13 @@ export function PandaAiPane({ projectId }: { projectId: string }) {
         )}
       >
         <div className="flex h-full w-full flex-col lg:w-[440px]">
-          <PandaAiHeader onClose={() => setOpen(false)} />
+          <PandaAiHeader projectName={projectName} onClose={() => setOpen(false)} onReset={messages.length > 0 ? reset : undefined} />
 
           <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 no-scrollbar">
             {messages.length === 0 ? (
               <SuggestionChips onSelect={send} />
             ) : (
-              <div className="flex flex-col gap-6 pb-2">
+              <div className="flex flex-col gap-5 pb-2">
                 {messages.map((msg, idx) => (
                   <MessageBubble
                     key={idx}
@@ -89,21 +100,18 @@ export function PandaAiPane({ projectId }: { projectId: string }) {
                 ))}
 
                 {activeToolLabel && (
-                  <div className="mr-auto flex max-w-[85%] items-center gap-2 border-[0.5px] border-[#EBEBEB] bg-white px-3 py-1.5 text-xs font-medium text-grey-450">
+                  <div role="status" className="flex items-center gap-2 text-xs font-medium text-grey-450">
                     <Spinner size="sm" />
                     {activeToolLabel}
                   </div>
                 )}
 
                 {pendingNavigate && (
-                  <div className="mr-auto flex w-full max-w-[85%] flex-col gap-2 border-[0.5px] border-[#EBEBEB] bg-white p-3">
-                    <p className="text-caption-l font-semibold text-black-500">
-                      I can take you to that page.
-                    </p>
+                  <div className="flex items-center justify-between gap-3 border-[0.5px] border-[#EBEBEB] bg-white py-2 pl-3 pr-2">
+                    <p className="text-caption-l font-medium text-black-500">I can take you to that page.</p>
                     <Button
                       size="sm"
                       variant="primary"
-                      className="w-full"
                       onClick={() => {
                         navigate(pendingNavigate);
                         clearNavigate();
@@ -123,9 +131,8 @@ export function PandaAiPane({ projectId }: { projectId: string }) {
             streaming={streaming}
             onSend={handleSend}
             onStop={stop}
-            onReset={reset}
-            hasMessages={messages.length > 0}
             error={error}
+            inputRef={inputRef}
           />
         </div>
       </div>

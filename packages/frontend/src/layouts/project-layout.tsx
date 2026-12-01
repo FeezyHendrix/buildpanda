@@ -122,7 +122,7 @@ export default function ProjectLayout() {
                 </ErrorBoundary>
               </main>
               {pandaAiChatEnabled && !location.pathname.endsWith("/chat") && (
-                <PandaAiPane projectId={project.id} />
+                <PandaAiPane projectId={project.id} projectName={project.name} />
               )}
               {access &&
                 access.relationship !== "none" &&
