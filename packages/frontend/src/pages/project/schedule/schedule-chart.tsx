@@ -5,20 +5,20 @@ import "@svar-ui/react-gantt/all.css";
 import { GANTT_ZOOM } from "./schedule-utils";
 import { ScheduleHistoryContext, scheduleColumns, type ScheduleHistory } from "./schedule-columns";
 
-const ROW_HEIGHT = 48;
-/** Each of the two header rows; together they make the 90px header. */
-const SCALE_ROW_HEIGHT = 45;
+const ROW_HEIGHT = 40;
+/** Each of the two header rows. */
+const SCALE_ROW_HEIGHT = 34;
 
-/** Month over week, written out the way the programme reads: APRIL 2026 over "April 5". */
+/** Month over week: "April 2026" over "5 Apr". The short week label leaves air in a 100px column. */
 const SCHEDULE_SCALES = [
   { unit: "month", step: 1, format: (date: Date) => date.toLocaleString("en-US", { month: "long", year: "numeric" }) },
-  { unit: "week", step: 1, format: (date: Date) => date.toLocaleString("en-US", { month: "long", day: "numeric" }) },
+  { unit: "week", step: 1, format: (date: Date) => date.toLocaleString("en-GB", { day: "numeric", month: "short" }) },
 ];
 
 function Hint() {
   return (
-    <p className="flex items-center gap-2.5 text-sm text-[#737373]">
-      <Move className="size-4 shrink-0" strokeWidth={1.5} />
+    <p className="flex items-center gap-2 text-xs text-grey-450">
+      <Move className="size-3.5 shrink-0" strokeWidth={1.5} />
       Drag bars to reschedule. Changes save automatically.
     </p>
   );
@@ -26,7 +26,7 @@ function Hint() {
 
 function LegendItem({ swatch, label }: { swatch: ReactNode; label: string }) {
   return (
-    <span className="flex items-center gap-2">
+    <span className="flex items-center gap-1.5">
       {swatch}
       {label}
     </span>
@@ -36,17 +36,17 @@ function LegendItem({ swatch, label }: { swatch: ReactNode; label: string }) {
 /** What the three bar styles mean. */
 function Legend() {
   return (
-    <div className="flex items-center gap-4.5 text-sm text-[#737373]" aria-label="Chart legend">
-      <LegendItem swatch={<span className="size-3.5 bg-[#053DAB]" />} label="Milestone" />
-      <LegendItem swatch={<span className="size-3.5 bg-[#00A63E]" />} label="Task" />
-      <LegendItem swatch={<span className="size-3.5 border border-[#F59E0B] bg-white" />} label="Delay" />
+    <div className="flex items-center gap-4 text-xs text-grey-450" aria-label="Chart legend">
+      <LegendItem swatch={<span className="size-2.5 bg-[#3E63B5]" />} label="Milestone" />
+      <LegendItem swatch={<span className="size-2.5 bg-[#4FAE7B]" />} label="Task" />
+      <LegendItem swatch={<span className="size-2.5 border border-[#F0B675] bg-[#FFFBEB]" />} label="Delay" />
     </div>
   );
 }
 
 /**
- * The programme chart in its frame: a hint and legend above, the task grid with
- * its timeline, and the hint again below. Editing (drag, undo, add) is only wired
+ * The programme chart in its frame: a hint and legend above, then the task grid
+ * with its timeline. Editing (drag, undo, add) is only wired
  * for viewers who may change the schedule.
  */
 export function ScheduleChart({
@@ -73,8 +73,8 @@ export function ScheduleChart({
   const height = `min(${tasks.length * ROW_HEIGHT + SCALE_ROW_HEIGHT * 2 + 2}px, 70dvh)`;
 
   return (
-    <div className="bp-gantt bp-schedule border border-[#DDDDDD] bg-white">
-      <div className="flex h-11 items-center justify-between border-b border-[#DDDDDD] px-3">
+    <div className="bp-gantt bp-schedule border-[0.5px] border-border bg-white">
+      <div className="flex h-9 items-center justify-between border-b border-[#EEEEEE] px-3">
         {canEdit ? <Hint /> : <span />}
         <Legend />
       </div>
@@ -100,11 +100,6 @@ export function ScheduleChart({
           </Willow>
         </ScheduleHistoryContext.Provider>
       </div>
-      {canEdit ? (
-        <div className="flex h-11.25 items-center border-t border-[#DDDDDD] px-3">
-          <Hint />
-        </div>
-      ) : null}
     </div>
   );
 }
