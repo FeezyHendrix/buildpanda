@@ -75,11 +75,11 @@ function EmptyState({ icon, illustration, title, description, action, variant = 
           </div>
         ) : null}
 
-        <h2 className={cn("text-h5 font-semibold text-grey-800 text-balance", icon || illustration ? "mt-4" : undefined)}>
+        <h2 className={cn("text-body-s font-semibold text-grey-800 text-balance", icon || illustration ? "mt-4" : undefined)}>
           {title}
         </h2>
 
-        {description ? <p className="mt-2 max-w-lg text-caption-l text-grey-450 text-pretty">{description}</p> : null}
+        {description ? <p className="mt-1 max-w-lg text-caption-l text-grey-450 text-pretty">{description}</p> : null}
 
         {action ? (
           <div className="mt-4">
