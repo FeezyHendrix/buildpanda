@@ -16,7 +16,7 @@ import { getApiErrorMessage } from "@/lib/api-error";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { formatPeriodLabel } from "../finances/schedule-of-values-line";
-import { TYPES, countValidLines, draftToInvoiceValues, sanitizeInvoice } from "./invoice-form-model";
+import { TYPES, countValidLines, draftToInvoiceValues, sanitizeInvoice, type UpsertInvoiceValues } from "./invoice-form-model";
 import { toInput } from "./invoice-utils";
 import { useInvoiceForm } from "./use-invoice-form";
 import { useProgressInvoiceSeed } from "./use-progress-invoice-seed";
@@ -32,6 +32,8 @@ interface InvoiceComposerProps {
   scan?: InvoiceScanResult | null;
   /** When set (YYYY-MM), a progress invoice is seeded from the billing sheet's month. */
   period?: string | null;
+  /** Starting values read from a daily log entry, laid over an empty invoice. */
+  prefill?: Partial<UpsertInvoiceValues>;
 }
 
 const EMAIL_RE = /\S+@\S+\.\S+/;
@@ -42,7 +44,7 @@ const EMAIL_RE = /\S+@\S+\.\S+/;
  * create-only fallback. Opens over the Invoices list (context preserved) and
  * pre-fills from a scan in memory — no router-state handoff.
  */
-export function InvoiceComposer({ projectId, currency, open, onOpenChange, scan, period }: InvoiceComposerProps) {
+export function InvoiceComposer({ projectId, currency, open, onOpenChange, scan, period, prefill }: InvoiceComposerProps) {
   const form = useInvoiceForm();
   const create = useCreateInvoice();
   const send = useSendInvoice();
@@ -61,7 +63,7 @@ export function InvoiceComposer({ projectId, currency, open, onOpenChange, scan,
     if (open && !seededRef.current && seed.ready) {
       seededRef.current = true;
       prefilledInstructions.current = false;
-      form.reset(scan ? draftToInvoiceValues(scan.draft, currency) : seed.values);
+      form.reset(scan ? draftToInvoiceValues(scan.draft, currency) : prefill ? { ...seed.values, ...prefill } : seed.values);
     } else if (!open) {
       seededRef.current = false;
       setBusy("idle");

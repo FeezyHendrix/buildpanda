@@ -15,7 +15,7 @@ import { ExpenseFlagFields, ExpenseProofField, ExpenseReceiptField } from "./exp
 const MANAGE_CATEGORIES = "__manage__";
 const TEXTAREA_CLASS = cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-4");
 
-interface TransactionFormValues {
+export interface TransactionFormValues {
   title: string;
   description: string;
   category: string;
@@ -78,6 +78,8 @@ interface UpsertTransactionDialogProps {
   projectId: string;
   currency: string;
   initial?: Transaction | null;
+  /** Starting values for a new expense, read from a daily log entry. */
+  prefill?: Partial<TransactionFormValues>;
   categories: TransactionCategoryInfo[];
   onClose: () => void;
   onManageCategories: () => void;
@@ -92,9 +94,9 @@ interface UpsertTransactionDialogProps {
  * (docs/expenses-backend.md). Credit / refund and Recoverable deposit are set
  * when the expense is recorded and are not offered on edit.
  */
-export function UpsertTransactionDialog({ projectId, currency, initial, categories, onClose, onManageCategories }: UpsertTransactionDialogProps) {
+export function UpsertTransactionDialog({ projectId, currency, initial, prefill, categories, onClose, onManageCategories }: UpsertTransactionDialogProps) {
   const isEdit = Boolean(initial);
-  const [values, setValues] = useState<TransactionFormValues>(() => valuesOf(initial));
+  const [values, setValues] = useState<TransactionFormValues>(() => (initial ? valuesOf(initial) : { ...valuesOf(null), ...prefill }));
   const [receiptName, setReceiptName] = useState<string | null>(initial?.receiptFileName ?? (initial?.receiptFileId ? "Receipt attached" : null));
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);

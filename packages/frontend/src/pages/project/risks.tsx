@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ShieldAlert } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { PlusIcon } from "@/components/atoms/project-nav-icons";
@@ -11,6 +11,7 @@ import { UpsertRiskDialog, type UpsertRiskValues } from "@/components/molecules/
 import { useSetPageTitle } from "@/contexts/page-title-context";
 import { useProjectContext } from "@/layouts/project-layout";
 import { useProjectActivities } from "@/hooks/use-activities";
+import { prefillText, useFollowUpPrefill } from "@/hooks/use-follow-ups";
 import {
   useCreateRiskFactor,
   useDeleteRiskFactor,
@@ -51,6 +52,15 @@ export default function ProjectRisks() {
 
   const [filter, setFilter] = useState<RiskFilter>("live");
   const [createOpen, setCreateOpen] = useState(false);
+  const { prefill, clear: clearPrefill } = useFollowUpPrefill("risk", canManage);
+  useEffect(() => {
+    if (prefill) setCreateOpen(true);
+  }, [prefill]);
+  const riskPrefill = useMemo(() => {
+    if (!prefill) return undefined;
+    const description = prefillText(prefill, "description") || prefill.title;
+    return { title: prefillText(prefill, "title") || prefill.title, description, descriptionHtml: `<p>${description}</p>` };
+  }, [prefill]);
   const [editing, setEditing] = useState<RiskFactor | null>(null);
   const [deleting, setDeleting] = useState<RiskFactor | null>(null);
 
@@ -173,7 +183,11 @@ export default function ProjectRisks() {
 
       <UpsertRiskDialog
         open={createOpen}
-        onOpenChange={setCreateOpen}
+        onOpenChange={(open) => {
+          setCreateOpen(open);
+          if (!open) clearPrefill();
+        }}
+        prefill={riskPrefill}
         mode="create"
         projectId={project.id}
         onSubmit={handleCreate}

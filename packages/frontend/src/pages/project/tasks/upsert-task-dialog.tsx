@@ -16,6 +16,7 @@ export function UpsertTaskDialog({
   onOpenChange,
   projectId,
   task,
+  prefill,
   allTasks,
   userOptions,
   teamOptions,
@@ -29,6 +30,8 @@ export function UpsertTaskDialog({
   onOpenChange: (open: boolean) => void;
   projectId: string;
   task: Task | null;
+  /** Starting text for a new task, read from a daily log entry. */
+  prefill?: { title: string; description: string };
   allTasks: Task[];
   userOptions: AssigneeOption[];
   teamOptions: AssigneeOption[];
@@ -78,9 +81,10 @@ export function UpsertTaskDialog({
 
   useEffect(() => {
     if (open) {
-      setTitle(task?.title ?? "");
-      setDescription(task?.description ?? "");
-      setDescriptionHtml(task?.descriptionHtml ?? task?.description ?? "");
+      const seed = task ? undefined : prefill;
+      setTitle(task?.title ?? seed?.title ?? "");
+      setDescription(task?.description ?? seed?.description ?? "");
+      setDescriptionHtml(task?.descriptionHtml ?? task?.description ?? (seed?.description ? `<p>${seed.description}</p>` : ""));
       setAssigneeValues(
         task?.assignees?.map((assignee) => `${assignee.kind}:${assignee.id}`) ??
           (task?.assigneeId
@@ -94,7 +98,8 @@ export function UpsertTaskDialog({
       setLabels(task?.labels ?? []);
       setLabelDraft("");
     }
-  }, [open, dialogKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, dialogKey, prefill]);
 
   function addLabel(raw: string): void {
     const label = raw.trim().slice(0, 40);

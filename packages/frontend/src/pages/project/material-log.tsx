@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { prefillText, useFollowUpPrefill } from "@/hooks/use-follow-ups";
 import { Button } from "@/components/atoms/button";
 import { CreateButton } from "@/components/molecules/create-button";
 import { Spinner } from "@/components/atoms/spinner";
@@ -62,6 +63,19 @@ export default function ProjectMaterialLog() {
   const updatePolicy = useUpdateReorderPolicy(project.id);
 
   const [logOpen, setLogOpen] = useState(false);
+  const { prefill, clear: clearPrefill } = useFollowUpPrefill("delivery", canManage);
+  useEffect(() => {
+    if (prefill) setLogOpen(true);
+  }, [prefill]);
+  const deliveryPrefill = useMemo(() => {
+    if (!prefill) return undefined;
+    const notes = [
+      prefillText(prefill, "supplier") && `Supplier: ${prefillText(prefill, "supplier")}`,
+      prefillText(prefill, "deliveryNote") && `Delivery note: ${prefillText(prefill, "deliveryNote")}`,
+      `From the daily log of ${prefill.logDate}`,
+    ].filter(Boolean).join(". ");
+    return { materialName: prefillText(prefill, "material") || prefill.title, unit: prefillText(prefill, "unit"), quantity: prefillText(prefill, "quantity"), notes };
+  }, [prefill]);
   const [voiding, setVoiding] = useState<LedgerEntry | null>(null);
   const [search, setSearch] = useState("");
   const [ledgerFilter, setLedgerFilter] = useState<LedgerFilter>("all");
@@ -216,7 +230,11 @@ export default function ProjectMaterialLog() {
 
       <LogMaterialDrawer
         open={logOpen}
-        onOpenChange={setLogOpen}
+        onOpenChange={(open) => {
+          setLogOpen(open);
+          if (!open) clearPrefill();
+        }}
+        prefill={deliveryPrefill}
           materials={materialOptions}
           orders={receivableOrders}
           stages={stages}

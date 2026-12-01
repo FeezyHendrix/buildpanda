@@ -33,6 +33,8 @@ interface LogDayDrawerProps {
   missedDates?: string[];
   /** Called once an entry is saved, so the page can look for records the entry points to. */
   onEntrySaved?: (entry: { id: string; logDate: string }) => void;
+  /** A head count read from the entry: the details open with it filled in, ready to check and save. */
+  workersPresent?: string;
 }
 
 const shortDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
@@ -61,7 +63,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
  * The weather comes from the site forecast and is saved with the entry; crew
  * and hours are one optional line that opens on request.
  */
-export function LogDayDrawer({ open, onOpenChange, projectId, today, date, days, missedDates = [], onEntrySaved }: LogDayDrawerProps) {
+export function LogDayDrawer({ open, onOpenChange, projectId, today, date, days, missedDates = [], onEntrySaved, workersPresent }: LogDayDrawerProps) {
   const [logDate, setLogDate] = useState(date);
   const [conditions, setConditions] = useState<DayConditions>(EMPTY_CONDITIONS);
   const [editingConditions, setEditingConditions] = useState(false);
@@ -99,8 +101,13 @@ export function LogDayDrawer({ open, onOpenChange, projectId, today, date, days,
     else if (live) {
       setConditions({ ...EMPTY_CONDITIONS, weatherCondition: live.condition, temperatureC: String(live.temperatureC), precipitationMm: String(live.precipitationMm), windKph: String(live.windKph) });
     } else setConditions(EMPTY_CONDITIONS);
+    if (workersPresent) {
+      setConditions((current) => ({ ...current, workersPresent }));
+      setEditingConditions(true);
+      setConditionsTouched(true);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, logDate, recorded, Boolean(live)]);
+  }, [open, logDate, recorded, Boolean(live), workersPresent]);
 
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(logDate) && logDate <= today;
   const hasEntry = text.trim().length > 0;

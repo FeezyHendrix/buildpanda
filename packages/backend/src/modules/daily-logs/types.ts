@@ -183,7 +183,7 @@ export interface DailyLogDay {
 }
 
 /** Records a diary entry can point at: each one has its own page and its own permission. */
-export const FOLLOW_UP_KINDS = ["delivery", "expense", "invoice", "inspection", "rfi", "risk"] as const;
+export const FOLLOW_UP_KINDS = ["crew", "delivery", "materialRequest", "expense", "invoice", "inspection", "rfi", "risk", "lookAhead", "task"] as const;
 export type FollowUpKind = (typeof FOLLOW_UP_KINDS)[number];
 
 /** Something the entry mentions that the project has no record of yet. */
@@ -193,6 +193,8 @@ export interface FollowUpSuggestion {
   title: string;
   /** The words in the entry that prompted it. */
   evidence: string;
+  /** Details read from the entry, used to fill in the form that records it. Only what the entry states. */
+  fields: Record<string, string | number>;
 }
 
 /**

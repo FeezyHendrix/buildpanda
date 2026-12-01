@@ -52,6 +52,7 @@ export function LogMaterialDrawer({
   materials,
   orders,
   stages,
+  prefill,
   submitting,
   onSubmit,
 }: {
@@ -60,6 +61,8 @@ export function LogMaterialDrawer({
   materials: MaterialOption[];
   orders: ReceivableOrderOption[];
   stages: StageOption[];
+  /** A receipt read from a daily log entry: the form opens with it filled in. */
+  prefill?: { materialName: string; unit: string; quantity: string; notes: string };
   submitting: boolean;
   onSubmit: (input: {
     entryType: "IN" | "USED";
@@ -96,8 +99,17 @@ export function LogMaterialDrawer({
   }
 
   useEffect(() => {
-    if (open) reset();
-  }, [open]);
+    if (!open) return;
+    reset();
+    if (!prefill) return;
+    // a material already in the store keeps its own name and unit
+    const known = materials.find((m) => m.name.toLowerCase() === prefill.materialName.toLowerCase());
+    setMaterialName(known?.name ?? prefill.materialName);
+    setUnit(known?.unit ?? (prefill.unit || "bags"));
+    setQuantity(prefill.quantity);
+    if (prefill.notes) setNotesHtml(`<p>${prefill.notes}</p>`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, prefill]);
 
   async function handleFile(file: File | undefined): Promise<void> {
     if (!file) return;

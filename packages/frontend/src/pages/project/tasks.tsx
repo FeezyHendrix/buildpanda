@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { prefillText, useFollowUpPrefill } from "@/hooks/use-follow-ups";
 import { useSearchParams } from "react-router-dom";
 import {
   DndContext,
@@ -70,6 +71,8 @@ export default function ProjectTasks() {
   const focusedTaskId = searchParams.get("task");
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const { prefill, clear: clearPrefill } = useFollowUpPrefill("task", canAddTasks);
+  const taskPrefill = useMemo(() => (prefill ? { title: prefillText(prefill, "title") || prefill.title, description: prefillText(prefill, "description") } : undefined), [prefill]);
   const [editing, setEditing] = useState<Task | null>(null);
   const [createColumnId, setCreateColumnId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Task | null>(null);
@@ -120,6 +123,15 @@ export default function ProjectTasks() {
     () => assignable.find((a) => a.isSelf)?.id ?? null,
     [assignable],
   );
+
+  // a task suggested from a daily log opens in the first column, once the board is in
+  const firstColumnId = board?.columns[0]?.id;
+  useEffect(() => {
+    if (!prefill || !firstColumnId) return;
+    setEditing(null);
+    setCreateColumnId(firstColumnId);
+    setDialogOpen(true);
+  }, [prefill, firstColumnId]);
 
   // MouseSensor + TouchSensor (not PointerSensor): on touch devices a
   // long-press starts a drag while a plain swipe keeps scrolling the board.
@@ -194,7 +206,7 @@ export default function ProjectTasks() {
 
   function handleDialogOpenChange(open: boolean): void {
     setDialogOpen(open);
-    if (!open) setFocusedTask(null);
+    if (!open) (setFocusedTask(null), clearPrefill());
   }
 
   function handleRenameColumn(columnId: string, name: string): void {
@@ -341,6 +353,7 @@ export default function ProjectTasks() {
         onOpenChange={handleDialogOpenChange}
         projectId={project.id}
         task={editing}
+        prefill={taskPrefill}
         allTasks={board.tasks}
         userOptions={userOptions}
         teamOptions={teamOptions}

@@ -8,12 +8,12 @@ const entry = {
   body_text: "Received 200 bags of cement from Dangote. Engineer inspected the slab rebar.", body_html: null,
 } as DailyLogEntryRow;
 
-function service(items: Array<{ kind: string; title: string; evidence: string }>, seen: { prompt?: string } = {}) {
+function service(items: Array<{ kind: string; title: string; evidence: string; fields?: Record<string, unknown> }>, seen: { prompt?: string } = {}) {
   return followUpsService({
     entryById: async (id) => (id === "e1" ? entry : undefined),
     ask: async (messages) => {
       seen.prompt = String(messages[1]!.content);
-      return { data: { items } };
+      return { data: { items: items.map((i) => ({ fields: {}, ...i })) } };
     },
   });
 }
@@ -22,14 +22,19 @@ test("suggests only kinds the caller may record, and shows the model what exists
   const seen: { prompt?: string } = {};
   const svc = service(
     [
-      { kind: "delivery", title: "200 bags of cement from Dangote", evidence: "Received 200 bags" },
+      { kind: "delivery", title: "200 bags of cement from Dangote", evidence: "Received 200 bags", fields: { material: "cement", quantity: 200, unit: "bags", price: 9, supplier: { x: 1 } } },
+      { kind: "delivery", title: "Doors", evidence: "doors", fields: { material: "doors", quantity: 1, unit: "set" } },
       { kind: "inspection", title: "Slab rebar inspection", evidence: "Engineer inspected" },
       { kind: "made-up", title: "x", evidence: "" },
     ],
     seen,
   );
   const out = await svc.suggest("p1", "2026-11-28", "e1", "u1", { delivery: async () => ["50 bags Sand"] });
-  assert.deepEqual(out.map((s) => s.kind), ["delivery"]);
+  assert.deepEqual(out.map((s) => s.kind), ["delivery", "delivery"]);
+  // a quantity the entry never wrote is dropped, and its unit with it
+  assert.deepEqual(out[1]!.fields, { material: "doors" });
+  // unknown field names and non-text values never reach the form
+  assert.deepEqual(out[0]!.fields, { material: "cement", quantity: 200, unit: "bags" });
   assert.match(seen.prompt!, /50 bags Sand/);
   assert.doesNotMatch(seen.prompt!, /inspection:/);
 });

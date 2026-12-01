@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NotebookPen } from "lucide-react";
 import { Spinner } from "@/components/atoms/spinner";
 import { Table, TableBody, TableHead, TableHeaderCell } from "@/components/atoms/table";
@@ -14,7 +14,7 @@ import { canResourceAction } from "@/lib/project-types";
 import { useSession } from "@/stores/auth";
 import { DiaryDay } from "./daily-log/diary-day";
 import { todayIso } from "./daily-log/diary-html";
-import { FollowUpsCard } from "./daily-log/follow-ups-card";
+import { prefillText, useFollowUpPrefill, usePendingFollowUps } from "@/hooks/use-follow-ups";
 import { LogDayDrawer } from "./daily-log/log-day-drawer";
 import { ReportMenu } from "./daily-log/report-menu";
 
@@ -43,6 +43,12 @@ export default function ProjectDailyLog() {
   // the day the "Log a day" drawer is open on; null when it is closed
   const [logDate, setLogDate] = useState<string | null>(null);
   const followUps = useDailyLogFollowUps();
+  const pendingFollowUps = usePendingFollowUps(project.id);
+  // "60 people showed up": the head count belongs on the day, so the same drawer opens on it
+  const { prefill: crewPrefill, clear: clearCrewPrefill } = useFollowUpPrefill("crew");
+  useEffect(() => {
+    if (crewPrefill) setLogDate(crewPrefill.logDate);
+  }, [crewPrefill]);
   const today = todayIso();
   const [page, setPage] = useState(1);
   const currentPage = Math.min(page, Math.max(1, Math.ceil(days.length / PAGE_SIZE)));
@@ -137,16 +143,25 @@ export default function ProjectDailyLog() {
 
       <LogDayDrawer
         open={logDate !== null}
-        onOpenChange={(next) => !next && setLogDate(null)}
+        onOpenChange={(next) => {
+          if (next) return;
+          setLogDate(null);
+          clearCrewPrefill();
+        }}
         projectId={project.id}
         today={today}
         date={logDate ?? today}
         days={days}
         missedDates={coverage?.missedDates}
         // a failed or empty look-up shows nothing: the log is saved either way
-        onEntrySaved={(entry) => followUps.mutate({ projectId: project.id, logDate: entry.logDate, entryId: entry.id })}
+        onEntrySaved={(entry) =>
+          followUps.mutate(
+            { projectId: project.id, logDate: entry.logDate, entryId: entry.id },
+            { onSuccess: (suggestions) => pendingFollowUps.set({ logDate: entry.logDate, suggestions }) },
+          )
+        }
+        workersPresent={logDate === crewPrefill?.logDate ? prefillText(crewPrefill, "workersPresent") : undefined}
       />
-      {followUps.data?.length ? <FollowUpsCard projectId={project.id} suggestions={followUps.data} onDismiss={followUps.reset} /> : null}
     </div>
   );
 }

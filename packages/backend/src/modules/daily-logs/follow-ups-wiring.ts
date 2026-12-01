@@ -7,6 +7,8 @@ import { inspectionsRepository } from "../inspections/repository.ts";
 import { inspectionsService } from "../inspections/service.ts";
 import { invoicesRepository } from "../invoices/repository.ts";
 import { invoicesService } from "../invoices/service.ts";
+import { buildLookAheadsService } from "../look-aheads/wiring.ts";
+import { buildMaterialsServices } from "../materials-equipment/wiring.ts";
 import { buildMaterialsLedgerService } from "../materials-ledger/wiring.ts";
 import { notificationsRepository } from "../notifications/repository.ts";
 import { notificationsService } from "../notifications/service.ts";
@@ -16,6 +18,7 @@ import { risksService } from "../risks/service.ts";
 import { buildTransactionsService } from "../transactions/wiring.ts";
 import { followUpsService } from "./follow-ups.ts";
 import { dailyLogsRepository } from "./repository.ts";
+import { buildDailyLogsService } from "./wiring.ts";
 import type { FollowUpKind } from "./types.ts";
 
 const DAY_MS = 86_400_000;
@@ -50,6 +53,21 @@ export function buildFollowUpSources(
   const orgId = project.organization_id ?? project.owner_id ?? project.id;
   const notifications = () => notificationsService(notificationsRepository(db), queue);
   return {
+    // a head count already on the day's record closes this kind: the model is told, and has nothing to add
+    crew: async () => {
+      const day = await buildDailyLogsService(db, queue).getDay(project.id, logDate).catch(() => null);
+      return day && day.workersPresent > 0 ? [`${day.workersPresent} people on site, already recorded. Do not report a head count.`] : [];
+    },
+    materialRequest: async () =>
+      (await buildMaterialsServices({ db }).service.listMaterialOrders(project.id))
+        .filter((o) => !["Cancelled", "Rejected", "Delivered"].includes(o.status))
+        .map((o) => line(`${o.quantity} ${o.unit} ${o.materialName}`, o.title)),
+    lookAhead: async () =>
+      (await buildLookAheadsService(db).list(project.id, {}))
+        .filter((l) => l.endDate >= logDate)
+        .map((l) => line(l.name, l.description)),
+    // shortcut: tasks are not checked for a match, because who may see a task is decided per task. Upgrade if repeats become a nuisance.
+    task: async () => [],
     // shortcut: reads the 200 newest receipts; a back-filled log older than that could repeat a suggestion
     delivery: async () =>
       (await buildMaterialsLedgerService(db, queue).listLedger(project.id, { entryType: "IN", limit: 200 }))

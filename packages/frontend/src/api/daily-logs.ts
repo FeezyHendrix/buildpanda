@@ -16,13 +16,15 @@ export interface NewDailyLogEntry {
   responses?: TemplateResponses;
 }
 
-export type FollowUpKind = "delivery" | "expense" | "invoice" | "inspection" | "rfi" | "risk";
+export type FollowUpKind = "crew" | "delivery" | "materialRequest" | "expense" | "invoice" | "inspection" | "rfi" | "risk" | "lookAhead" | "task";
 
 /** Something a saved entry mentions that the project has no record of yet. */
 export interface FollowUpSuggestion {
   kind: FollowUpKind;
   title: string;
   evidence: string;
+  /** Details the server read from the entry, for the form that records it. */
+  fields: Record<string, string | number>;
 }
 
 export interface AddDailyLogEntryInput extends NewDailyLogEntry {

@@ -153,8 +153,13 @@ export const followUpsResponse = {
       type: "array",
       items: {
         type: "object",
-        required: ["kind", "title", "evidence"],
-        properties: { kind: { type: "string" }, title: { type: "string" }, evidence: { type: "string" } },
+        required: ["kind", "title", "evidence", "fields"],
+        properties: {
+          kind: { type: "string" },
+          title: { type: "string" },
+          evidence: { type: "string" },
+          fields: { type: "object", additionalProperties: { type: ["string", "number"] } },
+        },
       },
     },
   },
