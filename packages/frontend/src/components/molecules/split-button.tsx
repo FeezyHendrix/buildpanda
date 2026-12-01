@@ -59,6 +59,10 @@ function SplitButton({ label, onClick, icon, loading = false, items, menuLabel, 
       <Menu.Root>
         <Menu.Trigger
           aria-label={menuLabel}
+          // the pointer resting on the arrow is enough; a click or the keyboard still works
+          openOnHover
+          delay={80}
+          closeDelay={120}
           className={cn(
             "group flex shrink-0 items-center justify-center border-l border-white/25 bg-[#004DE7] text-white outline-none",
             "transition-colors hover:bg-[#053DAB] focus-visible:ring-2 focus-visible:ring-[#004DE7]/40 focus-visible:ring-offset-1 data-[popup-open]:bg-[#053DAB]",
