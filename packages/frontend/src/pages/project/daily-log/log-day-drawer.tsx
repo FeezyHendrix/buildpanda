@@ -31,6 +31,8 @@ interface LogDayDrawerProps {
   days: DailyLogDay[];
   /** Working days with no log, offered as one-click choices so gaps get filled. */
   missedDates?: string[];
+  /** Called once an entry is saved, so the page can look for records the entry points to. */
+  onEntrySaved?: (entry: { id: string; logDate: string }) => void;
 }
 
 const shortDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
@@ -59,7 +61,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
  * The weather comes from the site forecast and is saved with the entry; crew
  * and hours are one optional line that opens on request.
  */
-export function LogDayDrawer({ open, onOpenChange, projectId, today, date, days, missedDates = [] }: LogDayDrawerProps) {
+export function LogDayDrawer({ open, onOpenChange, projectId, today, date, days, missedDates = [], onEntrySaved }: LogDayDrawerProps) {
   const [logDate, setLogDate] = useState(date);
   const [conditions, setConditions] = useState<DayConditions>(EMPTY_CONDITIONS);
   const [editingConditions, setEditingConditions] = useState(false);
@@ -114,7 +116,10 @@ export function LogDayDrawer({ open, onOpenChange, projectId, today, date, days,
     setError(null);
     try {
       if (saveConditions) await upsert.mutateAsync({ projectId, logDate, ...conditionsPayload(conditions) });
-      if (hasEntry) await addEntry.mutateAsync({ projectId, logDate, bodyHtml: html, bodyText: text });
+      if (hasEntry) {
+        const entry = await addEntry.mutateAsync({ projectId, logDate, bodyHtml: html, bodyText: text });
+        onEntrySaved?.({ id: entry.id, logDate });
+      }
       toast(hasEntry ? `Your log for ${shortDate(logDate)} was added` : `${shortDate(logDate)} was updated`, "success");
       onOpenChange(false);
     } catch (err) {

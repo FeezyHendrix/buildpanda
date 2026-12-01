@@ -8,12 +8,13 @@ import { MetricCard } from "@/components/molecules/metric-card";
 import { NumberedPagination } from "@/components/molecules/numbered-pagination";
 import { useBuildingScope } from "@/contexts/building-scope-context";
 import { useSetPageTitle } from "@/contexts/page-title-context";
-import { useDailyLogCoverage, useProjectDailyDays } from "@/hooks/use-daily-logs";
+import { useDailyLogCoverage, useDailyLogFollowUps, useProjectDailyDays } from "@/hooks/use-daily-logs";
 import { useProjectContext } from "@/layouts/project-layout";
 import { canResourceAction } from "@/lib/project-types";
 import { useSession } from "@/stores/auth";
 import { DiaryDay } from "./daily-log/diary-day";
 import { todayIso } from "./daily-log/diary-html";
+import { FollowUpsCard } from "./daily-log/follow-ups-card";
 import { LogDayDrawer } from "./daily-log/log-day-drawer";
 import { ReportMenu } from "./daily-log/report-menu";
 
@@ -41,6 +42,7 @@ export default function ProjectDailyLog() {
   const { data: coverage } = useDailyLogCoverage(project.id, selectedBuildingId);
   // the day the "Log a day" drawer is open on; null when it is closed
   const [logDate, setLogDate] = useState<string | null>(null);
+  const followUps = useDailyLogFollowUps();
   const today = todayIso();
   const [page, setPage] = useState(1);
   const currentPage = Math.min(page, Math.max(1, Math.ceil(days.length / PAGE_SIZE)));
@@ -141,7 +143,10 @@ export default function ProjectDailyLog() {
         date={logDate ?? today}
         days={days}
         missedDates={coverage?.missedDates}
+        // a failed or empty look-up shows nothing: the log is saved either way
+        onEntrySaved={(entry) => followUps.mutate({ projectId: project.id, logDate: entry.logDate, entryId: entry.id })}
       />
+      {followUps.data?.length ? <FollowUpsCard projectId={project.id} suggestions={followUps.data} onDismiss={followUps.reset} /> : null}
     </div>
   );
 }

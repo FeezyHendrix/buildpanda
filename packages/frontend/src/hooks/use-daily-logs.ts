@@ -63,6 +63,14 @@ export function useAddDailyLogEntry() {
   });
 }
 
+/** A mutation, not a query: it runs once, straight after an entry is saved. */
+export function useDailyLogFollowUps() {
+  return useMutation({
+    mutationFn: ({ projectId, logDate, entryId }: { projectId: string; logDate: string; entryId: string }) =>
+      dailyLogsApi.followUps(projectId, logDate, entryId),
+  });
+}
+
 export function useVoidDailyLogEntry() {
   const queryClient = useQueryClient();
   return useMutation({
