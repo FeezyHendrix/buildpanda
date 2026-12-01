@@ -602,3 +602,34 @@ input[type="radio"] {
 @utility max-h-visible {
   max-height: calc(var(--vv-height, 100dvh) - 2rem);
 }
+
+/* ─── Desktop density ────────────────────────────────────────────────────── */
+/* The one place that sets how compact the app is on a laptop or desktop.
+   Spacing and sizing utilities (p-4, gap-3, h-10, size-9) shrink by a tenth,
+   and each text step drops about one pixel. Phones and tablets keep the full
+   sizes, because a finger needs the larger targets. To tune the density,
+   change the values here; to undo it, delete this block. */
+@media (min-width: 1024px) {
+  :root {
+    --spacing: 0.225rem;
+
+    --text-sm: 13px;
+    --text-base: 15px;
+    --text-lg: 16px;
+    --text-xl: 18px;
+    --text-2xl: 20px;
+
+    --text-h5: 24px;
+    --text-h5--line-height: 32px;
+    --text-h6: 20px;
+    --text-h6--line-height: 28px;
+    --text-body-l: 18px;
+    --text-body-l--line-height: 26px;
+    --text-body-m: 16px;
+    --text-body-m--line-height: 24px;
+    --text-body-s: 14px;
+    --text-body-s--line-height: 20px;
+    --text-caption-l: 13px;
+    --text-caption-l--line-height: 18px;
+  }
+}
