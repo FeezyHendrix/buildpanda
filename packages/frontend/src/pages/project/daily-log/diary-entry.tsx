@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Avatar } from "@/components/atoms/avatar";
 import { Badge } from "@/components/atoms/badge";
 import { MediaGallery } from "@/components/molecules/media-gallery";
 import { RowActionsMenu, type RowActionItem } from "@/components/molecules/row-actions-menu";
@@ -69,13 +68,12 @@ export function DiaryEntry({ projectId, logDate, entry, userId, userProfession, 
   ];
 
   return (
-    <li className="flex gap-3 px-6 py-3">
-      <Avatar name={entry.authorName} size="sm" className="mt-0.5 shrink-0 bg-[#E6EDFD] text-[#004DE7]" />
-      <div className="min-w-0 flex-1">
+    <li className="px-6 py-3">
+      <div className="min-w-0">
         <div className="flex items-start justify-between gap-3">
           <p className="min-w-0 text-caption-l">
             <span className={cn("font-semibold text-black-500", entry.voided && "line-through")}>{entry.authorName}</span>
-            <span className="ml-2 capitalize text-grey-450">{role}</span>
+            <span className="text-grey-450">, {role}</span>
             {entry.voided ? (
               <Badge tone="danger" size="sm" className="ml-2 align-middle">
                 Voided
