@@ -55,10 +55,10 @@ export function CardHeaderButton({ children, onClick }: { children: ReactNode; o
 
 CardHeaderButton.displayName = "CardHeaderButton";
 
-/** The spaced-out caps label used for in-card sections ("NEXT KEY DATES"). */
+/** The small label over a section inside a card ("Next key dates"). */
 export function SectionEyebrow({ children, className }: { children: string; className?: string }) {
   return (
-    <p className={cn("text-[12px] font-bold uppercase leading-[16px] tracking-[0.2em] text-[#1E1E1E]", className)}>
+    <p className={cn("text-xs font-semibold text-grey-450", className)}>
       {children}
     </p>
   );

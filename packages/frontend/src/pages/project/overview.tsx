@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { MessagingConnectionCard } from "@/components/molecules/messaging-connection-card";
 import { MESSAGING_CHANNELS } from "@/lib/messaging-connection";
 import { ProjectSetupChecklist } from "@/components/molecules/project-setup-checklist";
@@ -34,7 +35,8 @@ import { FeatureGate } from "@/components/atoms/feature-gate";
 import type { Building } from "@/api/buildings";
 
 const RECENT_UPDATE_LIMIT = 2;
-const PANEL_CLASS = "rounded-[16px] flex flex-col h-full py-0 px-0";
+/** Position in the page's one entrance: each row follows the last by a shorter gap. */
+const rise = (index: number) => ({ "--rise": index } as CSSProperties);
 const EMPTY_CATEGORIES: never[] = [];
 const EMPTY_POINTS: never[] = [];
 
@@ -87,7 +89,7 @@ export default function ProjectOverview() {
   const healthPoints = snapshot.data?.health.trendOldestFirst ?? [];
 
   return (
-    <div className="w-full px-4 pb-8 pt-6.75 sm:px-10 lg:px-9.25">
+    <div className="w-full px-4 py-6 lg:px-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <OverviewGreeting firstName={firstName} />
         <ProjectRiskBadge projectId={project.id} />
@@ -113,20 +115,27 @@ export default function ProjectOverview() {
 
       <ProjectSetupChecklist />
 
-      <HealthSection projectId={project.id} className="mt-5.5" />
-      <OverviewKpis project={project} className="mt-8.75" />
+      {/* The figures a PM opens the page for come first, then what needs a decision, then the supporting detail. */}
+      <div className="overview-rise mt-6" style={rise(0)}>
+        <OverviewKpis project={project} />
+      </div>
 
-      <div className="mt-8.75 grid grid-cols-1 gap-5.75 lg:grid-cols-[minmax(0,474fr)_minmax(0,534fr)]">
+      <div className="overview-rise mt-5.75 grid grid-cols-1 gap-5.75 lg:grid-cols-[minmax(0,474fr)_minmax(0,534fr)]" style={rise(1)}>
         <NeedsAttentionCard projectId={project.id} />
         <ProgrammeCard project={project} />
       </div>
 
+      <div className="overview-rise mt-5.75" style={rise(2)}>
+        <HealthSection projectId={project.id} />
+      </div>
+
       <FeatureGate flag="projects.weather">
-        <WeatherSection projectId={project.id} className="mt-8.75" />
+        <div className="overview-rise mt-5.75" style={rise(3)}>
+          <WeatherSection projectId={project.id} />
+        </div>
       </FeatureGate>
 
-      {/* Not in the new overview design, kept so nothing the page offered is lost. */}
-      <div className="mt-8.75 grid grid-cols-1 gap-5.75 lg:grid-cols-2">
+      <div className="overview-rise mt-5.75 grid grid-cols-1 gap-5.75 lg:grid-cols-2" style={rise(3)}>
         <CashFlowSCurve
           points={finance?.cashFlow.points ?? EMPTY_POINTS}
           programmeCurve={snapshot.data?.schedule.programmeCostCurve}
@@ -138,7 +147,7 @@ export default function ProjectOverview() {
           currency={project.currency}
           isLoading={snapshot.isPending}
         />
-        <FieldActivityCard projectId={project.id} className={PANEL_CLASS} />
+        <FieldActivityCard projectId={project.id} />
         {healthPoints.length >= 2 ? (
           <OverviewCard title="Health Trend">
             <div className="p-3.5">
@@ -146,9 +155,9 @@ export default function ProjectOverview() {
             </div>
           </OverviewCard>
         ) : null}
-        <RecentUpdatesPanel updates={recent} projectId={project.id} className={PANEL_CLASS} />
+        <RecentUpdatesPanel updates={recent} projectId={project.id} />
         <div id="risk-factors" className="scroll-mt-24">
-          <RiskFactorsPanel projectId={project.id} risks={risks} className={PANEL_CLASS} />
+          <RiskFactorsPanel projectId={project.id} risks={risks} />
         </div>
       </div>
 

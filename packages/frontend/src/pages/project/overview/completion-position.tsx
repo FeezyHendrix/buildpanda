@@ -42,7 +42,7 @@ function CompletionPosition({ schedule, currency, className }: CompletionPositio
 
   return (
     <section className={cn("flex flex-col gap-2 border border-[#EEEEEE] p-3", className)}>
-      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-black-300">
+      <p className="text-xs font-semibold text-grey-450">
         Completion position
       </p>
 

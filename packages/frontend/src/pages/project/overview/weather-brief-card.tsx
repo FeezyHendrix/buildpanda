@@ -1,16 +1,16 @@
-import { Sparkles } from "lucide-react";
+import { Badge } from "@/components/atoms/badge";
 import { Spinner } from "@/components/atoms/spinner";
 import { EmptyState } from "@/components/molecules/empty-state";
 import type { WeatherAnalysis } from "@/hooks/use-weather";
 import { cn } from "@/lib/utils";
-import { SectionEyebrow } from "./overview-card";
+import { OverviewCard, SectionEyebrow } from "./overview-card";
 
 const NO_WORK = "No work scheduled";
 
-const RISK_TEXT: Record<NonNullable<WeatherAnalysis["riskLevel"]>, string> = {
-  low: "text-[#00A63E]",
-  medium: "text-[#E17100]",
-  high: "text-[#E7000B]",
+const RISK_TONE: Record<NonNullable<WeatherAnalysis["riskLevel"]>, "success" | "warning" | "danger"> = {
+  low: "success",
+  medium: "warning",
+  high: "danger",
 };
 
 function ImpactBox({ title, text }: { title: string; text: string | null }) {
@@ -22,49 +22,15 @@ function ImpactBox({ title, text }: { title: string; text: string | null }) {
   );
 }
 
-function BriefBanner({ analysis }: { analysis: WeatherAnalysis | undefined }) {
-  const risk = analysis?.riskLevel;
-  return (
-    <div className="bg-primary px-3.5 pb-5 pt-6">
-      <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-[11px] font-medium uppercase leading-[16px] tracking-[0.2em] text-[#B8CCFF]">
-          <Sparkles className="size-4 fill-[#FFD43B] text-[#FFD43B]" aria-hidden />
-          Panda AI Weather Brief
-        </p>
-        {risk ? (
-          <span
-            className={cn(
-              "inline-flex h-5.5 items-center rounded-full border border-[#D6EFE0] bg-white px-2.25 text-[11px] font-bold uppercase",
-              RISK_TEXT[risk],
-            )}
-          >
-            {risk} risk
-          </span>
-        ) : null}
-      </div>
-      {analysis?.available ? (
-        <>
-          {analysis.headline ? (
-            <h3 className="mt-3.5 text-xl font-semibold leading-[28px] text-white">{analysis.headline}</h3>
-          ) : null}
-          {analysis.impact ? <p className="mt-[2px] text-sm leading-[20px] text-[#B8CCFF]">{analysis.impact}</p> : null}
-        </>
-      ) : null}
-    </div>
-  );
-}
-
 function Recommendations({ items }: { items: string[] }) {
   return (
-    <div className="mt-6.25">
+    <div className="mt-4">
       <SectionEyebrow>Recommended actions</SectionEyebrow>
       <ol className="mt-1">
         {items.map((rec, idx) => (
-          <li key={rec} className="flex items-center gap-3 border-b border-[#EEEEEE] py-2.75 last:border-b-0">
-            <span className="flex size-5.5 shrink-0 items-center justify-center rounded-full bg-primary text-[12px] font-semibold text-white">
-              {idx + 1}
-            </span>
-            <p className="text-sm leading-[20px] text-[#1E1E1E]">{rec}</p>
+          <li key={rec} className="flex gap-2.5 border-b border-[#EEEEEE] py-2 text-caption-l last:border-b-0">
+            <span className="w-4 shrink-0 tabular-nums text-grey-450">{idx + 1}.</span>
+            <p className="text-black-500">{rec}</p>
           </li>
         ))}
       </ol>
@@ -73,10 +39,26 @@ function Recommendations({ items }: { items: string[] }) {
 }
 
 export function WeatherBriefCard({ analysis, isLoading }: { analysis: WeatherAnalysis | undefined; isLoading: boolean }) {
+  const risk = analysis?.riskLevel;
   return (
-    <section aria-label="Panda AI weather brief" className="flex min-w-0 flex-col border border-[#EEEEEE] bg-white">
-      <BriefBanner analysis={analysis} />
-      <div className="flex-1 px-3.5 pb-2 pt-4">
+    <OverviewCard
+      title="Weather Brief"
+      aria-label="Panda AI weather brief"
+      action={
+        risk ? (
+          <Badge tone={RISK_TONE[risk]} size="sm">
+            {risk.charAt(0).toUpperCase() + risk.slice(1)} risk
+          </Badge>
+        ) : undefined
+      }
+    >
+      <div className="flex-1 p-3.5">
+        {analysis?.available && (analysis.headline || analysis.impact) ? (
+          <div className="mb-4">
+            {analysis.headline ? <h4 className="text-body-s font-semibold text-black-500 text-balance">{analysis.headline}</h4> : null}
+            {analysis.impact ? <p className="mt-0.5 text-caption-l text-grey-450 text-pretty">{analysis.impact}</p> : null}
+          </div>
+        ) : null}
         {isLoading ? (
           <div className="flex min-h-[200px] items-center justify-center">
             <Spinner size="sm" />
@@ -97,7 +79,7 @@ export function WeatherBriefCard({ analysis, isLoading }: { analysis: WeatherAna
           />
         )}
       </div>
-    </section>
+    </OverviewCard>
   );
 }
 

@@ -642,3 +642,15 @@ input[type="radio"] {
     --text-caption-l--line-height: 18px;
   }
 }
+
+/* ─── Overview entrance ──────────────────────────────────────────────────── */
+/* The page's one authored motion: its rows settle in from 6px below, top
+   first, each a little sooner after the last. It is over inside 400ms and runs
+   once per visit. Reduced motion collapses it through the global rule above. */
+@keyframes overview-rise {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.overview-rise {
+  animation: overview-rise 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--rise, 0) * 55ms - var(--rise, 0) * var(--rise, 0) * 6ms);
+}

@@ -75,7 +75,7 @@ export function OverviewStatCard({
         <div className="flex flex-col gap-1 px-3.5 pb-5 pt-4">
           <p
             className={cn(
-              "overflow-hidden text-ellipsis text-[22px] font-semibold leading-[28px] tabular-nums [overflow-wrap:normal]",
+              "overflow-hidden text-ellipsis text-h6 font-semibold tabular-nums [overflow-wrap:normal]",
               VALUE_TONE[tone],
             )}
           >
