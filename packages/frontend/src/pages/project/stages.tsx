@@ -14,7 +14,7 @@ import { useParams } from "react-router-dom";
 import { useCreateStage, useDeleteStage, useReorderStages, useStages, useUpdateStage } from "@/hooks/use-stages";
 import { cn } from "@/lib/utils";
 import { canResourceAction } from "@/lib/project-types";
-import { TextInput } from "@/components/atoms/text-input";
+import { ListFilterBar } from "@/components/molecules/list-filter-bar";
 
 import { MetricCard } from "@/components/molecules/metric-card";
 
@@ -24,11 +24,11 @@ import { icons2 } from "@/assets/icons2/icon2";
 
 type BuildStageFilter = "all" | "completed" | "in-progress" | "not-started";
 
-const FILTER_TABS: { key: BuildStageFilter; label: string }[] = [
-  { key: "all", label: "All Stages" },
-  { key: "completed", label: "Completed" },
-  { key: "in-progress", label: "In Progress" },
-  { key: "not-started", label: "Not Started" },
+const FILTER_TABS: { value: BuildStageFilter; label: string }[] = [
+  { value: "all", label: "All Stages" },
+  { value: "completed", label: "Completed" },
+  { value: "in-progress", label: "In Progress" },
+  { value: "not-started", label: "Not Started" },
 ];
 
 export default function ProjectStages() {
@@ -161,40 +161,15 @@ export default function ProjectStages() {
         />
       </div>
 
-      {/* Search + filters */}
-      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative w-full max-w-[360px]">
-          <ReactSVG
-            src={icons2.search}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-[18px]"
-          />
-          <TextInput
-            type="search"
-            placeholder="Search stages"
-            value={search}
-            onChange={setSearch}
-            aria-label="Search stages"
-            className="h-10 w-full indent-8"
-          />
-        </div>
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          {FILTER_TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setFilter(tab.key)}
-              className={cn(
-                "whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-medium transition-colors",
-                filter === tab.key
-                  ? "border-[#111827] bg-[#111827] text-white"
-                  : "border-[#E5E7EB] bg-white text-[#374151] hover:bg-[#F9FAFB]",
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <ListFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchLabel="Search stages"
+        items={FILTER_TABS}
+        value={filter}
+        onChange={setFilter}
+        filterLabel="Filter stages"
+      />
 
       {/* Phases */}
       <div className="mt-6 flex flex-col border-[0.5px] border-border bg-white">
