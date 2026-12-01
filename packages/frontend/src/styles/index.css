@@ -654,3 +654,19 @@ input[type="radio"] {
   animation: overview-rise 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
   animation-delay: calc(var(--rise, 0) * 55ms - var(--rise, 0) * var(--rise, 0) * 6ms);
 }
+
+/* The "not recorded yet" card rises into the corner after a log is saved. */
+.follow-ups-card {
+  animation: follow-ups-in 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes follow-ups-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .follow-ups-card {
+    animation-duration: 1ms;
+  }
+}
