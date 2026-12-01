@@ -2,27 +2,19 @@ import { useState } from "react";
 import { NotebookPen } from "lucide-react";
 import { Spinner } from "@/components/atoms/spinner";
 import { Table, TableBody, TableHead, TableHeaderCell } from "@/components/atoms/table";
-import { AddDailyLogEntryDialog } from "@/components/molecules/add-daily-log-entry-dialog";
 import { CreateButton } from "@/components/molecules/create-button";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { MetricCard } from "@/components/molecules/metric-card";
 import { NumberedPagination } from "@/components/molecules/numbered-pagination";
-import { UpsertDailyLogDialog } from "@/components/molecules/upsert-daily-log-dialog";
 import { useBuildingScope } from "@/contexts/building-scope-context";
 import { useSetPageTitle } from "@/contexts/page-title-context";
-import {
-  useAddDailyLogEntry,
-  useDailyLogCoverage,
-  useProjectDailyDays,
-  useProjectDailyLog,
-  useUpsertDailyLog,
-} from "@/hooks/use-daily-logs";
+import { useDailyLogCoverage, useProjectDailyDays } from "@/hooks/use-daily-logs";
 import { useProjectContext } from "@/layouts/project-layout";
 import { canResourceAction } from "@/lib/project-types";
-import { toast } from "@/lib/toast";
 import { useSession } from "@/stores/auth";
 import { DiaryDay } from "./daily-log/diary-day";
 import { todayIso } from "./daily-log/diary-html";
+import { LogDayDrawer } from "./daily-log/log-day-drawer";
 import { ReportMenu } from "./daily-log/report-menu";
 
 /** Two working weeks to a page. */
@@ -47,11 +39,8 @@ export default function ProjectDailyLog() {
 
   const { data: days = [], isPending } = useProjectDailyDays(project.id, undefined, selectedBuildingId);
   const { data: coverage } = useDailyLogCoverage(project.id, selectedBuildingId);
-  const [headerDate, setHeaderDate] = useState<string | null>(null);
-  const [entryDate, setEntryDate] = useState<string | null>(null);
-  const upsert = useUpsertDailyLog();
-  const addEntry = useAddDailyLogEntry();
-  const headerDay = useProjectDailyLog(headerDate ? project.id : undefined, headerDate ?? undefined);
+  // the day the "Log a day" drawer is open on; null when it is closed
+  const [logDate, setLogDate] = useState<string | null>(null);
   const today = todayIso();
   const [page, setPage] = useState(1);
   const currentPage = Math.min(page, Math.max(1, Math.ceil(days.length / PAGE_SIZE)));
@@ -76,8 +65,8 @@ export default function ProjectDailyLog() {
         <div className="mb-6 flex flex-wrap items-center justify-end gap-2">
           {canGenerateReport && days.length > 0 ? <ReportMenu projectId={project.id} today={today} /> : null}
           {canCreateEntry ? (
-            <CreateButton size="lg" onClick={() => setEntryDate(today)}>
-              Create new log
+            <CreateButton size="lg" onClick={() => setLogDate(today)}>
+              Log a day
             </CreateButton>
           ) : null}
         </div>
@@ -88,7 +77,7 @@ export default function ProjectDailyLog() {
           icon={<NotebookPen />}
           title="No logs yet"
           description="Each day the team records the weather, who was on site and what was done. The diary builds from those entries."
-          action={canCreateEntry ? { label: "Create a log", onClick: () => setEntryDate(today) } : undefined}
+          action={canCreateEntry ? { label: "Log a day", onClick: () => setLogDate(today) } : undefined}
         />
       ) : (
         <>
@@ -134,7 +123,7 @@ export default function ProjectDailyLog() {
                     canVoidEntry={canVoidEntry}
                     canGenerateReport={canGenerateReport}
                     initiallyOpen={index === 0 && currentPage === 1}
-                    onEditHeader={() => setHeaderDate(day.logDate)}
+                    onEditHeader={() => setLogDate(day.logDate)}
                   />
                 ))}
               </TableBody>
@@ -144,36 +133,14 @@ export default function ProjectDailyLog() {
         </>
       )}
 
-      <UpsertDailyLogDialog
-        open={headerDate !== null}
-        onOpenChange={(next) => !next && setHeaderDate(null)}
-        initial={headerDate ? (headerDay.data ?? null) : null}
-        defaultDate={headerDate ?? today}
+      <LogDayDrawer
+        open={logDate !== null}
+        onOpenChange={(next) => !next && setLogDate(null)}
         projectId={project.id}
-        isSubmitting={upsert.isPending}
-        error={upsert.error ? (upsert.error as Error).message : null}
-        onSubmit={(values) => upsert.mutate({ projectId: project.id, ...values }, { onSuccess: () => setHeaderDate(null) })}
-      />
-      <AddDailyLogEntryDialog
-        open={entryDate !== null}
-        onOpenChange={(next) => !next && setEntryDate(null)}
-        logDate={entryDate ?? today}
-        projectId={project.id}
-        submitting={addEntry.isPending}
-        error={addEntry.error ? (addEntry.error as Error).message : null}
-        onSubmit={(bodyHtml, bodyText) => {
-          if (!entryDate) return;
-          addEntry.mutate(
-            { projectId: project.id, logDate: entryDate, bodyHtml, bodyText },
-            {
-              onSuccess: () => {
-                setEntryDate(null);
-                toast("Your log was added", "success");
-              },
-              onError: () => toast("Could not add your log"),
-            },
-          );
-        }}
+        today={today}
+        date={logDate ?? today}
+        days={days}
+        missedDates={coverage?.missedDates}
       />
     </div>
   );

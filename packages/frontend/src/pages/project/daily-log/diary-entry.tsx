@@ -63,7 +63,7 @@ export function DiaryEntry({ projectId, logDate, entry, userId, userProfession, 
   const role = entry.authorId === userId && userProfession ? userProfession : entry.authorRole;
 
   const actions: RowActionItem[] = [
-    { label: "Edit the day's details", onSelect: onEditLog },
+    { label: "Edit the day's conditions", onSelect: onEditLog },
     ...(canVoid ? [{ label: "Void this entry", tone: "danger" as const, onSelect: () => setVoidOpen(true) }] : []),
   ];
 
