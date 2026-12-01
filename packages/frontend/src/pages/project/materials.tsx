@@ -9,6 +9,7 @@ import { Spinner } from "@/components/atoms/spinner";
 import { TextInput } from "@/components/atoms/text-input";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { ImportBoqDialog } from "@/components/molecules/import-boq-dialog";
+import { SplitButton } from "@/components/molecules/split-button";
 import { MetricCard } from "@/components/molecules/metric-card";
 import { toast } from "@/lib/toast";
 import { useProjectContext } from "@/layouts/project-layout";
@@ -111,26 +112,20 @@ export default function ProjectMaterials() {
   return (
     <div className="w-full px-4 py-6 lg:px-8">
       {canRequest && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() => setImportOpen(true)}
-          >
-            <Download className="size-4" />
-            Import from BOQ
-          </Button>
-          <Button
-            variant="primary"
-            size="lg"
+        <div className="flex justify-end">
+          <SplitButton
+            label="New material order"
             onClick={() => setCreateOpen(true)}
-          >
-            <ReactSVG
-              src={icons2.plus}
-              className="[&_path]:fill-white [&_svg]:size-3"
-            />
-            New material order
-          </Button>
+            menuLabel="More material actions"
+            items={[
+              {
+                label: "Import from BOQ",
+                description: "Create orders from the lines of the project bill.",
+                icon: <Download />,
+                onSelect: () => setImportOpen(true),
+              },
+            ]}
+          />
         </div>
       )}
 

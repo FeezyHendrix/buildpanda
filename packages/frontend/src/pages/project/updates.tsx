@@ -1,6 +1,6 @@
+import { SplitButton } from "@/components/molecules/split-button";
 import { useDeferredValue, useMemo, useState } from "react";
 import { ReactSVG } from "react-svg";
-import { Button } from "@/components/atoms/button";
 import {
   UpsertUpdateDialog,
   type UpsertUpdateValues,
@@ -153,21 +153,20 @@ export default function ProjectUpdates() {
         </div>
 
         {canPost && (
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="lg"
-              loading={generateDraft.isPending}
-              onClick={handleGenerateDraft}
-            >
-              <ReactSVG src={icons2.stars} className="shrink-0" />
-              Draft with Panda AI
-            </Button>
-            <Button variant="primary" size="lg" onClick={() => setCreateOpen(true)}>
-              <ReactSVG src={icons2.plus} className="[&_svg]:size-[14px] [&_path]:fill-white shrink-0" />
-              New Update
-            </Button>
-          </div>
+          <SplitButton
+            label="New Update"
+            onClick={() => setCreateOpen(true)}
+            menuLabel="More update actions"
+            busy={generateDraft.isPending}
+            items={[
+              {
+                label: "Draft with Panda AI",
+                description: "Panda AI writes a draft from recent site activity for you to edit.",
+                icon: <ReactSVG src={icons2.stars} />,
+                onSelect: handleGenerateDraft,
+              },
+            ]}
+          />
         )}
       </div>
 

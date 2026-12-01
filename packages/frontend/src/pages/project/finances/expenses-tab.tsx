@@ -1,7 +1,6 @@
+import { SplitButton } from "@/components/molecules/split-button";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Button } from "@/components/atoms/button";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
-import { CreateButton } from "@/components/molecules/create-button";
 import { NumberedPagination } from "@/components/molecules/numbered-pagination";
 import {
   useDeleteTransaction,
@@ -22,7 +21,6 @@ import { ManageCategoriesDialog } from "./expenses/manage-categories-dialog";
 
 const PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 300;
-const HEADER_BUTTON = "h-[36px] border border-[#DCDCDC] px-[15px] text-[14px] font-medium";
 
 /**
  * Expenses — site spend logged with its receipt. A record of money spent
@@ -85,17 +83,17 @@ export function ExpensesTab({ tabs }: { tabs: ReactNode }) {
     <section aria-label="Expenses">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {tabs}
-        <div className="flex flex-wrap items-center gap-[12px]">
-          <Button variant="outline" className={HEADER_BUTTON} onClick={handleExport} loading={exportCsv.isPending}>
-            Export CSV
-          </Button>
-          <Button variant="outline" className={HEADER_BUTTON} onClick={() => setManageCategoriesOpen(true)}>
-            Manage Categories
-          </Button>
-          <CreateButton onClick={() => setUpsertTarget("new")} className="h-[36px] gap-[8px] px-[16px] text-[14px] font-semibold">
-            Record Expense
-          </CreateButton>
-        </div>
+        <SplitButton
+          size="md"
+          label="Record Expense"
+          onClick={() => setUpsertTarget("new")}
+          menuLabel="More expense actions"
+          busy={exportCsv.isPending}
+          items={[
+            { label: "Export CSV", description: "Download the expenses in the current filter.", onSelect: handleExport },
+            { label: "Manage Categories", description: "Add, rename or retire expense categories.", onSelect: () => setManageCategoriesOpen(true) },
+          ]}
+        />
       </div>
 
       <div className="mt-[24px] grid gap-[24px] sm:grid-cols-2">

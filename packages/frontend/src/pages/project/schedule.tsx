@@ -1,7 +1,7 @@
+import { SplitButton } from "@/components/molecules/split-button";
 import { useMemo, useState } from "react";
 import { Download, Upload } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
-import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
 import { CalendarIcon } from "@/components/atoms/project-nav-icons";
 import { EmptyState } from "@/components/molecules/empty-state";
@@ -119,22 +119,27 @@ export default function ProjectSchedule() {
             </>
           )}
         </div>
-        <div className="ml-auto flex items-center gap-[9px]">
-          {canEdit && isProgrammeImportEnabled && (
-            <Button
-              variant="secondary"
-              onClick={() => setImportOpen(true)}
-              className="h-[36px] gap-[8px] border border-[#DDDDDD] bg-white px-[16px] text-[14px] font-medium text-[#1E1E1E] hover:bg-[#F5F5F5]"
-            >
-              <Upload className="size-[18px]" strokeWidth={1.5} />
-              Import programme
-            </Button>
-          )}
-          <Button variant="primary" onClick={() => void downloadReport()} loading={exporting} className="h-[36px] gap-[8px] px-[16px] text-[14px] font-medium">
-            <Download className="size-[18px]" strokeWidth={1.5} />
-            Export Programme
-          </Button>
-        </div>
+        <SplitButton
+          size="md"
+          className="ml-auto"
+          label="Export Programme"
+          icon={<Download className="size-[18px]" strokeWidth={1.5} />}
+          onClick={() => void downloadReport()}
+          loading={exporting}
+          menuLabel="More programme actions"
+          items={
+            canEdit && isProgrammeImportEnabled
+              ? [
+                  {
+                    label: "Import programme",
+                    description: "Bring in a Microsoft Project or Excel programme of works.",
+                    icon: <Upload />,
+                    onSelect: () => setImportOpen(true),
+                  },
+                ]
+              : []
+          }
+        />
       </div>
 
       {isSchedulePending ? (
