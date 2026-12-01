@@ -25,7 +25,10 @@ export interface DrawingsPanelProps {
   sessions: PreconSession[];
   /** Where the drawing is removed from, in the confirm copy: "proposal" or "take-off". */
   ownerNoun: string;
+  /** Shown to a reader who cannot upload and finds no drawings. */
   emptyDescription: string;
+  /** One line under the first-drawing prompt, for what is particular to this owner. */
+  uploadNote?: string;
   jobProfile?: string | null;
   /** False hides upload and every write: the person may only read. */
   canEdit?: boolean;
@@ -55,7 +58,7 @@ function staleSessionsFor(plan: ProposalPlan, plans: ProposalPlan[], sessions: P
 }
 
 export function DrawingsPanel({
-  plans, loading: plansPending, sessions, ownerNoun, emptyDescription, jobProfile = null, canEdit = true, initialMode, plainLanguage,
+  plans, loading: plansPending, sessions, ownerNoun, emptyDescription, uploadNote, jobProfile = null, canEdit = true, initialMode, plainLanguage,
   addPlan, updatePlan, removePlan, startTakeoffs, busy,
 }: DrawingsPanelProps) {
   const navigate = useNavigate();
@@ -159,14 +162,15 @@ export function DrawingsPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      {canEdit ? <PlanUploadCard uploads={uploads} compact={plans.length > 0} onFiles={(files) => void handleFiles(files)} /> : null}
+      {canEdit ? <PlanUploadCard uploads={uploads} compact={plans.length > 0} note={uploadNote} onFiles={(files) => void handleFiles(files)} /> : null}
 
       {plansPending ? (
         <div className="flex justify-center py-10">
           <Spinner size="sm" />
         </div>
       ) : plans.length === 0 ? (
-        <EmptyState
+        // with upload rights the drop target above is the empty state; this is for a reader
+        canEdit ? null : <EmptyState
           variant="inline"
           title="No drawings yet"
           description={emptyDescription}

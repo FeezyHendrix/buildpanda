@@ -40,7 +40,7 @@ export function TakeoffDrawings({ folder, loading }: Props) {
       loading={loading}
       sessions={folder.sessions}
       ownerNoun="take-off"
-      emptyDescription={canMeasure ? "Drop the first drawing above: a PDF, a DWG or a picture of a plan." : "No drawing has been added to this take-off."}
+      emptyDescription="No drawing has been added to this take-off."
       canEdit={canMeasure}
       initialMode={plain ? "manual" : "ai"}
       plainLanguage={plain}

@@ -28,7 +28,7 @@ function SectionHeading({ title, note }: { title: string; note: string }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
       <h2 className="text-base font-semibold text-ink">{title}</h2>
-      <p className="text-caption-l text-ink-muted">{note}</p>
+      {note ? <p className="text-caption-l text-ink-muted">{note}</p> : null}
     </div>
   );
 }
@@ -133,7 +133,7 @@ export default function TakeoffFolderPage() {
       <section className="flex flex-col gap-3" aria-label="Drawings">
         <SectionHeading
           title="Drawings"
-          note={drawings.length === 0 ? "Nothing uploaded yet" : `${current} current${drawings.length > current ? `, ${drawings.length - current} superseded` : ""}`}
+          note={drawings.length === 0 ? "" : `${current} current${drawings.length > current ? `, ${drawings.length - current} superseded` : ""}`}
         />
         <TakeoffDrawings folder={folder} loading={false} />
       </section>

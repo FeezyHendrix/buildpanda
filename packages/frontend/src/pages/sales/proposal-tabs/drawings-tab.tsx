@@ -55,7 +55,8 @@ export function DrawingsTab({ proposalId }: Props) {
       loading={isPending}
       sessions={sessions}
       ownerNoun="proposal"
-      emptyDescription="Drop the first drawing above; files are private to your team and the client receiving this proposal."
+      emptyDescription="No drawing has been added to this proposal."
+      uploadNote="Files are private to your team and the client receiving this proposal."
       jobProfile={workspace?.proposal.jobProfile ?? null}
       addPlan={(input) => addPlan.mutateAsync(input)}
       updatePlan={(planId, input) => updatePlan.mutateAsync({ planId, ...input })}
