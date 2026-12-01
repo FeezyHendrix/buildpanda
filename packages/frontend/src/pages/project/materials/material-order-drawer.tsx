@@ -114,7 +114,7 @@ export function MaterialOrderDrawer({
     >
       <div className="flex flex-col gap-5 px-6 py-5">
         {closedReason ? (
-          <div className="rounded-lg border border-negative-500/40 bg-negative-50 p-3">
+          <div className="border border-negative-500/40 bg-negative-50 p-3">
             <p className="text-xs font-semibold uppercase text-negative-500">
               {order.status === "Rejected" ? "Rejected" : "Cancelled"}
             </p>
@@ -138,7 +138,7 @@ export function MaterialOrderDrawer({
           <Line label="Expected delivery" value={formatDate(order.expectedDeliveryAt)} />
         </div>
 
-        <div className="rounded-lg border border-line-hair p-3">
+        <div className="border border-line-hair p-3">
           <p className="text-xs font-medium uppercase text-ink-muted">Material approval</p>
           {order.approvalId ? (
             <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -171,7 +171,7 @@ export function MaterialOrderDrawer({
 
         <div>
           <p className="text-xs font-medium uppercase text-ink-muted">Deliveries</p>
-          <div className="mt-2 overflow-hidden rounded-lg border border-line-hair">
+          <div className="mt-2 overflow-hidden border border-line-hair">
             <Table>
               <TableHead>
                 <tr>

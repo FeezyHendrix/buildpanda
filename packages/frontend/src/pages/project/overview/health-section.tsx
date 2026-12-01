@@ -66,7 +66,7 @@ function HealthGauge({ score }: { score: number | null }) {
         <span className="text-[34px] font-bold leading-[40px]" style={{ color }}>
           {score ?? "--"}
         </span>
-        <span className="text-[14px] font-medium leading-[20px] text-[#A3A3A3]">/100</span>
+        <span className="text-sm font-medium leading-[20px] text-[#A3A3A3]">/100</span>
       </div>
     </div>
   );
@@ -77,11 +77,11 @@ function SuggestionRow({ suggestion, projectId }: { suggestion: AiSuggestion; pr
     <li className="border-b border-[#EEEEEE] last:border-b-0">
       <Link
         to={suggestionLink(projectId, suggestion.category)}
-        className="group flex items-center gap-[12px] px-[16px] py-[8px] hover:bg-[#FAFAFA]"
+        className="group flex items-center gap-3 px-4 py-2 hover:bg-[#FAFAFA]"
       >
-        <span className={cn("size-[7px] shrink-0 rounded-full", PRIORITY_DOT[suggestion.priority])} />
+        <span className={cn("size-1.75 shrink-0 rounded-full", PRIORITY_DOT[suggestion.priority])} />
         <span className="min-w-0">
-          <span className="block truncate text-[14px] leading-[20px] text-[#1E1E1E] group-hover:text-primary">
+          <span className="block truncate text-sm leading-[20px] text-[#1E1E1E] group-hover:text-primary">
             {formatSuggestionTitle(suggestion.title)}
           </span>
           <span className="block text-[12px] leading-[16px] text-[#A3A3A3]">{suggestion.category}</span>
@@ -92,7 +92,7 @@ function SuggestionRow({ suggestion, projectId }: { suggestion: AiSuggestion; pr
 }
 
 function PanelMessage({ children }: { children: string }) {
-  return <p className="rounded-none bg-white px-[16px] py-[24px] text-[14px] text-[#737373]">{children}</p>;
+  return <p className="rounded-none bg-white px-4 py-6 text-sm text-[#737373]">{children}</p>;
 }
 
 /** Health score gauge and the Panda AI recommendations that explain it. */
@@ -107,16 +107,16 @@ export function HealthSection({ projectId, className }: { projectId: string; cla
   return (
     <section
       aria-label="Project health"
-      className={cn("grid grid-cols-1 gap-[23px] lg:grid-cols-[minmax(0,281fr)_minmax(0,727fr)]", className)}
+      className={cn("grid grid-cols-1 gap-5.75 lg:grid-cols-[minmax(0,281fr)_minmax(0,727fr)]", className)}
     >
       <OverviewCard title="Health Score">
-        <div className="flex min-h-[248px] flex-1 items-center justify-center bg-[#F6F6F6] py-[33px]">
+        <div className="flex min-h-[248px] flex-1 items-center justify-center bg-[#F6F6F6] py-8.25">
           {isPending ? <Spinner size="md" /> : <HealthGauge score={health?.score ?? null} />}
         </div>
       </OverviewCard>
 
       <OverviewCard title="Recommended Actions">
-        <div className="flex flex-1 flex-col bg-[#F6F6F6] p-[14px]">
+        <div className="flex flex-1 flex-col bg-[#F6F6F6] p-3.5">
           {isPending ? (
             <div className="flex flex-1 items-center justify-center">
               <Spinner size="md" />

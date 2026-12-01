@@ -78,7 +78,7 @@ function OptionField({ field, options, selected, onChange }: OptionFieldProps) {
         {options.map((option) => (
           <label
             key={option}
-            className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-900 has-[:checked]:border-primary-600 has-[:checked]:bg-primary-50"
+            className="flex cursor-pointer items-center gap-2.5 border border-gray-200 px-3 py-2.5 text-sm text-gray-900 has-[:checked]:border-primary-600 has-[:checked]:bg-primary-50"
           >
             <input
               type={field.multi ? "checkbox" : "radio"}
@@ -187,7 +187,7 @@ export function ProductDiscoveryModal() {
           </div>
 
           {save.error ? (
-            <p className="mx-6 mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">
+            <p className="mx-6 mb-3 bg-red-50 px-3 py-2 text-xs text-red-600">
               We could not save your answers. Try again.
             </p>
           ) : null}

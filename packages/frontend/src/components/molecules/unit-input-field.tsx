@@ -33,11 +33,11 @@ export function UnitInputField({
   placeholder,
   inputMode = "decimal",
   unitWidthClass = "w-[78px]",
-  heightClass = "h-[45px]",
+  heightClass = "h-11.25",
   className,
 }: UnitInputFieldProps) {
   return (
-    <div className={cn("flex flex-col gap-[5px]", className)}>
+    <div className={cn("flex flex-col gap-1.25", className)}>
       <label htmlFor={id} className="text-[12px] font-semibold leading-[16px] text-[#1E1E1E]">
         {label}
       </label>
@@ -46,7 +46,7 @@ export function UnitInputField({
           options={unitOptions}
           value={unit}
           onChange={(next) => onUnitChange(next ?? unit)}
-          className={cn("h-full shrink-0 border-0 border-r border-[#EEEEEE] px-[15px] text-[14px] font-semibold", unitWidthClass)}
+          className={cn("h-full shrink-0 border-0 border-r border-[#EEEEEE] px-3.75 text-sm font-semibold", unitWidthClass)}
         />
         <input
           id={id}
@@ -54,7 +54,7 @@ export function UnitInputField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="h-full min-w-0 flex-1 bg-white px-[15px] text-[14px] text-[#1E1E1E] outline-none placeholder:text-[#A5A5A5]"
+          className="h-full min-w-0 flex-1 bg-white px-3.75 text-sm text-[#1E1E1E] outline-none placeholder:text-[#A5A5A5]"
         />
       </div>
     </div>

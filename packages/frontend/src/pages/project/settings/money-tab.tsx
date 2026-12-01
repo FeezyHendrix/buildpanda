@@ -85,14 +85,14 @@ function MoneyTab({ project, canManage, onEditBudget }: MoneyTabProps) {
                 id="project-currency"
                 options={CURRENCY_OPTIONS}
                 value={currency}
-                className="h-[45px] px-4 text-caption-l!"
+                className="h-11.25 px-4 text-caption-l!"
                 onChange={(next) => next && setCurrency(next)}
               />
             </div>
             <Button
               variant="primary"
               size="md"
-              className="h-[46px]"
+              className="h-11.5"
               loading={updateCurrency.isPending}
               disabled={!currencyDirty}
               onClick={() =>

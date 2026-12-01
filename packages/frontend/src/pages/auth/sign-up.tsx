@@ -68,7 +68,7 @@ export default function SignUpForm() {
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+        <p className="bg-red-50 px-4 py-3 text-sm text-red-600">
           {error}
         </p>
       )}
@@ -112,7 +112,7 @@ export default function SignUpForm() {
       </div>
 
       <div className="flex flex-col gap-4">
-        <Button type="submit" className="w-full h-[48px]" loading={loading}>
+        <Button type="submit" className="w-full h-12" loading={loading}>
           Create Account
         </Button>
         

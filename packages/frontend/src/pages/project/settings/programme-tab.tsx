@@ -64,7 +64,7 @@ function ProgrammeTab({ canManage, profile }: ProgrammeTabProps) {
       </div>
 
       {draft.revisedCompletionDate ? (
-        <p className="mt-3 rounded-lg bg-surface-alt px-3 py-2 text-xs text-gray-600">
+        <p className="mt-3 bg-surface-alt px-3 py-2 text-xs text-gray-600">
           Revised completion is {draft.revisedCompletionDate}. It moves only when an extension of
           time is awarded, never by editing the contract date.
         </p>

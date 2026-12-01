@@ -43,7 +43,7 @@ export function InspectionsTable({
   onRequest,
 }: InspectionsTableProps) {
   return (
-    <div className="mt-4 overflow-hidden rounded-lg border border-line-hair bg-white">
+    <div className="mt-4 overflow-hidden border border-line-hair bg-white">
       <Table className="min-w-[1180px]">
         <TableHead>
           <tr>

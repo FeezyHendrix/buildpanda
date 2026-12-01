@@ -195,9 +195,9 @@ export function ScheduleOfValuesDrawer({
       footerVariant="split"
       className="w-[min(592px,100vw)]"
       descriptionClassName="font-normal text-[#737373]"
-      headerClassName="px-[24px] pb-[23px] pt-[39px]"
-      bodyClassName="gap-0 px-[24px] py-0"
-      footerClassName="gap-[8px] px-[24px] pb-[15px] pt-[16px] [&>button]:w-[179px]"
+      headerClassName="px-6 pb-5.75 pt-9.75"
+      bodyClassName="gap-0 px-6 py-0"
+      footerClassName="gap-2 px-6 pb-3.75 pt-4 [&>button]:w-[179px]"
     >
       {isPending && !savedLines ? (
         <div className="flex flex-1 items-center justify-center py-16">
@@ -206,7 +206,7 @@ export function ScheduleOfValuesDrawer({
       ) : (
         <>
           <hr className="border-0 border-t border-[#EEEEEE]" />
-          <div className="mt-[24px]">
+          <div className="mt-6">
             <ScheduleSummary
               currency={currency}
               stageValue={stageValue}
@@ -221,11 +221,11 @@ export function ScheduleOfValuesDrawer({
             />
           </div>
 
-          <hr className="mt-[23px] border-0 border-t border-[#EEEEEE]" />
-          <h3 className="mt-[26px] text-[16px] font-medium leading-[20px] text-[#1E1E1E]">Billing Months</h3>
+          <hr className="mt-5.75 border-0 border-t border-[#EEEEEE]" />
+          <h3 className="mt-6.5 text-base font-medium leading-[20px] text-[#1E1E1E]">Billing Months</h3>
 
           {draft.length === 0 ? (
-            <div className="mt-[26px]">
+            <div className="mt-6.5">
               <EmptyState
                 variant="inline"
                 title="No billing months yet"
@@ -234,7 +234,7 @@ export function ScheduleOfValuesDrawer({
               />
             </div>
           ) : (
-            <ul className="mt-[26px] flex flex-col gap-[12px]">
+            <ul className="mt-6.5 flex flex-col gap-3">
               {draft.map((line, index) => (
                 <ScheduleLineRow
                   key={line.key}
@@ -254,14 +254,14 @@ export function ScheduleOfValuesDrawer({
             <button
               type="button"
               onClick={addLine}
-              className="mt-[21px] inline-flex items-center gap-[10px] self-start pl-[19px] text-caption-l font-medium text-[#004DE7] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[#004DE7]/25"
+              className="mt-5.25 inline-flex items-center gap-2.5 self-start pl-4.75 text-caption-l font-medium text-[#004DE7] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[#004DE7]/25"
             >
-              <Plus className="size-[16px]" strokeWidth={2} aria-hidden />
+              <Plus className="size-4" strokeWidth={2} aria-hidden />
               Add Month
             </button>
           ) : null}
 
-          <p className="mt-auto pb-[16px] pt-[24px] text-caption-m text-[#737373]">
+          <p className="mt-auto pb-4 pt-6 text-caption-m text-[#737373]">
             These lines record billing that happened off-platform. BuildPanda never charges or moves money.
           </p>
         </>

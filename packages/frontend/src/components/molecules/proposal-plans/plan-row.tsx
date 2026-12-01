@@ -43,7 +43,7 @@ function formatBytes(bytes: number): string {
 function PlanIcon({ fileName }: { fileName: string }) {
   const Icon = PDF_PLAN.test(fileName) ? FileText : MEASURABLE_PLAN.test(fileName) ? PencilRuler : ImageIcon;
   return (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
+    <span className="flex size-9 shrink-0 items-center justify-center bg-primary-50 text-primary-600">
       <Icon className="size-4" aria-hidden="true" />
     </span>
   );

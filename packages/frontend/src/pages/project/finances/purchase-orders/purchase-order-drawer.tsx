@@ -29,13 +29,13 @@ interface PurchaseOrderDrawerProps {
 }
 
 const META_COLUMNS = "216px 214px 112px 166px 166px 1fr";
-const SECONDARY_BUTTON = "h-[46px] w-[152px] border border-[#E0E0E0]";
+const SECONDARY_BUTTON = "h-11.5 w-[152px] border border-[#E0E0E0]";
 
 function Meta({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <p className="text-caption-m font-medium text-[#737373]">{label}</p>
-      <p className="mt-[8px] truncate text-caption-l tabular-nums text-[#1E1E1E]">{value}</p>
+      <p className="mt-2 truncate text-caption-l tabular-nums text-[#1E1E1E]">{value}</p>
     </div>
   );
 }
@@ -74,10 +74,10 @@ export function PurchaseOrderDrawer({
         <Dialog.Popup
           className={cn("fixed inset-y-0 right-0 z-50 flex w-[min(1026px,100vw)] flex-col bg-white shadow-drawer outline-none", DRAWER_POPUP_MOTION)}
         >
-          <header className="px-[24px] pb-[23px] pt-[39px]">
-            <div className="flex flex-wrap items-center gap-[6px]">
+          <header className="px-6 pb-5.75 pt-9.75">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Dialog.Title className={DIALOG_TITLE}>{purchaseOrder.poNumber}</Dialog.Title>
-              <Badge tone={meta.tone} size="md" className="h-[24px] text-caption-m font-semibold">
+              <Badge tone={meta.tone} size="md" className="h-6 text-caption-m font-semibold">
                 {meta.label}
               </Badge>
               {purchaseOrder.overReceipt ? (
@@ -88,9 +88,9 @@ export function PurchaseOrderDrawer({
             </div>
             <Dialog.Description className="mt-[3px] px-[2px] text-caption-m text-[#737373]">{subtitle}</Dialog.Description>
           </header>
-          <div aria-hidden className="mx-[24px] h-px shrink-0 bg-[#EEEEEE]" />
+          <div aria-hidden className="mx-6 h-px shrink-0 bg-[#EEEEEE]" />
 
-          <div className="flex flex-1 flex-col gap-[24px] overflow-y-auto px-[24px] pb-[24px] pt-[23px] no-scrollbar">
+          <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6 pt-5.75 no-scrollbar">
             {purchaseOrder.cancelReason ? (
               <div className="border border-[#FFC9C9] bg-[#FEF2F2] p-3">
                 <p className="text-caption-m font-semibold text-[#C10007]">Cancelled {formatLongDate(purchaseOrder.cancelledAt)}</p>
@@ -98,7 +98,7 @@ export function PurchaseOrderDrawer({
               </div>
             ) : null}
 
-            <div className="grid gap-y-[16px]" style={{ gridTemplateColumns: META_COLUMNS }}>
+            <div className="grid gap-y-4" style={{ gridTemplateColumns: META_COLUMNS }}>
               <Meta label="PO value" value={formatCurrency(purchaseOrder.total, currency)} />
               <Meta label="Received value" value={formatCurrency(purchaseOrder.receivedTotal, currency)} />
               <Meta label="Lines" value={String(purchaseOrder.items.length)} />
@@ -107,7 +107,7 @@ export function PurchaseOrderDrawer({
               <Meta label="Expected" value={formatLongDate(purchaseOrder.expectedDate) || "—"} />
             </div>
 
-            <section className="mr-[16px] flex flex-col gap-[16px]">
+            <section className="mr-4 flex flex-col gap-4">
               <LinesHeading hint="Each line is quantity × rate." />
               <StoredAttachments projectId={projectId} files={purchaseOrder.attachments} action="costRead" />
       {purchaseOrder.receipts?.map((receipt) => <div key={receipt.id}><p className="text-caption-l">Delivery: {receipt.receivedAt} {receipt.note}</p><StoredAttachments projectId={projectId} files={receipt.attachments} action="costRead" /></div>)}
@@ -120,7 +120,7 @@ export function PurchaseOrderDrawer({
             </section>
 
             {purchaseOrder.notes ? (
-              <div className="flex flex-col gap-[5px]">
+              <div className="flex flex-col gap-1.25">
                 <p className="text-caption-m font-semibold text-[#1E1E1E]">Notes</p>
                 <p className="text-caption-l text-[#1E1E1E] text-pretty">{purchaseOrder.notes}</p>
               </div>
@@ -128,7 +128,7 @@ export function PurchaseOrderDrawer({
           </div>
 
           {canManage ? (
-            <footer className="flex flex-wrap items-center justify-end gap-[4px] px-[24px] pb-[24px] pt-[16px]">
+            <footer className="flex flex-wrap items-center justify-end gap-1 px-6 pb-6 pt-4">
               {canCancel ? (
                 <Button type="button" variant="outline" size="lg" className={SECONDARY_BUTTON} loading={busyAction === "cancel"} onClick={() => onAction("cancel")}>
                   {PO_ACTION_LABEL.cancel}
@@ -140,7 +140,7 @@ export function PurchaseOrderDrawer({
                 </Button>
               ) : null}
               {forward ? (
-                <Button type="button" size="lg" className="h-[46px] min-w-[175px] px-[24px]" loading={busyAction === forward} onClick={() => onAction(forward)}>
+                <Button type="button" size="lg" className="h-11.5 min-w-[175px] px-6" loading={busyAction === forward} onClick={() => onAction(forward)}>
                   {PO_ACTION_LABEL[forward]}
                 </Button>
               ) : null}

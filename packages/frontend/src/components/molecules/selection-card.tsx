@@ -52,7 +52,7 @@ function OptionCard({ option, selection, selectable, onPick }: OptionCardProps) 
       disabled={!selectable}
       onClick={() => onPick(option)}
       className={cn(
-        "flex min-w-0 flex-col gap-1 rounded-lg border p-3 text-left transition-colors",
+        "flex min-w-0 flex-col gap-1 border p-3 text-left transition-colors",
         isChosen
           ? "border-primary-500 bg-primary-50/50 ring-1 ring-primary-500"
           : "border-line-hair bg-white",
@@ -201,7 +201,7 @@ function SelectionCard({
       )}
 
       {selection.status === "decided" ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface-alt px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-alt px-3 py-2">
           <p className="text-xs text-gray-600">
             {chosen ? (
               <>

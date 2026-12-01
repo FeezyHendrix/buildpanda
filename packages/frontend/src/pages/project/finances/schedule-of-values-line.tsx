@@ -106,7 +106,7 @@ interface ScheduleLineRowProps {
 }
 
 const LINE_FIELD =
-  "h-[45px] border border-[#EEEEEE] bg-white text-caption-l text-[#1E1E1E] outline-none focus:border-[#004DE7] disabled:bg-[#FAFAFA] disabled:text-[#737373] aria-[invalid=true]:border-[#E7000B]";
+  "h-11.25 border border-[#EEEEEE] bg-white text-caption-l text-[#1E1E1E] outline-none focus:border-[#004DE7] disabled:bg-[#FAFAFA] disabled:text-[#737373] aria-[invalid=true]:border-[#E7000B]";
 
 export function ScheduleLineRow({
   line,
@@ -122,22 +122,22 @@ export function ScheduleLineRow({
   const position = index + 1;
 
   return (
-    <li className="relative border border-[#EEEEEE] bg-white px-[24px] pb-[22px] pt-[50px]">
+    <li className="relative border border-[#EEEEEE] bg-white px-6 pb-5.5 pt-12.5">
       {editable ? (
         <button
           type="button"
           aria-label={`Remove line ${position}`}
           onClick={() => onRemove(line.key)}
-          className="absolute right-[34px] top-[26px] flex size-[20px] items-center justify-center text-[#1E1E1E] outline-none hover:text-[#E7000B] focus-visible:ring-2 focus-visible:ring-[#004DE7]/25"
+          className="absolute right-[34px] top-[26px] flex size-5 items-center justify-center text-[#1E1E1E] outline-none hover:text-[#E7000B] focus-visible:ring-2 focus-visible:ring-[#004DE7]/25"
         >
-          <X className="size-[20px]" strokeWidth={1.5} aria-hidden />
+          <X className="size-5" strokeWidth={1.5} aria-hidden />
         </button>
       ) : null}
 
       <label htmlFor={`${line.key}-month`} className="text-caption-m font-semibold text-[#1E1E1E]">
         Date
       </label>
-      <div className="mt-[4px] flex items-center gap-[10px]">
+      <div className="mt-1 flex items-center gap-2.5">
         <input
           id={`${line.key}-month`}
           type="month"
@@ -145,7 +145,7 @@ export function ScheduleLineRow({
           disabled={!editable}
           aria-invalid={!periodOk || undefined}
           onChange={(event) => onChange(line.key, { period: event.target.value })}
-          className={cn(LINE_FIELD, "min-w-0 flex-1 px-[16px]")}
+          className={cn(LINE_FIELD, "min-w-0 flex-1 px-4")}
         />
         <MoneyInput
           value={line.percent}
@@ -158,20 +158,20 @@ export function ScheduleLineRow({
         <span className="text-caption-l font-medium text-[#1E1E1E]">%</span>
       </div>
 
-      <div className="mt-[16px] flex items-center justify-between gap-3">
+      <div className="mt-4 flex items-center justify-between gap-3">
         <p className="min-w-0 truncate text-caption-l tabular-nums text-[#737373]">
           <span className="font-medium text-[#1E1E1E]">{formatCurrency(amount, currency)}</span>
           {` · ${formatPeriodLabel(line.period)}`}
         </p>
         {editable ? (
-          <div className="flex shrink-0 items-center gap-[10px]">
+          <div className="flex shrink-0 items-center gap-2.5">
             <span className="text-caption-l font-medium text-[#1E1E1E]">Billed</span>
             <ToggleSwitch
               size="sm"
               checked={line.billed}
               onChange={(next) => onChange(line.key, { billed: next })}
               ariaLabel={`Line ${position} billed`}
-              className="h-[20px] w-[34px]"
+              className="h-5 w-[34px]"
             />
           </div>
         ) : (

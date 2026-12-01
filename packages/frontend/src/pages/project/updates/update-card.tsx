@@ -116,7 +116,7 @@ export function UpdateCard({
           {canManage && (
             <DropdownMenu>
               <DropdownMenuTrigger
-                render={<button type="button" className="flex size-7 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-600" />}
+                render={<button type="button" className="flex size-7 items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-600" />}
               >
                 <MoreVertical className="size-4" />
               </DropdownMenuTrigger>
@@ -177,7 +177,7 @@ export function UpdateCard({
         {/* {update.secondaryAction && (
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#F5F5F5] px-3 py-1.5 text-[12px] font-medium text-grey-500 hover:bg-[#EBEBEB] transition-colors"
+            className="inline-flex items-center gap-1.5 bg-[#F5F5F5] px-3 py-1.5 text-[12px] font-medium text-grey-500 hover:bg-[#EBEBEB] transition-colors"
           >
             {update.secondaryAction.label === "View Report" && <ReactSVG src={icons.report} />}
             {update.secondaryAction.label === "Escalation Details" && <ReactSVG src={icons.warningCircle} />}

@@ -158,7 +158,7 @@ export function UpsertTaskDialog({
         <button
           type="button"
           onClick={copyTaskLink}
-          className="-mt-1 flex items-center gap-1.5 self-start rounded-lg bg-[#F6F6F6] px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-900"
+          className="-mt-1 flex items-center gap-1.5 self-start bg-[#F6F6F6] px-3 py-1.5 text-xs font-medium text-gray-600 hover:text-gray-900"
         >
           <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
             <path d="M10 13a5 5 0 0 0 7.07 0l1.93-1.93a5 5 0 0 0-7.07-7.07L10.5 5.5" />
@@ -237,7 +237,7 @@ export function UpsertTaskDialog({
           value={dueDate}
           onChange={(e) => setDueDate(e.target.value)}
           placeholder="DD/MM/YY"
-          className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-[14px] text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
+          className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-sm text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
         />
       </div>
 
@@ -296,7 +296,7 @@ export function UpsertTaskDialog({
           onBlur={() => addLabel(labelDraft)}
           placeholder="Add a label"
           maxLength={40}
-          className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-[14px] text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
+          className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-sm text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
         />
       </div>
 

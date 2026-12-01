@@ -45,14 +45,14 @@ function dueLabel(days: number): string {
 function KeyDateRow({ item }: { item: UpcomingKeyDate }) {
   const urgent = item.daysUntil <= URGENT_WITHIN_DAYS;
   return (
-    <li className="flex items-center justify-between gap-3 border-b border-[#EEEEEE] py-[10px] last:border-b-0">
+    <li className="flex items-center justify-between gap-3 border-b border-[#EEEEEE] py-2.5 last:border-b-0">
       <div className="min-w-0">
         <p className="truncate text-[12px] font-semibold leading-[16px] text-[#1E1E1E]">{item.keyDate.label}</p>
         <p className="text-[12px] leading-[16px] text-[#737373]">{formatShortDate(item.keyDate.targetDate)}</p>
       </div>
       <span
         className={cn(
-          "inline-flex h-[22px] shrink-0 items-center rounded-full border px-[9px] text-[12px] leading-[16px]",
+          "inline-flex h-5.5 shrink-0 items-center rounded-full border px-2.25 text-[12px] leading-[16px]",
           urgent ? "border-[#FFE7A8] bg-[#FFF8E6] text-[#E17100]" : "border-[#EEEEEE] bg-white text-[#1E1E1E]",
         )}
       >
@@ -75,7 +75,7 @@ export function ProgrammeCard({ project, className }: { project: Project; classN
       className={className}
       action={<CardHeaderLink to={`/project/${project.id}/schedules/project-chart`}>View Gantt Chart</CardHeaderLink>}
     >
-      <div className="border-b border-[#EEEEEE] pb-[26px] pt-[26px]">
+      <div className="border-b border-[#EEEEEE] pb-6.5 pt-6.5">
         <TimelineStepper phases={project.timeline} />
       </div>
 
@@ -88,14 +88,14 @@ export function ProgrammeCard({ project, className }: { project: Project; classN
           <CompletionPosition
             schedule={snapshot.data?.schedule}
             currency={project.currency ?? "NGN"}
-            className="mx-[14px] mt-[14px]"
+            className="mx-3.5 mt-3.5"
           />
-          <section className="px-[14px] pb-[6px] pt-[16px]">
+          <section className="px-3.5 pb-1.5 pt-4">
             <SectionEyebrow>Next key dates</SectionEyebrow>
             {upcoming.length === 0 ? (
-              <p className="py-[14px] text-[13px] text-[#737373]">No upcoming key dates.</p>
+              <p className="py-3.5 text-[13px] text-[#737373]">No upcoming key dates.</p>
             ) : (
-              <ul className="mt-[4px] flex flex-col">
+              <ul className="mt-1 flex flex-col">
                 {upcoming.map((item) => (
                   <KeyDateRow key={item.keyDate.id} item={item} />
                 ))}

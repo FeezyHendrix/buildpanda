@@ -100,7 +100,7 @@ export default function ProjectSchedule() {
   const hasSchedule = tasks.length > 0;
 
   return (
-    <div className="h-full w-full overflow-y-auto px-4 pb-8 pt-[24px] lg:pl-8 lg:pr-[40px]">
+    <div className="h-full w-full overflow-y-auto px-4 pb-8 pt-6 lg:pl-8 lg:pr-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {criticalCount > 0 && (
@@ -123,7 +123,7 @@ export default function ProjectSchedule() {
           size="md"
           className="ml-auto"
           label="Export Programme"
-          icon={<Download className="size-[18px]" strokeWidth={1.5} />}
+          icon={<Download className="size-4.5" strokeWidth={1.5} />}
           onClick={() => void downloadReport()}
           loading={exporting}
           menuLabel="More programme actions"
@@ -161,7 +161,7 @@ export default function ProjectSchedule() {
         </div>
       ) : (
         <>
-          <div className="mt-[24px]">
+          <div className="mt-6">
             <ScheduleReportPanel
               report={report}
               loggedToday={snapshot?.schedule.dailyLogsToday ?? loggedToday}
@@ -171,7 +171,7 @@ export default function ProjectSchedule() {
               projectedEndDate={snapshot?.schedule.revisedCompletionDate ?? snapshot?.schedule.completionDate ?? null}
             />
           </div>
-          <div className="mt-[36px]">
+          <div className="mt-9">
             <ScheduleChart
               tasks={tasks}
               links={links}

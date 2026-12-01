@@ -5,7 +5,7 @@ import type { PhaseDraft, StageDraft } from "./phase-draft";
 import { STAGE_GRID, StageRow } from "./stage-row";
 
 const ICON_BUTTON =
-  "flex size-[24px] items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10";
+  "flex size-6 items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10";
 
 /**
  * One building phase: a grey bar with its name, a pencil to rename it in place
@@ -53,8 +53,8 @@ export function PhaseAccordion({
   }
 
   return (
-    <section className="mb-[15px]">
-      <div className="flex h-[54px] items-center border border-[#EEEEEE] bg-[#F5F5F5] pl-[24px] pr-[24px]">
+    <section className="mb-3.75">
+      <div className="flex h-13.5 items-center border border-[#EEEEEE] bg-[#F5F5F5] pl-6 pr-6">
         {editing ? (
           <input
             ref={inputRef}
@@ -67,7 +67,7 @@ export function PhaseAccordion({
             }}
             aria-label="Phase name"
             maxLength={80}
-            className="h-[36px] min-w-0 flex-1 border border-[#1E1E1E] bg-white px-[12px] text-[16px] font-semibold text-[#1E1E1E] outline-none"
+            className="h-9 min-w-0 flex-1 border border-[#1E1E1E] bg-white px-3 text-base font-semibold text-[#1E1E1E] outline-none"
           />
         ) : (
           <button
@@ -75,20 +75,20 @@ export function PhaseAccordion({
             onClick={onToggle}
             aria-expanded={open}
             aria-controls={panelId}
-            className="h-full min-w-0 flex-1 truncate text-left text-[16px] font-semibold leading-[24px] text-[#1E1E1E] outline-none focus-visible:underline"
+            className="h-full min-w-0 flex-1 truncate text-left text-base font-semibold leading-[24px] text-[#1E1E1E] outline-none focus-visible:underline"
           >
             {phase.name || "Untitled phase"}
           </button>
         )}
         {!editing ? (
-          <div className="ml-[10px] flex shrink-0 items-center gap-[10px]">
+          <div className="ml-2.5 flex shrink-0 items-center gap-2.5">
             <button
               type="button"
               aria-label={`Rename ${phase.name || "phase"}`}
               onClick={beginEdit}
               className={cn(ICON_BUTTON, "text-[#A3A3A3] hover:text-[#1E1E1E]")}
             >
-              <Pencil className="size-[16px]" strokeWidth={1.75} aria-hidden />
+              <Pencil className="size-4" strokeWidth={1.75} aria-hidden />
             </button>
             <button
               type="button"
@@ -98,22 +98,22 @@ export function PhaseAccordion({
               onClick={onToggle}
               className={cn(ICON_BUTTON, "text-[#1E1E1E]")}
             >
-              {open ? <ChevronUp className="size-[18px]" aria-hidden /> : <ChevronDown className="size-[18px]" aria-hidden />}
+              {open ? <ChevronUp className="size-4.5" aria-hidden /> : <ChevronDown className="size-4.5" aria-hidden />}
             </button>
           </div>
         ) : null}
       </div>
 
       {open ? (
-        <div id={panelId} className="pr-[5px] pt-[24px]">
+        <div id={panelId} className="pr-1.25 pt-6">
           {phase.stages.length > 0 ? (
             <>
               <div className={cn(STAGE_GRID, "text-[12px] font-medium leading-[16px] text-[#737373]")}>
-                <span className="px-[16px]">Build Stage</span>
-                <span className="px-[16px]">Start date</span>
-                <span className="px-[16px]">Target date</span>
+                <span className="px-4">Build Stage</span>
+                <span className="px-4">Start date</span>
+                <span className="px-4">Target date</span>
               </div>
-              <div className="mt-[9px] flex flex-col gap-[16px]">
+              <div className="mt-2.25 flex flex-col gap-4">
                 {phase.stages.map((stage) => (
                   <StageRow
                     key={stage.id}
@@ -125,15 +125,15 @@ export function PhaseAccordion({
               </div>
             </>
           ) : (
-            <p className="text-[14px] leading-[20px] text-[#737373]">No stages in this phase yet.</p>
+            <p className="text-sm leading-[20px] text-[#737373]">No stages in this phase yet.</p>
           )}
-          <div className="flex justify-end pb-[14px] pt-[30px] pr-[13px]">
+          <div className="flex justify-end pb-3.5 pt-7.5 pr-3.25">
             <button
               type="button"
               onClick={onAddStage}
-              className="flex items-center gap-[8px] text-[14px] font-semibold leading-[20px] text-[#004DE7] outline-none hover:underline focus-visible:underline"
+              className="flex items-center gap-2 text-sm font-semibold leading-[20px] text-[#004DE7] outline-none hover:underline focus-visible:underline"
             >
-              <Plus className="size-[18px]" strokeWidth={1.5} aria-hidden />
+              <Plus className="size-4.5" strokeWidth={1.5} aria-hidden />
               Add Stage
             </button>
           </div>

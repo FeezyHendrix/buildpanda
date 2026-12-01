@@ -207,7 +207,7 @@ export function MaterialOrderDialog({ open, onOpenChange, projectId, initial, pr
             />
             <ReactSVG
               src={icons2.calendar}
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-[16px]"
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-4"
             />
           </div>
         </div>
@@ -238,7 +238,7 @@ export function MaterialOrderDialog({ open, onOpenChange, projectId, initial, pr
               onChange={setEstimatedCost}
               currencySymbol={currencySymbol(orderCurrency)}
               aria-label="Estimated cost"
-              className="rounded-none indent-4 border border-border bg-white px-3.5 text-[14px] text-left text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none transition-colors focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
+              className="rounded-none indent-4 border border-border bg-white px-3.5 text-sm text-left text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none transition-colors focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
             />
           </div>
         </div>

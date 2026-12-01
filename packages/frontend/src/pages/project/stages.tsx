@@ -252,7 +252,7 @@ export default function ProjectStages() {
                   <div className="flex flex-1 items-center gap-1 pr-3">
                     <ProgressBar
                       value={phase.progress}
-                      className="h-[7px] flex-1"
+                      className="h-1.75 flex-1"
                     />
                     <span className="w-9 shrink-0 text-right text-xs font-medium text-[#111827] tabular-nums">
                       {phase.progress}%

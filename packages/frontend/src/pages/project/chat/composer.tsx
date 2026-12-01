@@ -18,7 +18,7 @@ import type { ChatMessage } from "@/lib/project-types";
 
 const MAX_FIELD_HEIGHT = 160;
 const TOOL_BUTTON_CLASS =
-  "flex size-[36px] shrink-0 items-center justify-center text-[#4D4D4D] outline-none transition-[color,transform] duration-150 ease-out hover:text-[#1E1E1E] focus-visible:ring-2 focus-visible:ring-gray-900/10 active:scale-90 disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100";
+  "flex size-9 shrink-0 items-center justify-center text-[#4D4D4D] outline-none transition-[color,transform] duration-150 ease-out hover:text-[#1E1E1E] focus-visible:ring-2 focus-visible:ring-gray-900/10 active:scale-90 disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100";
 
 export function Composer({
   channelId,
@@ -212,29 +212,29 @@ export function Composer({
 
   if (!isThread) {
     return (
-      <div className="relative pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pb-[24px]">
+      <div className="relative pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pb-6">
         {overlays}
         <div className="bg-[#F5F5F5]">
           {quotedMessage || references.length > 0 || attachments.length > 0 ? (
-            <div className="px-[16px] pt-[10px]">{previews}</div>
+            <div className="px-4 pt-2.5">{previews}</div>
           ) : null}
-          <div className="flex items-end gap-[8px] py-[11px] pl-[8px] pr-[15px]">
+          <div className="flex items-end gap-2 py-2.75 pl-2 pr-3.75">
             {fileInput}
-            <div className="mr-[8px] hidden shrink-0 items-center sm:flex">
+            <div className="mr-2 hidden shrink-0 items-center sm:flex">
               <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading} title="Attach files" aria-label="Attach files" className={TOOL_BUTTON_CLASS}>
-                <Plus className="size-[18px]" strokeWidth={1.5} />
+                <Plus className="size-4.5" strokeWidth={1.5} />
               </button>
               <div className="relative">
                 <button type="button" onClick={() => setEmojiOpen((v) => !v)} title="Insert emoji" aria-label="Insert emoji" className={TOOL_BUTTON_CLASS}>
-                  <Smile className="size-[18px]" strokeWidth={1.5} />
+                  <Smile className="size-4.5" strokeWidth={1.5} />
                 </button>
                 {emojiPicker}
               </div>
               <button type="button" onClick={() => setText((current) => `${current}@`)} title="Mention someone" aria-label="Mention someone" className={TOOL_BUTTON_CLASS}>
-                <AtSign className="size-[18px]" strokeWidth={1.5} />
+                <AtSign className="size-4.5" strokeWidth={1.5} />
               </button>
               <button type="button" onClick={() => setPickerOpen(!pickerOpen)} title="Reference project item" aria-label="Reference project item" className={TOOL_BUTTON_CLASS}>
-                <Link className="size-[18px]" strokeWidth={1.5} />
+                <Link className="size-4.5" strokeWidth={1.5} />
               </button>
             </div>
             <textarea
@@ -245,16 +245,16 @@ export function Composer({
               placeholder={placeholder}
               aria-label="Message"
               rows={1}
-              className="min-h-[36px] min-w-0 flex-1 resize-none border border-[#EEEEEE] bg-white px-[15px] py-[7px] text-[14px] leading-[20px] text-[#1E1E1E] outline-none placeholder:text-[#A5A5A5] focus:border-primary"
+              className="min-h-9 min-w-0 flex-1 resize-none border border-[#EEEEEE] bg-white px-3.75 py-1.75 text-sm leading-[20px] text-[#1E1E1E] outline-none placeholder:text-[#A5A5A5] focus:border-primary"
             />
             <button
               type="button"
               onClick={submitFromButton}
               disabled={!canSend}
               aria-label="Send message"
-              className="flex size-[36px] shrink-0 items-center justify-center bg-primary text-white outline-none transition-colors hover:bg-[#0041C4] focus-visible:ring-2 focus-visible:ring-gray-900/30 disabled:opacity-50"
+              className="flex size-9 shrink-0 items-center justify-center bg-primary text-white outline-none transition-colors hover:bg-[#0041C4] focus-visible:ring-2 focus-visible:ring-gray-900/30 disabled:opacity-50"
             >
-              <Send className="size-[18px]" strokeWidth={1.5} />
+              <Send className="size-4.5" strokeWidth={1.5} />
             </button>
           </div>
         </div>
@@ -266,7 +266,7 @@ export function Composer({
     <div className="relative">
       {overlays}
       {previews}
-      <div className="flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-3">
+      <div className="flex items-center gap-2 border border-line bg-white px-4 py-3">
         {fileInput}
         <input
           ref={inputRef}
@@ -280,7 +280,7 @@ export function Composer({
           <button
             type="button"
             onClick={() => setEmojiOpen((v) => !v)}
-            className="flex size-7 items-center justify-center rounded-md text-ink-muted transition-[color,transform] duration-150 ease-out hover:bg-black/5 hover:text-ink active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100"
+            className="flex size-7 items-center justify-center text-ink-muted transition-[color,transform] duration-150 ease-out hover:bg-black/5 hover:text-ink active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100"
             aria-label="Insert emoji"
           >
             <SmileIcon className="size-5" />

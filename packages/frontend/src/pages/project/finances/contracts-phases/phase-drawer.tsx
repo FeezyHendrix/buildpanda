@@ -24,8 +24,8 @@ const STATUS_META: Record<StageStatus, { tone: BadgeTone; label: string }> = {
   Done: { tone: "success", label: "Completed" },
 };
 
-const HEADER_CELL = "h-[35px] px-[24px] py-0 text-caption-m font-medium normal-case text-[#525252]";
-const BODY_CELL = "whitespace-nowrap px-[24px] py-0 text-caption-l text-[#1E1E1E] tabular-nums";
+const HEADER_CELL = "h-8.75 px-6 py-0 text-caption-m font-medium normal-case text-[#525252]";
+const BODY_CELL = "whitespace-nowrap px-6 py-0 text-caption-l text-[#1E1E1E] tabular-nums";
 
 interface PhaseDrawerProps {
   open: boolean;
@@ -90,15 +90,15 @@ export function PhaseDrawer({
         <button
           type="button"
           onClick={() => onOpenSchedule(stage)}
-          className="mt-[15px] inline-flex shrink-0 items-center gap-[8px] text-caption-l font-medium text-[#004DE7] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[#004DE7]/25"
+          className="mt-3.75 inline-flex shrink-0 items-center gap-2 text-caption-l font-medium text-[#004DE7] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[#004DE7]/25"
         >
           {canManage ? "Schedule" : "View Schedule"}
-          <ArrowUpRight className="size-[18px]" strokeWidth={1.5} aria-hidden />
+          <ArrowUpRight className="size-4.5" strokeWidth={1.5} aria-hidden />
         </button>
       }
       action={
         canManage ? (
-          <Button type="button" size="lg" className="h-[46px] w-[179px]" onClick={() => onEditValue(stage)}>
+          <Button type="button" size="lg" className="h-11.5 w-[179px]" onClick={() => onEditValue(stage)}>
             Edit Value
           </Button>
         ) : undefined
@@ -106,7 +106,7 @@ export function PhaseDrawer({
     >
       <section>
         <SheetHeading>Details</SheetHeading>
-        <div className="mt-[18px] grid grid-cols-1 gap-x-[24px] gap-y-[16px] sm:grid-cols-2">
+        <div className="mt-4.5 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
           <SheetMetric label="Scheduled value" value={stage.value > 0 ? formatCurrency(stage.value, currency) : "Not priced"} />
           <SheetMetric label="% of contract" value={formatPercent(percentOfContract(stage.value, contract.total))} />
           <SheetMetric label="Progress" value={`${stage.progressPercent}%`} />
@@ -114,9 +114,9 @@ export function PhaseDrawer({
         </div>
       </section>
 
-      <section className="mt-[26px]">
+      <section className="mt-6.5">
         <SheetHeading>Estimates and costs</SheetHeading>
-        <div className="mt-[18px] grid grid-cols-1 gap-x-[24px] gap-y-[16px] sm:grid-cols-2">
+        <div className="mt-4.5 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
           <SheetMetric label="Est. total costs" value={money(stage.expectedCost, currency)} />
           <SheetMetric label="Total costs" value={money(stage.totalCost, currency)} />
           <SheetMetric label="Est. labour hours" value={hours(stage.estimatedLaborHours)} />
@@ -127,18 +127,18 @@ export function PhaseDrawer({
         </div>
       </section>
 
-      <section className="mt-[26px]">
+      <section className="mt-6.5">
         <SheetHeading>Schedule of values</SheetHeading>
         {isPending ? (
-          <div className="mt-[18px] flex justify-center py-6">
+          <div className="mt-4.5 flex justify-center py-6">
             <Spinner size="sm" />
           </div>
         ) : lines.length === 0 ? (
-          <p className="mt-[18px] flex h-[36px] items-center justify-center bg-[#F6F6F6] px-4 text-caption-m text-[#737373]">
+          <p className="mt-4.5 flex h-9 items-center justify-center bg-[#F6F6F6] px-4 text-caption-m text-[#737373]">
             No billing months planned for this phase yet.
           </p>
         ) : (
-          <div className="mt-[18px] border border-[#EEEEEE]">
+          <div className="mt-4.5 border border-[#EEEEEE]">
             <Table>
               <TableHead>
                 <tr>
@@ -150,7 +150,7 @@ export function PhaseDrawer({
               </TableHead>
               <TableBody>
                 {lines.map((line) => (
-                  <TableRow key={line.id} className="h-[46px] border-[#EEEEEE]">
+                  <TableRow key={line.id} className="h-11.5 border-[#EEEEEE]">
                     <TableCell className={BODY_CELL}>{formatPeriodHeading(line.period)}</TableCell>
                     <TableCell className={BODY_CELL}>{formatPercent(line.percent)}</TableCell>
                     <TableCell className={BODY_CELL}>{formatCurrency(line.amount, currency)}</TableCell>

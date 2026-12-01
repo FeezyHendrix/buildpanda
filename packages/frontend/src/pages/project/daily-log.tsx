@@ -234,14 +234,14 @@ export default function ProjectDailyLog() {
                 className="flex items-center justify-between gap-6"
               >
                 <div className="flex items-center gap-2">
-                  <Download className="size-[15px] text-black-500" />
+                  <Download className="size-3.75 text-black-500" />
                   Download Report
                 </div>
 
                 {reportPanelOpen ? (
-                  <ChevronUp className="size-[15px] text-black-500" />
+                  <ChevronUp className="size-3.75 text-black-500" />
                 ) : (
-                  <ChevronDown className="size-[15px] text-black-500" />
+                  <ChevronDown className="size-3.75 text-black-500" />
                 )}
               </Button>
 
@@ -269,7 +269,7 @@ export default function ProjectDailyLog() {
                       type="date"
                       value={reportDate}
                       onChange={(e) => setReportDate(e.target.value)}
-                      className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-[14px] text-[#1E1E1E] outline-none focus:border-[#004DE7]"
+                      className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-sm text-[#1E1E1E] outline-none focus:border-[#004DE7]"
                     />
                   </div>
 
@@ -584,7 +584,7 @@ function EntryRow({
                 <DropdownMenuTrigger>
                   <button
                     type="button"
-                    className="flex size-7 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                    className="flex size-7 items-center justify-center text-gray-400 hover:bg-gray-100 hover:text-gray-600"
                   >
                     <MoreVertical className="size-4" />
                   </button>
@@ -653,7 +653,7 @@ function EntryRow({
 
           {/* Void reason */}
           {entry.voided && lastVoid && (
-            <div className="mt-3 rounded-lg border border-red-100 bg-red-50/60 px-3 py-2">
+            <div className="mt-3 border border-red-100 bg-red-50/60 px-3 py-2">
               <p className="text-[12px] font-semibold text-red-700">
                 Voided by {lastVoid.voidedByName}
               </p>

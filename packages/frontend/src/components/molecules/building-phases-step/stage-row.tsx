@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 import type { StageDraft } from "./phase-draft";
 
 /** Column grid shared by the heading labels and every stage row. */
-export const STAGE_GRID = "grid grid-cols-[minmax(0,261fr)_minmax(0,166fr)_minmax(0,166fr)] gap-x-[16px]";
+export const STAGE_GRID = "grid grid-cols-[minmax(0,261fr)_minmax(0,166fr)_minmax(0,166fr)] gap-x-4";
 
-const DATE_CLASS = "h-[45px] border border-[#EEEEEE] bg-white px-[16px] text-[14px] font-medium";
+const DATE_CLASS = "h-11.25 border border-[#EEEEEE] bg-white px-4 text-sm font-medium";
 
 /** One stage: its name, when it starts and when it should finish. */
 export function StageRow({
@@ -27,7 +27,7 @@ export function StageRow({
           aria-label="Build stage name"
           maxLength={80}
           className={cn(
-            "h-[45px] w-full bg-white pl-[16px] pr-[40px] text-[14px] font-medium text-[#1E1E1E] outline-none transition-colors",
+            "h-11.25 w-full bg-white pl-4 pr-10 text-sm font-medium text-[#1E1E1E] outline-none transition-colors",
             "placeholder:text-[#B0B0B0] focus:border-[#1E1E1E]",
             stage.name ? "border border-[#7A7A7A]" : "border border-[#EEEEEE]",
           )}
@@ -37,9 +37,9 @@ export function StageRow({
           type="button"
           aria-label={`Remove ${stage.name || "this stage"}`}
           onClick={onRemove}
-          className="absolute right-[10px] top-1/2 flex size-[24px] -translate-y-1/2 items-center justify-center text-[#737373] opacity-0 outline-none hover:text-[#C10007] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-gray-900/10 group-focus-within:opacity-100 group-hover:opacity-100"
+          className="absolute right-[10px] top-1/2 flex size-6 -translate-y-1/2 items-center justify-center text-[#737373] opacity-0 outline-none hover:text-[#C10007] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-gray-900/10 group-focus-within:opacity-100 group-hover:opacity-100"
         >
-          <X className="size-[16px]" strokeWidth={1.5} aria-hidden />
+          <X className="size-4" strokeWidth={1.5} aria-hidden />
         </button>
       </div>
       <DateInputField

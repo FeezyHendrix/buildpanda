@@ -158,7 +158,7 @@ export default function OnboardingUsage() {
 
       <div className="mt-10">
         <Button
-          className="w-full h-[46px] disabled:bg-grey-50 disabled:text-black-500"
+          className="w-full h-11.5 disabled:bg-grey-50 disabled:text-black-500"
           disabled={usage.length === 0}
           loading={completeOnboarding.isPending}
           onClick={handleComplete}

@@ -13,21 +13,21 @@ export interface ScheduleHistory {
 export const ScheduleHistoryContext = createContext<ScheduleHistory | null>(null);
 
 const HISTORY_BUTTON =
-  "flex items-center gap-[8px] text-[14px] text-[#737373] outline-none transition-colors hover:text-[#1E1E1E] focus-visible:text-[#1E1E1E] disabled:cursor-not-allowed disabled:opacity-40";
+  "flex items-center gap-2 text-sm text-[#737373] outline-none transition-colors hover:text-[#1E1E1E] focus-visible:text-[#1E1E1E] disabled:cursor-not-allowed disabled:opacity-40";
 
 /** Undo and Redo, in the first header row of the task grid. */
 function UndoRedoHeader() {
   const history = useContext(ScheduleHistoryContext);
   if (!history) return null;
   return (
-    <div className="flex h-full items-center gap-[18px] pl-[16px]">
+    <div className="flex h-full items-center gap-4.5 pl-4">
       <button type="button" onClick={history.undo} disabled={!history.canUndo} className={HISTORY_BUTTON}>
-        <Undo2 className="size-[16px]" strokeWidth={1.5} />
+        <Undo2 className="size-4" strokeWidth={1.5} />
         Undo
       </button>
       <button type="button" onClick={history.redo} disabled={!history.canRedo} className={HISTORY_BUTTON}>
         Redo
-        <Redo2 className="size-[16px]" strokeWidth={1.5} />
+        <Redo2 className="size-4" strokeWidth={1.5} />
       </button>
     </div>
   );
@@ -40,7 +40,7 @@ function AddTaskHeader() {
       <i
         data-action="add-task"
         aria-label="Add task"
-        className="wx-action-icon wxi-plus flex size-[18px] cursor-pointer items-center justify-center rounded-full bg-[#004DE7] text-[12px] text-white"
+        className="wx-action-icon wxi-plus flex size-4.5 cursor-pointer items-center justify-center rounded-full bg-[#004DE7] text-[12px] text-white"
       />
     </div>
   );

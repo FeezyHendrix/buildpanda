@@ -12,7 +12,7 @@ const SettingsIcon = forwardRef<SVGSVGElement, SettingsIconProps>(
       viewBox="0 0 18 18"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={cn("size-[18px]", className)}
+      className={cn("size-4.5", className)}
       aria-hidden="true"
       {...props}
     >

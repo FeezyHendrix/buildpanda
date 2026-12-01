@@ -104,20 +104,20 @@ export function InvitationsSection({
       {/* Toolbar */}
       <div className="flex items-center justify-between gap-3 border-b-[0.5px] border-border px-6 py-3">
         {/* Invitation count */}
-        <div className="flex items-center gap-1 bg-grey-50 px-3 py-1.5 h-[36px]">
-          <ReactSVG src={icons2.person} className='[&_svg]:size-[16px]' />
+        <div className="flex items-center gap-1 bg-grey-50 px-3 py-1.5 h-9">
+          <ReactSVG src={icons2.person} className='[&_svg]:size-4' />
           <span className="text-caption-l font-semibold text-black-500">{invitations.length}</span>
         </div>
 
         {/* Search */}
-        <div className="relative flex-1 max-w-[311px] h-[36px]">
+        <div className="relative flex-1 max-w-[311px] h-9">
           <Search className="pointer-events-none absolute left-3 top-2.5 size-5 text-black-500" />
           <TextInput
             type="text"
             placeholder="Search invitations"
             value={search}
             onChange={setSearch}
-            className='h-[36px] indent-8'
+            className='h-9 indent-8'
           />
         </div>
       </div>

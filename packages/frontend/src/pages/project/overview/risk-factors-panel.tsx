@@ -104,7 +104,7 @@ function RiskFactorRow({
   }
 
   return (
-    <li className="flex items-start gap-3 rounded-xl border border-[#FDECEC] bg-[#FFF7F7] p-3">
+    <li className="flex items-start gap-3 border border-[#FDECEC] bg-[#FFF7F7] p-3">
       <IconBox tone="red" size="sm" icon={<AlertIcon className="size-4" />} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-gray-900">{risk.title}</p>

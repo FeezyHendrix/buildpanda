@@ -108,7 +108,7 @@ DrawerSectionTitle.displayName = "DrawerSectionTitle";
 /** A label/value tile for a drawer's Details grid. */
 function DrawerMetric({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-lg border border-line-hair bg-white p-3">
+    <div className="border border-line-hair bg-white p-3">
       <p className="text-xs font-medium text-ink-muted">{label}</p>
       <p className="mt-1 text-sm font-medium tabular-nums text-ink [overflow-wrap:anywhere]">{value}</p>
     </div>

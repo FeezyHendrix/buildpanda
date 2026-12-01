@@ -123,7 +123,7 @@ export default function ProjectChangeRequests() {
   }
 
   return (
-    <div className="w-full px-4 pb-8 pt-[40px] lg:px-[40px]">
+    <div className="w-full px-4 pb-8 pt-10 lg:px-10">
       {hasTimeClaims ? (
         <TimeClaimPosition
           completionDate={schedule?.completionDate ?? null}
@@ -133,10 +133,10 @@ export default function ProjectChangeRequests() {
         />
       ) : null}
 
-      <div className={cn("grid items-start gap-x-[40px] gap-y-[15px] lg:grid-cols-[minmax(0,1fr)_291px] lg:grid-rows-[auto_1fr]", hasTimeClaims && "mt-[24px]")}>
+      <div className={cn("grid items-start gap-x-10 gap-y-3.75 lg:grid-cols-[minmax(0,1fr)_291px] lg:grid-rows-[auto_1fr]", hasTimeClaims && "mt-6")}>
         <div className="flex flex-wrap items-center justify-between gap-3 lg:col-start-1">
           <div className="relative w-full min-w-0 sm:w-[396px]">
-            <Search className="pointer-events-none absolute left-[16px] top-1/2 size-[18px] -translate-y-1/2 text-[#1E1E1E]" strokeWidth={1.5} />
+            <Search className="pointer-events-none absolute left-[16px] top-1/2 size-4.5 -translate-y-1/2 text-[#1E1E1E]" strokeWidth={1.5} />
             <input
               type="search"
               value={search}
@@ -146,20 +146,20 @@ export default function ProjectChangeRequests() {
               }}
               placeholder="Search Keyword"
               aria-label="Search change requests"
-              className="h-[45px] w-full appearance-none border border-[#EEEEEE] bg-white pl-[44px] pr-[16px] text-[14px] text-[#1E1E1E] outline-none placeholder:text-[#A5A5A5] focus:border-primary [&::-webkit-search-cancel-button]:hidden"
+              className="h-11.25 w-full appearance-none border border-[#EEEEEE] bg-white pl-11 pr-4 text-sm text-[#1E1E1E] outline-none placeholder:text-[#A5A5A5] focus:border-primary [&::-webkit-search-cancel-button]:hidden"
             />
           </div>
           <div className="ml-auto flex items-center">
             {canManage ? (
-              <Button type="button" variant="primary" onClick={() => setCreateOpen(true)} className="h-[45px] gap-[8px] px-[20px] text-[14px] font-semibold">
-                <Plus className="size-[18px]" strokeWidth={1.5} aria-hidden />
+              <Button type="button" variant="primary" onClick={() => setCreateOpen(true)} className="h-11.25 gap-2 px-5 text-sm font-semibold">
+                <Plus className="size-4.5" strokeWidth={1.5} aria-hidden />
                 New Change Request
               </Button>
             ) : null}
           </div>
         </div>
 
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-[60px]">
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-15">
           <ChangeFilterPanel
             key={`${applied.currency}|${applied.costFrom}|${applied.costTo}|${applied.type}`}
             status={filter}

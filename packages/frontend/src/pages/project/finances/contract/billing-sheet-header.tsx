@@ -10,7 +10,7 @@ import { formatPeriodHeading, isForecastPeriod, type SheetTotals } from "./billi
 import { SHEET_CELL, STICKY_INDEX, STICKY_STAGE } from "./billing-sheet-row";
 
 /** The compact header: 12px, flush left to its column, 45px tall, as designed. */
-const HEAD = "h-[45px] p-0 pr-[16px] text-caption-m font-medium normal-case text-[#525252]";
+const HEAD = "h-11.25 p-0 pr-4 text-caption-m font-medium normal-case text-[#525252]";
 
 /**
  * Header and totals rows of the billing sheet; both track the month columns.
@@ -72,7 +72,7 @@ function PeriodHeading({
             to={`/project/${projectId}/${financeTabPath(BUDGET_INVOICES_PATH, "invoices")}&compose=1&period=${period}`}
             title={`Raise the ${label} progress invoice`}
             aria-label={`Raise the ${label} progress invoice`}
-            className="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-primary-500 text-white hover:bg-primary-600"
+            className="inline-flex size-6 shrink-0 items-center justify-center bg-primary-500 text-white hover:bg-primary-600"
           >
             <PlusIcon className="size-3.5" />
           </Link>
@@ -83,7 +83,7 @@ function PeriodHeading({
             onClick={() => onRemovePeriod(period)}
             title={`Remove ${label} from the sheet`}
             aria-label={`Remove ${label} from the sheet`}
-            className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-negative-50 hover:text-negative-600"
+            className="inline-flex size-6 shrink-0 items-center justify-center text-ink-muted hover:bg-negative-50 hover:text-negative-600"
           >
             ×
           </button>
@@ -153,7 +153,7 @@ const DASH = <span className="text-[#737373]">—</span>;
 export function BillingSheetTotals({ totals, periods, currency, hasCosts, showCosts, label = "Total" }: BillingSheetTotalsProps) {
   const cell = cn(SHEET_CELL, "whitespace-nowrap tabular-nums");
   return (
-    <TableRow className="h-[50px] border-[#EEEEEE] bg-[#F6F6F6]">
+    <TableRow className="h-12.5 border-[#EEEEEE] bg-[#F6F6F6]">
       <TableCell className={cn(STICKY_INDEX, SHEET_CELL, "bg-[#F6F6F6]")} />
       <TableCell className={cn(STICKY_STAGE, SHEET_CELL, "bg-[#F6F6F6] font-semibold")}>{label}</TableCell>
       <TableCell className={SHEET_CELL} />
@@ -168,7 +168,7 @@ export function BillingSheetTotals({ totals, periods, currency, hasCosts, showCo
         </>
       ) : null}
       {periods.map((period) => (
-        <TableCell key={period} align="right" className={cn("h-[50px] whitespace-nowrap px-3 py-0 text-caption-l tabular-nums", isForecastPeriod(period) && "italic text-[#737373]")}>
+        <TableCell key={period} align="right" className={cn("h-12.5 whitespace-nowrap px-3 py-0 text-caption-l tabular-nums", isForecastPeriod(period) && "italic text-[#737373]")}>
           {formatCurrency(totals.byPeriod.get(period) ?? 0, currency)}
         </TableCell>
       ))}

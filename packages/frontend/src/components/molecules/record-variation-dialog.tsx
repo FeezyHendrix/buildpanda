@@ -70,7 +70,7 @@ function SignToggle({
             onClick={() => onChange(opt.key)}
             disabled={disabled}
             className={cn(
-              "flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-60",
+              "flex flex-col items-start gap-1 border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-60",
               tone,
             )}
           >

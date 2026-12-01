@@ -7,12 +7,12 @@ const MONTH_DAY: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }
 function StatCard({ label, value, note, indicator }: { label: string; value: string; note: string; indicator?: ReactNode }) {
   return (
     <article className="flex h-[152px] flex-col border border-[#EEEEEE] bg-white">
-      <h3 className="h-[35px] shrink-0 border-b border-[#EEEEEE] px-[11px] text-[14px] font-medium leading-[34px] text-[#1E1E1E]">
+      <h3 className="h-8.75 shrink-0 border-b border-[#EEEEEE] px-2.75 text-sm font-medium leading-[34px] text-[#1E1E1E]">
         {label}
       </h3>
-      <div className="px-[11px] pt-[16px]">
-        <p className="text-[24px] font-semibold leading-[32px] text-[#1E1E1E]">{value}</p>
-        <p className="mt-[5px] text-[14px] leading-[20px] text-[#737373]">{note}</p>
+      <div className="px-2.75 pt-4">
+        <p className="text-2xl font-semibold leading-[32px] text-[#1E1E1E]">{value}</p>
+        <p className="mt-1.25 text-sm leading-[20px] text-[#737373]">{note}</p>
         {indicator ? <div className="mt-[3px] text-[12px] font-medium leading-[16px]">{indicator}</div> : null}
       </div>
     </article>
@@ -52,7 +52,7 @@ export function ScheduleReportPanel({
   const endValid = end !== null && !Number.isNaN(end.getTime());
 
   return (
-    <section aria-label="Schedule report" className="grid gap-[20px] sm:grid-cols-2 xl:grid-cols-4">
+    <section aria-label="Schedule report" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard
         label="Work Items"
         value={`${completed}/${total}`}

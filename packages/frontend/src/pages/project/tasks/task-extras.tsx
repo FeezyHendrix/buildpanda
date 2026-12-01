@@ -90,7 +90,7 @@ export function TaskExtras({
         <Label>Subtasks{detail && detail.subtasks.length > 0 ? ` (${detail.subtaskDone}/${detail.subtaskTotal})` : ""}</Label>
         <div className="flex flex-col gap-1">
           {detail?.subtasks.map((st) => (
-            <div key={st.id} className="group flex items-center gap-2 rounded-lg px-1 py-1 hover:bg-gray-50">
+            <div key={st.id} className="group flex items-center gap-2 px-1 py-1 hover:bg-gray-50">
               <input
                 type="checkbox"
                 checked={st.done}
@@ -146,7 +146,7 @@ export function TaskExtras({
                   <span className="text-xs text-gray-400">{group.links.length}</span>
                 </div>
                 {group.links.map((link) => (
-                  <div key={link.id} className="group flex items-center gap-2 rounded-lg px-1 py-1 hover:bg-gray-50">
+                  <div key={link.id} className="group flex items-center gap-2 px-1 py-1 hover:bg-gray-50">
                     <button
                       type="button"
                       onClick={() => onOpenTask?.(link.targetTaskId)}
@@ -173,7 +173,7 @@ export function TaskExtras({
         )}
 
         {canManageTasks && linkableItems.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-lg bg-surface-alt p-2">
+          <div className="flex flex-col gap-2 bg-surface-alt p-2">
             <div className="flex gap-2">
               <select
                 value={linkType}

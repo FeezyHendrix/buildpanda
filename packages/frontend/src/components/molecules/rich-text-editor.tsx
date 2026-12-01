@@ -92,7 +92,7 @@ function ToolbarButton({
       }}
       className={cn(
         panel
-          ? "flex h-[30px] w-[32px] items-center justify-center text-sm"
+          ? "flex h-7.5 w-[32px] items-center justify-center text-sm"
           : "flex h-7 min-w-7 items-center justify-center rounded px-1.5 text-sm",
         active
           ? panel ? "bg-[#E4E4E4] text-gray-900" : "bg-grey-100 text-gray-900"
@@ -239,7 +239,7 @@ export function RichTextEditor({
   ];
   // The default editor lists bullets first; the panel lists numbers first.
   const orderedLists = panel ? lists : [lists[1], lists[0]];
-  const divider = <div className={cn("self-stretch bg-[#0000001F]", panel ? "mx-[5px] w-px" : "-my-1.5 w-px")} />;
+  const divider = <div className={cn("self-stretch bg-[#0000001F]", panel ? "mx-1.25 w-px" : "-my-1.5 w-px")} />;
 
   return (
     <div className={cn("bg-white", panel ? "flex min-h-[206px] flex-col border border-[#EEEEEE]" : "border-[0.5px] border-border")}>
@@ -247,7 +247,7 @@ export function RichTextEditor({
         className={cn(
           "flex items-center",
           panel
-            ? "h-[31px] shrink-0 border-b border-[#E6E6E6] bg-[#F0F0F0] pl-[10px]"
+            ? "h-7.75 shrink-0 border-b border-[#E6E6E6] bg-[#F0F0F0] pl-2.5"
             : "flex-wrap gap-1 border-b-[0.5px] border-border bg-grey-50 px-2 py-1.5",
         )}
       >
@@ -299,11 +299,11 @@ export function RichTextEditor({
         className={cn(
           "prose prose-sm max-w-none text-base lg:text-sm [&_.ProseMirror]:overflow-y-auto [&_.ProseMirror]:outline-none [&_img]:max-h-64 [&_img]:rounded [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0",
           panel
-            ? "flex-1 px-[24px] pt-[18px] text-[14px] [&_.ProseMirror]:min-h-[96px] [&_.ProseMirror]:max-h-[30vh] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-[#A5A5A5]"
+            ? "flex-1 px-6 pt-4.5 text-sm [&_.ProseMirror]:min-h-[96px] [&_.ProseMirror]:max-h-[30vh] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-[#A5A5A5]"
             : "px-3 py-2 [&_.ProseMirror]:min-h-[120px] [&_.ProseMirror]:max-h-[40vh] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-gray-400",
         )}
       />
-      {panel && footer ? <div className="flex justify-end px-[8px] pb-[7px]">{footer}</div> : null}
+      {panel && footer ? <div className="flex justify-end px-2 pb-1.75">{footer}</div> : null}
     </div>
   );
 }

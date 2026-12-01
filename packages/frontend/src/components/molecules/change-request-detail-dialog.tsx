@@ -40,8 +40,8 @@ export const CHANGE_STATUS_PILL: Record<ChangeStatus, string> = {
   Rejected: "border-[#FFD9D9] bg-[#FEF2F2] text-[#E7000B]",
 };
 
-const VALUE_CLASS = "mt-[2px] text-[14px] leading-[20px] text-[#1E1E1E]";
-const CELL_CLASS = "min-h-[56px] py-[8px]";
+const VALUE_CLASS = "mt-[2px] text-sm leading-[20px] text-[#1E1E1E]";
+const CELL_CLASS = "min-h-14 py-2";
 
 function formatWhen(value: string): string {
   return formatShortDate(value) || value;
@@ -98,16 +98,16 @@ export function Discussion({ projectId, cr }: { projectId: string; cr: ChangeReq
         Discussion ({cr.comments.length})
       </p>
       {cr.comments.length === 0 ? (
-        <p className="py-3 text-[14px] text-[#737373]">No comments yet.</p>
+        <p className="py-3 text-sm text-[#737373]">No comments yet.</p>
       ) : (
         <ul className="mt-2 flex flex-col gap-3">
           {cr.comments.map((c) => (
             <li key={c.id} className="border border-[#EEEEEE] p-3">
               <div className="flex items-center justify-between">
-                <span className="text-[14px] font-medium text-[#1E1E1E]">{c.authorName}</span>
+                <span className="text-sm font-medium text-[#1E1E1E]">{c.authorName}</span>
                 <span className="text-[12px] text-[#737373]">{formatWhen(c.createdAt)}</span>
               </div>
-              <p className="mt-1 whitespace-pre-wrap text-[14px] text-[#404040]">{c.body}</p>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-[#404040]">{c.body}</p>
             </li>
           ))}
         </ul>
@@ -118,7 +118,7 @@ export function Discussion({ projectId, cr }: { projectId: string; cr: ChangeReq
           onChange={(e) => setComment(e.target.value)}
           rows={1}
           placeholder="Add a comment…"
-          className={cn(INPUT_BASE_CLASS, "min-h-[40px] flex-1 px-3 py-2")}
+          className={cn(INPUT_BASE_CLASS, "min-h-10 flex-1 px-3 py-2")}
         />
         <Button type="button" variant="primary" size="md" disabled={!comment.trim()} loading={addComment.isPending} onClick={submitComment}>
           Send
@@ -132,12 +132,12 @@ export function ReasonValue({ cr }: { cr: ChangeRequestDetail }): ReactNode {
   if (cr.reasonHtml) {
     return (
       <div
-        className="prose prose-sm max-w-none text-[14px] leading-[20px] text-[#1E1E1E] [&>p]:my-0 [&_img]:max-h-64"
+        className="prose prose-sm max-w-none text-sm leading-[20px] text-[#1E1E1E] [&>p]:my-0 [&_img]:max-h-64"
         dangerouslySetInnerHTML={{ __html: cr.reasonHtml }}
       />
     );
   }
-  return <p className="text-[14px] leading-[20px] text-[#1E1E1E]">{cr.reason ?? "—"}</p>;
+  return <p className="text-sm leading-[20px] text-[#1E1E1E]">{cr.reason ?? "—"}</p>;
 }
 
 interface Props {
@@ -164,14 +164,14 @@ function ChangeRequestDetailDialog({ open, onOpenChange, projectId, changeId }: 
           )}
         >
           {isLoading || !cr ? (
-            <div className="p-8 text-center text-[14px] text-[#737373]">Loading…</div>
+            <div className="p-8 text-center text-sm text-[#737373]">Loading…</div>
           ) : (
             <>
-              <header className="relative shrink-0 px-[24px] pt-[24px]">
-                <div className="flex flex-wrap items-center gap-[8px] pr-[40px]">
+              <header className="relative shrink-0 px-6 pt-6">
+                <div className="flex flex-wrap items-center gap-2 pr-10">
                   <span
                     className={cn(
-                      "inline-flex h-[22px] items-center rounded-full border px-[10px] text-[12px] font-medium leading-[16px]",
+                      "inline-flex h-5.5 items-center rounded-full border px-2.5 text-[12px] font-medium leading-[16px]",
                       CHANGE_STATUS_PILL[cr.status],
                     )}
                   >
@@ -181,20 +181,20 @@ function ChangeRequestDetailDialog({ open, onOpenChange, projectId, changeId }: 
                 </div>
                 <Dialog.Close
                   aria-label="Close"
-                  className="absolute right-[24px] top-[24px] flex size-[24px] items-center justify-center text-[#737373] outline-none hover:text-[#1E1E1E] focus-visible:ring-2 focus-visible:ring-gray-900/10"
+                  className="absolute right-[24px] top-[24px] flex size-6 items-center justify-center text-[#737373] outline-none hover:text-[#1E1E1E] focus-visible:ring-2 focus-visible:ring-gray-900/10"
                 >
-                  <X className="size-[20px]" strokeWidth={1.5} />
+                  <X className="size-5" strokeWidth={1.5} />
                 </Dialog.Close>
-                <Dialog.Title className={cn(DIALOG_TITLE, "mt-[10px]")}>
+                <Dialog.Title className={cn(DIALOG_TITLE, "mt-2.5")}>
                   {cr.title}
                 </Dialog.Title>
                 {cr.description ? (
-                  <p className="mt-[2px] whitespace-pre-wrap text-[14px] leading-[20px] text-[#737373]">{cr.description}</p>
+                  <p className="mt-[2px] whitespace-pre-wrap text-sm leading-[20px] text-[#737373]">{cr.description}</p>
                 ) : null}
               </header>
 
-              <div className="mt-[24px] flex-1 overflow-y-auto px-[24px] pb-[16px]">
-                <div className="grid grid-cols-2 gap-[12px]">
+              <div className="mt-6 flex-1 overflow-y-auto px-6 pb-4">
+                <div className="grid grid-cols-2 gap-3">
                   <InfoCard label="Created by" className={CELL_CLASS}>
                     <p className={VALUE_CLASS}>{createdBy}</p>
                   </InfoCard>
@@ -202,8 +202,8 @@ function ChangeRequestDetailDialog({ open, onOpenChange, projectId, changeId }: 
                     <p className={VALUE_CLASS}>{cr.assigneeName ?? "Unassigned"}</p>
                   </InfoCard>
                   <ImpactCells cr={cr} />
-                  <InfoCard label="Reason" labelClassName="text-[14px]" className="col-span-2 min-h-[79px] py-[16px]">
-                    <div className="mt-[8px]">
+                  <InfoCard label="Reason" labelClassName="text-sm" className="col-span-2 min-h-[79px] py-4">
+                    <div className="mt-2">
                       <ReasonValue cr={cr} />
                     </div>
                   </InfoCard>
@@ -213,7 +213,7 @@ function ChangeRequestDetailDialog({ open, onOpenChange, projectId, changeId }: 
                         {cr.status} by {cr.decidedByName}
                         {cr.decidedAt ? ` · ${formatWhen(cr.decidedAt)}` : ""}
                       </p>
-                      {cr.rejectedReason ? <p className="mt-[2px] text-[14px] leading-[20px] text-[#E7000B]">{cr.rejectedReason}</p> : null}
+                      {cr.rejectedReason ? <p className="mt-[2px] text-sm leading-[20px] text-[#E7000B]">{cr.rejectedReason}</p> : null}
                     </InfoCard>
                   ) : null}
                 </div>
@@ -222,10 +222,10 @@ function ChangeRequestDetailDialog({ open, onOpenChange, projectId, changeId }: 
                   type="button"
                   onClick={() => setDetailsOpen((v) => !v)}
                   aria-expanded={detailsOpen}
-                  className="mt-[16px] flex items-center gap-[6px] text-[12px] font-semibold leading-[16px] text-[#004DE7] outline-none hover:underline"
+                  className="mt-4 flex items-center gap-1.5 text-[12px] font-semibold leading-[16px] text-[#004DE7] outline-none hover:underline"
                 >
                   Details and discussion ({cr.comments.length})
-                  <ChevronDown className={cn("size-[14px] transition-transform", detailsOpen && "rotate-180")} aria-hidden />
+                  <ChevronDown className={cn("size-3.5 transition-transform", detailsOpen && "rotate-180")} aria-hidden />
                 </button>
 
                 {detailsOpen ? (
@@ -239,7 +239,7 @@ function ChangeRequestDetailDialog({ open, onOpenChange, projectId, changeId }: 
                 ) : null}
               </div>
 
-              <footer className="shrink-0 px-[24px] pb-[24px] pt-[8px]">
+              <footer className="shrink-0 px-6 pb-6 pt-2">
                 <ChangeRequestActions projectId={projectId} cr={cr} appearance="modal" />
               </footer>
             </>

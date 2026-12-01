@@ -47,11 +47,11 @@ export function ProjectTeamTab({
   }
 
   return (
-    <section className="mx-auto mt-[36px] w-full max-w-[954px]">
-      <h2 className="text-[14px] font-semibold leading-[20px] text-[#1E1E1E]">Project Team</h2>
+    <section className="mx-auto mt-9 w-full max-w-[954px]">
+      <h2 className="text-sm font-semibold leading-[20px] text-[#1E1E1E]">Project Team</h2>
       <p className="mt-[2px] text-[12px] leading-[16px] text-[#737373]">People who can view or manage this project.</p>
 
-      <div className="mt-[28px]">
+      <div className="mt-7">
         <TeamToolbar
           total={participants.length}
           search={search}
@@ -64,19 +64,19 @@ export function ProjectTeamTab({
         />
       </div>
 
-      <div className="mt-[11px] border-t border-[#F7F7F7]">
+      <div className="mt-2.75 border-t border-[#F7F7F7]">
         {visible.map((p) => (
           <ParticipantRow key={p.id} projectId={projectId} participant={p} onEdit={() => onEdit(p)} />
         ))}
         {filtered.length === 0 ? (
-          <p className="px-[24px] py-8 text-center text-[14px] text-[#737373]">
+          <p className="px-6 py-8 text-center text-sm text-[#737373]">
             {participants.length === 0 ? "No one has access yet. Invite a member to get started." : "No one matches that search."}
           </p>
         ) : null}
       </div>
 
       {filtered.length > 0 ? (
-        <div className="px-[24px] pb-[24px]">
+        <div className="px-6 pb-6">
           <NumberedPagination
             page={currentPage}
             pageSize={TEAM_PAGE_SIZE}

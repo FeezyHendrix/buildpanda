@@ -71,7 +71,7 @@ export function RolesSection({
 }: RolesSectionProps) {
   const action = canManage ? (
     <Button variant="ghost" size="md" onClick={onCreate} className={cn('!text-primary text-caption-l !font-semibold')}>
-      <ReactSVG src={icons2.plus} className='[&_svg]:size-[14px] [&_path]:fill-primary shrink-0' />
+      <ReactSVG src={icons2.plus} className='[&_svg]:size-3.5 [&_path]:fill-primary shrink-0' />
       Create Role
     </Button>
   ) : null;

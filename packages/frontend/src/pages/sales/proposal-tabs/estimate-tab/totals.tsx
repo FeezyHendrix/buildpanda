@@ -39,7 +39,7 @@ export function EstimateTotals({ proposalId, estimate, isDraft, canUpdate, curre
   }
 
   return (
-    <div className="rounded-lg border border-line bg-white p-5">
+    <div className="border border-line bg-white p-5">
       <h3 className="mb-4 text-xs font-medium uppercase text-ink-muted">
         Totals
       </h3>
@@ -93,7 +93,7 @@ export function EstimateTotals({ proposalId, estimate, isDraft, canUpdate, curre
           )}
         </div>
 
-        <div className="flex-1 rounded-lg bg-gray-50 p-4">
+        <div className="flex-1 bg-gray-50 p-4">
           <dl className="flex flex-col gap-2 text-sm">
             <div className="flex justify-between">
               <dt className="text-gray-500">Subtotal</dt>

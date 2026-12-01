@@ -48,14 +48,14 @@ function WizardHeader({ title, onCancel }: { title: string; onCancel: () => void
       <button
         type="button"
         onClick={onCancel}
-        className="flex items-center gap-[8px] text-[14px] font-medium text-[#1E1E1E] outline-none transition-opacity hover:opacity-60 focus-visible:ring-2 focus-visible:ring-gray-900/10"
+        className="flex items-center gap-2 text-sm font-medium text-[#1E1E1E] outline-none transition-opacity hover:opacity-60 focus-visible:ring-2 focus-visible:ring-gray-900/10"
       >
         <ArrowLeftIcon />
         Cancel
       </button>
 
       {/* Center: title (absolute to stay truly centered) */}
-      <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-[14px] font-semibold text-black">
+      <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-sm font-semibold text-black">
         {title}
       </span>
     </header>
@@ -66,16 +66,16 @@ function WizardHeader({ title, onCancel }: { title: string; onCancel: () => void
 function WizardRail({ steps, activeStep }: { steps: string[]; activeStep: number }) {
   return (
     <nav aria-label="Progress">
-      <p className="text-[24px] font-bold leading-[32px] tracking-[-0.04em] text-[#1E1E1E]">
+      <p className="text-2xl font-bold leading-[32px] tracking-[-0.04em] text-[#1E1E1E]">
         Step {activeStep + 1} of {steps.length}
       </p>
-      <ol className="mt-[16px]">
+      <ol className="mt-4">
         {steps.map((label, i) => (
           <li
             key={label}
             aria-current={i === activeStep ? "step" : undefined}
             className={cn(
-              "flex h-[54px] items-center justify-between px-[16px] text-[16px] font-semibold leading-[24px] tracking-[-0.02em]",
+              "flex h-13.5 items-center justify-between px-4 text-base font-semibold leading-[24px] tracking-[-0.02em]",
               i === activeStep && "bg-[#E6EDFD] text-primary",
               i < activeStep && "text-[#1E1E1E]",
               i > activeStep && "text-[#737373]",
@@ -130,7 +130,7 @@ function WizardLayout({
         <WizardHeader title={title!} onCancel={onCancel} />
 
         <main className={cn("flex-1 overflow-y-auto", className)}>
-          <div className="mx-auto grid w-full max-w-[calc(1083px+3rem)] gap-x-[128px] gap-y-8 px-6 pb-10 pt-[40px] lg:grid-cols-[326px_minmax(0,1fr)]">
+          <div className="mx-auto grid w-full max-w-[calc(1083px+3rem)] gap-x-[128px] gap-y-8 px-6 pb-10 pt-10 lg:grid-cols-[326px_minmax(0,1fr)]">
             {namedSteps && namedSteps.length > 0 && !hideStepper ? (
               // Sticky, so the rail stays put while the content beside it scrolls.
               <div className="lg:sticky lg:top-[40px] lg:self-start">
@@ -144,20 +144,20 @@ function WizardLayout({
         </main>
 
         {!hideContinue && (
-          <div className="shrink-0 border-t border-[#EEEEEE] bg-white px-6 py-[16px] lg:px-[80px]">
-            <div className={cn("flex items-center gap-[8px]", backLabel ? "justify-between" : "justify-end")}>
+          <div className="shrink-0 border-t border-[#EEEEEE] bg-white px-6 py-4 lg:px-[80px]">
+            <div className={cn("flex items-center gap-2", backLabel ? "justify-between" : "justify-end")}>
               {backLabel && (
-                <Button variant="outline" size="lg" onClick={onBack ?? onCancel} className="h-[46px] px-[16px]">
+                <Button variant="outline" size="lg" onClick={onBack ?? onCancel} className="h-11.5 px-4">
                   {backLabel}
                 </Button>
               )}
-              <div className="flex items-center gap-[8px]">
+              <div className="flex items-center gap-2">
                 {secondaryLabel && (
-                  <Button variant="outline" size="lg" onClick={onSecondary} className="h-[46px] px-[16px]">
+                  <Button variant="outline" size="lg" onClick={onSecondary} className="h-11.5 px-4">
                     {secondaryLabel}
                   </Button>
                 )}
-                <Button variant="primary" size="lg" onClick={onContinue} disabled={continueDisabled} className="h-[46px] px-[16px]">
+                <Button variant="primary" size="lg" onClick={onContinue} disabled={continueDisabled} className="h-11.5 px-4">
                   {continueLabel}
                 </Button>
               </div>

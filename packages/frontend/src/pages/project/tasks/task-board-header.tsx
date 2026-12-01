@@ -13,7 +13,7 @@ interface Props {
 
 export function TaskBoardHeader({ onCreate, scope, onScopeChange }: Props) {
   return <>
-    <PageHeader title="Tasks" actions={onCreate ? <CreateButton onClick={onCreate}>New task</CreateButton> : undefined} />
+    <PageHeader topBar title="Tasks" actions={onCreate ? <CreateButton onClick={onCreate}>New task</CreateButton> : undefined} />
     {onScopeChange ? <FilterPills items={SCOPES} value={scope} onChange={onScopeChange} ariaLabel="Task board scope" className="mt-6" /> : null}
   </>;
 }

@@ -83,14 +83,14 @@ function SuiteSwitcher({ variant = "navbar", className }: SuiteSwitcherProps) {
               onClick={() => localStorage.setItem(LAST_SUITE_KEY, suite.id)}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "relative flex items-center gap-1.5 whitespace-nowrap px-4 text-[14px] font-medium transition-colors",
+                "relative flex items-center gap-1.5 whitespace-nowrap px-4 text-sm font-medium transition-colors",
                 "outline-none focus-visible:ring-2 focus-visible:ring-[#004DE7]/20",
                 isActive ? "text-[#004DE7]" : "text-[#767676] hover:text-[#1E1E1E]",
               )}
             >
               <ReactSVG
                 src={iconSrc}
-                className={cn("shrink-0 [&_svg]:size-[18px]", isActive ? "[&_path]:fill-primary" : "[&_path]:fill-grey-450")}
+                className={cn("shrink-0 [&_svg]:size-4.5", isActive ? "[&_path]:fill-primary" : "[&_path]:fill-grey-450")}
               />
               <span>{suite.label}</span>
               {isActive && (
@@ -103,14 +103,14 @@ function SuiteSwitcher({ variant = "navbar", className }: SuiteSwitcherProps) {
           to={MY_TEAM_HREF}
           aria-current={isMyTeam ? "page" : undefined}
           className={cn(
-            "relative flex items-center gap-1.5 whitespace-nowrap px-4 text-[14px] font-medium transition-colors",
+            "relative flex items-center gap-1.5 whitespace-nowrap px-4 text-sm font-medium transition-colors",
             "outline-none focus-visible:ring-2 focus-visible:ring-[#004DE7]/20",
             isMyTeam ? "text-[#004DE7]" : "text-[#767676] hover:text-[#1E1E1E]",
           )}
         >
           <ReactSVG
             src={icons2.myTeam}
-            className={cn("shrink-0 [&_svg]:size-[18px]", isMyTeam ? "[&_path]:fill-primary" : "[&_path]:fill-grey-450")}
+            className={cn("shrink-0 [&_svg]:size-4.5", isMyTeam ? "[&_path]:fill-primary" : "[&_path]:fill-grey-450")}
           />
           <span>My Team</span>
           {isMyTeam && (

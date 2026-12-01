@@ -55,7 +55,7 @@ function Select({
       <Combobox.Trigger
         id={id}
         className={cn(
-          "flex h-11 w-full min-w-0 items-center justify-between gap-2 bg-white px-3.5 text-[14px] text-[#1E1E1E]",
+          "flex h-11 w-full min-w-0 items-center justify-between gap-2 bg-white px-3.5 text-sm text-[#1E1E1E]",
           "border border-[#EBEBEB] outline-none",
           "focus-visible:border-[#004DE7] focus-visible:ring-1 focus-visible:ring-[#004DE7]/10",
           "cursor-default select-none",

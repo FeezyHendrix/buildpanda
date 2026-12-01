@@ -6,9 +6,9 @@ import { committedTotal, receivedTotal } from "./purchase-order-model";
 function SummaryCard({ label, value, helper }: { label: string; value: string; helper: string }) {
   return (
     <ExpensePanel title={label}>
-      <div className="px-[24px] pb-[22px] pt-[16px]">
-        <p className="truncate text-[24px] font-medium leading-[32px] tracking-[-0.02em] tabular-nums text-[#1E1E1E]">{value}</p>
-        <p className="mt-[4px] text-caption-l text-[#737373] text-pretty">{helper}</p>
+      <div className="px-6 pb-5.5 pt-4">
+        <p className="truncate text-2xl font-medium leading-[32px] tracking-[-0.02em] tabular-nums text-[#1E1E1E]">{value}</p>
+        <p className="mt-1 text-caption-l text-[#737373] text-pretty">{helper}</p>
       </div>
     </ExpensePanel>
   );
@@ -27,7 +27,7 @@ export function PoSummary({ purchaseOrders, currency }: { purchaseOrders: readon
     .reduce((sum, po) => sum + po.total, 0);
 
   return (
-    <section aria-label="Purchase order summary" className="grid gap-[24px] md:grid-cols-3">
+    <section aria-label="Purchase order summary" className="grid gap-6 md:grid-cols-3">
       <SummaryCard label="Committed spend" value={formatCurrency(committedTotal(purchaseOrders), currency)} helper="Issued onward — drafts and cancelled POs excluded" />
       <SummaryCard label="Open POs" value={formatCurrency(open, currency)} helper="Issued or part-received, not yet closed out" />
       <SummaryCard label="Received value" value={formatCurrency(receivedTotal(purchaseOrders), currency)} helper="Value of goods signed for so far" />

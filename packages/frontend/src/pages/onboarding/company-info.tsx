@@ -49,7 +49,7 @@ export default function OnboardingCompanyInfo() {
       <h1 className="font-heading text-h6 font-semibold text-ink text-balance">
         Tell us about your business
       </h1>
-      <p className="mt-2 text-[14px] leading-relaxed text-[#767676]">
+      <p className="mt-2 text-sm leading-relaxed text-[#767676]">
         Your workspace will use this information across proposals, projects and documents
       </p>
 
@@ -68,7 +68,7 @@ export default function OnboardingCompanyInfo() {
             <CountrySelect
               value={country}
               onChange={(c) => update({ country: c, state: null })}
-              className='h-[46px]'
+              className='h-11.5'
             />
           </div>
 
@@ -81,7 +81,7 @@ export default function OnboardingCompanyInfo() {
                 onChange={(s) => update({ state: s })}
                 placeholder="Select State"
                 searchPlaceholder="Search states"
-                className='h-[46px]'
+                className='h-11.5'
               />
             ) : (
               <Input
@@ -103,7 +103,7 @@ export default function OnboardingCompanyInfo() {
                 variant='outline'
                 onClick={() => update({ companySize: size })}
                 className={cn(
-                  "px-5 py-2 text-caption-l h-[36px] font-medium transition-colors hover:bg-transparent",
+                  "px-5 py-2 text-caption-l h-9 font-medium transition-colors hover:bg-transparent",
                   companySize === size
                     ? "border-none bg-primary-50 text-primary hover:bg-hover"
                     : "border border-border bg-white text-black-500",
@@ -118,7 +118,7 @@ export default function OnboardingCompanyInfo() {
 
       <div className="mt-10">
         <Button
-          className="w-full h-[46px] disabled:bg-grey-50 disabled:text-black-500"
+          className="w-full h-11.5 disabled:bg-grey-50 disabled:text-black-500"
           disabled={!canContinue}
           onClick={() => navigate("/onboarding/representative")}
         >

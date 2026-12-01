@@ -107,9 +107,9 @@ export default function XeokitViewer({ xktUrl, onSelect }: Props) {
   }, [xktUrl, onSelect]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-lg bg-ink">
+    <div className="relative h-full w-full overflow-hidden bg-ink">
       <canvas ref={canvasRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute bottom-3 left-3 z-10 select-none rounded-md bg-black/30 px-2.5 py-1 text-xs font-semibold tracking-wide text-white/80 backdrop-blur-sm">
+      <div className="pointer-events-none absolute bottom-3 left-3 z-10 select-none bg-black/30 px-2.5 py-1 text-xs font-semibold tracking-wide text-white/80 backdrop-blur-sm">
         BuildPanda · BIM
       </div>
       {status !== "ready" && (

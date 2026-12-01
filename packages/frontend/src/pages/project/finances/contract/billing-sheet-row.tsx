@@ -11,7 +11,7 @@ import { BillingMonthCell } from "./billing-month-cell";
 import { formatCumulative, isForecastPeriod, stageVariance, type SheetRow } from "./billing-sheet-model";
 
 /** Pills for the Claim state column: a claim's position when it has one, else the phase's own status. */
-const PILL_BASE = "inline-flex h-[24px] items-center whitespace-nowrap rounded-full border px-[8px] text-caption-m font-medium";
+const PILL_BASE = "inline-flex h-6 items-center whitespace-nowrap rounded-full border px-2 text-caption-m font-medium";
 const PILL_NEUTRAL = "border-[#E0E0E0] bg-white text-[#1E1E1E]";
 const PILL_BLUE = "border-[#C6D6FA] bg-[#E6EDFD] text-[#004DE7]";
 const PILL_GREEN = "border-[#B9F8CF] bg-[#F0FDF4] text-[#00A63E]";
@@ -36,7 +36,7 @@ export const STICKY_STAGE = "sticky left-[56px] z-10 w-[185px]";
 export const UNPRICED_REASON = "Price the stage first";
 
 /** The body-cell look: 14px, flush left to its column, 50px tall. */
-export const SHEET_CELL = "h-[50px] p-0 pr-[16px] text-caption-l text-[#1E1E1E]";
+export const SHEET_CELL = "h-12.5 p-0 pr-4 text-caption-l text-[#1E1E1E]";
 
 /** Why a month's cells are closed. The correction goes on the next certificate. */
 export function certifiedReason(period: string): string {
@@ -105,7 +105,7 @@ export function BillingSheetRow({
 
   return (
     <TableRow
-      className={cn("group h-[50px] border-[#EEEEEE] hover:bg-[#FAFAFA]", dragOver && "bg-[#EEF3FF]")}
+      className={cn("group h-12.5 border-[#EEEEEE] hover:bg-[#FAFAFA]", dragOver && "bg-[#EEF3FF]")}
       draggable={canDrag}
       onDragStart={(event) => event.dataTransfer.setData("text/plain", stage.id)}
       onDragOver={(event) => {
@@ -116,12 +116,12 @@ export function BillingSheetRow({
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
     >
-      <TableCell className={cn(STICKY_INDEX, SHEET_CELL, "bg-white pl-[28px] group-hover:bg-[#FAFAFA]")}>
+      <TableCell className={cn(STICKY_INDEX, SHEET_CELL, "bg-white pl-7 group-hover:bg-[#FAFAFA]")}>
         <span
           title={canDrag ? "Drag to reorder" : undefined}
-          className={cn("flex size-[12px] items-center justify-center text-[#1E1E1E]", canDrag ? "cursor-grab active:cursor-grabbing" : "opacity-40")}
+          className={cn("flex size-3 items-center justify-center text-[#1E1E1E]", canDrag ? "cursor-grab active:cursor-grabbing" : "opacity-40")}
         >
-          <ReactSVG src={icons2.reorder} className="flex [&_svg]:size-[12px]" aria-hidden />
+          <ReactSVG src={icons2.reorder} className="flex [&_svg]:size-3" aria-hidden />
         </span>
       </TableCell>
       <TableCell className={cn(STICKY_STAGE, SHEET_CELL, "bg-white group-hover:bg-[#FAFAFA]")}>
@@ -166,7 +166,7 @@ export function BillingSheetRow({
           </>
         )}
       </TableCell>
-      <TableCell className="p-0 pr-[16px]" onClick={(event) => event.stopPropagation()}>
+      <TableCell className="p-0 pr-4" onClick={(event) => event.stopPropagation()}>
         <div className="flex justify-center">
           <RowActionsMenu ariaLabel={`Actions for ${stage.name}`} items={actions} appearance="house" />
         </div>

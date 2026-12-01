@@ -195,19 +195,19 @@ export function PurchaseOrdersTab({ tabs }: { tabs: ReactNode }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         {tabs}
         {canManage ? (
-          <CreateButton onClick={() => setDialog({ kind: "create" })} className="h-[36px] gap-[8px] px-[16px] text-[14px] font-semibold">
+          <CreateButton onClick={() => setDialog({ kind: "create" })} className="h-9 gap-2 px-4 text-sm font-semibold">
             New Purchase Order
           </CreateButton>
         ) : null}
       </div>
 
       {isSuccess ? (
-        <div className="mt-[24px]">
+        <div className="mt-6">
           <PoSummary purchaseOrders={purchaseOrders} currency={currency} />
         </div>
       ) : null}
 
-      <div className="mt-[24px]">
+      <div className="mt-6">
         <PoToolbar
           search={search}
           onSearchChange={(value) => {
@@ -229,7 +229,7 @@ export function PurchaseOrdersTab({ tabs }: { tabs: ReactNode }) {
       {error ? <QueryError error={error} retry={refetch} noun="purchase orders" /> : null}
       {unavailable ? <UnavailableRecord name="Purchase order" returnLabel="Return to purchase orders" onReturn={close} /> : null}
       {!error && !unavailable ? (
-        <div className="mt-[16px]">
+        <div className="mt-4">
           <PurchaseOrdersTable
             purchaseOrders={paged}
             isPending={isPending}

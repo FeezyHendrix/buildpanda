@@ -117,7 +117,7 @@ function DataGridHeaderCell<T>({
             onClick={() => onToggleSort(column.id)}
             aria-label={`${column.header}, ${SORT_HINT[direction ?? "none"]}`}
             className={cn(
-              "-mx-1 inline-flex min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5",
+              "-mx-1 inline-flex min-w-0 items-center gap-1.5 px-1 py-0.5",
               "outline-none transition-colors",
               "hover:bg-white focus-visible:shadow-focus",
               direction ? "text-primary-500" : "hover:text-ink",

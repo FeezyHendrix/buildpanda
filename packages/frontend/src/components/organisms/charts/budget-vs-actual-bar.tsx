@@ -31,7 +31,7 @@ const CustomTooltip = ({ active, payload, label, currency }: TooltipProps) => {
     const data = payload?.[0]?.payload;
     if (active && data) {
       return (
-        <div className="bg-white p-3 border border-gray-100 shadow-lg rounded-lg">
+        <div className="bg-white p-3 border border-gray-100 shadow-lg">
           <p className="font-semibold text-gray-900 mb-2">{label}</p>
           <div className="space-y-1 text-sm">
             <p className="flex justify-between gap-4">

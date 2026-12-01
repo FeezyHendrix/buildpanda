@@ -30,15 +30,15 @@ export function ParticipantRow({
   const label = name ?? participant.email;
 
   return (
-    <div className="flex h-[72px] items-center gap-[16px] border-b border-[#F7F7F7] pl-[24px] pr-[33px]">
-      <Avatar name={label} className="size-[40px] bg-[#E6EDFD] text-[14px] text-[#004DE7]" />
+    <div className="flex h-[72px] items-center gap-4 border-b border-[#F7F7F7] pl-6 pr-8.25">
+      <Avatar name={label} className="size-10 bg-[#E6EDFD] text-sm text-[#004DE7]" />
 
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] font-medium leading-[20px] text-[#1E1E1E]">{label}</p>
-        {name ? <p className="truncate text-[14px] leading-[20px] text-[#737373]">{participant.email}</p> : null}
+        <p className="truncate text-sm font-medium leading-[20px] text-[#1E1E1E]">{label}</p>
+        {name ? <p className="truncate text-sm leading-[20px] text-[#737373]">{participant.email}</p> : null}
       </div>
 
-      <div className="flex shrink-0 items-center gap-[14px]">
+      <div className="flex shrink-0 items-center gap-3.5">
         {participant.side ? (
           <Badge tone={participant.side === "client" ? "accent" : "neutral"} size="sm" className="hidden sm:inline-flex">
             {SIDE_LABEL[participant.side]}
@@ -62,10 +62,10 @@ export function ParticipantRow({
                   <button
                     type="button"
                     aria-label={`Role: ${roleLabel(participant.role)}. Open menu`}
-                    className="flex h-[36px] items-center gap-[6px] border border-[#EEEEEE] bg-white px-[8px] text-[14px] text-[#1E1E1E] outline-none transition-colors hover:bg-[#F9F9F9] focus-visible:ring-2 focus-visible:ring-gray-900/10"
+                    className="flex h-9 items-center gap-1.5 border border-[#EEEEEE] bg-white px-2 text-sm text-[#1E1E1E] outline-none transition-colors hover:bg-[#F9F9F9] focus-visible:ring-2 focus-visible:ring-gray-900/10"
                   >
                     {roleLabel(participant.role)}
-                    <ChevronDown className="size-[14px]" strokeWidth={1.5} />
+                    <ChevronDown className="size-3.5" strokeWidth={1.5} />
                   </button>
                 }
               />
@@ -77,9 +77,9 @@ export function ParticipantRow({
               type="button"
               onClick={() => setRemoveOpen(true)}
               aria-label={`Remove ${label}'s access`}
-              className="flex size-[20px] items-center justify-center rounded-full bg-[#A1A1A1] text-white outline-none transition-colors hover:bg-[#737373] focus-visible:ring-2 focus-visible:ring-gray-900/20"
+              className="flex size-5 items-center justify-center rounded-full bg-[#A1A1A1] text-white outline-none transition-colors hover:bg-[#737373] focus-visible:ring-2 focus-visible:ring-gray-900/20"
             >
-              <X className="size-[12px]" strokeWidth={3} />
+              <X className="size-3" strokeWidth={3} />
             </button>
           </>
         )}

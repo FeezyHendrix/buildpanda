@@ -37,7 +37,7 @@ export default function ProjectExpensesPage() {
   const tabs = <SectionTabs items={visible} value={tab} onChange={setTab} ariaLabel="Expense sections" />;
 
   return (
-    <div className="w-full px-4 pb-8 pt-[24px] sm:px-10 lg:px-[40px]">
+    <div className="w-full px-4 pb-8 pt-6 sm:px-10 lg:px-10">
       {tab === "purchase-orders" ? <PurchaseOrdersTab tabs={tabs} /> : <ExpensesTab tabs={tabs} />}
     </div>
   );

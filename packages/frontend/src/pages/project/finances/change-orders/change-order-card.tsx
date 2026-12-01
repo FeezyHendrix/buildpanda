@@ -7,7 +7,7 @@ import type { ChangeRequest } from "@/lib/project-types";
 import { cn } from "@/lib/utils";
 import { STATUS_PILL, impactLine, initialsOf, typeLabel } from "./change-order-model";
 
-const CHIP = "inline-flex h-[24px] items-center rounded-full border border-[#EEEEEE] bg-white px-[8px] text-caption-m font-medium text-[#1E1E1E]";
+const CHIP = "inline-flex h-6 items-center rounded-full border border-[#EEEEEE] bg-white px-2 text-caption-m font-medium text-[#1E1E1E]";
 
 interface ChangeOrderCardProps {
   cr: ChangeRequest;
@@ -23,10 +23,10 @@ interface ChangeOrderCardProps {
 function Assignee({ name }: { name: string | null }) {
   if (!name) return <span className="text-caption-m text-[#737373]">Unassigned</span>;
   return (
-    <span className="inline-flex items-center gap-[8px]">
+    <span className="inline-flex items-center gap-2">
       <span
         aria-hidden
-        className="flex size-[24px] items-center justify-center rounded-full bg-[#1E1E1E] text-[10px] font-semibold leading-none text-white"
+        className="flex size-6 items-center justify-center rounded-full bg-[#1E1E1E] text-[10px] font-semibold leading-none text-white"
       >
         {initialsOf(name)}
       </span>
@@ -53,7 +53,7 @@ export function ChangeOrderCard({ cr, projectId, canManage, onView, onAssign, on
   );
 
   return (
-    <article className="relative bg-white px-[16px] pb-[11px] pt-[11px]">
+    <article className="relative bg-white px-4 pb-2.75 pt-2.75">
       <button
         type="button"
         onClick={() => onView(cr)}
@@ -61,20 +61,20 @@ export function ChangeOrderCard({ cr, projectId, canManage, onView, onAssign, on
         className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#004DE7]/25"
       />
       <div className="pointer-events-none relative flex items-start justify-between">
-        <span className={cn("inline-flex h-[24px] items-center rounded-full border px-[10px] text-caption-m font-medium", STATUS_PILL[cr.status])}>
+        <span className={cn("inline-flex h-6 items-center rounded-full border px-2.5 text-caption-m font-medium", STATUS_PILL[cr.status])}>
           {cr.status}
         </span>
-        <div className="pointer-events-auto -mr-[4px] -mt-[4px]">
+        <div className="pointer-events-auto -mr-1 -mt-1">
           <RowActionsMenu ariaLabel={`Actions for ${cr.title}`} items={actions} appearance="house" />
         </div>
       </div>
 
-      <div className="pointer-events-none relative mt-[14px]">
+      <div className="pointer-events-none relative mt-3.5">
         <p className="truncate text-caption-l font-semibold leading-[18px] text-[#1E1E1E]">{cr.title}</p>
         <p className="truncate text-caption-l leading-[16px] tabular-nums text-[#737373]">{impactLine(cr)}</p>
       </div>
 
-      <div className="relative mt-[15px] flex flex-wrap gap-[4px]">
+      <div className="relative mt-3.75 flex flex-wrap gap-1">
         <span className={cn(CHIP, "pointer-events-none")}>{typeLabel(cr.type)}</span>
         {cr.contractId ? (
           <Link
@@ -86,7 +86,7 @@ export function ChangeOrderCard({ cr, projectId, canManage, onView, onAssign, on
         ) : null}
       </div>
 
-      <div className="pointer-events-none relative mt-[16px] min-h-[24px]">
+      <div className="pointer-events-none relative mt-4 min-h-6">
         <Assignee name={cr.assigneeName} />
       </div>
     </article>

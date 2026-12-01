@@ -188,7 +188,7 @@ export default function ProjectPermits() {
 
   return (
     <div className="w-full px-4 lg:px-6 pt-4 pb-8 sm:px-10">
-      <PageHeader
+      <PageHeader topBar
         title="Permits & Compliance"
         actions={
           canManage ? (

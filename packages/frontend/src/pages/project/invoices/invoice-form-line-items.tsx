@@ -67,7 +67,7 @@ function Row({ index, line, canRemove, money, onChange, onRemove }: RowProps) {
   const lineNum = index + 1;
 
   return (
-    <li className="rounded-lg border border-line-hair bg-surface-alt p-3 md:rounded-none md:border-0 md:border-b md:border-line-hair md:bg-transparent md:p-2 md:last:border-b-0">
+    <li className="border border-line-hair bg-surface-alt p-3 md:rounded-none md:border-0 md:border-b md:border-line-hair md:bg-transparent md:p-2 md:last:border-b-0">
       <div className="mb-3 flex items-center justify-between md:hidden">
         <span className="text-xs font-medium uppercase text-ink-muted">
           Line {lineNum}
@@ -129,7 +129,7 @@ function Row({ index, line, canRemove, money, onChange, onRemove }: RowProps) {
               type="button"
               onClick={onRemove}
               aria-label={`Remove line ${lineNum}`}
-              className="inline-flex size-8 items-center justify-center rounded-md text-ink-muted hover:bg-negative-50 hover:text-negative-600"
+              className="inline-flex size-8 items-center justify-center text-ink-muted hover:bg-negative-50 hover:text-negative-600"
             >
               <TrashIcon />
             </button>

@@ -82,10 +82,10 @@ export function UploadBimDialog({ open, onOpenChange, projectId }: Props) {
           type="file"
           accept=".ifc,.rvt,.pln,.pla,.nwd,.nwc,.skp"
           onChange={onPick}
-          className="text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm"
+          className="text-sm text-gray-700 file:mr-3 file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm"
         />
         {file && !isIfc && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5">
+          <div className="border border-amber-200 bg-amber-50 px-3 py-2.5">
             <p className="text-xs font-medium text-amber-800">
               {nativeTool
                 ? `That looks like a ${nativeTool.label} file, we can't read it directly.`

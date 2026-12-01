@@ -13,7 +13,7 @@ function ColorRow({ title, swatches }: { title: string; swatches: Swatch[] }) {
         {swatches.map((s) => (
           <div key={s.label} className="flex flex-col items-center gap-1">
             <div
-              className="h-10 w-16 rounded-lg border border-black/10"
+              className="h-10 w-16 border border-black/10"
               style={{ background: s.bg }}
             />
             <span className="text-[10px] text-[#767676]">{s.label}</span>
@@ -124,11 +124,11 @@ export default function DesignSystemPage() {
             <TypeRow label="H1 · 72/80px" className="font-heading text-[72px] font-bold leading-[80px] tracking-[-0.02em] text-[#1E1E1E]" sample="Display" />
             <TypeRow label="H2 · 48/56px" className="font-heading text-[48px] font-bold leading-[56px] tracking-[-0.02em] text-[#1E1E1E]" sample="Heading One" />
             <TypeRow label="H3 · 36/44px" className="font-heading text-[36px] font-bold leading-[44px] tracking-[-0.02em] text-[#1E1E1E]" sample="Heading Two" />
-            <TypeRow label="H4 · 24/32px" className="font-heading text-[24px] font-semibold leading-[32px] tracking-[-0.02em] text-[#1E1E1E]" sample="Heading Three" />
-            <TypeRow label="H5 · 20/28px" className="font-heading text-[20px] font-semibold leading-[28px] tracking-[-0.02em] text-[#1E1E1E]" sample="Heading Four" />
-            <TypeRow label="H6 · 16/24px" className="font-heading text-[16px] font-semibold leading-[24px] tracking-[-0.02em] text-[#1E1E1E]" sample="Heading Five" />
-            <TypeRow label="Body L · 16/24" className="text-[16px] leading-[24px] text-[#1E1E1E]" sample="Body large — Inter regular for comfortable reading." />
-            <TypeRow label="Body M · 14/20" className="text-[14px] leading-[20px] text-[#1E1E1E]" sample="Body medium — the default body size across the app." />
+            <TypeRow label="H4 · 24/32px" className="font-heading text-2xl font-semibold leading-[32px] tracking-[-0.02em] text-[#1E1E1E]" sample="Heading Three" />
+            <TypeRow label="H5 · 20/28px" className="font-heading text-xl font-semibold leading-[28px] tracking-[-0.02em] text-[#1E1E1E]" sample="Heading Four" />
+            <TypeRow label="H6 · 16/24px" className="font-heading text-base font-semibold leading-[24px] tracking-[-0.02em] text-[#1E1E1E]" sample="Heading Five" />
+            <TypeRow label="Body L · 16/24" className="text-base leading-[24px] text-[#1E1E1E]" sample="Body large — Inter regular for comfortable reading." />
+            <TypeRow label="Body M · 14/20" className="text-sm leading-[20px] text-[#1E1E1E]" sample="Body medium — the default body size across the app." />
             <TypeRow label="Body S · 12/16" className="text-[12px] leading-[16px] text-[#1E1E1E]" sample="Body small — used for captions and helper text." />
             <TypeRow label="Caption · 10/14" className="text-[10px] leading-[14px] text-[#767676]" sample="Caption — metadata, timestamps, fine print." />
           </div>

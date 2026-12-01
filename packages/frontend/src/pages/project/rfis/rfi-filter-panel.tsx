@@ -7,7 +7,7 @@ import type { RfiPriority } from "@/lib/project-types";
 import { NO_RFI_FILTERS, PRIORITY_OPTIONS, type RfiFilterValues } from "./shared";
 
 const LABEL_CLASS = "text-[12px] font-semibold leading-[16px] text-[#1E1E1E]";
-const FIELD_CLASS = "h-[45px] border border-[#EEEEEE] px-4 text-[14px] placeholder:text-[#A5A5A5]";
+const FIELD_CLASS = "h-11.25 border border-[#EEEEEE] px-4 text-sm placeholder:text-[#A5A5A5]";
 
 /** Keyword search above a Priority / due-date filter that is applied with its own button. */
 export function RfiFilterPanel({
@@ -32,16 +32,16 @@ export function RfiFilterPanel({
   }
 
   return (
-    <aside aria-label="Search and filter RFIs" className="flex flex-col gap-[16px]">
+    <aside aria-label="Search and filter RFIs" className="flex flex-col gap-4">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-[15px] top-1/2 size-[16px] -translate-y-1/2 text-[#1E1E1E]" strokeWidth={1.5} />
+        <Search className="pointer-events-none absolute left-[15px] top-1/2 size-4 -translate-y-1/2 text-[#1E1E1E]" strokeWidth={1.5} />
         <input
           type="search"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search Keyword"
           aria-label="Search RFIs"
-          className="h-[45px] w-full appearance-none border border-[#EEEEEE] bg-white pl-[44px] pr-[16px] text-[14px] text-[#1E1E1E] outline-none placeholder:text-[#A5A5A5] focus:border-primary [&::-webkit-search-cancel-button]:hidden"
+          className="h-11.25 w-full appearance-none border border-[#EEEEEE] bg-white pl-11 pr-4 text-sm text-[#1E1E1E] outline-none placeholder:text-[#A5A5A5] focus:border-primary [&::-webkit-search-cancel-button]:hidden"
         />
       </div>
 
@@ -50,12 +50,12 @@ export function RfiFilterPanel({
           e.preventDefault();
           onApply(draft);
         }}
-        className="border border-[#EEEEEE] bg-white p-[20px] pb-[12px]"
+        className="border border-[#EEEEEE] bg-white p-5 pb-3"
       >
-        <h2 className="text-[16px] font-semibold leading-[24px] text-[#111111]">Filter</h2>
+        <h2 className="text-base font-semibold leading-[24px] text-[#111111]">Filter</h2>
 
-        <div className="mt-[22px] flex flex-col gap-[15px]">
-          <div className="flex flex-col gap-[5px]">
+        <div className="mt-5.5 flex flex-col gap-3.75">
+          <div className="flex flex-col gap-1.25">
             <label htmlFor="rfi-priority" className={LABEL_CLASS}>Priority</label>
             <Select
               id="rfi-priority"
@@ -66,7 +66,7 @@ export function RfiFilterPanel({
               className={FIELD_CLASS}
             />
           </div>
-          <div className="flex flex-col gap-[5px]">
+          <div className="flex flex-col gap-1.25">
             <label htmlFor="rfi-from" className={LABEL_CLASS}>From</label>
             <DateInputField
               id="rfi-from"
@@ -76,7 +76,7 @@ export function RfiFilterPanel({
               className={FIELD_CLASS}
             />
           </div>
-          <div className="flex flex-col gap-[5px]">
+          <div className="flex flex-col gap-1.25">
             <label htmlFor="rfi-to" className={LABEL_CLASS}>To</label>
             <DateInputField
               id="rfi-to"
@@ -93,7 +93,7 @@ export function RfiFilterPanel({
           variant="ghost"
           size="lg"
           disabled={!hasChoice}
-          className="mt-[24px] w-full bg-[#F5F5F5] text-[#1E1E1E] hover:bg-[#EDEDED]"
+          className="mt-6 w-full bg-[#F5F5F5] text-[#1E1E1E] hover:bg-[#EDEDED]"
         >
           Apply Filter
         </Button>

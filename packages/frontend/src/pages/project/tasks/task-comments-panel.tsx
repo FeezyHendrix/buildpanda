@@ -124,7 +124,7 @@ export function TaskCommentsPanel({
   return (
     <div className="flex w-full flex-col border-t-[0.5px] border-border bg-black-50 lg:w-[360px] lg:shrink-0 lg:border-l lg:border-t-0 no-scrollbar">
       <div className="flex items-center justify-between px-4 py-4">
-        <h3 className="text-[14px] font-semibold text-[#1E1E1E]">Comments</h3>
+        <h3 className="text-sm font-semibold text-[#1E1E1E]">Comments</h3>
         {comments && comments.length > 0 ? (
           <span className="text-xs text-[#9CA3AF]">{comments.length}</span>
         ) : null}

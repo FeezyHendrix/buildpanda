@@ -176,13 +176,13 @@ function InspectionOutcomeDialog({ open, onOpenChange, projectId, inspection }: 
           accept="image/*,video/*"
           multiple
           onChange={(event) => void handleFiles(event.target.files)}
-          className="text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-surface-alt file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200"
+          className="text-sm text-gray-600 file:mr-3 file:border-0 file:bg-surface-alt file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200"
         />
         {media.length > 0 ? (
           <p className="text-xs text-gray-500">{media.length} attached</p>
         ) : null}
         {uploadNote ? (
-          <p className="rounded-lg bg-negative-50 px-3 py-2 text-xs text-negative-600">{uploadNote}</p>
+          <p className="bg-negative-50 px-3 py-2 text-xs text-negative-600">{uploadNote}</p>
         ) : null}
       </div>
     </FormDrawer>

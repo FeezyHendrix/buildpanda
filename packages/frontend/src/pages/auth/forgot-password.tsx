@@ -72,7 +72,7 @@ export default function ForgotPasswordForm() {
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+        <p className="bg-red-50 px-4 py-3 text-sm text-red-600">
           {error}
         </p>
       )}
@@ -88,7 +88,7 @@ export default function ForgotPasswordForm() {
         required
       />
 
-      <Button type="submit" className="w-full h-[48px]" disabled={loading || !email}>
+      <Button type="submit" className="w-full h-12" disabled={loading || !email}>
         {loading ? "Sending..." : "Send Reset Link"}
       </Button>
     </form>

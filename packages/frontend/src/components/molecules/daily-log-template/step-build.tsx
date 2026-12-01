@@ -132,7 +132,7 @@ export function StepBuild({ drafts, onChange }: StepBuildProps) {
               <p className="mb-2 text-xs font-medium text-gray-500">Tap to add a field</p>
               <FieldPalette compact onAdd={add} />
             </div>
-            <p className="flex items-center gap-2 rounded-lg bg-surface-info px-3 py-2 text-xs text-primary-700">
+            <p className="flex items-center gap-2 bg-surface-info px-3 py-2 text-xs text-primary-700">
               <MousePointer2 className="size-3.5 shrink-0" aria-hidden />
               Drag the handle to reorder. Click a question to change its wording, options or whether it&apos;s required.
             </p>
@@ -168,7 +168,7 @@ export function StepBuild({ drafts, onChange }: StepBuildProps) {
 
       <DragOverlay dropAnimation={null}>
         {overlayType ? (
-          <div className="flex items-center gap-2 rounded-lg border border-primary-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 shadow-lg">
+          <div className="flex items-center gap-2 border border-primary-300 bg-white px-3 py-2 text-sm font-medium text-gray-800 shadow-lg">
             {(() => { const Icon = FIELD_TYPE_META[overlayType].icon; return <Icon className="size-4 text-primary-500" aria-hidden />; })()}
             {FIELD_TYPE_META[overlayType].label}
           </div>

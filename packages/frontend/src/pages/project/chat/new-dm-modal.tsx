@@ -34,19 +34,19 @@ export function NewDmModal({
         onChange={setQuery}
         placeholder="Search Members"
         aria-label="Search members"
-        className="h-[46px] shrink-0 border border-[#EEEEEE] px-4 text-[14px] placeholder:text-[#A5A5A5]"
+        className="h-11.5 shrink-0 border border-[#EEEEEE] px-4 text-sm placeholder:text-[#A5A5A5]"
       />
-      <div className="mt-[24px] max-h-[399px] overflow-y-auto">
+      <div className="mt-6 max-h-[399px] overflow-y-auto">
         {filtered.map((m) => (
           <button
             key={m.id}
             type="button"
             onClick={() => onSelect(m.id)}
-            className="flex h-[57px] w-full items-center gap-[8px] px-[8px] text-left outline-none transition-colors hover:bg-[#F5F5F5] focus-visible:bg-[#F5F5F5]"
+            className="flex h-14.25 w-full items-center gap-2 px-2 text-left outline-none transition-colors hover:bg-[#F5F5F5] focus-visible:bg-[#F5F5F5]"
           >
-            <Avatar name={m.name ?? "?"} className="size-[36px] bg-primary text-[12px] text-white" />
-            <span className="flex min-w-0 flex-1 flex-col gap-[5px]">
-              <span className="truncate text-[14px] font-medium leading-[20px] text-[#1E1E1E]">{m.name}</span>
+            <Avatar name={m.name ?? "?"} className="size-9 bg-primary text-[12px] text-white" />
+            <span className="flex min-w-0 flex-1 flex-col gap-1.25">
+              <span className="truncate text-sm font-medium leading-[20px] text-[#1E1E1E]">{m.name}</span>
               <span className="truncate text-[12px] leading-[16px] text-[#737373]">{m.email}</span>
             </span>
           </button>

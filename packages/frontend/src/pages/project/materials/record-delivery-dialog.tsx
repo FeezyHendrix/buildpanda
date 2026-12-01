@@ -171,7 +171,7 @@ export function RecordDeliveryDialog({
         />
       </div>
 
-      <div className="rounded-lg bg-surface-alt p-3 text-xs text-ink-muted">
+      <div className="bg-surface-alt p-3 text-xs text-ink-muted">
         <p className="font-semibold text-ink">What recording this does</p>
         <ul className="mt-1 list-disc space-y-0.5 pl-4">
           <li>Moves the order to partially delivered or delivered from the quantities.</li>

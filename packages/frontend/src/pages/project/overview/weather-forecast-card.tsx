@@ -28,17 +28,17 @@ function ForecastRow({ day, index }: { day: WeatherForecastDay; index: number })
   return (
     <li
       className={cn(
-        "flex h-[38px] items-center justify-between border-b border-[#EEEEEE] pl-[12px] pr-[15px] text-[14px] text-[#1E1E1E] last:border-b-0",
+        "flex h-9.5 items-center justify-between border-b border-[#EEEEEE] pl-3 pr-3.75 text-sm text-[#1E1E1E] last:border-b-0",
         isToday && "border-b-transparent bg-[#E6EDFD] font-semibold",
       )}
     >
-      <span className="flex items-center gap-[10px]">
-        <span className="w-[18px] text-center text-[18px] leading-none" aria-hidden>
+      <span className="flex items-center gap-2.5">
+        <span className="w-[18px] text-center text-lg leading-none" aria-hidden>
           {CONDITION_GLYPH[day.condition]}
         </span>
         {dayLabel(day.date, index)}
       </span>
-      <span className="flex items-center gap-[8px] text-[12px] font-normal tabular-nums text-[#737373]">
+      <span className="flex items-center gap-2 text-[12px] font-normal tabular-nums text-[#737373]">
         {day.precipitationMm > 0 ? <span>{day.precipitationMm}mm</span> : null}
         <span>{Math.round(day.temperatureMaxC)}°</span>
         <span>{Math.round(day.temperatureMinC)}°</span>
@@ -54,12 +54,12 @@ export function WeatherForecastCard({ forecast, isLoading }: { forecast: Weather
   return (
     <OverviewCard title="Weather" aria-label={forecast?.locationName ? `Weather in ${forecast.locationName}` : undefined}>
       {current ? (
-        <div className="flex items-start justify-between gap-3 px-[14px] pb-[17px] pt-[11px]">
+        <div className="flex items-start justify-between gap-3 px-3.5 pb-4.25 pt-2.75">
           <div>
             <p className="text-[28px] font-semibold leading-[34px] tabular-nums text-[#1E1E1E]">
               {Math.round(current.temperatureC)}°
             </p>
-            <p className="mt-[3px] flex gap-[14px] text-[12px] leading-[16px] text-[#737373]">
+            <p className="mt-[3px] flex gap-3.5 text-[12px] leading-[16px] text-[#737373]">
               <span>
                 Wind <span className="font-medium text-[#1E1E1E]">{current.windKph} km/h</span>
               </span>
@@ -78,7 +78,7 @@ export function WeatherForecastCard({ forecast, isLoading }: { forecast: Weather
           <Spinner size="sm" />
         </div>
       ) : (
-        <ul className="px-[11px]">
+        <ul className="px-2.75">
           {days.map((day, index) => (
             <ForecastRow key={day.date} day={day} index={index} />
           ))}

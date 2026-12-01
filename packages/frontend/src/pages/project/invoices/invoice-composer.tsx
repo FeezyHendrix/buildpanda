@@ -170,28 +170,28 @@ export function InvoiceComposer({ projectId, currency, open, onOpenChange, scan,
                 : "Add who it's for and the line items — totals update as you type."}
             </Dialog.Description>
           </header>
-          <div aria-hidden className="mx-[24px] h-px shrink-0 bg-[#EEEEEE]" />
+          <div aria-hidden className="mx-6 h-px shrink-0 bg-[#EEEEEE]" />
 
-          <div className="flex flex-1 flex-col gap-[24px] overflow-y-auto px-[24px] pb-[24px] pt-[24px] no-scrollbar">
+          <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6 pt-6 no-scrollbar">
             {scan && <ScannedDetailsBanner draft={scan.draft} currency={form.values.currency || currency} />}
             <ComposerForm form={form} money={money} projectId={projectId} />
           </div>
 
-          <footer className="px-[24px] pb-[25px] pt-[16px]">
+          <footer className="px-6 pb-6.25 pt-4">
             {canSubmit && !recipientValid && (
               <p className="mb-2 text-right text-caption-m text-[#737373]">Add a client email to send, or save it as a draft for now.</p>
             )}
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-caption-l text-[#737373]">Net Payable</p>
-                <p className="truncate text-[24px] font-medium leading-[32px] tracking-[-0.02em] tabular-nums text-[#004DE7]">{money(form.totals.netPayable)}</p>
+                <p className="truncate text-2xl font-medium leading-[32px] tracking-[-0.02em] tabular-nums text-[#004DE7]">{money(form.totals.netPayable)}</p>
               </div>
-              <div className="flex shrink-0 items-center gap-[4px]">
+              <div className="flex shrink-0 items-center gap-1">
                 <Button
                   type="button"
                   variant="outline"
                   size="lg"
-                  className="h-[46px] w-[165px] whitespace-nowrap border border-[#E0E0E0] px-[16px]"
+                  className="h-11.5 w-[165px] whitespace-nowrap border border-[#E0E0E0] px-4"
                   onClick={saveDraft}
                   disabled={!canSubmit || busySubmitting}
                   loading={busy === "draft"}
@@ -202,7 +202,7 @@ export function InvoiceComposer({ projectId, currency, open, onOpenChange, scan,
                   type="button"
                   variant="primary"
                   size="lg"
-                  className="h-[46px] w-[165px] whitespace-nowrap px-[16px]"
+                  className="h-11.5 w-[165px] whitespace-nowrap px-4"
                   onClick={sendInvoice}
                   disabled={!canSubmit || !recipientValid || busySubmitting}
                   loading={busy === "send"}

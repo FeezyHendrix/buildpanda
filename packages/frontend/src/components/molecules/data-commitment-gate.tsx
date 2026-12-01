@@ -23,7 +23,7 @@ export function DataCommitmentGate() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-      <div className="flex w-full max-w-lg flex-col overflow-hidden rounded-lg bg-white shadow-lg max-h-[calc(100dvh-2rem)]">
+      <div className="flex w-full max-w-lg flex-col overflow-hidden bg-white shadow-lg max-h-[calc(100dvh-2rem)]">
         <header className="px-8 pt-8">
           <h2 className="text-xl font-medium text-ink">
             Your data is yours. Here's our commitment.
@@ -76,7 +76,7 @@ export function DataCommitmentGate() {
 
         {accept.error && (
           <div className="px-8 pb-4">
-            <p className="rounded-lg bg-negative-50 px-3 py-2 text-xs text-negative-500">
+            <p className="bg-negative-50 px-3 py-2 text-xs text-negative-500">
               {accept.error instanceof Error ? accept.error.message : "Failed to accept the commitment. Please try again."}
             </p>
           </div>

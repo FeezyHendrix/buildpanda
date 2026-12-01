@@ -28,8 +28,8 @@ interface LegendKeyProps {
 
 function LegendKey({ swatchClassName, label }: LegendKeyProps) {
   return (
-    <span className="inline-flex items-center gap-[8px]">
-      <span aria-hidden="true" className={cn("size-[16px] shrink-0 rounded-full", swatchClassName)} />
+    <span className="inline-flex items-center gap-2">
+      <span aria-hidden="true" className={cn("size-4 shrink-0 rounded-full", swatchClassName)} />
       {label}
     </span>
   );
@@ -60,12 +60,12 @@ export function ScheduleBar({ billedShare, scheduledShare, overBooked, className
 
   return (
     <div className={className}>
-      <div aria-hidden="true" className={cn("flex h-[7px] w-full overflow-hidden", UNSCHEDULED_CLASS)}>
+      <div aria-hidden="true" className={cn("flex h-1.75 w-full overflow-hidden", UNSCHEDULED_CLASS)}>
         <div className={cn("transition-[width] duration-300", BILLED_CLASS)} style={{ width: `${billedShare}%` }} />
         <div className={cn("transition-[width] duration-300", pendingClass)} style={{ width: `${pendingShare}%` }} />
       </div>
 
-      <div className="mt-[17px] flex flex-wrap items-center gap-x-[32px] gap-y-1 text-caption-l text-[#1E1E1E]">
+      <div className="mt-4.25 flex flex-wrap items-center gap-x-8 gap-y-1 text-caption-l text-[#1E1E1E]">
         <LegendKey swatchClassName={BILLED_CLASS} label="Billed" />
         <LegendKey swatchClassName={pendingClass} label={overBooked ? "Over 100%" : "Scheduled, not billed"} />
         <LegendKey swatchClassName={UNSCHEDULED_CLASS} label="Unscheduled" />
@@ -113,19 +113,19 @@ export function ScheduleSummary({
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-caption-l text-[#737373]">Scheduled</p>
-          <p className={cn("mt-[4px] text-[24px] font-medium leading-[32px] tabular-nums", overBooked ? "text-[#E7000B]" : "text-[#1E1E1E]")}>
+          <p className={cn("mt-1 text-2xl font-medium leading-[32px] tabular-nums", overBooked ? "text-[#E7000B]" : "text-[#1E1E1E]")}>
             {formatPercent(totalPercent)}%
           </p>
-          <p className="mt-[4px] text-caption-m tabular-nums text-[#737373]">
+          <p className="mt-1 text-caption-m tabular-nums text-[#737373]">
             {formatCurrency(scheduledAmount.round().toNumber(), currency)} of {formatCurrency(stageValue, currency)}
           </p>
         </div>
         <div className="text-right">
           <p className="text-caption-l text-[#737373]">Billed to date</p>
-          <p className="mt-[4px] text-[24px] font-medium leading-[32px] tabular-nums text-[#004DE7]">
+          <p className="mt-1 text-2xl font-medium leading-[32px] tabular-nums text-[#004DE7]">
             {formatCurrency(billedAmount.round().toNumber(), currency)}
           </p>
-          <p className="mt-[4px] text-caption-m tabular-nums text-[#737373]">
+          <p className="mt-1 text-caption-m tabular-nums text-[#737373]">
             {billedLines} of {lineCount} {lineCount === 1 ? "line" : "lines"} billed
           </p>
         </div>
@@ -135,12 +135,12 @@ export function ScheduleSummary({
         billedShare={sharePercent(billedAmount, stageValue)}
         scheduledShare={sharePercent(scheduledAmount, stageValue)}
         overBooked={overBooked}
-        className="mt-[17px]"
+        className="mt-4.25"
       />
 
       <p
         className={cn(
-          "mt-[23px] flex min-h-[36px] items-center justify-center px-[13px] py-[8px] text-center text-caption-m",
+          "mt-5.75 flex min-h-9 items-center justify-center px-3.25 py-2 text-center text-caption-m",
           overBooked ? "bg-[#FEF2F2] font-medium text-[#E7000B]" : "bg-[#F6F6F6] text-[#737373]",
         )}
       >

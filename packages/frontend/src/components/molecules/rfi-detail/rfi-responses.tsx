@@ -20,9 +20,9 @@ function responseStamp(iso: string): string {
 
 function ResponseItem({ comment }: { comment: RfiComment }) {
   return (
-    <article className="flex flex-col gap-[8px]">
-      <div className="flex h-[24px] items-center gap-[8px]">
-        <Avatar name={comment.authorName} className="size-[24px] bg-primary text-[10px] text-white" />
+    <article className="flex flex-col gap-2">
+      <div className="flex h-6 items-center gap-2">
+        <Avatar name={comment.authorName} className="size-6 bg-primary text-[10px] text-white" />
         <span className="min-w-0 flex-1 truncate text-[12px] font-semibold leading-[16px] text-[#1E1E1E]">{comment.authorName}</span>
         {comment.isProposedResponse ? (
           <span className="shrink-0 text-[11px] font-medium text-[#E17100]">Proposed</span>
@@ -86,20 +86,20 @@ export function RfiResponses({
   const postingOfficial = official && canManage;
 
   return (
-    <section aria-label="Responses" className="flex min-h-[320px] flex-1 flex-col bg-[#F5F5F5] px-[24px] pb-[24px] pt-[40px] lg:min-h-0">
-      <h2 className="text-[18px] font-bold leading-[28px] text-[#111111]">Responses</h2>
+    <section aria-label="Responses" className="flex min-h-[320px] flex-1 flex-col bg-[#F5F5F5] px-6 pb-6 pt-10 lg:min-h-0">
+      <h2 className="text-lg font-bold leading-[28px] text-[#111111]">Responses</h2>
 
-      <div className="mt-[22px] flex min-h-0 flex-1 flex-col gap-[24px] overflow-y-auto no-scrollbar">
+      <div className="mt-5.5 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto no-scrollbar">
         {rfi.officialResponse ? (
-          <div className="border border-[#D6E2FB] bg-[#E6EDFD] p-[12px]">
+          <div className="border border-[#D6E2FB] bg-[#E6EDFD] p-3">
             <p className="text-[12px] font-semibold leading-[16px] text-[#004DE7]">Official response</p>
             {rfi.officialResponseHtml ? (
-              <div className={`${PROSE} mt-[6px]`} dangerouslySetInnerHTML={{ __html: rfi.officialResponseHtml }} />
+              <div className={`${PROSE} mt-1.5`} dangerouslySetInnerHTML={{ __html: rfi.officialResponseHtml }} />
             ) : (
-              <p className="mt-[6px] whitespace-pre-wrap text-[12px] leading-[16px] text-[#1E1E1E]">{rfi.officialResponse}</p>
+              <p className="mt-1.5 whitespace-pre-wrap text-[12px] leading-[16px] text-[#1E1E1E]">{rfi.officialResponse}</p>
             )}
             {rfi.officialRespondedByName ? (
-              <p className="mt-[6px] text-[12px] leading-[16px] text-[#737373]">
+              <p className="mt-1.5 text-[12px] leading-[16px] text-[#737373]">
                 {rfi.officialRespondedByName}
                 {rfi.officialRespondedAt ? ` · ${formatShortDate(rfi.officialRespondedAt)}` : ""}
               </p>
@@ -115,7 +115,7 @@ export function RfiResponses({
       </div>
 
       {canRespond ? (
-        <div className="mt-[16px] flex flex-col gap-[8px]">
+        <div className="mt-4 flex flex-col gap-2">
           {closed ? (
             <p role="status" className="text-[12px] leading-[16px] text-[#737373]">
               This RFI is closed. Reopen it to add a response.
@@ -126,10 +126,10 @@ export function RfiResponses({
                 references={references}
                 onRemove={(index) => setReferences((prev) => prev.filter((_, j) => j !== index))}
               />
-              <div className="flex flex-wrap items-center gap-[12px] text-[12px] text-[#1E1E1E]">
+              <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#1E1E1E]">
                 <ReferencePicker projectId={projectId} onPick={(ref) => setReferences((prev) => [...prev, ref])} />
                 {canManage ? (
-                  <label className="flex items-center gap-[8px]">
+                  <label className="flex items-center gap-2">
                     <input type="checkbox" checked={official} onChange={(e) => setOfficial(e.target.checked)} />
                     Post as the official response
                   </label>
@@ -156,7 +156,7 @@ export function RfiResponses({
                 onClick={submit}
                 loading={respond.isPending}
                 disabled={closed || text.trim() === ""}
-                className="h-[32px] px-[14px] text-[12px]"
+                className="h-8 px-3.5 text-[12px]"
               >
                 {postingOfficial ? "Post Official Response" : "Add Comment"}
               </Button>

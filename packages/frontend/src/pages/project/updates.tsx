@@ -216,7 +216,7 @@ export default function ProjectUpdates() {
         {/* Search + filter panel */}
         <div className="flex w-full flex-col gap-4 lg:w-[280px] lg:shrink-0 lg:sticky lg:top-8">
           <div className="relative">
-            <ReactSVG src={icons2.search} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-[18px]" />
+            <ReactSVG src={icons2.search} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-4.5" />
             <TextInput
               type="text"
               placeholder="Search updates..."

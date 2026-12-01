@@ -113,11 +113,11 @@ export function UpsertContractDialog({ open, onOpenChange, projectId, currency, 
       onSubmit={handleSubmit}
       footerVariant="stacked"
       className="w-[min(430px,100vw)]"
-      headerClassName="px-[24px] pb-[22px] pt-[40px]"
-      bodyClassName="gap-[19px] px-[24px] py-0"
-      footerClassName="gap-[3px] px-[24px] pb-[17px] pt-6 [&>button]:h-[46px]"
+      headerClassName="px-6 pb-5.5 pt-10"
+      bodyClassName="gap-4.75 px-6 py-0"
+      footerClassName="gap-[3px] px-6 pb-4.25 pt-6 [&>button]:h-11.5"
     >
-      <div className="flex flex-col gap-[5px]">
+      <div className="flex flex-col gap-1.25">
         <label htmlFor="contract-title" className={DRAWER_LABEL_CLASS}>Contract ID</label>
         <input
           id="contract-title"
@@ -130,12 +130,12 @@ export function UpsertContractDialog({ open, onOpenChange, projectId, currency, 
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-[24px]">
-        <div className="flex flex-col gap-[5px]">
+      <div className="grid grid-cols-2 gap-6">
+        <div className="flex flex-col gap-1.25">
           <label htmlFor="contract-trade" className={DRAWER_LABEL_CLASS}>Trade</label>
           <input id="contract-trade" value={trade} onChange={(event) => setTrade(event.target.value)} placeholder="e.g. Electrical" className={DRAWER_FIELD_CLASS} />
         </div>
-        <div className="flex flex-col gap-[5px]">
+        <div className="flex flex-col gap-1.25">
           <label htmlFor="contract-entity" className={DRAWER_LABEL_CLASS}>Legal entity</label>
           <input id="contract-entity" value={legalEntity} onChange={(event) => setLegalEntity(event.target.value)} placeholder="Contracting entity" className={DRAWER_FIELD_CLASS} />
         </div>
@@ -143,26 +143,26 @@ export function UpsertContractDialog({ open, onOpenChange, projectId, currency, 
 
       {isEdit ? (
         <>
-          <div className="grid grid-cols-2 gap-[24px]">
-            <div className="flex flex-col gap-[5px]">
+          <div className="grid grid-cols-2 gap-6">
+            <div className="flex flex-col gap-1.25">
               <label htmlFor="contract-status" className={DRAWER_LABEL_CLASS}>Status</label>
               <Select
                 id="contract-status"
                 options={statusOptions}
                 value={status}
                 onChange={(next) => setStatus((next ?? "Draft") as ContractStatus)}
-                className="h-[45px] px-[16px]"
+                className="h-11.25 px-4"
               />
             </div>
-            <div className="flex flex-col gap-[5px]">
+            <div className="flex flex-col gap-1.25">
               <label htmlFor="contract-signed" className={DRAWER_LABEL_CLASS}>Signed date</label>
               <input id="contract-signed" type="date" value={signedAt} onChange={(event) => setSignedAt(event.target.value)} className={DRAWER_FIELD_CLASS} />
             </div>
           </div>
-          {hasDocument ? null : <p className="-mt-[10px] text-caption-m text-[#737373]">{SIGNED_NEEDS_DOCUMENT}.</p>}
+          {hasDocument ? null : <p className="-mt-2.5 text-caption-m text-[#737373]">{SIGNED_NEEDS_DOCUMENT}.</p>}
         </>
       ) : (
-        <div className="flex flex-col gap-[5px]">
+        <div className="flex flex-col gap-1.25">
           <label htmlFor="contract-total" className={DRAWER_LABEL_CLASS}>Total</label>
           <CurrencyAmountField id="contract-total" value={total} onChange={setTotal} currency={currency} symbol={currencySymbol(currency)} />
           <p className="text-caption-m text-[#737373]">Leave blank to price it from the change order later.</p>

@@ -250,7 +250,7 @@ export function LogMaterialDrawer({
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="mat-photo">Photo proof (optional)</Label>
         {fileId ? (
-          <div className="flex items-center justify-between rounded-lg bg-surface-alt px-3 py-2 text-sm text-gray-700">
+          <div className="flex items-center justify-between bg-surface-alt px-3 py-2 text-sm text-gray-700">
             <span className="truncate">{fileName}</span>
             <button type="button" onClick={() => { setFileId(null); setFileName(null); }} className="text-gray-400 hover:text-error-600">
               Remove

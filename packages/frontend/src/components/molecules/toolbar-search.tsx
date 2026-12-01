@@ -18,7 +18,7 @@ export function ToolbarSearch({ value, onChange, placeholder = "Search", classNa
     <div className={cn("relative w-full max-w-[340px]", className)}>
       <ReactSVG
         src={icons2.search}
-        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 [&_svg]:size-[16px]"
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 [&_svg]:size-4"
       />
       <input
         type="search"

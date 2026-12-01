@@ -39,7 +39,7 @@ export function ThreadPanel({
     <div className="absolute inset-0 z-20 flex w-full flex-col border-l border-line-hair bg-white lg:relative lg:inset-auto lg:z-10 lg:w-[420px] lg:shrink-0">
       <div className="flex items-center justify-between border-b border-line-hair px-5 py-4">
         <h3 className="text-base font-semibold text-ink">Thread</h3>
-        <button type="button" onClick={onClose} className="rounded-md p-1.5 text-ink-muted hover:bg-black/5 hover:text-ink" aria-label="Close thread">
+        <button type="button" onClick={onClose} className="p-1.5 text-ink-muted hover:bg-black/5 hover:text-ink" aria-label="Close thread">
           <XIcon />
         </button>
       </div>

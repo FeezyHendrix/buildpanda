@@ -224,12 +224,12 @@ export default function ProjectEquipmentRequests() {
       </section>
 
       <div className="mt-8 min-w-0">
-        <h2 className="text-[18px] font-bold text-[#1E1E1E]">Requests</h2>
+        <h2 className="text-lg font-bold text-[#1E1E1E]">Requests</h2>
 
         <div className="relative mt-3 w-full sm:max-w-[320px]">
           <ReactSVG
             src={icons2.search}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-[18px]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-4.5"
           />
           <TextInput
             type="search"
@@ -418,7 +418,7 @@ function EquipmentRow({
               <button
                 type="button"
                 aria-label="Request actions"
-                className="flex size-7 shrink-0 items-center justify-center rounded-md text-[#9CA3AF] outline-none transition-colors hover:bg-[#F5F5F5] hover:text-[#1E1E1E]"
+                className="flex size-7 shrink-0 items-center justify-center text-[#9CA3AF] outline-none transition-colors hover:bg-[#F5F5F5] hover:text-[#1E1E1E]"
               >
                 <MoreVertical className="size-4" />
               </button>
@@ -615,7 +615,7 @@ function EquipmentRequestDialog({
             />
             <ReactSVG
               src={icons2.calendar}
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-[16px]"
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-4"
             />
           </div>
         </div>
@@ -640,7 +640,7 @@ function EquipmentRequestDialog({
             />
             <ReactSVG
               src={icons2.calendar}
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-[16px]"
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-4"
             />
           </div>
         </div>
@@ -671,7 +671,7 @@ function EquipmentRequestDialog({
               onChange={setEstimatedCost}
               currencySymbol={currencySymbol(requestCurrency)}
               aria-label="Estimated cost"
-              className="rounded-none indent-4 border border-border bg-white px-3.5 text-[14px] text-left text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none transition-colors focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
+              className="rounded-none indent-4 border border-border bg-white px-3.5 text-sm text-left text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none transition-colors focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
             />
           </div>
         </div>

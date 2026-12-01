@@ -70,7 +70,7 @@ function EmptyState({ icon, illustration, title, description, action, variant = 
         {illustration ? (
           <div className="flex items-center justify-center">{illustration}</div>
         ) : icon ? (
-          <div className="flex size-9 items-center justify-center rounded-lg border border-line bg-white text-ink shadow-sm [&>svg]:size-4 [&>svg]:text-ink">
+          <div className="flex size-9 items-center justify-center border border-line bg-white text-ink shadow-sm [&>svg]:size-4 [&>svg]:text-ink">
             {icon}
           </div>
         ) : null}

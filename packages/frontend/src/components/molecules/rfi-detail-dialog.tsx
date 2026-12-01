@@ -66,7 +66,7 @@ function RfiDetailDialog({ open, onOpenChange, projectId, rfiId, canManage, canR
           ) : (
             <>
               <div className="flex shrink-0 flex-col bg-white lg:min-h-0 lg:w-[430px]">
-                <div className="px-[24px] pb-[24px] pt-[40px] lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+                <div className="px-6 pb-6 pt-10 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                   <Dialog.Title className="sr-only">{`RFI-${rfi.number}: ${rfi.subject}`}</Dialog.Title>
                   <RfiSummary
                     rfi={rfi}
@@ -79,7 +79,7 @@ function RfiDetailDialog({ open, onOpenChange, projectId, rfiId, canManage, canR
                   />
 
                   {canManage ? (
-                    <div className="mt-[16px] flex flex-wrap items-center gap-x-[16px] gap-y-[6px]">
+                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5">
                       {onEdit && !isClosed ? (
                         <button type="button" className={TEXT_ACTION} onClick={() => onEdit(rfi)}>
                           Edit RFI
@@ -111,21 +111,21 @@ function RfiDetailDialog({ open, onOpenChange, projectId, rfiId, canManage, canR
                   ) : null}
                 </div>
 
-                <footer className="flex shrink-0 flex-col gap-[3px] px-[24px] pb-[17px] pt-[8px]">
+                <footer className="flex shrink-0 flex-col gap-[3px] px-6 pb-4.25 pt-2">
                   {canManage ? (
                     <Button
                       type="button"
                       variant="primary"
                       loading={transition.isPending}
                       onClick={() => transition.mutate({ projectId, rfiId: rfi.id, status: isClosed ? "Open" : "Closed" })}
-                      className="h-[46px] w-full text-[14px]"
+                      className="h-11.5 w-full text-sm"
                     >
                       {isClosed ? "Reopen RFI" : "Mark as closed"}
                     </Button>
                   ) : null}
                   <Dialog.Close
                     render={
-                      <Button type="button" variant="ghost" className="h-[46px] w-full text-[14px] text-[#1E1E1E]">
+                      <Button type="button" variant="ghost" className="h-11.5 w-full text-sm text-[#1E1E1E]">
                         Cancel
                       </Button>
                     }

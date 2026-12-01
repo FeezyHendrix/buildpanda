@@ -19,7 +19,7 @@ interface SectionProps {
   currency: string;
 }
 
-const TWO_UP = "grid grid-cols-1 gap-x-[16px] gap-y-[20px] sm:grid-cols-2";
+const TWO_UP = "grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2";
 
 export function RetentionSections({ form, set, disabled }: SectionProps) {
   return (
@@ -55,7 +55,7 @@ export function RetentionSections({ form, set, disabled }: SectionProps) {
       </TermsSection>
 
       <TermsSection title="Release schedule">
-        <div role="radiogroup" aria-label="Release schedule" className="flex flex-col gap-[12px]">
+        <div role="radiogroup" aria-label="Release schedule" className="flex flex-col gap-3">
           {RETENTION_RELEASE_MODES.map((mode) => (
             <RadioCard
               key={mode}
@@ -85,7 +85,7 @@ export function AdvanceSections({ form, set, disabled, currency }: SectionProps)
         title="Advance / mobilisation"
         description="Up-front payment made to the contractor for mobilisation, recovered from later payments."
       >
-        <div className="flex flex-col gap-[20px]">
+        <div className="flex flex-col gap-5">
           <div className={TWO_UP}>
             <UnitNumberField
               id="advance-percentage"
@@ -127,7 +127,7 @@ export function AdvanceSections({ form, set, disabled, currency }: SectionProps)
       </TermsSection>
 
       <TermsSection title="Recovery mode">
-        <div role="radiogroup" aria-label="Recovery mode" className="grid grid-cols-1 gap-[12px] sm:grid-cols-2">
+        <div role="radiogroup" aria-label="Recovery mode" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {ADVANCE_RECOVERY_MODES.map((mode) => (
             <RadioCard
               key={mode}

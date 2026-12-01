@@ -56,7 +56,7 @@ function CountrySelect({ value, onChange, className, codeOnly = false, placehold
     >
       <Combobox.Trigger
         className={cn(
-          "flex h-11 w-full items-center justify-between gap-2 bg-white px-3.5 text-[14px] text-[#1E1E1E]",
+          "flex h-11 w-full items-center justify-between gap-2 bg-white px-3.5 text-sm text-[#1E1E1E]",
           "border border-[#EBEBEB] outline-none",
           "focus-visible:border-[#004DE7] focus-visible:ring-1 focus-visible:ring-[#004DE7]/10",
           "cursor-default select-none",
@@ -88,11 +88,11 @@ function CountrySelect({ value, onChange, className, codeOnly = false, placehold
           >
             {/* Search input row */}
             <div className="flex items-center gap-2.5 border-b border-[#EBEBEB] bg-white px-3.5">
-              <SearchIcon className="size-[18px] shrink-0 text-[#1E1E1E]" />
+              <SearchIcon className="size-4.5 shrink-0 text-[#1E1E1E]" />
               <Combobox.Input
                 placeholder="Search countries"
                 className={cn(
-                  "h-11 flex-1 bg-transparent text-[14px] text-[#1E1E1E]",
+                  "h-11 flex-1 bg-transparent text-sm text-[#1E1E1E]",
                   "border-0 outline-none ring-0",
                   "placeholder:text-[#B0B0B0]",
                 )}
@@ -112,7 +112,7 @@ function CountrySelect({ value, onChange, className, codeOnly = false, placehold
                     value={country}
                     className={cn(
                       "w-full cursor-pointer bg-white border border-[#EBEBEB] px-4 py-3",
-                      "text-[14px] font-semibold text-[#1E1E1E] outline-none select-none",
+                      "text-sm font-semibold text-[#1E1E1E] outline-none select-none",
                       "data-[highlighted]:border-[#004DE7]/20 data-[highlighted]:bg-[#EEF3FF]",
                       "data-[selected]:text-[#004DE7]",
                     )}

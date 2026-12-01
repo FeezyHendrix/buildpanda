@@ -89,16 +89,16 @@ export function ReceivePurchaseOrderDialog({
         } catch { /* The upload mutation retains its error for this form. */ }
       }}
       {...PO_SHEET}
-      bodyClassName="gap-[24px] pl-[24px] pr-[40px] py-0"
+      bodyClassName="gap-6 pl-6 pr-10 py-0"
     >
-      <div className="flex flex-col gap-[5px]">
+      <div className="flex flex-col gap-1.25">
         <label htmlFor="po-received-at" className={DRAWER_LABEL_CLASS}>
           Received On
         </label>
         <input id="po-received-at" type="date" value={receivedAt} onChange={(event) => setReceivedAt(event.target.value)} className={DRAWER_FIELD_CLASS} />
       </div>
 
-      <section className="flex flex-col gap-[16px]">
+      <section className="flex flex-col gap-4">
         <LinesHeading hint="Each line is quantity × rate." />
         <PoLinesTable
           projectId={projectId}
@@ -115,7 +115,7 @@ export function ReceivePurchaseOrderDialog({
                   step="0.01"
                   value={quantities[item.id] ?? "0"}
                   onChange={(event) => setQuantities((current) => ({ ...current, [item.id]: event.target.value }))}
-                  className={cn(DRAWER_FIELD_CLASS, "h-[36px] w-[110px] px-[12px]", overIds.has(item.id) && "border-warning-500")}
+                  className={cn(DRAWER_FIELD_CLASS, "h-9 w-[110px] px-3", overIds.has(item.id) && "border-warning-500")}
                 />
                 {overIds.has(item.id) ? <span className="text-caption-m text-[#BB4D00]">Over-receipt</span> : null}
               </div>
@@ -131,8 +131,8 @@ export function ReceivePurchaseOrderDialog({
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-[16px]">
-        <div className="flex flex-col gap-[5px]">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.25">
           <label htmlFor="po-receive-note" className={DRAWER_LABEL_CLASS}>
             Notes<span className="font-normal text-[#737373]"> (optional)</span>
           </label>
@@ -141,10 +141,10 @@ export function ReceivePurchaseOrderDialog({
             value={note}
             onChange={(event) => setNote(event.target.value)}
             placeholder="Delivery note number, who signed, condition…"
-            className={cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-[16px]")}
+            className={cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-4")}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[8px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <AddImageButton onFiles={(files) => setImages((current) => [...current, ...files])} />
           {images.map((file, index) => (
             <FileLink key={`${file.name}-${index}`} file={file} onRemove={() => setImages((current) => current.filter((_, i) => i !== index))} />

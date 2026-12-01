@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export function ExpensePanel({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
     <section className={cn("min-w-0 border border-[#EEEEEE] bg-white", className)}>
-      <h3 className="flex h-[36px] items-center border-b border-[#EEEEEE] px-[24px] text-caption-l font-semibold text-[#1E1E1E]">
+      <h3 className="flex h-9 items-center border-b border-[#EEEEEE] px-6 text-caption-l font-semibold text-[#1E1E1E]">
         {title}
       </h3>
       {children}
@@ -23,11 +23,11 @@ ExpensePanel.displayName = "ExpensePanel";
 export function ExpenseStatCard({ label, value, pending }: { label: string; value: string; pending?: boolean }) {
   return (
     <ExpensePanel title={label}>
-      <div className="flex h-[70px] items-center px-[24px] pb-[8px]">
+      <div className="flex h-[70px] items-center px-6 pb-2">
         {pending ? (
           <Spinner size="sm" />
         ) : (
-          <p className="truncate text-[24px] font-medium leading-[32px] tracking-[-0.02em] tabular-nums text-[#1E1E1E]">{value}</p>
+          <p className="truncate text-2xl font-medium leading-[32px] tracking-[-0.02em] tabular-nums text-[#1E1E1E]">{value}</p>
         )}
       </div>
     </ExpensePanel>

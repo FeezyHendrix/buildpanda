@@ -18,7 +18,7 @@ export interface AssigneeChoice {
   name: string;
 }
 
-const VALUE_CLASS = "text-[14px] leading-[20px] text-[#1E1E1E]";
+const VALUE_CLASS = "text-sm leading-[20px] text-[#1E1E1E]";
 
 /**
  * The record itself: number and status, the subject, who raised it, when it is due,
@@ -46,29 +46,29 @@ export function RfiSummary({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-[8px]">
+      <div className="flex flex-wrap items-center gap-2">
         <span className="text-[12px] font-medium text-[#737373]">RFI-{rfi.number}</span>
-        <span className={cn(RFI_PILL_BASE, "h-[22px]", RFI_STATUS_PILL[rfi.status])}>{RFI_STATUS_META[rfi.status].label}</span>
+        <span className={cn(RFI_PILL_BASE, "h-5.5", RFI_STATUS_PILL[rfi.status])}>{RFI_STATUS_META[rfi.status].label}</span>
         {overdue ? (
-          <span className={cn(RFI_PILL_BASE, "h-[22px]", RFI_STATUS_PILL.Void)}>⚠ {overdueLabel(rfi.overdueDays)}</span>
+          <span className={cn(RFI_PILL_BASE, "h-5.5", RFI_STATUS_PILL.Void)}>⚠ {overdueLabel(rfi.overdueDays)}</span>
         ) : null}
         {rfi.reopenedCount > 0 ? (
-          <span className={cn(RFI_PILL_BASE, "h-[22px]", RFI_STATUS_PILL.InReview)}>↻ Reopened ×{rfi.reopenedCount}</span>
+          <span className={cn(RFI_PILL_BASE, "h-5.5", RFI_STATUS_PILL.InReview)}>↻ Reopened ×{rfi.reopenedCount}</span>
         ) : null}
       </div>
 
-      <h2 className="mt-[6px] text-[20px] font-semibold leading-[28px] text-[#111111]">{rfi.subject}</h2>
+      <h2 className="mt-1.5 text-xl font-semibold leading-[28px] text-[#111111]">{rfi.subject}</h2>
 
-      <div className="mt-[24px] grid grid-cols-2 gap-[12px]">
-        <InfoCard label="Created by" className="h-[69px] gap-[10px]">
+      <div className="mt-6 grid grid-cols-2 gap-3">
+        <InfoCard label="Created by" className="h-[69px] gap-2.5">
           <p className={VALUE_CLASS}>{creatorName ?? "—"}</p>
         </InfoCard>
-        <InfoCard label="Due Date" className="h-[69px] gap-[10px]">
+        <InfoCard label="Due Date" className="h-[69px] gap-2.5">
           <p className={cn(VALUE_CLASS, overdue && "font-medium text-[#E7000B]")}>
             {rfi.dueDate ? formatShortDate(rfi.dueDate) : "No due date"}
           </p>
         </InfoCard>
-        <InfoCard label="Assigned to" className="h-[73px] gap-[8px]">
+        <InfoCard label="Assigned to" className="h-[73px] gap-2">
           {canAssign ? (
             <div className="relative">
               <select
@@ -76,7 +76,7 @@ export function RfiSummary({
                 value={rfi.ballInCourtId ?? ""}
                 disabled={assigning}
                 onChange={(e) => onAssign(e.target.value || null)}
-                className={cn(VALUE_CLASS, "w-full cursor-pointer appearance-none bg-transparent pr-[20px] outline-none focus-visible:underline")}
+                className={cn(VALUE_CLASS, "w-full cursor-pointer appearance-none bg-transparent pr-5 outline-none focus-visible:underline")}
               >
                 <option value="">Unassigned</option>
                 {assigneeOptions.map((a) => (
@@ -85,28 +85,28 @@ export function RfiSummary({
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-0 top-1/2 size-[14px] -translate-y-1/2 text-[#737373]" strokeWidth={1.5} />
+              <ChevronDown className="pointer-events-none absolute right-0 top-1/2 size-3.5 -translate-y-1/2 text-[#737373]" strokeWidth={1.5} />
             </div>
           ) : (
             <p className={VALUE_CLASS}>{rfi.ballInCourtName ?? "Unassigned"}</p>
           )}
         </InfoCard>
-        <InfoCard label="Priority" className="h-[73px] gap-[7px]">
-          <span className={cn(RFI_PILL_BASE, "h-[25px] self-start", RFI_PRIORITY_PILL[rfi.priority])}>
+        <InfoCard label="Priority" className="h-[73px] gap-1.75">
+          <span className={cn(RFI_PILL_BASE, "h-6.25 self-start", RFI_PRIORITY_PILL[rfi.priority])}>
             {RFI_PRIORITY_LABEL[rfi.priority]}
           </span>
         </InfoCard>
       </div>
 
-      <section aria-label="Question" className="mt-[12px] border border-[#EEEEEE] px-[16px] pb-[16px] pt-[15px]">
+      <section aria-label="Question" className="mt-3 border border-[#EEEEEE] px-4 pb-4 pt-3.75">
         <h3 className="text-[12px] font-semibold leading-[16px] text-[#1E1E1E]">Question</h3>
         {rfi.questionHtml ? (
           <div
-            className="prose prose-sm mt-[12px] max-w-none text-[14px] leading-[20px] text-[#1E1E1E] prose-p:my-0 [&_img]:max-h-64 [&_img]:rounded"
+            className="prose prose-sm mt-3 max-w-none text-sm leading-[20px] text-[#1E1E1E] prose-p:my-0 [&_img]:max-h-64 [&_img]:rounded"
             dangerouslySetInnerHTML={{ __html: rfi.questionHtml }}
           />
         ) : (
-          <p className="mt-[12px] whitespace-pre-wrap text-[14px] leading-[20px] text-[#1E1E1E]">{rfi.question}</p>
+          <p className="mt-3 whitespace-pre-wrap text-sm leading-[20px] text-[#1E1E1E]">{rfi.question}</p>
         )}
       </section>
 

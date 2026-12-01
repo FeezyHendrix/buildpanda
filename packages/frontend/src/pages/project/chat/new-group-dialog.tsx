@@ -43,13 +43,13 @@ export function NewGroupDialog({ open, onClose, onSubmit, loading = false }: Pro
           value={name}
           onChange={setName}
           placeholder="e.g. MEP coordination"
-          className="mt-[4px] h-[45px] border border-[#EEEEEE] px-4 text-[14px] placeholder:text-[#A5A5A5]"
+          className="mt-1 h-11.25 border border-[#EEEEEE] px-4 text-sm placeholder:text-[#A5A5A5]"
         />
 
-        <div className="mt-[24px] flex items-center justify-between gap-4">
+        <div className="mt-6 flex items-center justify-between gap-4">
           <div>
-            <p className="text-[14px] font-semibold leading-[20px] text-[#1E1E1E]">Operator Required</p>
-            <p className="mt-[4px] text-[12px] leading-[16px] text-[#737373]">
+            <p className="text-sm font-semibold leading-[20px] text-[#1E1E1E]">Operator Required</p>
+            <p className="mt-1 text-[12px] leading-[16px] text-[#737373]">
               Only invited members can see and post in a private group.
             </p>
           </div>
@@ -61,7 +61,7 @@ export function NewGroupDialog({ open, onClose, onSubmit, loading = false }: Pro
           variant="primary"
           disabled={!canCreate}
           loading={loading}
-          className="mt-[40px] h-[46px] w-full text-[14px] disabled:bg-[#F5F5F5] disabled:text-[#1E1E1E] disabled:opacity-100"
+          className="mt-10 h-11.5 w-full text-sm disabled:bg-[#F5F5F5] disabled:text-[#1E1E1E] disabled:opacity-100"
         >
           Create Group
         </Button>
@@ -70,7 +70,7 @@ export function NewGroupDialog({ open, onClose, onSubmit, loading = false }: Pro
           variant="ghost"
           onClick={onClose}
           disabled={loading}
-          className="h-[46px] w-full text-[14px] text-[#1E1E1E]"
+          className="h-11.5 w-full text-sm text-[#1E1E1E]"
         >
           Cancel
         </Button>

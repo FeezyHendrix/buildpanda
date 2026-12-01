@@ -14,7 +14,7 @@ export function InfoCard({
   labelClassName?: string;
 }) {
   return (
-    <div className={cn("flex flex-col justify-center border border-[#EEEEEE] px-[16px]", className)}>
+    <div className={cn("flex flex-col justify-center border border-[#EEEEEE] px-4", className)}>
       <p className={cn("text-[12px] font-semibold leading-[16px] text-[#1E1E1E]", labelClassName)}>{label}</p>
       {children}
     </div>

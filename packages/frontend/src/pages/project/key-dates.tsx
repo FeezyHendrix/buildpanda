@@ -166,7 +166,7 @@ export default function ProjectKeyDates() {
         <div className="relative w-full max-w-[320px]">
           <ReactSVG
             src={icons2.search}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-[18px]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-4.5"
           />
           <TextInput
             type="search"
@@ -212,7 +212,7 @@ export default function ProjectKeyDates() {
               />
               <ReactSVG
                 src={icons2.calendar}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-[16px]"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-4"
               />
             </div>
             <span className="text-xs text-[#9CA3AF]">—</span>
@@ -239,7 +239,7 @@ export default function ProjectKeyDates() {
               />
               <ReactSVG
                 src={icons2.calendar}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-[16px]"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 [&_svg]:size-4"
               />
             </div>
           </div>
@@ -340,7 +340,7 @@ export default function ProjectKeyDates() {
                               render={
                                 <button
                                   type="button"
-                                  className="flex size-7 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#111827]"
+                                  className="flex size-7 items-center justify-center text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#111827]"
                                   aria-label="Row actions"
                                 >
                                   <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">

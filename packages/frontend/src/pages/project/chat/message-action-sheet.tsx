@@ -5,7 +5,7 @@ import { COMPOSER_EMOJIS } from "./emoji-popover";
 import type { MessageActionHandlers } from "./message-actions";
 
 const ROW_CLASS =
-  "flex h-[48px] w-full items-center px-[16px] text-left text-[14px] text-[#1E1E1E] outline-none transition-colors active:bg-[#F5F5F5]";
+  "flex h-12 w-full items-center px-4 text-left text-sm text-[#1E1E1E] outline-none transition-colors active:bg-[#F5F5F5]";
 
 /**
  * What a long press on a message opens on a phone: the reaction emojis on top,
@@ -48,14 +48,14 @@ export function MessageActionSheet({
           )}
         >
           <Dialog.Title className="sr-only">Message options</Dialog.Title>
-          <div className="grid grid-cols-6 gap-[4px] border-b border-[#EEEEEE] p-[12px]">
+          <div className="grid grid-cols-6 gap-1 border-b border-[#EEEEEE] p-3">
             {COMPOSER_EMOJIS.map((emoji) => (
               <button
                 key={emoji}
                 type="button"
                 onClick={() => run(() => onReaction(message, emoji))}
                 aria-label={`React ${emoji}`}
-                className="flex h-[44px] items-center justify-center text-[22px] outline-none active:bg-[#F5F5F5]"
+                className="flex h-11 items-center justify-center text-[22px] outline-none active:bg-[#F5F5F5]"
               >
                 {emoji}
               </button>

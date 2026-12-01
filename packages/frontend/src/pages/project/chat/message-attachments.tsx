@@ -68,12 +68,12 @@ export function FileAttachmentCard({ attachment, own }: { attachment: ChatAttach
   }
 
   return (
-    <div className={cn("flex min-h-[47px] items-center gap-[12px] border py-[7px] pl-[8px] pr-[4px]", tone.card)}>
+    <div className={cn("flex min-h-11.75 items-center gap-3 border py-1.75 pl-2 pr-1", tone.card)}>
       <button
         type="button"
         onClick={() => setViewing(true)}
         aria-label={`Open ${attachment.name}`}
-        className="flex min-w-0 flex-1 items-center gap-[8px] text-left outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        className="flex min-w-0 flex-1 items-center gap-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-white/60"
       >
         <ReactSVG src={icons2.file} className={cn("shrink-0 [&_svg]:block", tone.icon)} />
         <span className="flex min-w-0 flex-col">
@@ -89,12 +89,12 @@ export function FileAttachmentCard({ attachment, own }: { attachment: ChatAttach
           disabled={downloading}
           aria-busy={downloading}
           aria-label={downloading ? `Downloading ${attachment.name}` : `Download ${attachment.name}`}
-          className={cn("flex size-[24px] shrink-0 items-center justify-center outline-none transition-colors", tone.action)}
+          className={cn("flex size-6 shrink-0 items-center justify-center outline-none transition-colors", tone.action)}
         >
           {downloading ? (
-            <Loader2 className="size-[16px] animate-spin motion-reduce:animate-none" strokeWidth={2} />
+            <Loader2 className="size-4 animate-spin motion-reduce:animate-none" strokeWidth={2} />
           ) : (
-            <Download className="size-[16px]" strokeWidth={2} />
+            <Download className="size-4" strokeWidth={2} />
           )}
         </button>
       )}

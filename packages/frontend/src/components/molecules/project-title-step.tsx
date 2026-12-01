@@ -37,10 +37,10 @@ function ProjectTitleStep({
     <div className="flex flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-2xl space-y-8">
         <div className="space-y-4 text-start lg:text-center">
-          <h1 className="text-center text-[16px] font-medium tracking-tight text-black-500 lg:font-[25px] lg:text-balance">
+          <h1 className="text-center text-base font-medium tracking-tight text-black-500 lg:font-[25px] lg:text-balance">
             Name the project and set its contract dates
           </h1>
-          <p className="text-center text-[16px] text-black-300 lg:text-[18px] lg:text-pretty">
+          <p className="text-center text-base text-black-300 lg:text-lg lg:text-pretty">
             The dates are the frame every schedule figure is measured against. You can
             change all of this later in Settings.
           </p>

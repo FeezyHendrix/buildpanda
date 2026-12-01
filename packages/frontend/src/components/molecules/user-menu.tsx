@@ -69,7 +69,7 @@ function UserMenu({
       variant='outline'
       onClick={() => setOpen((v) => !v)}
       className={cn(
-        "flex w-full curor-pointer items-center gap-2.5 rounded-lg px-2 py-2 text-left outline-none hover:bg-[#EFEFEF]",
+        "flex w-full curor-pointer items-center gap-2.5 px-2 py-2 text-left outline-none hover:bg-[#EFEFEF]",
         className,
       )}
       aria-label="Open user menu"

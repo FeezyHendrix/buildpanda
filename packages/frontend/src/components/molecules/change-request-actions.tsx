@@ -131,7 +131,7 @@ export function ChangeRequestActions({ projectId, cr, appearance = "default" }: 
 
   return (
     <>
-      <div className={cn("flex", !modal && "flex-wrap", sheet && "items-center gap-[8px]", !sheet && (compact || modal ? "gap-[8px]" : "gap-2"))}>
+      <div className={cn("flex", !modal && "flex-wrap", sheet && "items-center gap-2", !sheet && (compact || modal ? "gap-2" : "gap-2"))}>
         {ordered.map((action) => {
           const meta = ACTION_META[action];
           if (sheet) {
@@ -142,7 +142,7 @@ export function ChangeRequestActions({ projectId, cr, appearance = "default" }: 
                   type="button"
                   variant={isPrimary ? "primary" : "outline"}
                   size="lg"
-                  className={isPrimary ? "h-[40px] min-w-[114px] px-[24px]" : "h-[40px] min-w-[97px] border border-[#E0E0E0] px-[24px]"}
+                  className={isPrimary ? "h-10 min-w-[114px] px-6" : "h-10 min-w-[97px] border border-[#E0E0E0] px-6"}
                   loading={run.isPending && reasonFor === null && !awarding}
                   onClick={() => {
                     if (meta.reason) setReasonFor(action);
@@ -194,7 +194,7 @@ export function ChangeRequestActions({ projectId, cr, appearance = "default" }: 
       {inlineError ? (
         <p
           role="alert"
-          className="mt-2 rounded-lg bg-negative-50 px-3 py-2 text-xs text-negative-600"
+          className="mt-2 bg-negative-50 px-3 py-2 text-xs text-negative-600"
         >
           {inlineError}
         </p>

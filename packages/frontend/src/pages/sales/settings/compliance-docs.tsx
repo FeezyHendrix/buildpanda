@@ -80,7 +80,7 @@ export default function ComplianceDocsPage() {
       </div>
 
       {attention > 0 ? (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <p className="bg-amber-50 px-3 py-2 text-sm text-amber-800">
           {attention} document{attention === 1 ? " needs" : "s need"} attention: expiring within thirty days or already expired.
         </p>
       ) : null}
@@ -97,7 +97,7 @@ export default function ComplianceDocsPage() {
           action={canManage ? { label: "File a document", onClick: () => setUploadOpen(true) } : undefined}
         />
       ) : (
-        <ul className="divide-y divide-line-hair rounded-lg border border-line bg-white">
+        <ul className="divide-y divide-line-hair border border-line bg-white">
           {docs.map((doc) => (
             <DocRow key={doc.id} doc={doc} canManage={canManage} onRemove={setRemoveTarget} />
           ))}

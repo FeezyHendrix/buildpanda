@@ -38,7 +38,7 @@ function PinnedMessages({
         <span className="text-base">📌</span> {pins.length} Pinned
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-20 mt-2 max-h-96 w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-line bg-white p-2 shadow-card">
+        <div className="absolute right-0 top-full z-20 mt-2 max-h-96 w-80 max-w-[calc(100vw-2rem)] overflow-y-auto border border-line bg-white p-2 shadow-card">
           {pins.map((p) => (
             <div key={p.id} className="group mb-2 rounded border-b border-line-hair p-2 last:border-0 hover:bg-surface-alt">
               <div className="text-xs font-medium text-ink">{p.authorName}</div>
@@ -82,11 +82,11 @@ export function ChannelHeader({
   const aside = searching && "hidden lg:flex";
 
   return (
-    <div className="relative flex h-[46px] shrink-0 items-center gap-4 border-b border-[#EEEEEE] pl-[10px] pr-[15px] lg:pl-[18px]">
+    <div className="relative flex h-11.5 shrink-0 items-center gap-4 border-b border-[#EEEEEE] pl-2.5 pr-3.75 lg:pl-4.5">
       <button
         type="button"
         onClick={onBack}
-        className={cn("rounded-md p-1.5 text-ink-muted hover:bg-black/5 hover:text-ink lg:hidden", searching && "hidden")}
+        className={cn("p-1.5 text-ink-muted hover:bg-black/5 hover:text-ink lg:hidden", searching && "hidden")}
         aria-label="Back to channels"
       >
         <svg className="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -94,13 +94,13 @@ export function ChannelHeader({
         </svg>
       </button>
 
-      <div className={cn("flex min-w-0 flex-1 items-center gap-[8px]", aside)}>
+      <div className={cn("flex min-w-0 flex-1 items-center gap-2", aside)}>
         {isDm ? (
           <DmHeaderTitle channel={channel} currentUserId={currentUserId} />
         ) : (
           <>
-            <Hash className="size-[16px] shrink-0 text-[#737373]" strokeWidth={1.5} />
-            <h3 className="truncate text-[14px] font-medium text-[#1E1E1E]">{channel.name || "general"}</h3>
+            <Hash className="size-4 shrink-0 text-[#737373]" strokeWidth={1.5} />
+            <h3 className="truncate text-sm font-medium text-[#1E1E1E]">{channel.name || "general"}</h3>
           </>
         )}
         {isDm ? null : <StarIcon className="size-4 shrink-0 text-ink-disabled" />}
@@ -115,7 +115,7 @@ export function ChannelHeader({
           <button
             type="button"
             onClick={onToggleMute}
-            className="rounded-md p-1.5 text-ink-muted hover:bg-black/5 hover:text-ink"
+            className="p-1.5 text-ink-muted hover:bg-black/5 hover:text-ink"
             title={channel.muted ? "Unmute group" : "Mute group"}
           >
             {channel.muted ? <BellOffIcon className="size-5" /> : <BellIcon className="size-5" />}

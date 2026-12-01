@@ -21,7 +21,7 @@ function ComparisonPane({ context, initialIndex, label, active, onActivate }: Co
       onPointerDownCapture={onActivate}
       onFocusCapture={onActivate}
       className={cn(
-        "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border bg-white",
+        "flex min-h-0 min-w-0 flex-col overflow-hidden border bg-white",
         active ? "border-primary-500" : "border-line",
       )}
     >

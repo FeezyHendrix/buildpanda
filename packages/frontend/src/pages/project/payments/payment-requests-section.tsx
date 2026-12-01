@@ -70,7 +70,7 @@ function InvoiceLines({ claim, currency }: { claim: PaymentClaim; currency: stri
     { label: "WHT deducted by client", value: claim.whtAmount ?? 0, sign: "−" },
   ];
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-lg bg-gray-50 px-4 py-3 text-xs sm:grid-cols-3">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-1 bg-gray-50 px-4 py-3 text-xs sm:grid-cols-3">
       {rows.map((row) => (
         <div key={row.label} className="flex items-center justify-between gap-2">
           <dt className={cn(row.strong ? "font-semibold text-gray-900" : "text-gray-500")}>{row.label}</dt>

@@ -76,7 +76,7 @@ export function AccountTab() {
         />
 
         <p className="flex items-center justify-center gap-2 text-caption-m text-grey-450">
-          <ReactSVG src={icons2.attention} className="[&_svg]:size-[14px]" />
+          <ReactSVG src={icons2.attention} className="[&_svg]:size-3.5" />
           To update your profile information or email address, please contact support.
         </p>
       </FormSection>
@@ -117,7 +117,7 @@ export function AccountTab() {
           <p className="text-caption-l text-red-600">{passwordError}</p>
         )}
 
-        <div className="flex justify-end rounded-b-xl">
+        <div className="flex justify-end">
           <Button
             size='lg'
             type="submit"

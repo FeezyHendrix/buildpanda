@@ -41,7 +41,7 @@ export function TaskComments({ projectId, taskId }: { projectId: string; taskId:
       ) : (
         <ul className="mt-4 flex max-h-64 flex-col gap-4 overflow-y-auto pr-2">
           {detail.comments.map((c) => (
-            <li key={c.id} className="flex gap-3 rounded-lg bg-surface-alt p-3">
+            <li key={c.id} className="flex gap-3 bg-surface-alt p-3">
               <Avatar name={c.authorName} size="sm" />
               <div className="flex flex-1 flex-col">
                 <div className="flex items-center justify-between">

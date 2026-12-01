@@ -44,7 +44,7 @@ function ProgressTrack({ value }: { value: number }) {
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={100}
-      className="h-[4px] w-full bg-[#EEEEEE]"
+      className="h-1 w-full bg-[#EEEEEE]"
     >
       <div className="h-full bg-primary" style={{ width: `${value}%` }} />
     </div>
@@ -72,7 +72,7 @@ export function OverviewStatCard({
           <Spinner size="sm" />
         </div>
       ) : (
-        <div className="flex flex-col gap-[4px] px-[14px] pb-[20px] pt-[16px]">
+        <div className="flex flex-col gap-1 px-3.5 pb-5 pt-4">
           <p
             className={cn(
               "overflow-hidden text-ellipsis text-[22px] font-semibold leading-[28px] tabular-nums [overflow-wrap:normal]",
@@ -83,8 +83,8 @@ export function OverviewStatCard({
           </p>
           {pct !== undefined ? <ProgressTrack value={pct} /> : null}
           {helper ? (
-            <p className={cn("flex items-center gap-[5px] text-[12px] leading-[16px]", HELPER_TEXT[helperTone], pct !== undefined && "mt-[6px]")}>
-              {helperTone !== "muted" ? <span className={cn("size-[5px] shrink-0 rounded-full", HELPER_DOT[helperTone])} /> : null}
+            <p className={cn("flex items-center gap-1.25 text-[12px] leading-[16px]", HELPER_TEXT[helperTone], pct !== undefined && "mt-1.5")}>
+              {helperTone !== "muted" ? <span className={cn("size-1.25 shrink-0 rounded-full", HELPER_DOT[helperTone])} /> : null}
               <span className={helperTone !== "muted" ? "font-medium" : undefined}>{helper}</span>
             </p>
           ) : null}

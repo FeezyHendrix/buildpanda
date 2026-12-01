@@ -27,7 +27,7 @@ function ExpenseUploadField({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-[5px]">
+    <div className="flex flex-col gap-1.25">
       <span className={DRAWER_LABEL_CLASS}>
         {label}
         {optional ? <span className="font-normal text-[#737373]"> (optional)</span> : null}
@@ -37,7 +37,7 @@ function ExpenseUploadField({
         multiple={false}
         height={122}
         onFiles={onFiles}
-        className="gap-[8px]"
+        className="gap-2"
         prompt={<span className="text-caption-l font-semibold text-[#1E1E1E]">{prompt}</span>}
         hint={hint}
         hintClassName="text-caption-l leading-[18px] text-[#8A8A8A]"
@@ -54,7 +54,7 @@ ExpenseUploadField.displayName = "ExpenseUploadField";
 /** The picked file as a row inside its dropzone: name, an optional link to view it, and remove. */
 function FileChip({ name, icon, href, onRemove, removeLabel }: { name: string; icon: ReactNode; href?: string | null; onRemove: () => void; removeLabel: string }) {
   return (
-    <div className="flex w-full items-center gap-[10px] px-[16px]" onClick={(event) => event.stopPropagation()}>
+    <div className="flex w-full items-center gap-2.5 px-4" onClick={(event) => event.stopPropagation()}>
       <span className="shrink-0 text-primary">{icon}</span>
       <span className="min-w-0 flex-1 truncate text-caption-l text-[#1E1E1E]">{name}</span>
       {href ? (
@@ -63,7 +63,7 @@ function FileChip({ name, icon, href, onRemove, removeLabel }: { name: string; i
         </a>
       ) : null}
       <button type="button" aria-label={removeLabel} onClick={onRemove} className="shrink-0 text-[#737373] hover:text-[#1E1E1E]">
-        <X className="size-[16px]" aria-hidden />
+        <X className="size-4" aria-hidden />
       </button>
     </div>
   );
@@ -90,7 +90,7 @@ export function ExpenseProofField({ file, problem, onFiles, onClear }: ExpensePr
       onFiles={onFiles}
       problem={problem}
     >
-      {file ? <FileChip name={file.name} icon={<FileImage className="size-[18px]" aria-hidden />} onRemove={onClear} removeLabel="Remove photo proof" /> : undefined}
+      {file ? <FileChip name={file.name} icon={<FileImage className="size-4.5" aria-hidden />} onRemove={onClear} removeLabel="Remove photo proof" /> : undefined}
     </ExpenseUploadField>
   );
 }
@@ -112,13 +112,13 @@ export function ExpenseReceiptField({ receiptName, receiptUrl, uploadProgress, o
   let content: ReactNode;
   if (uploadProgress !== null) {
     content = (
-      <div className="flex items-center gap-[10px] px-[16px] text-caption-l text-[#737373]">
+      <div className="flex items-center gap-2.5 px-4 text-caption-l text-[#737373]">
         <Spinner size="xs" />
         Uploading… {uploadProgress}%
       </div>
     );
   } else if (receiptName) {
-    content = <FileChip name={receiptName} icon={<FileText className="size-[18px]" aria-hidden />} href={receiptUrl} onRemove={onClear} removeLabel="Remove receipt" />;
+    content = <FileChip name={receiptName} icon={<FileText className="size-4.5" aria-hidden />} href={receiptUrl} onRemove={onClear} removeLabel="Remove receipt" />;
   }
 
   return (
@@ -138,10 +138,10 @@ ExpenseReceiptField.displayName = "ExpenseReceiptField";
 
 function FlagRow({ title, description, checked, onChange }: { title: string; description: string; checked: boolean; onChange: (next: boolean) => void }) {
   return (
-    <div className="flex items-center justify-between gap-[16px]">
+    <div className="flex items-center justify-between gap-4">
       <div className="min-w-0 max-w-[270px]">
         <p className="text-caption-l font-semibold text-[#1E1E1E]">{title}</p>
-        <p className="mt-[4px] text-caption-m text-[#8A8A8A]">{description}</p>
+        <p className="mt-1 text-caption-m text-[#8A8A8A]">{description}</p>
       </div>
       <ToggleSwitch size="sm" checked={checked} onChange={onChange} ariaLabel={title} />
     </div>
@@ -170,7 +170,7 @@ export function ExpenseFlagFields({
   onRecoverableChange: (next: boolean) => void;
 }) {
   return (
-    <div className="flex flex-col gap-[20px] pt-[2px]">
+    <div className="flex flex-col gap-5 pt-[2px]">
       <FlagRow
         title="Credit / refund"
         description="Money coming back against this category — a refund or a supplier credit note, not an outlay."

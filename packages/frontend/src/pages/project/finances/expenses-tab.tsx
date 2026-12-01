@@ -96,16 +96,16 @@ export function ExpensesTab({ tabs }: { tabs: ReactNode }) {
         />
       </div>
 
-      <div className="mt-[24px] grid gap-[24px] sm:grid-cols-2">
+      <div className="mt-6 grid gap-6 sm:grid-cols-2">
         <ExpenseStatCard label="Total spend" value={formatCompactPrecise(analytics?.totalAmount ?? 0, currency)} pending={isLoadingAnalytics} />
         <ExpenseStatCard label="Expenses recorded" value={String(analytics?.count ?? 0)} pending={isLoadingAnalytics} />
       </div>
 
-      <div className="mt-[41px]">
+      <div className="mt-10.25">
         <ExpenseCharts analytics={analytics} currency={currency} isLoading={isLoadingAnalytics} />
       </div>
 
-      <div className="mt-[40px]">
+      <div className="mt-10">
         <ExpenseToolbar
           search={search}
           onSearchChange={setSearch}
@@ -117,7 +117,7 @@ export function ExpensesTab({ tabs }: { tabs: ReactNode }) {
         />
       </div>
 
-      <div className="mt-[16px]">
+      <div className="mt-4">
         <ExpenseTable
           transactions={pagedTransactions}
           currency={currency}

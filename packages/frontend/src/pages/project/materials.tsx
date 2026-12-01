@@ -164,7 +164,7 @@ export default function ProjectMaterials() {
 
       <section className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
-          <h2 className="text-[18px] font-bold text-[#1E1E1E]">
+          <h2 className="text-lg font-bold text-[#1E1E1E]">
             Orders and Requests
           </h2>
 
@@ -172,7 +172,7 @@ export default function ProjectMaterials() {
             <div className="relative w-full sm:max-w-[320px]">
               <ReactSVG
                 src={icons2.search}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-[18px]"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 shrink-0 [&_svg]:size-4.5"
               />
               <TextInput
                 type="search"

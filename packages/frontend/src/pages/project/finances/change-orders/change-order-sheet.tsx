@@ -19,7 +19,7 @@ import { ChangeOrderDiscussion } from "./change-order-discussion";
 import { typeLabel } from "./change-order-model";
 
 function Heading({ children, muted }: { children: ReactNode; muted?: boolean }) {
-  return <h3 className={muted ? "text-[16px] font-medium leading-[24px] text-[#737373]" : "text-[16px] font-semibold leading-[24px] text-[#1E1E1E]"}>{children}</h3>;
+  return <h3 className={muted ? "text-base font-medium leading-[24px] text-[#737373]" : "text-base font-semibold leading-[24px] text-[#1E1E1E]"}>{children}</h3>;
 }
 
 /** What the change hangs off: the stage whose dates move, the RFI it answers, the contract it produced. */
@@ -31,17 +31,17 @@ function LinkedRecords({ cr, projectId }: { cr: ChangeRequestDetail; projectId: 
   if (cr.contractId) links.push({ label: "Change order contract", to: `${base}/${CONTRACTS_PHASES_PATH}?drawer=${encodeURIComponent(cr.contractId)}` });
   if (links.length === 0) return null;
   return (
-    <section className="flex flex-col gap-[16px]">
+    <section className="flex flex-col gap-4">
       <Heading muted>Linked records</Heading>
-      <ul className="flex flex-wrap gap-[8px]">
+      <ul className="flex flex-wrap gap-2">
         {links.map((link) => (
           <li key={link.label}>
             <Link
               to={link.to}
-              className="inline-flex h-[40px] items-center gap-[8px] border border-[#E0E0E0] bg-white px-[12px] text-caption-l font-medium text-[#1E1E1E] outline-none hover:bg-[#F6F6F6] focus-visible:ring-2 focus-visible:ring-[#004DE7]/25"
+              className="inline-flex h-10 items-center gap-2 border border-[#E0E0E0] bg-white px-3 text-caption-l font-medium text-[#1E1E1E] outline-none hover:bg-[#F6F6F6] focus-visible:ring-2 focus-visible:ring-[#004DE7]/25"
             >
               {link.label}
-              <ChevronRight className="size-[16px]" aria-hidden />
+              <ChevronRight className="size-4" aria-hidden />
             </Link>
           </li>
         ))}
@@ -57,12 +57,12 @@ function Revisions({ cr }: { cr: ChangeRequestDetail }) {
   const revisions = cr.revisions ?? [];
   if (revisions.length === 0) return null;
   return (
-    <section className="flex flex-col gap-[16px]">
+    <section className="flex flex-col gap-4">
       <Heading>Revisions ({revisions.length})</Heading>
-      <ol className="flex flex-col gap-[16px]">
+      <ol className="flex flex-col gap-4">
         {revisions.map((revision) => (
           <li key={revision.version}>
-            <div className="flex items-start justify-between gap-[16px]">
+            <div className="flex items-start justify-between gap-4">
               <p className="text-caption-l leading-[20px] tabular-nums text-[#1E1E1E]">
                 v{revision.version} · {formatWholeCurrency(revision.costImpact, cr.currency)}
                 {revision.timeImpactDays > 0 ? ` · +${revision.timeImpactDays} days` : ""}
@@ -71,8 +71,8 @@ function Revisions({ cr }: { cr: ChangeRequestDetail }) {
                 {revision.status} · {formatLongDate(revision.at)}
               </p>
             </div>
-            <p className="mt-[4px] text-caption-m text-[#737373]">by {revision.actorName}</p>
-            {revision.reason ? <p className="mt-[8px] text-caption-m text-[#1E1E1E] text-pretty">{revision.reason}</p> : null}
+            <p className="mt-1 text-caption-m text-[#737373]">by {revision.actorName}</p>
+            {revision.reason ? <p className="mt-2 text-caption-m text-[#1E1E1E] text-pretty">{revision.reason}</p> : null}
           </li>
         ))}
       </ol>
@@ -111,10 +111,10 @@ export function ChangeOrderSheet({ open, onOpenChange, projectId, changeId, canM
           ) : (
             <Loaded cr={cr} projectId={projectId} canManage={canManage} />
           )}
-          <footer className="flex justify-end px-[24px] pb-[24px] pt-[16px]">
+          <footer className="flex justify-end px-6 pb-6 pt-4">
             <Dialog.Close
               render={
-                <Button type="button" variant="outline" size="lg" className="h-[46px] w-[194px] border border-[#E0E0E0]">
+                <Button type="button" variant="outline" size="lg" className="h-11.5 w-[194px] border border-[#E0E0E0]">
                   Cancel
                 </Button>
               }
@@ -134,32 +134,32 @@ function Loaded({ cr, projectId, canManage }: { cr: ChangeRequestDetail; project
 
   return (
     <>
-      <header className="flex items-start justify-between gap-[16px] px-[24px] pb-[24px] pt-[39px]">
+      <header className="flex items-start justify-between gap-4 px-6 pb-6 pt-9.75">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-[6px]">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Dialog.Title className={DIALOG_TITLE}>{cr.title}</Dialog.Title>
-            <Badge tone={meta.tone} size="md" className="h-[24px] text-caption-m font-semibold">
+            <Badge tone={meta.tone} size="md" className="h-6 text-caption-m font-semibold">
               {meta.label}
             </Badge>
-            <Badge tone="neutral" size="md" className="h-[24px] bg-white text-caption-m font-medium">
+            <Badge tone="neutral" size="md" className="h-6 bg-white text-caption-m font-medium">
               {typeLabel(cr.type)}
             </Badge>
           </div>
-          {cr.description ? <Dialog.Description className="mt-[6px] max-w-[340px] text-caption-m text-[#737373] text-pretty">{cr.description}</Dialog.Description> : null}
+          {cr.description ? <Dialog.Description className="mt-1.5 max-w-[340px] text-caption-m text-[#737373] text-pretty">{cr.description}</Dialog.Description> : null}
         </div>
         {canManage ? (
-          <div className="mt-[14px] shrink-0">
+          <div className="mt-3.5 shrink-0">
             <ChangeRequestActions projectId={projectId} cr={cr} appearance="sheet" />
           </div>
         ) : null}
       </header>
-      <div aria-hidden className="mx-[24px] h-px shrink-0 bg-[#EEEEEE]" />
+      <div aria-hidden className="mx-6 h-px shrink-0 bg-[#EEEEEE]" />
 
-      <div className="flex flex-1 flex-col gap-[24px] overflow-y-auto px-[24px] pb-[24px] pt-[24px] no-scrollbar">
+      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-6 pb-6 pt-6 no-scrollbar">
         <LinkedRecords cr={cr} projectId={projectId} />
 
         {noRevisions && cr.reason ? (
-          <section className="flex flex-col gap-[16px]">
+          <section className="flex flex-col gap-4">
             <Heading>Reason</Heading>
             <ReasonValue cr={cr} />
           </section>

@@ -49,7 +49,7 @@ function FieldError({ field, blamed, message }: { field: string; blamed: string 
 const ANY_APPROVER = "__any__";
 
 const LABEL_CLASS = "text-caption-m! font-semibold text-[#1E1E1E]";
-const FIELD_HEIGHT = "h-[46px]";
+const FIELD_HEIGHT = "h-11.5";
 
 function UpsertApprovalDialog({
   open,

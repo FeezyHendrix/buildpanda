@@ -18,7 +18,7 @@ function ActionRow({ item }: { item: WorkItem & { projectName: string } }) {
   return (
     <li>
       <Link
-        className="group flex items-center gap-3 rounded-xl bg-white px-4 py-3.5 transition-colors hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+        className="group flex items-center gap-3 bg-white px-4 py-3.5 transition-colors hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
         to={item.to}
       >
         <div className="min-w-0 flex-1">
@@ -50,7 +50,7 @@ export function PersonalWork({ projects }: { projects: readonly { id: string; na
       </div>
       {work.error ? <QueryError error={work.error} retry={work.refresh} noun="some assigned work" /> : null}
       {work.pending ? <div className="mt-4"><Spinner size="sm" /></div> : null}
-      {empty ? <p className="mt-4 rounded-xl bg-white px-4 py-4 text-sm text-ink-muted">You're all caught up. No assigned actions are waiting.</p> : null}
+      {empty ? <p className="mt-4 bg-white px-4 py-4 text-sm text-ink-muted">You're all caught up. No assigned actions are waiting.</p> : null}
       {work.items.length > 0 ? (
         <ul className="mt-4 space-y-2">
           {work.items.map(item => <ActionRow key={item.id} item={item} />)}

@@ -31,7 +31,7 @@ export function OverviewGreeting({ firstName, now = new Date() }: { firstName: s
       <p className="text-[13px] font-semibold leading-[18px] tracking-[0.2em] text-[#1E1E1E]">
         {formatGreetingDate(now)}
       </p>
-      <h1 className="mt-[2px] text-[24px] font-medium leading-[30px] tracking-[-0.02em] text-[#A3A3A3]">
+      <h1 className="mt-[2px] text-2xl font-medium leading-[30px] tracking-[-0.02em] text-[#A3A3A3]">
         {greetingFor(now)} <span className="font-semibold text-[#1E1E1E]">{firstName}</span>
       </h1>
     </div>

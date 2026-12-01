@@ -50,7 +50,7 @@ Frame.displayName = "Frame";
 
 function OutcomeCard({ outcome, title, meta }: { outcome: Outcome; title: string; meta: string }) {
   return (
-    <div className="w-full max-w-sm rounded-lg border border-line bg-white p-8 text-center shadow-sm">
+    <div className="w-full max-w-sm border border-line bg-white p-8 text-center shadow-sm">
       <span className={cn("mx-auto mb-4 flex size-12 items-center justify-center rounded-full text-2xl", outcome.iconBg)}>{outcome.icon}</span>
       <h1 className="text-lg font-semibold text-gray-900">{outcome.heading}</h1>
       <p className="mt-2 text-sm text-gray-500">{outcome.body}</p>
@@ -98,7 +98,7 @@ export default function PublicProposalPage() {
   if (isError || !data) {
     return (
       <Frame>
-        <div className="w-full max-w-sm rounded-lg border border-line bg-white p-8 text-center shadow-sm">
+        <div className="w-full max-w-sm border border-line bg-white p-8 text-center shadow-sm">
           <h1 className="text-lg font-semibold text-gray-900">Proposal not found</h1>
           <p className="mt-2 text-sm text-gray-500">This link may have expired or the proposal is no longer available.</p>
         </div>
@@ -133,7 +133,7 @@ export default function PublicProposalPage() {
         <div className="mb-8 flex justify-center">
           <img src={logo} alt="BuildPanda" className="h-9" />
         </div>
-        <div className="overflow-hidden rounded-lg border border-line bg-white shadow-sm">
+        <div className="overflow-hidden border border-line bg-white shadow-sm">
           <div className="border-b border-line-hair bg-gray-50 px-6 py-5">
             <CompanyBlock company={company} />
             <p className="mt-5 font-mono text-xs font-medium text-gray-400">

@@ -72,11 +72,11 @@ export function StageValueDrawer({
       footerVariant="split"
       className="w-[min(592px,100vw)]"
       descriptionClassName="text-caption-m font-normal text-[#737373]"
-      headerClassName="px-[24px] pb-[20px] pt-[39px]"
-      bodyClassName="gap-[16px] px-[24px] py-0"
-      footerClassName="gap-[8px] px-[24px] pb-[15px] pt-[16px] [&>button]:w-[179px]"
+      headerClassName="px-6 pb-5 pt-9.75"
+      bodyClassName="gap-4 px-6 py-0"
+      footerClassName="gap-2 px-6 pb-3.75 pt-4 [&>button]:w-[179px]"
     >
-      <div className="flex flex-col gap-[5px]">
+      <div className="flex flex-col gap-1.25">
         <label htmlFor="stage-value" className={DRAWER_LABEL_CLASS}>Total</label>
         <CurrencyAmountField
           id="stage-value"
@@ -92,7 +92,7 @@ export function StageValueDrawer({
         </p>
       </div>
 
-      <p className="mt-[13px] bg-[#F6F6F6] px-[13px] py-[10px] text-caption-m text-[#737373]">
+      <p className="mt-3.25 bg-[#F6F6F6] px-3.25 py-2.5 text-caption-m text-[#737373]">
         Schedule of Values lines keep the amounts already recorded against them. Save the schedule again to re-price it against
         the new stage value.
       </p>

@@ -27,7 +27,7 @@ function formatTick(isoString: string) {
 export function HealthTrendChart({ points, compact = false }: HealthTrendChartProps) {
   if (points.length < 2) {
     return compact ? null : (
-      <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50/50">
+      <div className="flex h-64 items-center justify-center border border-dashed border-gray-200 bg-gray-50/50">
         <p className="text-sm text-gray-500">Not enough data for a trend.</p>
       </div>
     );

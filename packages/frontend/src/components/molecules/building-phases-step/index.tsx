@@ -47,11 +47,11 @@ export function BuildingPhasesStep({
   return (
     <div>
       <h1 className="text-h6 font-semibold text-ink text-balance">Building Phases</h1>
-      <p className="mt-[4px] text-[14px] leading-[20px] text-[#737373]">
+      <p className="mt-1 text-sm leading-[20px] text-[#737373]">
         Group your stages into phases and set their dates. You can change this later.
       </p>
 
-      <div className="mt-[40px]">
+      <div className="mt-10">
         {phases.map((phase) => (
           <PhaseAccordion
             key={phase.id}
@@ -66,15 +66,15 @@ export function BuildingPhasesStep({
           />
         ))}
 
-        <div className="mt-[8px] flex justify-center">
+        <div className="mt-2 flex justify-center">
           <Button
             type="button"
             variant="outline"
             size="lg"
             onClick={handleAddPhase}
-            className="h-[46px] gap-[8px] border border-[#004DE7] px-[16px] text-[#004DE7] hover:bg-[#E6EDFD]"
+            className="h-11.5 gap-2 border border-[#004DE7] px-4 text-[#004DE7] hover:bg-[#E6EDFD]"
           >
-            <Plus className="size-[18px]" strokeWidth={1.5} aria-hidden />
+            <Plus className="size-4.5" strokeWidth={1.5} aria-hidden />
             Add Building Phase
           </Button>
         </div>

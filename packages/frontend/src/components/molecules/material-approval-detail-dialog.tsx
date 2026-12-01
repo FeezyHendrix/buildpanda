@@ -80,7 +80,7 @@ function MaterialApprovalDetailDialog({
           className={cn(
             "fixed left-1/2 top-visible-center z-50 flex max-h-[min(85vh,calc(var(--vv-height,100dvh)-2rem))] w-[min(580px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col",
             DIALOG_POPUP_MOTION,
-            "overflow-hidden rounded-lg border border-line bg-white shadow-card outline-none",
+            "overflow-hidden border border-line bg-white shadow-card outline-none",
           )}
         >
           {isPending || !approval || !meta ? (
@@ -145,7 +145,7 @@ function MaterialApprovalDetailDialog({
                     <p className="text-xs font-medium uppercase text-ink-muted">
                       Decision · {meta.label}
                     </p>
-                    <div className="mt-2 rounded-lg bg-surface-alt p-3">
+                    <div className="mt-2 bg-surface-alt p-3">
                       <p className="whitespace-pre-wrap text-sm text-gray-900">
                         <ContentText value={approval.response} />
                       </p>
@@ -168,7 +168,7 @@ function MaterialApprovalDetailDialog({
                 ) : (
                   <ul className="mt-2 flex flex-col gap-3">
                     {approval.comments.map((c) => (
-                      <li key={c.id} className="rounded-lg bg-surface-alt p-3">
+                      <li key={c.id} className="bg-surface-alt p-3">
                         <div className="flex items-center justify-between">
                           <span className="text-sm font-medium text-gray-900">{c.authorName}</span>
                           <span className="text-xs text-gray-400">{formatWhen(c.createdAt)}</span>
@@ -188,7 +188,7 @@ function MaterialApprovalDetailDialog({
                       onChange={(e) => setComment(e.target.value)}
                       rows={1}
                       placeholder="Add a comment…"
-                      className={cn(INPUT_CLASS, "h-auto py-3 min-h-[40px] flex-1")}
+                      className={cn(INPUT_CLASS, "h-auto py-3 min-h-10 flex-1")}
                     />
                     <Button
                       type="button"

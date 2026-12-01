@@ -14,7 +14,7 @@ export function WeatherSection({ projectId, className }: { projectId: string; cl
   return (
     <section
       aria-label="Weather"
-      className={cn("grid grid-cols-1 gap-[23px] lg:grid-cols-[minmax(0,303fr)_minmax(0,705fr)]", className)}
+      className={cn("grid grid-cols-1 gap-5.75 lg:grid-cols-[minmax(0,303fr)_minmax(0,705fr)]", className)}
     >
       <WeatherForecastCard forecast={forecast.data} isLoading={forecast.isLoading} />
       <WeatherBriefCard analysis={analysis.data} isLoading={analysis.isLoading} />

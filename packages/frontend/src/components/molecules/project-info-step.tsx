@@ -94,12 +94,12 @@ export interface ProjectInfoStepProps {
 
 
 const FIELD_LABEL = "text-[12px] font-semibold leading-[16px] text-[#1E1E1E]";
-const FIELD_CLASS = "h-[45px] border border-[#EEEEEE] text-[14px]";
-const GROUP_LABEL = "text-[14px] font-medium leading-[20px] text-[#1E1E1E]";
+const FIELD_CLASS = "h-11.25 border border-[#EEEEEE] text-sm";
+const GROUP_LABEL = "text-sm font-medium leading-[20px] text-[#1E1E1E]";
 
 function InfoIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 20 20" fill="currentColor" className={cn("size-[14px] shrink-0", className)} aria-hidden="true">
+    <svg viewBox="0 0 20 20" fill="currentColor" className={cn("size-3.5 shrink-0", className)} aria-hidden="true">
       <path
         fillRule="evenodd"
         d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z"
@@ -136,12 +136,12 @@ function ContractTypeCard({
       onClick={onClick}
       className={cn(
         CARD_BASE,
-        "flex min-h-[72px] flex-col justify-center px-[16px] py-[8px]",
-        selected ? "border-2 border-[#004DE7] px-[15px]" : "border border-[#EEEEEE] bg-white hover:border-[#CCCCCC]",
+        "flex min-h-[72px] flex-col justify-center px-4 py-2",
+        selected ? "border-2 border-[#004DE7] px-3.75" : "border border-[#EEEEEE] bg-white hover:border-[#CCCCCC]",
       )}
       style={{ backgroundImage: selected ? `url(${CardBg})` : undefined }}
     >
-      <span className={cn("flex items-center gap-[8px] text-[14px] font-semibold leading-[20px]", selected ? "text-white" : "text-[#1E1E1E]")}>
+      <span className={cn("flex items-center gap-2 text-sm font-semibold leading-[20px]", selected ? "text-white" : "text-[#1E1E1E]")}>
         {title}
         <Tooltip content={hint} side="top" align="start">
           <span aria-hidden className={cn("inline-flex cursor-help", selected ? "text-white" : "text-[#004DE7]")}>
@@ -163,7 +163,7 @@ function TimelineOption({ label, selected, onClick }: { label: string; selected:
       onClick={onClick}
       className={cn(
         CARD_BASE,
-        "h-[36px] px-[12px] text-center text-[14px]",
+        "h-9 px-3 text-center text-sm",
         selected ? "border-2 border-[#004DE7] text-white" : "border border-[#EEEEEE] bg-white text-[#1E1E1E] hover:border-[#CCCCCC]",
       )}
       style={{ backgroundImage: selected ? `url(${CardBg})` : undefined }}
@@ -197,19 +197,19 @@ function ProjectInfoStep({
   endDate,
   onEndDateChange,
 }: ProjectInfoStepProps) {
-  const sectionHeader = "bg-[#F5F5F5] px-[40px] py-[8px]";
-  const sectionBody = "space-y-[24px] px-[40px] pb-[38px] pt-[22px]";
+  const sectionHeader = "bg-[#F5F5F5] px-10 py-2";
+  const sectionBody = "space-y-6 px-10 pb-9.5 pt-5.5";
 
   return (
     <div>
       <h1 className="text-h6 font-semibold text-ink text-balance">
         Tell us about your project
       </h1>
-      <p className="mt-[4px] text-[14px] leading-[20px] text-[#737373]">
+      <p className="mt-1 text-sm leading-[20px] text-[#737373]">
         Tell us where your next dream project is located.
       </p>
 
-      <div className="mt-[40px] space-y-[25px]">
+      <div className="mt-10 space-y-6.25">
         {/* ── General Information ─────────────────────────────────────────── */}
         <FormSection title="General Information" className="border-[#EEEEEE]" headerClassName={sectionHeader} bodyClassName={sectionBody}>
           <TextInput
@@ -230,7 +230,7 @@ function ProjectInfoStep({
             className={FIELD_CLASS}
           />
 
-          <div className="grid grid-cols-1 gap-[24px] sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             {/* State select */}
             <div className="flex flex-col gap-1.5">
               <label className={FIELD_LABEL}>State</label>
@@ -240,7 +240,7 @@ function ProjectInfoStep({
                 onChange={onStateChange}
                 placeholder="Select State"
                 searchPlaceholder="Search states"
-                className="h-[45px] border-[#EEEEEE]"
+                className="h-11.25 border-[#EEEEEE]"
               />
             </div>
 
@@ -262,13 +262,13 @@ function ProjectInfoStep({
           {/* Contract Sum */}
           <div className="flex flex-col gap-1.5">
             <label className={FIELD_LABEL}>Contract Sum</label>
-            <div className="flex h-[45px] border border-[#EEEEEE] bg-white focus-within:border-[#004DE7]">
+            <div className="flex h-11.25 border border-[#EEEEEE] bg-white focus-within:border-[#004DE7]">
               <div className="w-[77px] shrink-0 border-r border-[#EEEEEE]">
                 <Select
                   options={CURRENCIES.map((c) => ({ value: c, label: c }))}
                   value={currency}
                   onChange={(v) => v && onCurrencyChange(v as InfoCurrency)}
-                  className="h-full border-0 bg-transparent px-[16px] font-semibold focus-visible:ring-0"
+                  className="h-full border-0 bg-transparent px-4 font-semibold focus-visible:ring-0"
                 />
               </div>
               <div className="min-w-0 flex-1 [&>div]:h-full">
@@ -279,8 +279,8 @@ function ProjectInfoStep({
                   // The symbol appears with the first digit; the empty field shows only its hint.
                   currencySymbol={contractSum ? currencySymbol(currency) : undefined}
                   className={cn(
-                    "h-full w-full rounded-none bg-transparent text-left text-[14px] text-[#1E1E1E] outline-none lg:text-[14px] placeholder:text-[#B0B0B0]",
-                    contractSum ? "pl-[36px] pr-[16px]" : "px-[16px]",
+                    "h-full w-full rounded-none bg-transparent text-left text-sm text-[#1E1E1E] outline-none lg:text-sm placeholder:text-[#B0B0B0]",
+                    contractSum ? "pl-9 pr-4" : "px-4",
                   )}
                 />
               </div>
@@ -289,8 +289,8 @@ function ProjectInfoStep({
 
           {/* Contract Type */}
           <div>
-            <p className={cn(GROUP_LABEL, "mb-[5px]")}>Contract Type</p>
-            <div className="grid grid-cols-1 gap-x-[8px] gap-y-[10px] sm:grid-cols-2">
+            <p className={cn(GROUP_LABEL, "mb-1.25")}>Contract Type</p>
+            <div className="grid grid-cols-1 gap-x-2 gap-y-2.5 sm:grid-cols-2">
               {CONSTRUCTION_TYPES.map((type) => (
                 <ContractTypeCard
                   key={type.id}
@@ -306,20 +306,20 @@ function ProjectInfoStep({
 
           {/* Construction Timeline: a preset, or the dates themselves */}
           <div>
-            <p className={cn(GROUP_LABEL, "mb-[5px]")}>Construction Timeline</p>
-            <div className="grid grid-cols-1 gap-[8px] sm:grid-cols-3">
+            <p className={cn(GROUP_LABEL, "mb-1.25")}>Construction Timeline</p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {CONSTRUCTION_TIMELINES.map((t) => (
                 <TimelineOption key={t.id} label={t.label} selected={timeline === t.id} onClick={() => onTimelineChange(t.id)} />
               ))}
             </div>
 
-            <div className="mx-[31px] my-[32px] flex items-center gap-[16px]" role="separator" aria-label="or">
+            <div className="mx-7.75 my-8 flex items-center gap-4" role="separator" aria-label="or">
               <span className="h-px flex-1 bg-[#EEEEEE]" />
               <span className="text-[12px] leading-[16px] text-[#737373]">Or</span>
               <span className="h-px flex-1 bg-[#EEEEEE]" />
             </div>
 
-            <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="project-start-date" className={FIELD_LABEL}>Start Date</label>
                 <DateInputField

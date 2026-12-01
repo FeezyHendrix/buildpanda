@@ -42,8 +42,8 @@ export function ContractAmountSection({
       title="Contract amount"
       description="The base amount agreed with the contractor before changes. Revised contract = contract amount + changes."
     >
-      <div className="flex flex-col gap-[20px]">
-        <div className="flex flex-col gap-[6px]">
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1.5">
           <TermsLabel htmlFor="contract-sum">Contract Sum</TermsLabel>
           <MoneyInput
             id="contract-sum"
@@ -51,7 +51,7 @@ export function ContractAmountSection({
             onChange={onSumChange}
             currencySymbol={symbolFor(finances.currency)}
             disabled={disabled}
-            className="h-[44px] rounded-none border border-[#EEEEEE] bg-white pl-[30px] text-left text-caption-l text-[#1E1E1E] focus-visible:ring-0 lg:text-caption-l"
+            className="h-11 rounded-none border border-[#EEEEEE] bg-white pl-7.5 text-left text-caption-l text-[#1E1E1E] focus-visible:ring-0 lg:text-caption-l"
           />
           <p className={TERMS_HINT_CLASS}>
             Currently <span className="tabular-nums">{formatCurrency(finances.contractSum, finances.currency)}</span>. Variations
@@ -64,7 +64,7 @@ export function ContractAmountSection({
           </p>
         </div>
 
-        <div className="flex flex-col gap-[6px]">
+        <div className="flex flex-col gap-1.5">
           <TermsLabel>Adjusted contract (Live)</TermsLabel>
           <output
             aria-label="Adjusted contract, live preview"
@@ -81,7 +81,7 @@ export function ContractAmountSection({
             <p className="mt-[2px] text-caption-m text-[#737373]">
               Record it as a variation — positive for additional works, negative for omissions. Every entry is kept in the audit trail.
             </p>
-            <Button type="button" variant="secondary" size="sm" className="mt-[12px] rounded-none" onClick={onRecordVariation}>
+            <Button type="button" variant="secondary" size="sm" className="mt-3 rounded-none" onClick={onRecordVariation}>
               Record Variation
             </Button>
           </div>

@@ -83,9 +83,9 @@ export function AiUpdateCadenceSection({
   }
 
   return (
-    <section className="border border-[#F6F6F6] bg-white px-[22px] py-[24px]">
-      <h2 className="text-[18px] leading-[28px] font-semibold text-[#1E1E1E]">Panda AI update drafts</h2>
-      <p className="mt-[2px] text-[14px] leading-[20px] text-[#737373] text-pretty">
+    <section className="border border-[#F6F6F6] bg-white px-5.5 py-6">
+      <h2 className="text-lg leading-[28px] font-semibold text-[#1E1E1E]">Panda AI update drafts</h2>
+      <p className="mt-[2px] text-sm leading-[20px] text-[#737373] text-pretty">
         Choose what Panda AI drafts from this project's field data. Every draft
         waits in Drafts for your team to review — nothing reaches the homeowner
         until someone here publishes it.
@@ -95,7 +95,7 @@ export function AiUpdateCadenceSection({
         <div
           role="group"
           aria-label="Panda AI draft cadence"
-          className="mt-[24px] flex flex-col gap-[24px]"
+          className="mt-6 flex flex-col gap-6"
         >
           {AI_UPDATE_CADENCES.map((value) => (
             <CadenceOption
@@ -136,7 +136,7 @@ function CadenceOption({
       title={
         <span className="flex flex-wrap items-center gap-2">
           {meta.title}
-          <Badge tone={meta.audienceTone} size="sm" className={cn("h-[24px]", meta.audienceClass)}>
+          <Badge tone={meta.audienceTone} size="sm" className={cn("h-6", meta.audienceClass)}>
             {meta.audience}
           </Badge>
         </span>

@@ -9,9 +9,9 @@ import { ChevronRight } from "lucide-react";
 // (rendered inline via ReactSVG so it can still inherit `currentColor`).
 function NavIcon({ Icon, className }: { Icon: IconComponent | string; className?: string }) {
   return typeof Icon === "string" ? (
-    <ReactSVG src={Icon} className={cn("[&_svg]:size-[18px] shrink-0", className)} />
+    <ReactSVG src={Icon} className={cn("[&_svg]:size-4.5 shrink-0", className)} />
   ) : (
-    <Icon className={cn("size-[18px]", className)} />
+    <Icon className={cn("size-4.5", className)} />
   );
 }
 

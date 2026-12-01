@@ -11,7 +11,7 @@ import { SheetHeading } from "../contracts-phases/sheet-parts";
  */
 
 export const FIELD_CLASS = cn(
-  "h-[44px] w-full min-w-0 border border-[#EEEEEE] bg-white px-[16px] text-caption-l text-[#1E1E1E] outline-none",
+  "h-11 w-full min-w-0 border border-[#EEEEEE] bg-white px-4 text-caption-l text-[#1E1E1E] outline-none",
   "placeholder:text-[#A3A3A3] focus:border-[#004DE7]",
   "disabled:cursor-not-allowed disabled:bg-[#FAFAFA] disabled:text-[#737373]",
 );
@@ -31,10 +31,10 @@ export function TermsSection({
   children: ReactNode;
 }) {
   return (
-    <section className="mt-[24px] border-t border-[#EEEEEE] pt-[26px] first:mt-0 first:border-t-0 first:pt-0">
+    <section className="mt-6 border-t border-[#EEEEEE] pt-6.5 first:mt-0 first:border-t-0 first:pt-0">
       <SheetHeading>{title}</SheetHeading>
-      {description ? <p className="mt-[6px] text-caption-m text-[#737373]">{description}</p> : null}
-      <div className="mt-[18px]">{children}</div>
+      {description ? <p className="mt-1.5 text-caption-m text-[#737373]">{description}</p> : null}
+      <div className="mt-4.5">{children}</div>
     </section>
   );
 }
@@ -61,7 +61,7 @@ export function RadioCard<TValue extends string>({
   return (
     <label
       className={cn(
-        "flex min-h-[69px] cursor-pointer items-center gap-[8px] border px-[12px] py-[10px] transition-colors",
+        "flex min-h-[69px] cursor-pointer items-center gap-2 border px-3 py-2.5 transition-colors",
         checked ? "border-[#004DE7] bg-[#F5F8FF]" : "border-[#EEEEEE] bg-white hover:border-[#D4D4D4]",
         disabled && "cursor-not-allowed opacity-60",
       )}
@@ -73,7 +73,7 @@ export function RadioCard<TValue extends string>({
         checked={checked}
         disabled={disabled}
         onChange={() => onChange(value)}
-        className="size-[14px] shrink-0 accent-[#004DE7]"
+        className="size-3.5 shrink-0 accent-[#004DE7]"
       />
       <div className="min-w-0 flex-1">
         <div className="text-caption-l font-medium text-[#1E1E1E]">{label}</div>
@@ -110,10 +110,10 @@ export function UnitNumberField({
   step?: number;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-[6px]">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <Label htmlFor={id} className={LABEL_CLASS}>{label}</Label>
-      <div className="flex h-[44px] border border-[#EEEEEE] bg-white focus-within:border-[#004DE7]">
-        <span className="flex shrink-0 items-center border-r border-[#EEEEEE] px-[12px] text-caption-m font-medium text-[#1E1E1E]">
+      <div className="flex h-11 border border-[#EEEEEE] bg-white focus-within:border-[#004DE7]">
+        <span className="flex shrink-0 items-center border-r border-[#EEEEEE] px-3 text-caption-m font-medium text-[#1E1E1E]">
           {unit}
         </span>
         <input
@@ -126,7 +126,7 @@ export function UnitNumberField({
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
           placeholder={UNSET_PLACEHOLDER}
-          className="min-w-0 flex-1 bg-transparent px-[16px] text-caption-l tabular-nums text-[#1E1E1E] outline-none placeholder:text-[#A3A3A3] disabled:cursor-not-allowed disabled:bg-[#FAFAFA] disabled:text-[#737373]"
+          className="min-w-0 flex-1 bg-transparent px-4 text-caption-l tabular-nums text-[#1E1E1E] outline-none placeholder:text-[#A3A3A3] disabled:cursor-not-allowed disabled:bg-[#FAFAFA] disabled:text-[#737373]"
         />
       </div>
       <p className={HINT_CLASS}>{hint}</p>
@@ -159,7 +159,7 @@ export function TermsTextField({
   maxLength?: number;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-[6px]">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <Label htmlFor={id} className={LABEL_CLASS}>{label}</Label>
       <input
         id={id}
@@ -196,7 +196,7 @@ export function TermsSelectField<T extends string>({
   options: readonly { value: T | ""; label: string }[];
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-[6px]">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <Label htmlFor={id} className={LABEL_CLASS}>{label}</Label>
       <div className="relative">
         <select
@@ -204,7 +204,7 @@ export function TermsSelectField<T extends string>({
           value={value}
           onChange={(e) => onChange(e.target.value as T | "")}
           disabled={disabled}
-          className={cn(FIELD_CLASS, "appearance-none pr-[40px]", value === "" && "text-[#A3A3A3]")}
+          className={cn(FIELD_CLASS, "appearance-none pr-10", value === "" && "text-[#A3A3A3]")}
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>
@@ -212,7 +212,7 @@ export function TermsSelectField<T extends string>({
             </option>
           ))}
         </select>
-        <ChevronDown className="pointer-events-none absolute right-[14px] top-1/2 size-[16px] -translate-y-1/2 text-[#737373]" aria-hidden />
+        <ChevronDown className="pointer-events-none absolute right-[14px] top-1/2 size-4 -translate-y-1/2 text-[#737373]" aria-hidden />
       </div>
       <p className={HINT_CLASS}>{hint}</p>
     </div>

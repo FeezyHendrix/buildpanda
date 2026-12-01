@@ -83,7 +83,7 @@ function DailyLogDrawer({
               ) : null}
             <Dialog.Close
               aria-label="Close"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-ink-muted outline-none hover:bg-black/5 hover:text-ink focus-visible:shadow-focus"
+              className="inline-flex size-9 shrink-0 items-center justify-center text-ink-muted outline-none hover:bg-black/5 hover:text-ink focus-visible:shadow-focus"
             >
               <X className="size-5" />
             </Dialog.Close>
@@ -143,7 +143,7 @@ function EditLink({ label, onClick }: { label: string; onClick: () => void }) {
 
 function Metric({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-lg border border-line-hair bg-white p-3">
+    <div className="border border-line-hair bg-white p-3">
       <p className="text-xs font-medium text-gray-500">{label}</p>
       <div className="mt-1 text-lg font-semibold tabular-nums text-gray-900">{value}</div>
     </div>
@@ -171,7 +171,7 @@ function ConditionsSection({ day, canEdit, onEdit }: { day: DailyLogDay; canEdit
           <Metric label="Total hours" value={formatHours(day.totalHours)} />
         </div>
       ) : (
-        <p className="rounded-lg bg-surface-alt p-4 text-sm text-gray-500">No site conditions recorded for this day.</p>
+        <p className="bg-surface-alt p-4 text-sm text-gray-500">No site conditions recorded for this day.</p>
       )}
     </Section>
   );
@@ -195,9 +195,9 @@ function ActivitiesSection({
   return (
     <Section title="Programme hours">
       {day.activities.length === 0 ? (
-        <p className="rounded-lg bg-surface-alt p-4 text-sm text-gray-500">No programme hours recorded for this day.</p>
+        <p className="bg-surface-alt p-4 text-sm text-gray-500">No programme hours recorded for this day.</p>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-line-hair">
+        <div className="overflow-hidden border border-line-hair">
           <Table>
             <TableHead>
               <tr>
@@ -221,7 +221,7 @@ function ActivitiesSection({
         </div>
       )}
       {mismatch ? (
-        <p className="mt-2 rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700">
+        <p className="mt-2 bg-warning-50 px-3 py-2 text-xs text-warning-700">
           ⚠ The day records {formatHours(dayHours)} but {formatHours(total)} are logged against
           activities — one of the two is incomplete.
         </p>
@@ -246,7 +246,7 @@ function EntriesSection({ day, projectId, userId, canCreateEntry, canVoidEntry, 
   return (
     <Section title={`Site notes (${day.entries.length})`}>
       {day.entries.length === 0 ? (
-        <p className="rounded-lg bg-surface-alt p-4 text-sm text-gray-500">No site notes for this day yet.</p>
+        <p className="bg-surface-alt p-4 text-sm text-gray-500">No site notes for this day yet.</p>
       ) : (
         <div className="flex flex-col divide-y divide-line-hair">
           {day.entries.map((entry) => (

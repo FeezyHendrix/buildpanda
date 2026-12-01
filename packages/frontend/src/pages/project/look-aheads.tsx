@@ -373,7 +373,7 @@ function LookAheadRow({
               <button
                 type="button"
                 aria-label="More actions"
-                className="flex size-7 shrink-0 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#1E1E1E]"
+                className="flex size-7 shrink-0 items-center justify-center text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#1E1E1E]"
               >
                 <MoreVertical className="size-4" />
               </button>

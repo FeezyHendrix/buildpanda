@@ -21,7 +21,7 @@ function StageValueSummaryBar({ summary, currency }: StageValueSummaryBarProps) 
   return (
     <section
       aria-label="Stage value allocation"
-      className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-line-hair bg-white px-4 py-3"
+      className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border border-line-hair bg-white px-4 py-3"
     >
       <p className="text-[13px] text-ink">
         <span className="font-semibold tabular-nums">{formatWholeCurrency(valueTotal, currency)}</span>{" "}

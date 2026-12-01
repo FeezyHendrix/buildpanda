@@ -26,10 +26,10 @@ function RfiRow({ rfi, onOpen }: RfiRowProps) {
     <button
       type="button"
       onClick={() => onOpen(rfi.id)}
-      className="block w-full border-b border-[#EEEEEE] px-[24px] pb-[16px] pt-[15px] text-left outline-none transition-colors last:border-b-0 hover:bg-[#FAFAFA] focus-visible:bg-[#FAFAFA] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gray-900/10"
+      className="block w-full border-b border-[#EEEEEE] px-6 pb-4 pt-3.75 text-left outline-none transition-colors last:border-b-0 hover:bg-[#FAFAFA] focus-visible:bg-[#FAFAFA] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gray-900/10"
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-[8px]">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="mr-[2px] text-[12px] font-medium text-[#737373]">RFI - {rfi.number}</span>
           <span className={cn(PILL, STATUS_PILL[rfi.status])}>{RFI_STATUS_META[rfi.status].label}</span>
           <span className={cn(PILL, PRIORITY_PILL[rfi.priority])}>{PRIORITY_LABEL[rfi.priority]}</span>
@@ -43,12 +43,12 @@ function RfiRow({ rfi, onOpen }: RfiRowProps) {
         ) : null}
       </div>
 
-      <p className="mt-[11px] truncate text-[14px] font-semibold leading-[20px] text-[#1E1E1E]">{rfi.subject}</p>
-      <p className="mt-[5px] truncate text-[14px] leading-[20px] text-[#404040]">{rfi.question}</p>
+      <p className="mt-2.75 truncate text-sm font-semibold leading-[20px] text-[#1E1E1E]">{rfi.subject}</p>
+      <p className="mt-1.25 truncate text-sm leading-[20px] text-[#404040]">{rfi.question}</p>
 
-      <div className="mt-[12px] flex flex-wrap items-center gap-[12px]">
-        <span className="inline-flex h-[32px] items-center gap-[6px] border border-[#EEEEEE] bg-[#F5F5F5] px-[10px] text-[12px] text-[#1E1E1E]">
-          <MessageSquare className="size-[14px] shrink-0 fill-[#1E1E1E]" strokeWidth={1.5} />
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <span className="inline-flex h-8 items-center gap-1.5 border border-[#EEEEEE] bg-[#F5F5F5] px-2.5 text-[12px] text-[#1E1E1E]">
+          <MessageSquare className="size-3.5 shrink-0 fill-[#1E1E1E]" strokeWidth={1.5} />
           Responses ({rfi.commentCount})
         </span>
         {rfi.ballInCourtName ? <span className="text-[12px] text-[#737373]">With {rfi.ballInCourtName}</span> : null}

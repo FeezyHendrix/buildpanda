@@ -36,18 +36,18 @@ const STEPS: readonly Step[] = [
 function StepMarker({ done }: { done: boolean }) {
   if (done) {
     return (
-      <span className="flex size-[16px] items-center justify-center rounded-full bg-[#00A63E] text-white">
-        <Check className="size-[11px]" strokeWidth={3} aria-hidden />
+      <span className="flex size-4 items-center justify-center rounded-full bg-[#00A63E] text-white">
+        <Check className="size-2.75" strokeWidth={3} aria-hidden />
       </span>
     );
   }
-  return <span className="size-[16px] rounded-full border-[4px] border-[#E5E5E5] bg-white" />;
+  return <span className="size-4 rounded-full border-[4px] border-[#E5E5E5] bg-white" />;
 }
 
 function ChecklistItem({ step, done }: { step: Step; done: boolean }) {
   const { project } = useProjectContext();
   return (
-    <li className="flex min-h-[73px] items-center gap-[21px] border-b border-[#EEEEEE] py-[8px] last:border-b-0">
+    <li className="flex min-h-[73px] items-center gap-5.25 border-b border-[#EEEEEE] py-2 last:border-b-0">
       <span aria-hidden="true" className="flex w-[18px] shrink-0 items-center pl-[2px]">
         <StepMarker done={done} />
       </span>
@@ -62,7 +62,7 @@ function ChecklistItem({ step, done }: { step: Step; done: boolean }) {
         <Link
           to={`/project/${project.id}/${step.to}`}
           className={cn(
-            "inline-flex h-[38px] shrink-0 items-center border border-[#E5E5E5] bg-white px-[16px]",
+            "inline-flex h-9.5 shrink-0 items-center border border-[#E5E5E5] bg-white px-4",
             "text-caption-l font-medium text-[#1E1E1E] outline-none transition-colors hover:bg-[#F6F6F6]",
             "focus-visible:ring-2 focus-visible:ring-[#004DE7]/25",
           )}
@@ -79,10 +79,10 @@ export function ClosingChecklist({ summary }: { summary: FinanceSummary }) {
   return (
     <section aria-label="What happens next">
       <SheetHeading>What happens next</SheetHeading>
-      <p className="mt-[6px] text-caption-m text-[#737373]">
+      <p className="mt-1.5 text-caption-m text-[#737373]">
         Bookkeeping-only checklist for closing this contract. BuildPanda logs these actions — it does not move money.
       </p>
-      <ul className="mt-[17px]">
+      <ul className="mt-4.25">
         {STEPS.map((step) => (
           <ChecklistItem key={step.title} step={step} done={step.done(summary)} />
         ))}

@@ -101,11 +101,11 @@ function FunnelIcon() {
 FunnelIcon.displayName = "FunnelIcon";
 
 const popupClass = cn(
-  "w-64 origin-top rounded-lg border border-line bg-white p-1.5 shadow-card outline-none",
+  "w-64 origin-top border border-line bg-white p-1.5 shadow-card outline-none",
   "animate-fade-in",
 );
 const clearButtonClass = cn(
-  "rounded-md px-1.5 py-0.5 text-xs font-semibold text-primary-500",
+  "px-1.5 py-0.5 text-xs font-semibold text-primary-500",
   "outline-none hover:bg-primary-50 focus-visible:shadow-focus",
   "disabled:pointer-events-none disabled:opacity-40",
 );
@@ -160,7 +160,7 @@ function SelectFilterPanel({
             <label
               key={option.value}
               className={cn(
-                "flex select-none items-center gap-2.5 rounded-lg px-2 py-1.5",
+                "flex select-none items-center gap-2.5 px-2 py-1.5",
                 "text-sm text-ink hover:bg-surface-alt",
               )}
             >
@@ -262,7 +262,7 @@ function DataGridFilterPopover({
           active ? `Filter by ${label} (${count} active)` : `Filter by ${label}`
         }
         className={cn(
-          "inline-flex shrink-0 items-center gap-1 rounded-md p-1 outline-none transition-colors",
+          "inline-flex shrink-0 items-center gap-1 p-1 outline-none transition-colors",
           "hover:bg-white focus-visible:shadow-focus",
           active
             ? "bg-white text-primary-500"

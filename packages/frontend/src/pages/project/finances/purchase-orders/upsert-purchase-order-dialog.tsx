@@ -12,12 +12,12 @@ import { PoLineEditor } from "./po-line-editor";
 
 const NO_STAGE_LABEL = "No stage yet";
 /** The design's selects carry a dark rule; the plain fields keep the light one. */
-const SELECT_TRIGGER = "h-[45px] rounded-none border border-[#525252] bg-white px-[16px] text-caption-l text-[#1E1E1E]";
+const SELECT_TRIGGER = "h-11.25 rounded-none border border-[#525252] bg-white px-4 text-caption-l text-[#1E1E1E]";
 const CHEVRON_CLASS = "text-[#A3A3A3]";
 
 function Field({ label, htmlFor, optional, children, className }: { label: string; htmlFor?: string; optional?: boolean; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-[5px]", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-1.25", className)}>
       <label htmlFor={htmlFor} className={DRAWER_LABEL_CLASS}>
         {label}
         {optional ? <span className="font-normal text-[#737373]"> (optional)</span> : null}
@@ -125,7 +125,7 @@ export function UpsertPurchaseOrderDialog({
     >
       <SheetRule />
 
-      <div className="grid gap-x-[16px] gap-y-[24px] sm:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
         <Field label="PO number" htmlFor="po-number">
           <input
             id="po-number"
@@ -151,7 +151,7 @@ export function UpsertPurchaseOrderDialog({
       </div>
 
       <SupplierPicker
-        className="mt-[3px] gap-[5px]"
+        className="mt-[3px] gap-1.25"
         labelClassName={DRAWER_LABEL_CLASS}
         triggerClassName={SELECT_TRIGGER}
         triggerIconClassName={CHEVRON_CLASS}
@@ -166,7 +166,7 @@ export function UpsertPurchaseOrderDialog({
         label="Supplier"
       />
 
-      <div className="grid gap-x-[16px] gap-y-[24px] sm:grid-cols-2">
+      <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
         <Field label="Order date" htmlFor="po-order-date">
           <input id="po-order-date" type="date" value={values.orderDate} onChange={(event) => update("orderDate", event.target.value)} className={DRAWER_FIELD_CLASS} />
         </Field>
@@ -188,7 +188,7 @@ export function UpsertPurchaseOrderDialog({
         />
       </Field>
 
-      <section className="mr-[16px] flex flex-col gap-[16px]">
+      <section className="mr-4 flex flex-col gap-4">
         <LinesHeading
           hint="Each line is quantity × rate. Add as many as you need."
           action={
@@ -209,7 +209,7 @@ export function UpsertPurchaseOrderDialog({
         />
       </section>
 
-      <div className="mr-[16px] flex flex-col gap-[16px]">
+      <div className="mr-4 flex flex-col gap-4">
         <Field label="Notes" htmlFor="po-notes" optional>
           <textarea
             id="po-notes"
@@ -217,10 +217,10 @@ export function UpsertPurchaseOrderDialog({
             onChange={(event) => update("notes", event.target.value)}
             placeholder="Delivery terms, approvals, or procurement context…"
             maxLength={2000}
-            className={cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-[16px]")}
+            className={cn(DRAWER_FIELD_CLASS, "h-[132px] resize-none py-4")}
           />
         </Field>
-        <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[8px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <AddImageButton onFiles={(files) => update("images", [...values.images, ...files])} />
           {values.images.map((file, index) => (
             <FileLink key={`${file.name}-${index}`} file={file} onRemove={() => update("images", values.images.filter((_, i) => i !== index))} />

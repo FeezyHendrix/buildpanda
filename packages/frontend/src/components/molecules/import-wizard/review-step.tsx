@@ -49,13 +49,13 @@ export function ReviewStep({ sessionId, onRetry }: ReviewStepProps) {
       <p className="text-ink-muted mb-8">Review your imported files before opening the project.</p>
 
       {session.documents.length === 0 ? (
-        <div className="p-8 text-center bg-surface-alt rounded-lg border border-line-hair text-ink-muted">
+        <div className="p-8 text-center bg-surface-alt border border-line-hair text-ink-muted">
           {session.projectId ? "Your project is ready." : "No files were uploaded during this session."}
         </div>
       ) : (
         <div className="flex flex-col gap-4">
           {session.documents.map((doc) => (
-            <div key={doc.id} className="flex items-center justify-between p-4 rounded-lg border border-line-hair bg-white">
+            <div key={doc.id} className="flex items-center justify-between p-4 border border-line-hair bg-white">
               <div className="flex flex-col">
                 <span className="font-medium text-ink capitalize">{doc.kind}</span>
                 <span className="text-sm text-ink-muted">{doc.fileName || "Unknown file"}</span>

@@ -44,7 +44,7 @@ export function rankPhasesBySpend(phases: StageBudgetLine[]): PhaseSpend[] {
 function PhaseSpendRow({ phase, currency }: { phase: PhaseSpend; currency: string }) {
   const over = phase.percent > 100;
   return (
-    <li className="flex min-h-[60px] items-center justify-between gap-3 py-[10px]">
+    <li className="flex min-h-15 items-center justify-between gap-3 py-2.5">
       <div className="min-w-0">
         <p className="truncate text-caption-l text-[#1E1E1E]">{phase.name}</p>
         <p className="truncate text-caption-m text-[#737373]">
@@ -52,7 +52,7 @@ function PhaseSpendRow({ phase, currency }: { phase: PhaseSpend; currency: strin
         </p>
       </div>
       {/* A phase past its budget reads past 100%, flagged in red. */}
-      <p className={cn("shrink-0 text-[16px] font-medium leading-[24px] tabular-nums", over ? "text-error-600" : "text-[#1E1E1E]")}>
+      <p className={cn("shrink-0 text-base font-medium leading-[24px] tabular-nums", over ? "text-error-600" : "text-[#1E1E1E]")}>
         {over ? "▲ " : ""}
         {phase.percent}%
       </p>

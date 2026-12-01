@@ -109,7 +109,7 @@ export function LeadDetailDrawer({
       {lead.message && (
         <div className="flex flex-col gap-1.5">
           <Label>Original message</Label>
-          <p className="whitespace-pre-wrap rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">{lead.message}</p>
+          <p className="whitespace-pre-wrap bg-gray-50 px-3 py-2 text-sm text-gray-700">{lead.message}</p>
         </div>
       )}
 

@@ -155,7 +155,7 @@ export function ChatWorkspace({ projectId = "", framed = false }: { projectId?: 
   }
 
   return (
-    <div className={cn("absolute inset-0 flex min-h-0 w-full overflow-hidden bg-white", framed && "px-4 pt-6 lg:pl-8 lg:pr-[42px]")}>
+    <div className={cn("absolute inset-0 flex min-h-0 w-full overflow-hidden bg-white", framed && "px-4 pt-6 lg:pl-8 lg:pr-10.5")}>
       <div className={cn("relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-white", framed && "border border-b-0 border-[#EEEEEE]")}>
       <ChannelList
         groups={projectChannels}
@@ -185,7 +185,7 @@ export function ChatWorkspace({ projectId = "", framed = false }: { projectId?: 
             onReplyToPin={setThreadRootMsg}
           />
 
-          <div className="flex-1 overflow-y-auto py-[10px]">
+          <div className="flex-1 overflow-y-auto py-2.5">
             {destinationError ? <p role="status" className="p-4 text-sm text-ink-muted">{destinationError}</p> : null}
             {hasPreviousPage && (
               <div className="flex justify-center py-4">

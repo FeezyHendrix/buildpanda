@@ -45,7 +45,7 @@ export function ReactionButton({
     <div
       className={cn(
         "absolute top-1/2 hidden -translate-y-1/2 lg:block",
-        isOwn ? "right-full mr-[8px]" : "left-full ml-[8px]",
+        isOwn ? "right-full mr-2" : "left-full ml-2",
       )}
     >
       <button
@@ -54,11 +54,11 @@ export function ReactionButton({
         aria-label="React to message"
         aria-expanded={open}
         className={cn(
-          "flex size-[28px] items-center justify-center rounded-full border border-[#EEEEEE] bg-white text-[#4D4D4D] shadow-sm outline-none hover:text-[#1E1E1E]",
+          "flex size-7 items-center justify-center rounded-full border border-[#EEEEEE] bg-white text-[#4D4D4D] shadow-sm outline-none hover:text-[#1E1E1E]",
           open ? "opacity-100" : REVEAL_CLASS,
         )}
       >
-        <Smile className="size-[16px]" strokeWidth={1.5} />
+        <Smile className="size-4" strokeWidth={1.5} />
       </button>
       <EmojiPopover
         open={open}
@@ -96,12 +96,12 @@ export function MessageMenu({
               type="button"
               aria-label="Message options"
               className={cn(
-                "flex size-[20px] items-center justify-center rounded-full outline-none",
+                "flex size-5 items-center justify-center rounded-full outline-none",
                 isOwn ? "bg-black/25 text-white hover:bg-black/40" : "bg-white/90 text-[#1E1E1E] shadow-sm hover:bg-white",
                 REVEAL_CLASS,
               )}
             >
-              <ChevronDown className="size-[14px]" strokeWidth={2} />
+              <ChevronDown className="size-3.5" strokeWidth={2} />
             </button>
           }
         />

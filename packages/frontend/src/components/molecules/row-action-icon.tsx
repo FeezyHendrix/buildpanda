@@ -14,7 +14,7 @@ const SOURCES = {
 export type RowActionIconName = keyof typeof SOURCES;
 
 export function RowActionIcon({ name }: { name: RowActionIconName }) {
-  return <ReactSVG src={SOURCES[name]} className={cn("flex shrink-0 [&_svg]:size-[16px]", name === "assign" && "[&_path]:fill-black")} aria-hidden />;
+  return <ReactSVG src={SOURCES[name]} className={cn("flex shrink-0 [&_svg]:size-4", name === "assign" && "[&_path]:fill-black")} aria-hidden />;
 }
 
 RowActionIcon.displayName = "RowActionIcon";

@@ -35,7 +35,7 @@ interface SplitButtonProps {
 }
 
 const SIZE = {
-  md: { button: "h-[36px] gap-[8px] px-[16px] text-[14px] font-semibold", arrow: "w-[36px]" },
+  md: { button: "h-9 gap-2 px-4 text-sm font-semibold", arrow: "w-[36px]" },
   lg: { button: "", arrow: "w-12 lg:w-10" },
 } as const;
 

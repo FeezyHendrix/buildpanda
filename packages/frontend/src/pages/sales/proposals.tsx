@@ -148,7 +148,7 @@ function CreateProposalDrawer({
       onSubmit={handleSubmit}
     >
       {template ? (
-        <p className="rounded-lg bg-primary-50 px-3 py-2 text-xs text-primary-800">
+        <p className="bg-primary-50 px-3 py-2 text-xs text-primary-800">
           Starting from the <strong>{template.name}</strong> template ({JOB_PROFILE_LABEL[template.jobProfile]}). Its payment stages, terms and pack text are applied to the first revision.
         </p>
       ) : null}
@@ -322,7 +322,7 @@ export default function ProposalsPage() {
         />
       ) : (
         <>
-          <div className="overflow-hidden rounded-lg border border-line">
+          <div className="overflow-hidden border border-line">
             <Table>
               <TableHead>
                 <tr>

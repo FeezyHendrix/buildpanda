@@ -133,7 +133,7 @@ export default function ProjectInspections() {
 
   return (
     <div className="w-full px-4 pt-4 pb-8 sm:px-10 lg:px-6">
-      <PageHeader
+      <PageHeader topBar
         title="Inspections & hold points"
         actions={
           canRequest ? (

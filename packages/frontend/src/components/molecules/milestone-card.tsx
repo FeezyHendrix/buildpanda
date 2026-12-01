@@ -72,7 +72,7 @@ function MilestoneCard({
         </div>
 
         {variant === "detailed" ? (
-          <div className="flex flex-col gap-6 rounded-lg text-xs">
+          <div className="flex flex-col gap-6 text-xs">
             <MetaRow label="Verified Proof">
               <ProofValue proof={milestone.proof} />
             </MetaRow>

@@ -22,7 +22,7 @@ function SearchField({
 }) {
   return (
     <div className={cn("relative", className)}>
-      <Search className="pointer-events-none absolute left-[15px] top-1/2 size-[16px] -translate-y-1/2 text-[#1E1E1E]" strokeWidth={1.5} />
+      <Search className="pointer-events-none absolute left-[15px] top-1/2 size-4 -translate-y-1/2 text-[#1E1E1E]" strokeWidth={1.5} />
       <input
         type="search"
         autoFocus={autoFocus}
@@ -31,16 +31,16 @@ function SearchField({
         onFocus={onFocus}
         placeholder="Search Messages"
         aria-label="Search messages"
-        className={cn("h-[36px] w-full appearance-none border border-[#EEEEEE] bg-white pl-[44px] text-[14px] text-[#1E1E1E] outline-none transition-colors placeholder:text-[#A5A5A5] focus:border-primary [&::-webkit-search-cancel-button]:hidden", value ? "pr-[36px]" : "pr-[12px]")}
+        className={cn("h-9 w-full appearance-none border border-[#EEEEEE] bg-white pl-11 text-sm text-[#1E1E1E] outline-none transition-colors placeholder:text-[#A5A5A5] focus:border-primary [&::-webkit-search-cancel-button]:hidden", value ? "pr-9" : "pr-3")}
       />
       {value ? (
         <button
           type="button"
           onClick={() => onChange("")}
           aria-label="Clear search"
-          className="absolute right-[6px] top-1/2 flex size-[24px] -translate-y-1/2 items-center justify-center text-[#737373] outline-none hover:text-[#1E1E1E]"
+          className="absolute right-[6px] top-1/2 flex size-6 -translate-y-1/2 items-center justify-center text-[#737373] outline-none hover:text-[#1E1E1E]"
         >
-          <X className="size-[14px]" strokeWidth={2} />
+          <X className="size-3.5" strokeWidth={2} />
         </button>
       ) : null}
     </div>
@@ -141,9 +141,9 @@ export function MessageSearch({
         type="button"
         onClick={() => onMobileOpenChange(true)}
         aria-label="Search messages"
-        className={cn("size-[36px] items-center justify-center text-[#1E1E1E] outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10 lg:hidden", mobileOpen ? "hidden" : "flex items-center justify-center")}
+        className={cn("size-9 items-center justify-center text-[#1E1E1E] outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10 lg:hidden", mobileOpen ? "hidden" : "flex items-center justify-center")}
       >
-        <Search className="size-[20px]" strokeWidth={1.5} />
+        <Search className="size-5" strokeWidth={1.5} />
       </button>
 
       {mobileOpen ? (
@@ -151,7 +151,7 @@ export function MessageSearch({
           <div className="min-w-0 flex-1 overflow-hidden lg:hidden">
             <div
               className={cn(
-                "flex items-center gap-[8px]",
+                "flex items-center gap-2",
                 closing
                   ? "[animation:search-bar-out_220ms_cubic-bezier(0.4,0,1,1)_forwards]"
                   : "[animation:search-bar-in_320ms_cubic-bezier(0.22,1,0.36,1)]",
@@ -163,9 +163,9 @@ export function MessageSearch({
                 type="button"
                 onClick={closeMobile}
                 aria-label="Close search"
-                className="flex size-[36px] shrink-0 items-center justify-center text-[#1E1E1E] outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10"
+                className="flex size-9 shrink-0 items-center justify-center text-[#1E1E1E] outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10"
               >
-                <X className="size-[20px]" strokeWidth={1.5} />
+                <X className="size-5" strokeWidth={1.5} />
               </button>
             </div>
           </div>

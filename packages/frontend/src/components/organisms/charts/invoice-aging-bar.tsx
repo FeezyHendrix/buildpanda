@@ -30,7 +30,7 @@ const CustomTooltip = ({ active, payload, label, currency }: TooltipProps) => {
   const entry = payload?.[0];
   if (!active || !entry) return null;
   return (
-    <div className="bg-white p-3 border border-gray-100 shadow-lg rounded-lg">
+    <div className="bg-white p-3 border border-gray-100 shadow-lg">
       <p className="font-semibold text-gray-900 mb-1">{label}</p>
       <p className="font-medium text-gray-900">
         {formatCurrency(entry.value, currency)}

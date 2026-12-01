@@ -40,8 +40,8 @@ const EMPTY: UpsertTeamMemberValues = {
 };
 
 const LABEL_CLASS = "text-[12px] font-semibold leading-[16px] text-[#1E1E1E]";
-const FIELD_CLASS = "h-[45px] border border-[#EEEEEE] px-4 text-[14px] placeholder:text-[#A5A5A5]";
-const GROUP_CLASS = "flex flex-col gap-[5px]";
+const FIELD_CLASS = "h-11.25 border border-[#EEEEEE] px-4 text-sm placeholder:text-[#A5A5A5]";
+const GROUP_CLASS = "flex flex-col gap-1.25";
 
 /** Add or edit a contact: someone delivering the build who is listed for reference and gets no access. */
 function UpsertTeamMemberDialog({
@@ -97,9 +97,9 @@ function UpsertTeamMemberDialog({
       onSubmit={handleSubmit}
       footerVariant="stacked"
       className="w-[min(430px,100vw)]"
-      headerClassName="px-[24px] pb-[22px] pt-[40px]"
-      bodyClassName="gap-[19px] px-[24px] py-0"
-      footerClassName="gap-[3px] px-[24px] pb-[17px] pt-6 [&>button]:h-[46px]"
+      headerClassName="px-6 pb-5.5 pt-10"
+      bodyClassName="gap-4.75 px-6 py-0"
+      footerClassName="gap-[3px] px-6 pb-4.25 pt-6 [&>button]:h-11.5"
     >
       <div className={GROUP_CLASS}>
         <label htmlFor="team-name" className={LABEL_CLASS}>Name</label>
@@ -174,7 +174,7 @@ function UpsertTeamMemberDialog({
           onChange={(e) => update("responsibilities", e.target.value)}
           placeholder="Describe what this person is responsible for on the project…"
           maxLength={2000}
-          className="h-[132px] resize-none border border-[#EEEEEE] bg-white px-4 py-[14px] text-[14px] leading-5 text-[#1E1E1E] outline-none transition-colors placeholder:text-[#A5A5A5] focus:border-black-500"
+          className="h-[132px] resize-none border border-[#EEEEEE] bg-white px-4 py-3.5 text-sm leading-5 text-[#1E1E1E] outline-none transition-colors placeholder:text-[#A5A5A5] focus:border-black-500"
         />
       </div>
 
@@ -186,7 +186,7 @@ function UpsertTeamMemberDialog({
             options={STATUS_OPTIONS}
             value={values.status}
             onChange={(next) => update("status", (next ?? "Active") as TeamMemberStatus)}
-            className="h-[45px] px-4 text-[14px]"
+            className="h-11.25 px-4 text-sm"
           />
         </div>
       ) : null}

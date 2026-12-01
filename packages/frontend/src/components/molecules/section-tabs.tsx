@@ -15,7 +15,7 @@ interface SectionTabsProps<T extends string> {
 
 export function SectionTabs<T extends string>({ items, value, onChange, ariaLabel }: SectionTabsProps<T>) {
   return (
-    <div role="tablist" aria-label={ariaLabel} className="inline-flex h-[36px] border border-[#EEEEEE] bg-[#F6F6F6]">
+    <div role="tablist" aria-label={ariaLabel} className="inline-flex h-9 border border-[#EEEEEE] bg-[#F6F6F6]">
       {items.map((item) => {
         const selected = item.id === value;
         return (
@@ -26,7 +26,7 @@ export function SectionTabs<T extends string>({ items, value, onChange, ariaLabe
             aria-selected={selected}
             onClick={() => onChange(item.id)}
             className={cn(
-              "px-[17px] text-caption-m text-[#1E1E1E] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#004DE7]/20",
+              "px-4.25 text-caption-m text-[#1E1E1E] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#004DE7]/20",
               selected ? "-m-px border border-[#E0E0E0] bg-white font-semibold" : "font-medium hover:bg-[#EFEFEF]",
             )}
           >

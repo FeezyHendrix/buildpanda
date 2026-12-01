@@ -37,17 +37,17 @@ export default function ProjectTeam() {
   }
 
   return (
-    <div className="w-full px-4 pt-6 pb-8 lg:pl-8 lg:pr-[40px]">
+    <div className="w-full px-4 pt-6 pb-8 lg:pl-8 lg:pr-10">
       <div className="flex items-center justify-between gap-3">
         <TeamTabs value={tab} onChange={setTab} />
         {tab === "team" ? (
-          <Button type="button" size='lg' variant="primary" onClick={openInvite} className="h-[36px] gap-[6px] pl-[19px] pr-[16px] text-[14px]">
-            <Plus className="size-[16px]" strokeWidth={1.5} />
+          <Button type="button" size='lg' variant="primary" onClick={openInvite} className="h-9 gap-1.5 pl-4.75 pr-4 text-sm">
+            <Plus className="size-4" strokeWidth={1.5} />
             Invite member
           </Button>
         ) : (
-          <Button type="button" size='lg' variant="primary" onClick={() => setCreateOpen(true)} className="h-[36px] gap-[6px] pl-[19px] pr-[16px] text-[14px]">
-            <Plus className="size-[16px]" strokeWidth={1.5} />
+          <Button type="button" size='lg' variant="primary" onClick={() => setCreateOpen(true)} className="h-9 gap-1.5 pl-4.75 pr-4 text-sm">
+            <Plus className="size-4" strokeWidth={1.5} />
             Add Contact
           </Button>
         )}

@@ -17,8 +17,8 @@ const SCHEDULE_SCALES = [
 
 function Hint() {
   return (
-    <p className="flex items-center gap-[10px] text-[14px] text-[#737373]">
-      <Move className="size-[16px] shrink-0" strokeWidth={1.5} />
+    <p className="flex items-center gap-2.5 text-sm text-[#737373]">
+      <Move className="size-4 shrink-0" strokeWidth={1.5} />
       Drag bars to reschedule. Changes save automatically.
     </p>
   );
@@ -26,7 +26,7 @@ function Hint() {
 
 function LegendItem({ swatch, label }: { swatch: ReactNode; label: string }) {
   return (
-    <span className="flex items-center gap-[8px]">
+    <span className="flex items-center gap-2">
       {swatch}
       {label}
     </span>
@@ -36,10 +36,10 @@ function LegendItem({ swatch, label }: { swatch: ReactNode; label: string }) {
 /** What the three bar styles mean. */
 function Legend() {
   return (
-    <div className="flex items-center gap-[18px] text-[14px] text-[#737373]" aria-label="Chart legend">
-      <LegendItem swatch={<span className="size-[14px] bg-[#053DAB]" />} label="Milestone" />
-      <LegendItem swatch={<span className="size-[14px] bg-[#00A63E]" />} label="Task" />
-      <LegendItem swatch={<span className="size-[14px] border border-[#F59E0B] bg-white" />} label="Delay" />
+    <div className="flex items-center gap-4.5 text-sm text-[#737373]" aria-label="Chart legend">
+      <LegendItem swatch={<span className="size-3.5 bg-[#053DAB]" />} label="Milestone" />
+      <LegendItem swatch={<span className="size-3.5 bg-[#00A63E]" />} label="Task" />
+      <LegendItem swatch={<span className="size-3.5 border border-[#F59E0B] bg-white" />} label="Delay" />
     </div>
   );
 }
@@ -74,7 +74,7 @@ export function ScheduleChart({
 
   return (
     <div className="bp-gantt bp-schedule border border-[#DDDDDD] bg-white">
-      <div className="flex h-[44px] items-center justify-between border-b border-[#DDDDDD] px-[12px]">
+      <div className="flex h-11 items-center justify-between border-b border-[#DDDDDD] px-3">
         {canEdit ? <Hint /> : <span />}
         <Legend />
       </div>
@@ -101,7 +101,7 @@ export function ScheduleChart({
         </ScheduleHistoryContext.Provider>
       </div>
       {canEdit ? (
-        <div className="flex h-[45px] items-center border-t border-[#DDDDDD] px-[12px]">
+        <div className="flex h-11.25 items-center border-t border-[#DDDDDD] px-3">
           <Hint />
         </div>
       ) : null}

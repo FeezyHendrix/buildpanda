@@ -84,7 +84,7 @@ export function ConvertPreviewDialog({ proposalId, open, onOpenChange, submittin
         <p className="text-sm text-negative-500">Could not load what conversion would create. Close and try again.</p>
       ) : (
         <>
-          <div className="flex items-center justify-between rounded-lg bg-surface-alt px-4 py-3 text-sm">
+          <div className="flex items-center justify-between bg-surface-alt px-4 py-3 text-sm">
             <div>
               <p className="font-semibold text-ink">
                 {preview.setup.projectType} · {preview.setup.buildingType} · {preview.setup.timeline}
@@ -105,7 +105,7 @@ export function ConvertPreviewDialog({ proposalId, open, onOpenChange, submittin
             onToggle={(key, on) => setInclude((prev) => ({ ...prev, [key]: on }))}
           />
           {preview.warnings.length > 0 ? (
-            <ul className="flex flex-col gap-1.5 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-700">
+            <ul className="flex flex-col gap-1.5 border border-warning-200 bg-warning-50 p-3 text-xs text-warning-700">
               {preview.warnings.map((w) => (
                 <li key={w} className="flex items-start gap-2">
                   <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />

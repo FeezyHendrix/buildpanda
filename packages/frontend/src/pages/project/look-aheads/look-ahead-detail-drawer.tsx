@@ -79,7 +79,7 @@ export function LookAheadDetailDrawer({
                 <Metric label="Activities" value={String(lookAhead.activities.length)} />
               </div>
               {lookAhead.description && (
-                <p className="mt-4 rounded-lg bg-surface-alt p-4 text-sm leading-6 text-gray-700">
+                <p className="mt-4 bg-surface-alt p-4 text-sm leading-6 text-gray-700">
                   <ContentText value={lookAhead.description} />
                 </p>
               )}
@@ -88,9 +88,9 @@ export function LookAheadDetailDrawer({
             <section>
               <p className="text-xs font-medium uppercase text-ink-muted">Activities</p>
               {lookAhead.activities.length === 0 ? (
-                <p className="mt-3 rounded-lg bg-surface-alt p-4 text-sm text-gray-500">No activities attached yet.</p>
+                <p className="mt-3 bg-surface-alt p-4 text-sm text-gray-500">No activities attached yet.</p>
               ) : (
-                <div className="mt-3 flex flex-col divide-y divide-line-hair rounded-lg border border-line-hair">
+                <div className="mt-3 flex flex-col divide-y divide-line-hair border border-line-hair">
                   {lookAhead.activities.map((activity) => (
                     <div key={activity.activityId} className="flex items-center justify-between gap-3 px-4 py-3">
                       <div className="min-w-0">
@@ -147,7 +147,7 @@ export function LookAheadDetailDrawer({
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-line-hair bg-white p-3">
+    <div className="border border-line-hair bg-white p-3">
       <p className="text-xs font-medium text-gray-500">{label}</p>
       <p className="mt-1 text-lg font-semibold tabular-nums text-gray-900">{value}</p>
     </div>

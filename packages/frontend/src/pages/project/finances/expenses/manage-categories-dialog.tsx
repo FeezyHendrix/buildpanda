@@ -12,7 +12,7 @@ const DEFAULT_COLOR = "#FFE500";
 
 function CategoryRow({ category, onDelete }: { category: TransactionCategoryInfo; onDelete: (category: TransactionCategoryInfo) => void }) {
   return (
-    <li className="flex h-[36px] items-center justify-between bg-white px-[8px]">
+    <li className="flex h-9 items-center justify-between bg-white px-2">
       <CategoryBadge categoryLabel={category.label} categoryColor={category.color} />
       {category.type === "custom" ? (
         <button
@@ -62,18 +62,18 @@ export function ManageCategoriesDialog({ projectId, categories, onClose }: Manag
         onSubmit={onClose}
         footerVariant="stacked"
         className="w-[min(430px,100vw)]"
-        headerClassName="px-[24px] pb-[23px] pt-[40px]"
-        bodyClassName="gap-[20px] px-[24px] py-0"
-        footerClassName="gap-[3px] px-[24px] pb-[17px] pt-6 [&>button]:h-[46px]"
+        headerClassName="px-6 pb-5.75 pt-10"
+        bodyClassName="gap-5 px-6 py-0"
+        footerClassName="gap-[3px] px-6 pb-4.25 pt-6 [&>button]:h-11.5"
       >
-        <div className="flex flex-col gap-[5px]">
+        <div className="flex flex-col gap-1.25">
           <label htmlFor="custom-category" className={DRAWER_LABEL_CLASS}>
             Custom Category
           </label>
-          <div className="flex items-center gap-[8px]">
+          <div className="flex items-center gap-2">
             <input
               id="custom-category"
-              className={cn(DRAWER_FIELD_CLASS, "h-[36px] flex-1")}
+              className={cn(DRAWER_FIELD_CLASS, "h-9 flex-1")}
               value={newLabel}
               onChange={(event) => setNewLabel(event.target.value)}
               onKeyDown={(event) => {
@@ -90,21 +90,21 @@ export function ManageCategoriesDialog({ projectId, categories, onClose }: Manag
               aria-label="Category colour"
               value={newColor}
               onChange={(event) => setNewColor(event.target.value)}
-              className="size-[36px] shrink-0 cursor-pointer border border-[#EEEEEE] bg-white p-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0"
+              className="size-9 shrink-0 cursor-pointer border border-[#EEEEEE] bg-white p-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0"
             />
             <button
               type="button"
               aria-label="Add category"
               onClick={handleCreate}
               disabled={!canAdd}
-              className="flex size-[36px] shrink-0 items-center justify-center bg-[#004DE7] text-white outline-none transition-colors hover:bg-[#003FC0] focus-visible:ring-2 focus-visible:ring-[#004DE7]/30 disabled:opacity-50"
+              className="flex size-9 shrink-0 items-center justify-center bg-[#004DE7] text-white outline-none transition-colors hover:bg-[#003FC0] focus-visible:ring-2 focus-visible:ring-[#004DE7]/30 disabled:opacity-50"
             >
-              <Plus className="size-[18px]" strokeWidth={1.75} aria-hidden />
+              <Plus className="size-4.5" strokeWidth={1.75} aria-hidden />
             </button>
           </div>
         </div>
 
-        <ul className="flex flex-col gap-[4px] border border-[#EEEEEE] bg-[#F5F5F5] p-[3px]">
+        <ul className="flex flex-col gap-1 border border-[#EEEEEE] bg-[#F5F5F5] p-[3px]">
           {categories.map((category) => (
             <CategoryRow key={category.key} category={category} onDelete={setDeleteTarget} />
           ))}

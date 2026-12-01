@@ -16,7 +16,7 @@ export function StageRowMenu({
         render={
           <button
             type="button"
-            className="flex size-7 items-center justify-center rounded-md text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#111827]"
+            className="flex size-7 items-center justify-center text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#111827]"
             aria-label="Actions"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">

@@ -140,12 +140,12 @@ export function InvoicesTab({ tabs }: { tabs: ReactNode }) {
       </div>
 
       {isSuccess ? (
-        <div className="mt-[24px]">
+        <div className="mt-6">
           <InvoiceKpis invoices={invoices} currency={currency} />
         </div>
       ) : null}
 
-      <div className="mt-[40px]">
+      <div className="mt-10">
         <InvoiceToolbar
           search={search}
           onSearchChange={(value) => {
@@ -171,7 +171,7 @@ export function InvoicesTab({ tabs }: { tabs: ReactNode }) {
 
       {error ? <QueryError error={error} retry={refetch} noun="invoices" /> : null}
       {unavailable ? <UnavailableRecord name="Invoice" returnLabel="Return to invoices" onReturn={() => setViewId(null)} /> : null}
-      {!error && !unavailable ? <div className="mt-[16px]"><InvoiceTable
+      {!error && !unavailable ? <div className="mt-4"><InvoiceTable
         currency={currency}
         invoices={paged}
         isLoading={isPending}

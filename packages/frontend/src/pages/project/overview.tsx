@@ -49,7 +49,7 @@ const BUILDING_STATUS: Record<Building["status"], { tone: "success" | "info" | "
 function BuildingCard({ building, projectId }: { building: Building; projectId: string }) {
   const status = BUILDING_STATUS[building.status];
   return (
-    <Card className="p-4 flex flex-col gap-3 rounded-xl shadow-sm border border-gray-200">
+    <Card className="p-4 flex flex-col gap-3 shadow-sm border border-gray-200">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Link
@@ -106,7 +106,7 @@ export default function ProjectOverview() {
   const healthPoints = snapshot.data?.health.trendOldestFirst ?? [];
 
   return (
-    <div className="w-full px-4 pb-8 pt-[27px] sm:px-10 lg:px-[37px]">
+    <div className="w-full px-4 pb-8 pt-6.75 sm:px-10 lg:px-9.25">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <OverviewGreeting firstName={firstName} />
         <ProjectRiskBadge projectId={project.id} />
@@ -129,20 +129,20 @@ export default function ProjectOverview() {
 
       <ProjectSetupChecklist />
 
-      <HealthSection projectId={project.id} className="mt-[22px]" />
-      <OverviewKpis project={project} className="mt-[35px]" />
+      <HealthSection projectId={project.id} className="mt-5.5" />
+      <OverviewKpis project={project} className="mt-8.75" />
 
-      <div className="mt-[35px] grid grid-cols-1 gap-[23px] lg:grid-cols-[minmax(0,474fr)_minmax(0,534fr)]">
+      <div className="mt-8.75 grid grid-cols-1 gap-5.75 lg:grid-cols-[minmax(0,474fr)_minmax(0,534fr)]">
         <NeedsAttentionCard projectId={project.id} />
         <ProgrammeCard project={project} />
       </div>
 
       <FeatureGate flag="projects.weather">
-        <WeatherSection projectId={project.id} className="mt-[35px]" />
+        <WeatherSection projectId={project.id} className="mt-8.75" />
       </FeatureGate>
 
       {/* Not in the new overview design, kept so nothing the page offered is lost. */}
-      <div className="mt-[35px] grid grid-cols-1 gap-[23px] lg:grid-cols-2">
+      <div className="mt-8.75 grid grid-cols-1 gap-5.75 lg:grid-cols-2">
         <CashFlowSCurve
           points={finance?.cashFlow.points ?? EMPTY_POINTS}
           programmeCurve={snapshot.data?.schedule.programmeCostCurve}
@@ -157,7 +157,7 @@ export default function ProjectOverview() {
         <FieldActivityCard projectId={project.id} className={PANEL_CLASS} />
         {healthPoints.length >= 2 ? (
           <OverviewCard title="Health Trend">
-            <div className="p-[14px]">
+            <div className="p-3.5">
               <HealthTrendChart points={healthPoints} compact />
             </div>
           </OverviewCard>
