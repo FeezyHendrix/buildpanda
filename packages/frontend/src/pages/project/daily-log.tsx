@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { NotebookPen } from "lucide-react";
 import { Spinner } from "@/components/atoms/spinner";
+import { Table, TableBody, TableHead, TableHeaderCell } from "@/components/atoms/table";
 import { AddDailyLogEntryDialog } from "@/components/molecules/add-daily-log-entry-dialog";
 import { CreateButton } from "@/components/molecules/create-button";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { MetricCard } from "@/components/molecules/metric-card";
+import { NumberedPagination } from "@/components/molecules/numbered-pagination";
 import { UpsertDailyLogDialog } from "@/components/molecules/upsert-daily-log-dialog";
 import { useBuildingScope } from "@/contexts/building-scope-context";
 import { useSetPageTitle } from "@/contexts/page-title-context";
@@ -22,6 +24,9 @@ import { useSession } from "@/stores/auth";
 import { DiaryDay } from "./daily-log/diary-day";
 import { todayIso } from "./daily-log/diary-html";
 import { ReportMenu } from "./daily-log/report-menu";
+
+/** Two working weeks to a page. */
+const PAGE_SIZE = 10;
 
 /**
  * The site diary: one row per day, newest first. Each day carries its weather,
@@ -48,6 +53,9 @@ export default function ProjectDailyLog() {
   const addEntry = useAddDailyLogEntry();
   const headerDay = useProjectDailyLog(headerDate ? project.id : undefined, headerDate ?? undefined);
   const today = todayIso();
+  const [page, setPage] = useState(1);
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(days.length / PAGE_SIZE)));
+  const visibleDays = days.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const live = days.filter((d) => !d.voidedAt);
   const crewDays = live.filter((d) => d.workersPresent > 0);
@@ -63,7 +71,7 @@ export default function ProjectDailyLog() {
   }
 
   return (
-    <div className="w-full px-4 py-6 lg:px-8">
+    <div className="w-full px-4 pb-24 pt-6 lg:px-8">
       {canGenerateReport || canCreateEntry ? (
         <div className="mb-6 flex flex-wrap items-center justify-end gap-2">
           {canGenerateReport && days.length > 0 ? <ReportMenu projectId={project.id} today={today} /> : null}
@@ -99,24 +107,40 @@ export default function ProjectDailyLog() {
             <MetricCard label="Hours Logged" value={totalHours.toLocaleString()} helperText="Across all logged days" />
           </div>
 
-          <ul className="mt-6 divide-y divide-[#EEEEEE] border-[0.5px] border-border bg-white">
-            {days.map((day, index) => (
-              <DiaryDay
-                key={day.logDate}
-                projectId={project.id}
-                day={day}
-                userId={userId}
-                userProfession={userProfession}
-                canVoidEntry={canVoidEntry}
-                canGenerateReport={canGenerateReport}
-                initiallyOpen={index === 0}
-                onEditHeader={() => setHeaderDate(day.logDate)}
-              />
-            ))}
-          </ul>
-          <p className="mt-3 text-xs text-grey-450">
-            {days.length} {days.length === 1 ? "day" : "days"} in the diary
-          </p>
+          <div className="mt-6 border-[0.5px] border-border bg-white">
+            <Table>
+              <TableHead>
+                <tr>
+                  <TableHeaderCell>Date</TableHeaderCell>
+                  <TableHeaderCell>Weather</TableHeaderCell>
+                  <TableHeaderCell align="right">Temp</TableHeaderCell>
+                  <TableHeaderCell align="right">Rain</TableHeaderCell>
+                  <TableHeaderCell align="right">Crew on site</TableHeaderCell>
+                  <TableHeaderCell align="right">Hours</TableHeaderCell>
+                  <TableHeaderCell align="right">Entries</TableHeaderCell>
+                  <TableHeaderCell align="right">
+                    <span className="sr-only">Report and details</span>
+                  </TableHeaderCell>
+                </tr>
+              </TableHead>
+              <TableBody>
+                {visibleDays.map((day, index) => (
+                  <DiaryDay
+                    key={day.logDate}
+                    projectId={project.id}
+                    day={day}
+                    userId={userId}
+                    userProfession={userProfession}
+                    canVoidEntry={canVoidEntry}
+                    canGenerateReport={canGenerateReport}
+                    initiallyOpen={index === 0 && currentPage === 1}
+                    onEditHeader={() => setHeaderDate(day.logDate)}
+                  />
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <NumberedPagination page={currentPage} pageSize={PAGE_SIZE} total={days.length} noun="Days" onPageChange={setPage} />
         </>
       )}
 

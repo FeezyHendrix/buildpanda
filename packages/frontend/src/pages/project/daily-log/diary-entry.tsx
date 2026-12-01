@@ -69,7 +69,7 @@ export function DiaryEntry({ projectId, logDate, entry, userId, userProfession, 
   ];
 
   return (
-    <li className="flex gap-3 px-4 py-3">
+    <li className="flex gap-3 px-6 py-3">
       <Avatar name={entry.authorName} size="sm" className="mt-0.5 shrink-0 bg-[#E6EDFD] text-[#004DE7]" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
