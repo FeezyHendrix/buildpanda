@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { ShieldAlert } from "lucide-react";
-import { CreateButton } from "@/components/molecules/create-button";
+import { Button } from "@/components/atoms/button";
+import { PlusIcon } from "@/components/atoms/project-nav-icons";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
 import { Spinner } from "@/components/atoms/spinner";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { FilterPills } from "@/components/molecules/list-filter-bar";
-import { KpiCard } from "@/components/molecules/kpi-card";
-import { PageHeader } from "@/components/molecules/page-header";
+import { MetricCard } from "@/components/molecules/metric-card";
 import { UpsertRiskDialog, type UpsertRiskValues } from "@/components/molecules/upsert-risk-dialog";
+import { useSetPageTitle } from "@/contexts/page-title-context";
 import { useProjectContext } from "@/layouts/project-layout";
 import { useProjectActivities } from "@/hooks/use-activities";
 import {
@@ -41,6 +42,8 @@ function matches(risk: RiskFactor, filter: RiskFilter): boolean {
 }
 
 export default function ProjectRisks() {
+  useSetPageTitle("Risk register", "What could hurt the job, who owns it, and the response in place.");
+
   const { project, access } = useProjectContext();
   const canManage = Boolean(access && canResourceAction(access, "risks", "manage"));
   const { data: risks = [], isPending } = useProjectRiskFactors(project.id);
@@ -109,67 +112,61 @@ export default function ProjectRisks() {
   }
 
   return (
-    <div className="w-full px-4 pt-4 pb-8 sm:px-10 lg:px-6">
-      <PageHeader
-        title="Risk register"
-        actions={
-          canManage ? (
-            <CreateButton onClick={() => setCreateOpen(true)}>
-              Add risk
-      </CreateButton>
-          ) : undefined
-        }
-      />
+    <div className="w-full px-4 py-6 lg:px-8">
+      {canManage ? (
+        <div className="mb-6 flex justify-end">
+          <Button variant="primary" size="lg" onClick={() => setCreateOpen(true)} className="gap-1.5">
+            <PlusIcon className="size-6" />
+            Add Risk
+          </Button>
+        </div>
+      ) : null}
 
-      <section className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-3">
-        <KpiCard label="Live risks" value={live} helper="open or mitigated" />
-        <KpiCard
-          label="Open high risks"
-          value={openHigh}
-          tone={openHigh > 0 ? "danger" : "default"}
-          helper="drives the project risk badge"
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <MetricCard label="Live Risks" value={live} helperText="Open or mitigated" />
+        <MetricCard
+          label="Open High Risks"
+          value={<span className={openHigh > 0 ? "text-error-600" : undefined}>{openHigh}</span>}
+          helperText="Drives the project risk badge"
         />
-        <KpiCard label="Occurred" value={occurred} helper="realised — kept as evidence" />
-      </section>
-
-      <div className="mt-6">
-        <FilterPills items={FILTERS} value={filter} onChange={setFilter} ariaLabel="Filter risks" />
+        <MetricCard label="Occurred" value={occurred} helperText="Realised, kept as evidence" />
       </div>
 
-      <div className="mt-4 flex flex-col gap-3">
-        {isPending ? (
-          <div className="flex justify-center py-10">
-            <Spinner size="md" />
-          </div>
-        ) : visible.length === 0 ? (
-          <EmptyState
-            icon={<ShieldAlert />}
-            title={risks.length === 0 ? "No risks on the register" : "Nothing matches this filter"}
-            description={
-              risks.length === 0
-                ? "A risk is something that has not happened yet but would hurt the job if it did — ground conditions, utilities, weather, supply, approvals."
-                : "Try another status tab."
-            }
-            action={canManage && risks.length === 0 ? { label: "Add the first risk", onClick: () => setCreateOpen(true) } : undefined}
-          />
-        ) : (
-          visible.map((risk: RiskFactor) => (
+      <FilterPills items={FILTERS} value={filter} onChange={setFilter} ariaLabel="Filter risks" className="mt-6" />
+
+      {isPending ? (
+        <div className="flex justify-center py-10">
+          <Spinner size="md" />
+        </div>
+      ) : visible.length === 0 ? (
+        <EmptyState
+          icon={<ShieldAlert />}
+          title={risks.length === 0 ? "No risks on the register" : "Nothing matches this filter"}
+          description={
+            risks.length === 0
+              ? "A risk has not happened yet but would hurt the job if it did: ground conditions, utilities, weather, supply, approvals."
+              : "Try another status."
+          }
+          action={canManage && risks.length === 0 ? { label: "Add the first risk", onClick: () => setCreateOpen(true) } : undefined}
+        />
+      ) : (
+        <div className="mt-6 flex flex-col divide-y divide-[#EBEBEB] border-[0.5px] border-border bg-white">
+          {visible.map((risk: RiskFactor) => (
             <RiskRow
               key={risk.id}
               risk={risk}
               canManage={canManage}
               activityName={risk.linkedActivityId ? (activityNames.get(risk.linkedActivityId) ?? null) : null}
-              busy={editRisk.isPending}
               onEdit={setEditing}
               onDelete={setDeleting}
               onSetStatus={setStatus}
             />
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
 
       {editRisk.error ? (
-        <p className="mt-3 rounded-lg bg-negative-50 px-3 py-2 text-xs text-negative-600">
+        <p className="mt-3 bg-negative-50 px-3 py-2 text-xs text-negative-600">
           {errorMessage(editRisk.error)}
         </p>
       ) : null}
@@ -204,7 +201,7 @@ export default function ProjectRisks() {
         }}
         variant="danger"
         title={`Delete ${deleting?.title ?? "this risk"}?`}
-        description="A risk that happened should be marked Occurred, not deleted — deleting removes the record a dispute would rely on. This cannot be undone."
+        description="Mark a risk that happened as Occurred. Deleting it removes the record a dispute would rely on, and this cannot be undone."
         confirmLabel="Delete anyway"
         loading={deleteRisk.isPending}
         onConfirm={() => {
