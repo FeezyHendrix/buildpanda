@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_TITLE, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Button } from "@/components/atoms/button";
@@ -149,19 +150,18 @@ export function InvoiceComposer({ projectId, currency, open, onOpenChange, scan,
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-black/30 transition-opacity duration-300",
-            "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+            DIALOG_BACKDROP,
+            "z-50",
           )}
         />
         <Dialog.Popup
           className={cn(
             "fixed inset-y-0 right-0 z-50 flex w-[min(1026px,100vw)] flex-col bg-white shadow-drawer outline-none",
-            "transition-transform duration-300 ease-out",
-            "data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
+            DRAWER_POPUP_MOTION,
           )}
         >
           <header className={SHEET_HEADER_RULED}>
-            <Dialog.Title className={cn("font-bold text-grey-800", WIDE_SHEET.titleClassName)}>
+            <Dialog.Title className={DIALOG_TITLE}>
               {period ? `Progress invoice · ${formatPeriodLabel(period)}` : "New invoice"}
             </Dialog.Title>
             <Dialog.Description className={cn("text-pretty", WIDE_SHEET.descriptionClassName)}>

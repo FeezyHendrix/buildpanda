@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_TITLE, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { Dialog } from "@base-ui/react/dialog";
 import type { ReactNode } from "react";
 import { Button } from "@/components/atoms/button";
@@ -60,16 +61,15 @@ export function DetailSheet<T extends string>({
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-black/30 transition-opacity duration-300",
-            "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+            DIALOG_BACKDROP,
+            "z-50",
             className,
           )}
         />
         <Dialog.Popup
           className={cn(
             "fixed inset-y-0 right-0 z-50 flex flex-col bg-white shadow-drawer outline-none",
-            "transition-transform duration-300 ease-out",
-            "data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
+            DRAWER_POPUP_MOTION,
             widthClassName,
             className,
           )}
@@ -78,7 +78,7 @@ export function DetailSheet<T extends string>({
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-[8px]">
-                  <Dialog.Title className="truncate text-[20px] font-medium leading-[28px] text-[#1E1E1E]">{title}</Dialog.Title>
+                  <Dialog.Title className={cn(DIALOG_TITLE, "truncate")}>{title}</Dialog.Title>
                   {status}
                 </div>
                 <Dialog.Description className="mt-[2px] text-caption-m text-[#737373]">{subtitle}</Dialog.Description>

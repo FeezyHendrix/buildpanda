@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_TITLE, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { Dialog } from "@base-ui/react/dialog";
 import { ChevronUp, Download, SquarePen, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -100,13 +101,13 @@ export function InvoiceSheet({ open, onOpenChange, projectId, invoice, currency,
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/30 transition-opacity duration-300 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
-        <Dialog.Popup className="fixed inset-y-0 right-0 z-50 flex w-[min(580px,100vw)] flex-col bg-white shadow-drawer outline-none transition-transform duration-300 ease-out data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full">
+        <Dialog.Backdrop className={cn(DIALOG_BACKDROP, "z-50")} />
+        <Dialog.Popup className={cn("fixed inset-y-0 right-0 z-50 flex w-[min(580px,100vw)] flex-col bg-white shadow-drawer outline-none transition-transform duration-300 ease-out data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full", DRAWER_POPUP_MOTION)}>
           <header className="flex items-start justify-between gap-[16px] px-[24px] pb-[22px] pt-[24px]">
             <div className="min-w-0">
               <Dialog.Description className="text-caption-m leading-[16px] text-[#1E1E1E]">Invoice</Dialog.Description>
               <div className="mt-[7px] flex flex-wrap items-center gap-[8px]">
-                <Dialog.Title className="text-[20px] font-semibold leading-[28px] text-[#1E1E1E]">{invoice.number ?? "Invoice"}</Dialog.Title>
+                <Dialog.Title className={DIALOG_TITLE}>{invoice.number ?? "Invoice"}</Dialog.Title>
                 <StatusPill status={voided ? "Void" : invoice.status} />
               </div>
             </div>

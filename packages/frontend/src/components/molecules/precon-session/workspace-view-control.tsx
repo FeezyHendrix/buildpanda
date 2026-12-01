@@ -17,8 +17,8 @@ const VIEWS: Readonly<Record<ViewKey, { label: string; title: string; Icon: type
 interface Props {
   mode: WorkspaceMode;
   companion: Companion;
-  /** People who do not work in bills see the two views they need; a surveyor also gets the spreadsheet. */
-  plain: boolean;
+  /** False on the Programme and Results steps: the switch is offered, but no view is the current one. */
+  current?: boolean;
   onChange: (mode: WorkspaceMode, companion: Companion) => void;
 }
 
@@ -26,9 +26,10 @@ interface Props {
  * One switch for what the workspace shows. It replaces two side-by-side
  * controls that each changed a different half of the screen.
  */
-export function WorkspaceViewControl({ mode, companion, plain, onChange }: Props) {
-  const keys: ViewKey[] = plain ? ["list", "schedule"] : ["list", "schedule", "workbook", "split"];
-  const active: ViewKey = mode === "workbook" ? "workbook" : mode === "split" ? "split" : companion;
+export function WorkspaceViewControl({ mode, companion, current = true, onChange }: Props) {
+  // Every audience can reach the spreadsheet; a plain take-off still opens on the drawing.
+  const keys: ViewKey[] = ["list", "schedule", "workbook", "split"];
+  const active: ViewKey | null = !current ? null : mode === "workbook" ? "workbook" : mode === "split" ? "split" : companion;
   return (
     <div role="group" aria-label="View" className="inline-flex shrink-0 items-center gap-0.5 rounded-none bg-surface-alt p-0.5">
       {keys.map((key) => {

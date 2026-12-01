@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_POPUP_MOTION, DIALOG_TITLE } from "@/components/atoms/dialog-motion";
 import { Dialog } from "@base-ui/react/dialog";
 import { useState, type ReactNode } from "react";
 import { ChevronDown, X } from "lucide-react";
@@ -154,10 +155,11 @@ function ChangeRequestDetailDialog({ open, onOpenChange, projectId, changeId }: 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
+        <Dialog.Backdrop className={cn(DIALOG_BACKDROP, "z-50")} />
         <Dialog.Popup
           className={cn(
             "fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[min(548px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col",
+            DIALOG_POPUP_MOTION,
             "overflow-hidden border border-[#EEEEEE] bg-white shadow-lg outline-none",
           )}
         >
@@ -183,7 +185,7 @@ function ChangeRequestDetailDialog({ open, onOpenChange, projectId, changeId }: 
                 >
                   <X className="size-[20px]" strokeWidth={1.5} />
                 </Dialog.Close>
-                <Dialog.Title className="mt-[10px] text-[20px] font-bold leading-[28px] tracking-[-0.02em] text-[#111111]">
+                <Dialog.Title className={cn(DIALOG_TITLE, "mt-[10px]")}>
                   {cr.title}
                 </Dialog.Title>
                 {cr.description ? (

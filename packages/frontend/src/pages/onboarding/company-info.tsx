@@ -46,7 +46,7 @@ export default function OnboardingCompanyInfo() {
     <div>
       <BackButton onClick={() => navigate("/auth/sign-in")} />
 
-      <h1 className="font-heading text-[28px] font-bold leading-tight text-[#1E1E1E]">
+      <h1 className="font-heading text-h6 font-semibold text-ink text-balance">
         Tell us about your business
       </h1>
       <p className="mt-2 text-[14px] leading-relaxed text-[#767676]">

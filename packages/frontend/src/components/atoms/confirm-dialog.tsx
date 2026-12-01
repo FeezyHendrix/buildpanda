@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { DIALOG_BACKDROP, DIALOG_POPUP_MOTION, DIALOG_TITLE } from "@/components/atoms/dialog-motion";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/atoms/button";
@@ -34,19 +35,17 @@ function ConfirmDialog({
       <AlertDialog.Portal>
         <AlertDialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-[#000000]/50 backdrop-blur-[0.5px] transition-opacity duration-150 ease-out",
-            "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+            DIALOG_BACKDROP,
+            "z-50",
           )}
         />
         <AlertDialog.Popup
           className={cn(
             "fixed top-1/2 left-1/2 z-50 w-[430px] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 border border-[#EBEBEB] bg-white p-6 shadow-xl outline-none",
-            "transition-[transform,opacity] duration-200 ease-out",
-            "data-[starting-style]:translate-y-[calc(-50%+12px)] data-[starting-style]:opacity-0",
-            "data-[ending-style]:translate-y-[calc(-50%+12px)] data-[ending-style]:opacity-0",
+            DIALOG_POPUP_MOTION,
           )}
         >
-          <AlertDialog.Title className="text-[18px] font-bold leading-tight text-[#1E1E1E] text-balance">
+          <AlertDialog.Title className={DIALOG_TITLE}>
             {title}
           </AlertDialog.Title>
           {description && (

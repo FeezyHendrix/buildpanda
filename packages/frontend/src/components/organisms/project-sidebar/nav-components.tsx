@@ -111,6 +111,7 @@ export function ProjectNavLink({ item, onClose }: { item: ProjectNavItem; onClos
   return (
     <NavLink
       to={to}
+      end={item.end}
       onClick={onClose}
       className={({ isActive }) =>
         cn(

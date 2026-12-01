@@ -38,6 +38,8 @@ export interface NavEntry {
 export interface ProjectNavItem extends NavEntry {
   to: string;
   badge?: number;
+  /** Active only on this exact path, for a link whose path starts the others. */
+  end?: boolean;
 }
 
 export interface GroupNavItem extends ProjectNavItem {

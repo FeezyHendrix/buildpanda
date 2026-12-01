@@ -38,7 +38,8 @@ export function ViewerBanners({ activeSheet, tool, selectedRow, redrawing, onTog
   const scalePrompt = scale.prompt;
   return (
     <>
-      {activeSheet && !scalePrompt && !tools.viewportDraft && !tools.detectionActive ? (
+      {/* The status line floats over the row below it, so it steps aside while a message is showing. */}
+      {activeSheet && !banner && !scalePrompt && !tools.viewportDraft && !tools.detectionActive ? (
         <SheetStatusBar
           sheet={activeSheet}
           tool={tool}

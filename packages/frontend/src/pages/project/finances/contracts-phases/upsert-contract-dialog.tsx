@@ -113,7 +113,6 @@ export function UpsertContractDialog({ open, onOpenChange, projectId, currency, 
       onSubmit={handleSubmit}
       footerVariant="stacked"
       className="w-[min(430px,100vw)]"
-      titleClassName="text-[20px] leading-[28px] tracking-normal"
       headerClassName="px-[24px] pb-[22px] pt-[40px]"
       bodyClassName="gap-[19px] px-[24px] py-0"
       footerClassName="gap-[3px] px-[24px] pb-[17px] pt-6 [&>button]:h-[46px]"

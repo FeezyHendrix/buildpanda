@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { DIALOG_BACKDROP, DIALOG_TITLE, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { StoredAttachments } from "@/components/molecules/stored-attachments";
 import { Dialog } from "@base-ui/react/dialog";
 import { Badge } from "@/components/atoms/badge";
@@ -67,14 +69,14 @@ export function PurchaseOrderDrawer({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop
-          className="fixed inset-0 z-50 bg-black/30 transition-opacity duration-300 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
+          className={cn(DIALOG_BACKDROP, "z-50")}
         />
         <Dialog.Popup
-          className="fixed inset-y-0 right-0 z-50 flex w-[min(1026px,100vw)] flex-col bg-white shadow-drawer outline-none transition-transform duration-300 ease-out data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full"
+          className={cn("fixed inset-y-0 right-0 z-50 flex w-[min(1026px,100vw)] flex-col bg-white shadow-drawer outline-none", DRAWER_POPUP_MOTION)}
         >
           <header className="px-[24px] pb-[23px] pt-[39px]">
             <div className="flex flex-wrap items-center gap-[6px]">
-              <Dialog.Title className="text-[20px] font-semibold leading-[28px] text-[#1E1E1E]">{purchaseOrder.poNumber}</Dialog.Title>
+              <Dialog.Title className={DIALOG_TITLE}>{purchaseOrder.poNumber}</Dialog.Title>
               <Badge tone={meta.tone} size="md" className="h-[24px] text-caption-m font-semibold">
                 {meta.label}
               </Badge>

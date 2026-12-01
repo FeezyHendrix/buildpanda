@@ -1,3 +1,4 @@
+import { DIALOG_TITLE } from "@/components/atoms/dialog-motion";
 import { useDraftState } from "@/hooks/use-draft-state";
 import { useDraftFiles } from "@/hooks/use-draft-files";
 import { useRef, useState, useEffect } from "react";
@@ -166,7 +167,7 @@ function QuickCaptureSheet({ open, onOpenChange, projectId }: QuickCaptureSheetP
         >
           <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-gray-200" />
           <header className="shrink-0 px-5 pt-3">
-            <Dialog.Title className="text-lg font-semibold text-gray-900">
+            <Dialog.Title className={DIALOG_TITLE}>
               Capture from site
             </Dialog.Title>
             <Dialog.Description className="mt-1 text-sm text-gray-500 text-pretty">

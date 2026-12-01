@@ -46,7 +46,7 @@ export function BuildingPhasesStep({
 
   return (
     <div>
-      <h1 className="text-[36px] font-bold leading-[44px] tracking-[-0.04em] text-[#1E1E1E]">Building Phases</h1>
+      <h1 className="text-h6 font-semibold text-ink text-balance">Building Phases</h1>
       <p className="mt-[4px] text-[14px] leading-[20px] text-[#737373]">
         Group your stages into phases and set their dates. You can change this later.
       </p>

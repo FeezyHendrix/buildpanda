@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_POPUP_MOTION, DIALOG_TITLE } from "@/components/atoms/dialog-motion";
 import { ContentText } from "@/components/molecules/rich-content";
 import { ImageTextarea } from "@/components/molecules/image-textarea";
 import { Dialog } from "@base-ui/react/dialog";
@@ -74,10 +75,11 @@ function MaterialApprovalDetailDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
+        <Dialog.Backdrop className={cn(DIALOG_BACKDROP, "z-50")} />
         <Dialog.Popup
           className={cn(
             "fixed left-1/2 top-visible-center z-50 flex max-h-[min(85vh,calc(var(--vv-height,100dvh)-2rem))] w-[min(580px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col",
+            DIALOG_POPUP_MOTION,
             "overflow-hidden rounded-lg border border-line bg-white shadow-card outline-none",
           )}
         >
@@ -99,7 +101,7 @@ function MaterialApprovalDetailDialog({
                     </Badge>
                   ) : null}
                 </div>
-                <Dialog.Title className="mt-2 text-lg font-semibold text-gray-900">
+                <Dialog.Title className={cn(DIALOG_TITLE, "mt-2")}>
                   {approval.title}
                 </Dialog.Title>
               </header>

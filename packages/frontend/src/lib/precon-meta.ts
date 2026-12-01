@@ -89,7 +89,7 @@ export const TAKEOFF_SCOPE_META: Record<TakeoffScopeKind, { label: string; descr
   },
   sections: {
     label: "Selected sections only",
-    description: "Only bill the elements you pick — a finishes-only bill, say. Everything else on the drawings is ignored.",
+    description: "Only bill the elements you pick, for example a finishes-only bill. Everything else on the drawings is ignored.",
     noun: "Sections bill",
   },
   areas: {

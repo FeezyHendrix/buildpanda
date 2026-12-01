@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { Dialog } from "@base-ui/react/dialog";
 import { ArrowUpRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -54,10 +55,11 @@ function FileViewerDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm" />
+        <Dialog.Backdrop className={cn(DIALOG_BACKDROP, "z-[60]")} />
         <Dialog.Popup
           className={cn(
             "fixed left-1/2 top-1/2 z-[60] flex h-[min(92vh,1100px)] w-[min(1200px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col",
+            DIALOG_POPUP_MOTION,
             "overflow-hidden bg-white shadow-xl outline-none",
           )}
         >

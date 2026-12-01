@@ -175,7 +175,7 @@ export function WorkbookPanel({ sessionId, active, compact, onSourceAction, onFo
         onExport={runExport}
         onSave={() => void editor.save()}
         onAddSheet={() => editor.engine()?.addScratchSheet(`Working ${(layout?.sheets.length ?? 0) + 1}`)}
-        onOpenSheets={() => setPicking(true)}
+        onOpenSheets={() => setPicking((open) => !open)}
         onUndo={() => undo.undoTarget && undo.run(undo.undoTarget)}
         onRedo={() => undo.redoTarget && undo.run(undo.redoTarget)}
       />

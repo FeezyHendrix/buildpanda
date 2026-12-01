@@ -194,7 +194,6 @@ export function ScheduleOfValuesDrawer({
       onSubmit={handleSubmit}
       footerVariant="split"
       className="w-[min(592px,100vw)]"
-      titleClassName="text-[20px] font-medium leading-[28px] tracking-normal"
       descriptionClassName="font-normal text-[#737373]"
       headerClassName="px-[24px] pb-[23px] pt-[39px]"
       bodyClassName="gap-0 px-[24px] py-0"

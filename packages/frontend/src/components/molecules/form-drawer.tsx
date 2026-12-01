@@ -1,4 +1,5 @@
 import { useFormExit } from "@/hooks/use-form-exit";
+import { DIALOG_BACKDROP, DIALOG_TITLE, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
 import { Dialog } from "@base-ui/react/dialog";
 import { type FormEvent, type ReactNode } from "react";
@@ -80,16 +81,15 @@ function OpenFormDrawer({
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-[#000000]/50 backdrop-blur-[0.5px] transition-opacity duration-300",
-            "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+            DIALOG_BACKDROP,
+            "z-50",
           )}
         />
         <Dialog.Popup
           className={cn(
             "fixed inset-y-0 right-0 z-50 flex flex-col bg-white shadow-xl outline-none no-scrollbar",
             WIDTH_CLASS[width],
-            "transition-transform duration-300 ease-out",
-            "data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
+            DRAWER_POPUP_MOTION,
             className,
           )}
         >
@@ -99,7 +99,7 @@ function OpenFormDrawer({
             className="flex h-full flex-col no-scrollbar"
           >
             <header className={cn(roomy ? "px-10 pb-5 pt-10" : "px-6 py-5", headerClassName)}>
-              <Dialog.Title className={cn("font-bold text-grey-800", "text-h6", titleClassName)}>
+              <Dialog.Title className={cn(DIALOG_TITLE, titleClassName)}>
                 {title}
               </Dialog.Title>
               {description && (

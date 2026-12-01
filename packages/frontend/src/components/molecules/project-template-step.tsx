@@ -93,7 +93,7 @@ function ProjectTemplateStep({ selected, onSelect }: ProjectTemplateStepProps) {
 
   return (
     <div>
-      <h1 className="text-[36px] font-bold leading-[44px] tracking-[-0.04em] text-[#1E1E1E]">
+      <h1 className="text-h6 font-semibold text-ink text-balance">
         Start from a template?
       </h1>
       <p className="mt-[4px] max-w-[480px] text-[14px] leading-[20px] text-[#737373]">

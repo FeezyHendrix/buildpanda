@@ -96,6 +96,7 @@ export function WorkbookToolbar({
           variant="ghost"
           className="h-8 px-2"
           onClick={onOpenSheets}
+          data-sheet-picker-trigger="true"
           title="All worksheets"
           aria-label={`All worksheets (${sheetCount})`}
         >

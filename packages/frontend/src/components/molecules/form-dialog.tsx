@@ -1,4 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog";
+import { DIALOG_BACKDROP_MOTION, DIALOG_POPUP_MOTION, DIALOG_TITLE } from "@/components/atoms/dialog-motion";
 import { type ReactNode } from "react";
 import { Button } from "@/components/atoms/button";
 import { cn } from "@/lib/utils";
@@ -51,21 +52,22 @@ function FormDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
+        <Dialog.Backdrop className={cn("fixed inset-0 z-50 bg-black/40", DIALOG_BACKDROP_MOTION)} />
         <Dialog.Popup
           className={cn(
             "fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col",
             "overflow-hidden bg-white shadow-xl outline-none",
+            DIALOG_POPUP_MOTION,
             className,
           )}
         >
           <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <header className={cn(roomy ? "px-10 pt-10 mb-4" : "px-6 pt-6 mb-5")}>
-              <Dialog.Title className={cn("font-bold text-grey-800", roomy ? "text-[32px] leading-10 tracking-tight" : "text-h6")}>
+            <header className={cn(roomy ? "px-10 pt-10 mb-4" : "px-6 pt-6 mb-3")}>
+              <Dialog.Title className={roomy ? "text-h6 font-semibold text-ink text-balance" : DIALOG_TITLE}>
                 {title}
               </Dialog.Title>
               {description && (
-                <Dialog.Description className="mt-1.5 text-caption-l text-grey-450 text-pretty font-medium">
+                <Dialog.Description className="mt-1 text-caption-l text-ink-muted text-pretty">
                   {description}
                 </Dialog.Description>
               )}

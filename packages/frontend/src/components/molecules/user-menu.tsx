@@ -22,6 +22,8 @@ interface UserMenuProps {
   className?: string;
   /** "compact" = navbar pill trigger. "full" = sidebar footer trigger (opens upward). */
   variant?: "compact" | "full";
+  /** False where the bar is short on room: the compact trigger keeps the avatar and drops the name. */
+  showName?: boolean;
 }
 
 function UserMenu({
@@ -31,6 +33,7 @@ function UserMenu({
   onLogout,
   className,
   variant = "compact",
+  showName = true,
 }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -98,9 +101,11 @@ function UserMenu({
         className="!rounded-none !h-full !w-9 border-r border-[#EBEBEB] shrink-0"
       />
       <div className="flex items-center gap-1.5 px-3">
-        <span className="hidden max-w-[160px] truncate text-caption-l font-medium text-[#1E1E1E] lg:block">
-          {activeOrg?.name ?? name}
-        </span>
+        {showName ? (
+          <span className="hidden max-w-[160px] truncate text-caption-l font-medium text-[#1E1E1E] lg:block">
+            {activeOrg?.name ?? name}
+          </span>
+        ) : null}
         {open ? <ChevronUp className='size-4 stroke-[#0D112666]' /> : <ChevronDown className='size-4 stroke-[#0D112666]' />}
       </div>
     </Button>

@@ -1,4 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog";
+import { DIALOG_BACKDROP, DIALOG_POPUP_MOTION, DIALOG_TITLE } from "@/components/atoms/dialog-motion";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/atoms/button";
 import { Select } from "@/components/atoms/select";
@@ -46,17 +47,15 @@ function InviteMemberDialog({
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-[#000000]/50 backdrop-blur-[0.5px] transition-opacity duration-150 ease-out",
-            "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+            DIALOG_BACKDROP,
+            "z-50",
           )}
         />
         <Dialog.Popup
           className={cn(
             "fixed left-1/2 top-1/2 z-50 w-[min(540px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2",
             "bg-white p-8 shadow-xl outline-none",
-            "transition-[transform,opacity] duration-200 ease-out",
-            "data-[starting-style]:translate-y-[calc(-50%+12px)] data-[starting-style]:opacity-0",
-            "data-[ending-style]:translate-y-[calc(-50%+12px)] data-[ending-style]:opacity-0",
+            DIALOG_POPUP_MOTION,
           )}
         >
           <form
@@ -67,7 +66,7 @@ function InviteMemberDialog({
             className="flex flex-col gap-6"
           >
             <header>
-              <Dialog.Title className="text-h6 font-bold text-black-500">
+              <Dialog.Title className={DIALOG_TITLE}>
                 Invite Team Member
               </Dialog.Title>
               <Dialog.Description className="mt-2 text-caption-l font-medium text-grey-450 text-pretty">

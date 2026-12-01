@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_POPUP_MOTION, DIALOG_TITLE } from "@/components/atoms/dialog-motion";
 import { ContentText, RichContent } from "@/components/molecules/rich-content";
 import { ImageTextarea } from "@/components/molecules/image-textarea";
 import { QueryError } from "./query-error";
@@ -94,10 +95,11 @@ function ApprovalDetailDialog({ open, onOpenChange, projectId, approvalId }: Pro
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
+        <Dialog.Backdrop className={cn(DIALOG_BACKDROP, "z-50")} />
         <Dialog.Popup
           className={cn(
             "fixed left-1/2 top-visible-center z-50 flex max-h-[min(85vh,calc(var(--vv-height,100dvh)-2rem))] w-[min(580px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col",
+            DIALOG_POPUP_MOTION,
             "overflow-hidden rounded-lg border border-line-hair bg-white shadow-lg outline-none",
           )}
         >
@@ -118,7 +120,7 @@ function ApprovalDetailDialog({ open, onOpenChange, projectId, approvalId }: Pro
                     <span className="text-xs text-ink-muted">Needed by {formatWhen(approval.dueDate)}</span>
                   )}
                 </div>
-                <Dialog.Title className="mt-2 text-lg font-semibold text-ink">
+                <Dialog.Title className={cn(DIALOG_TITLE, "mt-2")}>
                   {approval.title}
                 </Dialog.Title>
                 {approval.description && (

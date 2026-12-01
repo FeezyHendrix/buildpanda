@@ -25,13 +25,13 @@ function PageHeader({
     >
       <div className="flex-1 min-w-0 order-2 lg:order-1">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-h5 font-semibold">
+          <h1 className="text-body-l font-semibold text-ink text-balance">
             {title}
           </h1>
           {/* {badges} */}
         </div>
         {description && (
-          <p className="mt-2 max-w-2xl text-caption-l font-medium text-grey-450 text-pretty">
+          <p className="mt-1 max-w-2xl text-caption-l text-ink-muted text-pretty">
             {description}
           </p>
         )}

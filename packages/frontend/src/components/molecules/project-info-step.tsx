@@ -202,7 +202,7 @@ function ProjectInfoStep({
 
   return (
     <div>
-      <h1 className="text-[36px] font-bold leading-[44px] tracking-[-0.04em] text-[#1E1E1E]">
+      <h1 className="text-h6 font-semibold text-ink text-balance">
         Tell us about your project
       </h1>
       <p className="mt-[4px] text-[14px] leading-[20px] text-[#737373]">

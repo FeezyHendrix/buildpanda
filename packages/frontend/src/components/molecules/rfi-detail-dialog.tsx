@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { DIALOG_BACKDROP, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { Dialog } from "@base-ui/react/dialog";
 import { useState } from "react";
 import { Button } from "@/components/atoms/button";
@@ -57,8 +59,8 @@ function RfiDetailDialog({ open, onOpenChange, projectId, rfiId, canManage, canR
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
-        <Dialog.Popup className="fixed inset-y-0 right-0 z-50 flex w-[min(772px,100vw)] flex-col overflow-y-auto bg-white shadow-xl outline-none lg:flex-row lg:overflow-hidden">
+        <Dialog.Backdrop className={cn(DIALOG_BACKDROP, "z-50")} />
+        <Dialog.Popup className={cn("fixed inset-y-0 right-0 z-50 flex w-[min(772px,100vw)] flex-col overflow-y-auto bg-white shadow-xl outline-none lg:flex-row lg:overflow-hidden", DRAWER_POPUP_MOTION)}>
           {error || !rfi ? (
             <RfiLoadState error={error} retry={refetch} onClose={() => onOpenChange(false)} />
           ) : (

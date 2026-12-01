@@ -10,6 +10,7 @@ import { useAuthGuard } from "@/hooks/use-auth-guard";
 
 // Measure has two screens, a list and a folder, so it needs no sidebar: the
 // top bar carries the workspace switch and the page carries the rest.
+// The bar is the same one the Construction workspace uses.
 export default function MeasureLayout() {
   const { session, isPending, logout } = useAuthGuard();
   // The workspace is one focused screen with its own slim bar and a way back;
@@ -40,7 +41,7 @@ export default function MeasureLayout() {
         className="print:hidden"
         showLogo
         sticky
-        leadingSlot={<SuiteSwitcher variant="tabs" />}
+        centerSlot={<SuiteSwitcher variant="underline-tabs" />}
         userSlot={<UserMenu name={session.user.name} email={session.user.email} avatarUrl={session.user.image} onLogout={logout} />}
       />
       )}

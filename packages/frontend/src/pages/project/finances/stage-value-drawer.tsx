@@ -71,7 +71,6 @@ export function StageValueDrawer({
       onSubmit={handleSubmit}
       footerVariant="split"
       className="w-[min(592px,100vw)]"
-      titleClassName="text-[20px] font-medium leading-[28px] tracking-normal"
       descriptionClassName="text-caption-m font-normal text-[#737373]"
       headerClassName="px-[24px] pb-[20px] pt-[39px]"
       bodyClassName="gap-[16px] px-[24px] py-0"

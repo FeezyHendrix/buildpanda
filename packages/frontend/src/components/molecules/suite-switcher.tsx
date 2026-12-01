@@ -5,6 +5,9 @@ import { useHasOrgPermission } from "@/hooks/use-organization";
 import { cn } from "@/lib/utils";
 import { ReactSVG } from "react-svg";
 import { icons2 } from "@/assets/icons2/icon2";
+import { Building2, DraftingCompass, Ruler } from "lucide-react";
+
+const SUITE_ICON = { className: "size-4 shrink-0", strokeWidth: 1.7, "aria-hidden": true } as const;
 
 const LAST_SUITE_KEY = "buildpanda:last-suite";
 const SUITE_SALES = "sales";
@@ -16,7 +19,7 @@ const SUITES = [
     id: SUITE_CONSTRUCTION,
     href: "/dashboard",
     label: "Construction",
-    icon: "🏗",
+    icon: <Building2 {...SUITE_ICON} />,
     matches: (pathname: string) =>
       pathname === "/dashboard" ||
       pathname.startsWith("/dashboard/") ||
@@ -26,14 +29,14 @@ const SUITES = [
     id: SUITE_SALES,
     href: "/sales",
     label: "Pre-Construction",
-    icon: "📐",
+    icon: <DraftingCompass {...SUITE_ICON} />,
     matches: (pathname: string) => pathname === "/sales" || pathname.startsWith("/sales/"),
   },
   {
     id: SUITE_MEASURE,
     href: "/measure",
     label: "Measure",
-    icon: "📏",
+    icon: <Ruler {...SUITE_ICON} />,
     matches: (pathname: string) => pathname === "/measure" || pathname.startsWith("/measure/"),
   },
 ] as const;
@@ -151,7 +154,7 @@ function SuiteSwitcher({ variant = "navbar", className }: SuiteSwitcherProps) {
   // for a short list. Used in the full-height sidebar.
   if (variant === "segmented") {
     return (
-      <div className={cn("flex flex-col gap-0.5 rounded-none bg-surface-alt p-1", className)}>
+      <div className={cn("flex flex-col gap-0.5 border border-[#EBEBEB] bg-[#F3F3F3] p-1", className)}>
         {suites.map((suite) => {
           const isActive = suite.id === active.id;
           return (
@@ -161,11 +164,11 @@ function SuiteSwitcher({ variant = "navbar", className }: SuiteSwitcherProps) {
               onClick={() => localStorage.setItem(LAST_SUITE_KEY, suite.id)}
               aria-current={isActive ? "true" : undefined}
               className={cn(
-                "flex items-center gap-2.5 rounded-none px-2.5 py-2 text-caption-l font-medium transition-colors",
-                "outline-none focus-visible:shadow-focus",
+                "group flex items-center gap-3 px-3 py-2 text-caption-m font-medium transition-colors",
+                "outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10",
                 isActive
-                  ? "bg-white text-ink shadow-sm"
-                  : "text-ink-muted hover:text-ink",
+                  ? "bg-white text-primary shadow-sm"
+                  : "text-black-500 hover:text-primary",
               )}
             >
               <span className="text-base leading-none">{suite.icon}</span>

@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_TITLE, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { cn } from "@/lib/utils";
@@ -101,8 +102,8 @@ export function TaskDetailSheet({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
-        <Dialog.Popup className="fixed inset-y-0 right-0 z-50 flex w-[min(960px,100vw)] flex-col bg-white shadow-xl outline-none data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full transition-transform duration-300">
+        <Dialog.Backdrop className={cn(DIALOG_BACKDROP, "z-50")} />
+        <Dialog.Popup className={cn("fixed inset-y-0 right-0 z-50 flex w-[min(960px,100vw)] flex-col bg-white shadow-xl outline-none", DRAWER_POPUP_MOTION)}>
           <div className="flex min-h-0 flex-1 flex-col lg:flex-row overflow-hidden">
             {/* Left: Task detail */}
             <div className="flex flex-1 flex-col overflow-y-auto px-6 py-6 no-scrollbar">
@@ -159,7 +160,7 @@ export function TaskDetailSheet({
                   </svg>
                 </button>
               </div>
-              <Dialog.Title className="mt-2 text-h6 font-bold text-grey-800">
+              <Dialog.Title className={cn(DIALOG_TITLE, "mt-2")}>
                 {displayTask.title}
               </Dialog.Title>
               {(displayTask as any).createdByName && (

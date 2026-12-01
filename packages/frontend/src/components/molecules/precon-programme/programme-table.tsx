@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
 import type { PreconProgramme, PreconProgrammeTask, UpdateProgrammeTaskInput } from "@/api/precon";
@@ -89,10 +90,10 @@ export function ProgrammeTable({ sessionId, programme, editable, selectedTaskId,
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="grid grid-cols-[1fr_72px_120px_64px_112px] gap-2 border-b border-line-hair bg-grey-50 px-3 py-2 text-caption-m font-medium uppercase text-ink-muted">
+      <div className="grid grid-cols-[1fr_72px_120px_64px_112px] gap-2 border-b border-line bg-grey-50 py-2 pl-3 pr-2 text-caption-m font-medium text-ink-muted">
         <span>Task</span>
         <span className="text-right">Duration</span>
-        <span className="text-right">Start → finish</span>
+        <span className="text-right">Dates</span>
         <span className="text-right">{plain ? "Spare" : "Float"}</span>
         <span className="text-right">Status</span>
       </div>
@@ -127,7 +128,8 @@ export function ProgrammeTable({ sessionId, programme, editable, selectedTaskId,
       ) : editable ? (
         <div className="border-t border-line-hair px-3 py-2">
           <Button size="sm" variant="ghost" onClick={() => setAdding({})}>
-            + Add task at the end
+            <Plus className="mr-1 size-4" aria-hidden="true" />
+            Add task at the end
           </Button>
         </div>
       ) : null}

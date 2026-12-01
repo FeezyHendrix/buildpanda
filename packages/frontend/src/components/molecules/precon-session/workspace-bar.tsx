@@ -7,8 +7,10 @@ import type { PreconSnapshot } from "@/api/precon";
 import { usePreconPresence } from "@/hooks/use-precon";
 import { useMeasureProfile } from "@/lib/measure-profile";
 import { PRECON_STATUS_LABEL, PRECON_STATUS_TONE, describeScope } from "@/lib/precon-meta";
-import { useSession } from "@/stores/auth";
 import { cn } from "@/lib/utils";
+import { NotificationsMenu } from "@/components/molecules/notifications-menu";
+import { UserMenu } from "@/components/molecules/user-menu";
+import { useAuthGuard } from "@/hooks/use-auth-guard";
 import { PresenceAvatars } from "./presence-avatars";
 import type { PreconStep, PreconStepKey } from "./precon-stepper";
 
@@ -35,7 +37,9 @@ export function WorkspaceBar({ snapshot, step, steps, reachable, reviewing, onSe
   const { session, progress } = snapshot;
   const { plain } = useMeasureProfile();
   const presence = usePreconPresence(session.id);
-  const { data: auth } = useSession();
+  const { session: auth, logout } = useAuthGuard();
+  // your own avatar is the user menu; the stack is for the other people here
+  const others = presence.filter((user) => user.id !== auth?.user?.id);
   const manual = session.takeoffKind === "manual";
   const running = session.status === "generating" || session.status === "uploading";
   // back goes where the person came from: the proposal when there is one, else the take-off folder
@@ -102,7 +106,7 @@ export function WorkspaceBar({ snapshot, step, steps, reachable, reviewing, onSe
       </nav>
 
       <div className="flex min-w-0 items-center justify-end gap-2">
-        {reviewing ? <PresenceAvatars users={presence} currentUserId={auth?.user?.id ?? null} /> : null}
+        {reviewing ? <PresenceAvatars users={others} currentUserId={auth?.user?.id ?? null} /> : null}
         {viewControl}
         {reviewing && onAskPanda ? (
           <Button size="sm" variant="secondary" onClick={onAskPanda}>
@@ -111,11 +115,14 @@ export function WorkspaceBar({ snapshot, step, steps, reachable, reviewing, onSe
           </Button>
         ) : null}
         {reviewing && next && reachable.has(next.key) ? (
-          <Button size="sm" className="max-lg:hidden" onClick={() => onSelectStep(next.key)}>
+          <Button size="sm" className="max-2xl:hidden" onClick={() => onSelectStep(next.key)}>
             {next.label}
             <ArrowRight className="ml-1.5 size-3.5" aria-hidden="true" />
           </Button>
         ) : null}
+        {/* the same bell and account pairing as every other top bar */}
+        <NotificationsMenu />
+        {auth ? <UserMenu name={auth.user.name} email={auth.user.email} avatarUrl={auth.user.image} onLogout={logout} showName={false} /> : null}
       </div>
     </header>
   );
