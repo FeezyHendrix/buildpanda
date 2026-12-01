@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
-import { Button } from "@/components/atoms/button";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
+import { CreateButton } from "@/components/molecules/create-button";
+import { FilterPills } from "@/components/molecules/list-filter-bar";
+import { MetricCard } from "@/components/molecules/metric-card";
 import { PageHeader } from "@/components/molecules/page-header";
 import { InviteMemberDialog } from "@/components/molecules/invite-member-dialog";
 import { RoleBuilderDialog } from "@/components/molecules/role-builder-dialog";
@@ -26,21 +28,13 @@ import { InvitationsSection } from "./team/invitations-section";
 import { RolesSection } from "./team/roles-section";
 import { formatRoleLabel } from "./team/utils";
 import type { Member, CustomRole } from "./team/types";
-import { Link, useSearchParams } from "react-router-dom";
-import { cn } from "@/lib/utils";
-import { ReactSVG } from "react-svg";
-import { icons2 } from "@/assets/icons2/icon2";
+import { useSearchParams } from "react-router-dom";
 
-const TABS = [
-  { id: "members", label: "Members" },
-  { id: "invitations", label: "Invitations" },
-  { id: "roles", label: "Roles & Permissions" },
-] as const;
-
-type TabId = (typeof TABS)[number]["id"];
+const TAB_IDS = ["members", "invitations", "roles"] as const;
+type TabId = (typeof TAB_IDS)[number];
 
 export default function TeamSettings() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data: session } = authClient.useSession();
   const organizationId = useActiveOrganizationId();
   const currentUserId = session?.user.id;
@@ -62,7 +56,8 @@ export default function TeamSettings() {
   const [roleToEdit, setRoleToEdit] = useState<CustomRole | null>(null);
   const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
   const [roleToDelete, setRoleToDelete] = useState<CustomRole | null>(null);
-  const activeTabId = (searchParams.get("tab") as TabId) || "members";
+  const requestedTab = searchParams.get("tab");
+  const activeTabId: TabId = TAB_IDS.includes(requestedTab as TabId) ? (requestedTab as TabId) : "members";
 
   const members = membersQuery.data?.members ?? [];
   const customRoles = rolesQuery.data ?? [];
@@ -119,45 +114,34 @@ export default function TeamSettings() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <PageHeader
         title="My Team"
-        description="Manage people, invitations and roles in your workspace"
-        actions={
-          canManage && (
-            <Button size='lg' onClick={() => setInviteOpen(true)}>
-              <ReactSVG src={icons2.addUser} />
-              Invite member
-            </Button>
-          )
-        }
+        description="The people in your workspace, the invitations you have sent, and the roles that set their access."
+        actions={canManage ? <CreateButton size="lg" onClick={() => setInviteOpen(true)}>Invite member</CreateButton> : undefined}
       />
 
-      <div className="border-gray-200 my-6">
-        <nav className="-mb-px flex space-x-2" aria-label="Tabs">
-          {TABS.map((tab) => {
-            const isActive = activeTabId === tab.id;
-            return (
-              <Link
-                key={tab.id}
-                to={`?tab=${tab.id}`}
-                className={cn(
-                  "whitespace-nowrap px-4 py-2 !text-caption-l font-semibold border-[0.5px] rounded-full",
-                  isActive
-                    ? "border-none bg-black-500 text-white"
-                    : "border-border border text-black-500 hover:border-gray-300 hover:text-gray-700",
-                )}
-                aria-current={isActive ? "page" : undefined}
-              >
-                {tab.label}
-              </Link>
-            );
-          })}
-        </nav>
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard label="Members" value={members.length} helperText="In this workspace" />
+        <MetricCard label="Pending Invitations" value={pendingInvitations.length} helperText={pendingInvitations.length > 0 ? "Not accepted yet" : "None waiting"} />
+        <MetricCard label="Owners and Admins" value={members.filter((m) => m.role === "owner" || m.role === "admin").length} helperText="Can manage the team" />
+        <MetricCard label="Custom Roles" value={customRoles.length} helperText="Made for this workspace" />
       </div>
 
-      <div className="mx-auto mt-8 w-full">
-        {activeTabId === 'members' && (
+      <FilterPills
+        className="mt-6"
+        ariaLabel="Team sections"
+        items={[
+          { value: "members", label: "Members", count: members.length },
+          { value: "invitations", label: "Invitations", count: pendingInvitations.length },
+          { value: "roles", label: "Roles & Permissions" },
+        ]}
+        value={activeTabId}
+        onChange={(tab) => setSearchParams({ tab })}
+      />
+
+      <div className="mt-4">
+        {activeTabId === "members" ? (
           <MembersSection
             members={members}
             isLoading={membersQuery.isPending}
@@ -165,26 +149,19 @@ export default function TeamSettings() {
             canManage={canManage}
             assignableRoles={assignableRoles}
             isUpdatingRole={updateMemberRole.isPending}
-            onChangeRole={(memberId, role) =>
-              updateMemberRole.mutate({ memberId, role })
-            }
+            onChangeRole={(memberId, role) => updateMemberRole.mutate({ memberId, role })}
             onRemove={setMemberToRemove}
           />
-        )}
-        {activeTabId === 'invitations' && (
-          <>
-            {(canManage || pendingInvitations.length > 0) && (
-              <InvitationsSection
-                invitations={pendingInvitations}
-                isLoading={invitationsQuery.isPending}
-                canManage={canManage}
-                isCancelling={cancelInvitation.isPending}
-                onCancel={(id, options) => cancelInvitation.mutate(id, options)}
-              />
-            )}
-          </>
-        )}
-        {activeTabId === 'roles' && (
+        ) : activeTabId === "invitations" ? (
+          <InvitationsSection
+            invitations={pendingInvitations}
+            isLoading={invitationsQuery.isPending}
+            canManage={canManage}
+            isCancelling={cancelInvitation.isPending}
+            onCancel={(id, options) => cancelInvitation.mutate(id, options)}
+            onInvite={() => setInviteOpen(true)}
+          />
+        ) : (
           <RolesSection
             roles={customRoles}
             canManage={canManage}

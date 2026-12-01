@@ -1,105 +1,17 @@
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Avatar } from "@/components/atoms/avatar";
-import { Button } from "@/components/atoms/button";
 import { Select } from "@/components/atoms/select";
-import { formatRoleLabel, roleTone } from "./utils";
-import { RowMessage } from "./section";
+import { Spinner } from "@/components/atoms/spinner";
+import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/atoms/table";
+import { EmptyState } from "@/components/molecules/empty-state";
+import { ListSearch } from "@/components/molecules/list-filter-bar";
+import { RowActionsMenu } from "@/components/molecules/row-actions-menu";
+import { SimpleDropdown } from "@/components/molecules/simple-dropdown";
+import { formatShortDate } from "@/lib/formatters";
+import { formatRoleLabel } from "./utils";
 import type { Member } from "./types";
-import { Search, ArrowUpDown } from "lucide-react";
-import { Badge } from "@/components";
-import { ReactSVG } from "react-svg";
-import { icons2 } from "@/assets/icons2/icon2";
-import { TextInput } from "@/components/atoms/text-input";
 
-// ─── Role Select ──────────────────────────────────────────────────────────────
-
-interface RoleSelectProps {
-  value: string;
-  options: string[];
-  disabled?: boolean;
-  onChange: (role: string) => void;
-}
-
-export function RoleSelect({ value, options, disabled, onChange }: RoleSelectProps) {
-  return (
-    <div className="w-[80px] shrink-0">
-      <Select
-        value={value}
-        options={options.map((r) => ({
-          value: r,
-          label: formatRoleLabel(r),
-        }))}
-        onChange={(v) => v && onChange(v)}
-        disabled={disabled}
-        className="h-9 w-full px-3 text-caption-l !gap-1"
-      />
-    </div>
-  );
-}
-
-// ─── Member Row ───────────────────────────────────────────────────────────────
-
-interface MemberRowProps {
-  member: Member;
-  isSelf: boolean;
-  canManage: boolean;
-  assignableRoles: string[];
-  isUpdatingRole: boolean;
-  onChangeRole: (memberId: string, role: string) => void;
-  onRemove: (member: Member) => void;
-}
-
-export function MemberRow({
-  member,
-  isSelf,
-  canManage,
-  assignableRoles,
-  isUpdatingRole,
-  onChangeRole,
-  onRemove,
-}: MemberRowProps) {
-  const isOwner = member.role === "owner";
-  const canEditRole = canManage && !isOwner && !isSelf;
-  const canRemove = canManage && !isOwner && !isSelf;
-
-  return (
-    <div className="flex items-center gap-4 px-6 py-3.5 border-b border-[#F0F0F0] last:border-b-0">
-      <Avatar name={member.user.name} src={member.user.image} size="md" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-caption-l font-semibold text-black-500">
-          {member.user.name}
-          {isSelf && <span className="ml-2 text-caption-s font-normal text-grey-450">You</span>}
-        </p>
-        <p className="truncate text-caption-m text-grey-450">{member.user.email}</p>
-      </div>
-
-      {canEditRole ? (
-        <RoleSelect
-          value={member.role}
-          options={assignableRoles}
-          disabled={isUpdatingRole}
-          onChange={(role) => onChangeRole(member.id, role)}
-        />
-      ) : (
-        <Badge tone={roleTone(member.role)} variant="soft">
-          {formatRoleLabel(member.role)}
-        </Badge>
-      )}
-
-      {canRemove && (
-        <Button
-          variant="danger-outline"
-          size="md"
-          onClick={() => onRemove(member)}
-        >
-          Remove
-        </Button>
-      )}
-    </div>
-  );
-}
-
-// ─── Members Section ──────────────────────────────────────────────────────────
+const ALL_ROLES = "__all__";
 
 interface MembersSectionProps {
   members: Member[];
@@ -112,6 +24,7 @@ interface MembersSectionProps {
   onRemove: (member: Member) => void;
 }
 
+/** Everyone in the workspace: who they are, the role that sets their access, and when they joined. */
 export function MembersSection({
   members,
   isLoading,
@@ -123,93 +36,114 @@ export function MembersSection({
   onRemove,
 }: MembersSectionProps) {
   const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState<string>("all");
+  const [roleFilter, setRoleFilter] = useState(ALL_ROLES);
 
-  const uniqueRoles = useMemo(
-    () => ["all", ...Array.from(new Set(members.map((m) => m.role)))],
+  const roleOptions = useMemo(
+    () => [
+      { value: ALL_ROLES, label: "All roles" },
+      ...[...new Set(members.map((m) => m.role))].map((role) => ({ value: role, label: formatRoleLabel(role) })),
+    ],
     [members],
   );
 
   const filtered = useMemo(() => {
-    let result = members;
-    if (roleFilter !== "all") result = result.filter((m) => m.role === roleFilter);
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      result = result.filter(
+    const needle = search.trim().toLowerCase();
+    return members
+      .filter(
         (m) =>
-          m.user.name.toLowerCase().includes(q) ||
-          m.user.email.toLowerCase().includes(q),
-      );
-    }
-    return result;
+          (roleFilter === ALL_ROLES || m.role === roleFilter) &&
+          (!needle || m.user.name.toLowerCase().includes(needle) || m.user.email.toLowerCase().includes(needle)),
+      )
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [members, roleFilter, search]);
 
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-16">
+        <Spinner size="md" />
+      </div>
+    );
+  }
+
   return (
-    <div className="overflow-hidden rounded-none border border-[#F0F0F0]">
-      {/* Toolbar */}
-      <div className="flex items-center justify-between gap-3 border-b-[0.5px] border-border px-6 py-3">
-        {/* Member count */}
-        <div className="flex items-center gap-1 bg-grey-50 px-3 py-1.5 h-9">
-          <ReactSVG src={icons2.person} className='[&_svg]:size-4' />
-          <span className="text-caption-l font-semibold text-black-500">{members.length}</span>
-        </div>
-
-        {/* Search */}
-        <div className="relative flex-1 max-w-[311px] h-9">
-          <Search className="pointer-events-none absolute left-3 top-2.5 size-5 text-black-500" />
-          <TextInput
-            type="text"
-            placeholder="Search team members"
-            value={search}
-            onChange={setSearch}
-            className='h-9 indent-8'
-          />
-        </div>
-
-        {/* Role filter */}
-        <div className='flex items-center gap-3 h-11'>
-          <div className="h-full w-[80px] shrink-0">
-            <Select
-              value={roleFilter}
-              options={uniqueRoles.map((r) => ({
-                value: r,
-                label: r === "all" ? "Roles" : formatRoleLabel(r),
-              }))}
-              onChange={(v) => setRoleFilter(v ?? "all")}
-              className="h-full w-full px-3 text-caption-l !gap-1"
-            />
-          </div>
-
-          {/* Sort button */}
-          <Button
-            type="button"
-            variant='outline'
-            className='h-full'
-          >
-            Newest
-            <ArrowUpDown className="size-3.5 text-grey-450" />
-          </Button>
-        </div>
+    <section aria-label="Members">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <ListSearch value={search} onChange={setSearch} placeholder="Search by name or email" />
+        <SimpleDropdown options={roleOptions} value={roleFilter} onChange={setRoleFilter} ariaLabel="Filter by role" />
       </div>
 
-      {/* Rows */}
-      {isLoading && <RowMessage>Loading members…</RowMessage>}
-      {!isLoading && filtered.length === 0 && (
-        <RowMessage>{search || roleFilter !== "all" ? "No members match your filters." : "No members yet."}</RowMessage>
+      {filtered.length === 0 ? (
+        <EmptyState variant="inline" className="mt-6" title="No one matches these filters" description="Try another name or role." />
+      ) : (
+        <div className="mt-4 border-[0.5px] border-border bg-white">
+          <Table>
+            <TableHead>
+              <tr>
+                <TableHeaderCell>Member</TableHeaderCell>
+                <TableHeaderCell>Role</TableHeaderCell>
+                <TableHeaderCell>Joined</TableHeaderCell>
+                <TableHeaderCell align="right">
+                  <span className="sr-only">Actions</span>
+                </TableHeaderCell>
+              </tr>
+            </TableHead>
+            <TableBody>
+              {filtered.map((member) => {
+                const isSelf = member.userId === currentUserId;
+                const editable = canManage && member.role !== "owner" && !isSelf;
+                return (
+                  <TableRow key={member.id}>
+                    <TableCell>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Avatar name={member.user.name} src={member.user.image} size="sm" className="shrink-0" />
+                        <div className="min-w-0">
+                          <p className="truncate text-caption-l font-semibold text-black-500">
+                            {member.user.name}
+                            {isSelf ? <span className="ml-2 text-xs font-medium text-grey-450">You</span> : null}
+                          </p>
+                          <p className="truncate text-xs text-grey-450">{member.user.email}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {editable ? (
+                        <div className="w-40">
+                          <Select
+                            value={member.role}
+                            options={assignableRoles.map((role) => ({ value: role, label: formatRoleLabel(role) }))}
+                            onChange={(role) => role && onChangeRole(member.id, role)}
+                            disabled={isUpdatingRole}
+                            aria-label={`Role for ${member.user.name}`}
+                            className="h-9 w-full px-3 text-caption-l"
+                          />
+                        </div>
+                      ) : (
+                        <span className="text-caption-l text-black-500">{formatRoleLabel(member.role)}</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-grey-450 tabular-nums">{formatShortDate(member.createdAt)}</TableCell>
+                    <TableCell align="right">
+                      {editable ? (
+                        <RowActionsMenu
+                          appearance="house"
+                          ariaLabel={`Actions for ${member.user.name}`}
+                          items={[{ label: "Remove from workspace", tone: "danger", onSelect: () => onRemove(member) }]}
+                        />
+                      ) : null}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
       )}
-      {!isLoading &&
-        filtered.map((member) => (
-          <MemberRow
-            key={member.id}
-            member={member}
-            isSelf={member.userId === currentUserId}
-            canManage={canManage}
-            assignableRoles={assignableRoles}
-            isUpdatingRole={isUpdatingRole}
-            onChangeRole={onChangeRole}
-            onRemove={onRemove}
-          />
-        ))}
-    </div>
+
+      {filtered.length > 0 ? (
+        <p className="mt-3 text-xs text-grey-450">
+          Showing {filtered.length} of {members.length} {members.length === 1 ? "member" : "members"}
+        </p>
+      ) : null}
+    </section>
   );
 }
