@@ -2,8 +2,6 @@ import { MessagingConnectionCard } from "@/components/molecules/messaging-connec
 import { MESSAGING_CHANNELS } from "@/lib/messaging-connection";
 import { ProjectSetupChecklist } from "@/components/molecules/project-setup-checklist";
 import { Link } from "react-router-dom";
-import { Badge } from "@/components/atoms/badge";
-import { Card } from "@/components/atoms/card";
 import { ProgressBar } from "@/components/atoms/progress-bar";
 import { TourGuide } from "@/components/molecules/tour-guide";
 import { useProjectContext } from "@/layouts/project-layout";
@@ -28,7 +26,8 @@ import { NeedsAttentionCard } from "./overview/needs-attention-card";
 import { ProgrammeCard } from "./overview/programme-card";
 import { FieldActivityCard } from "./overview/field-activity-card";
 import { HealthSection } from "./overview/health-section";
-import { OverviewCard } from "./overview/overview-card";
+import { CardHeaderLink, OverviewCard } from "./overview/overview-card";
+import { BuildingStatusBadge } from "./buildings/building-status-badge";
 import { OverviewGreeting } from "./overview/overview-greeting";
 import { WeatherSection } from "./overview/weather-section";
 import { FeatureGate } from "@/components/atoms/feature-gate";
@@ -39,43 +38,25 @@ const PANEL_CLASS = "rounded-[16px] flex flex-col h-full py-0 px-0";
 const EMPTY_CATEGORIES: never[] = [];
 const EMPTY_POINTS: never[] = [];
 
-const BUILDING_STATUS: Record<Building["status"], { tone: "success" | "info" | "warning" | "neutral"; label: string }> = {
-  completed: { tone: "success", label: "Completed" },
-  active: { tone: "info", label: "Active" },
-  on_hold: { tone: "warning", label: "On Hold" },
-  planned: { tone: "neutral", label: "Planned" },
-};
-
-function BuildingCard({ building, projectId }: { building: Building; projectId: string }) {
-  const status = BUILDING_STATUS[building.status];
+/** One building in the overview's Buildings card: name, status, and the same weighted progress its stages page shows. */
+function BuildingRow({ building, projectId }: { building: Building; projectId: string }) {
   return (
-    <Card className="p-4 flex flex-col gap-3 shadow-sm border border-gray-200">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Link
-            to={`/project/${projectId}/buildings/${building.id}/stages`}
-            className="text-base font-semibold text-gray-900 hover:text-[#004DE7]"
-          >
-            {building.name}
-          </Link>
-          {building.code ? (
-            <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-600">
-              {building.code}
-            </span>
-          ) : null}
-        </div>
-        <Badge tone={status.tone} size="sm">
-          {status.label}
-        </Badge>
+    <li className="flex items-center gap-4 px-3.5 py-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <Link
+          to={`/project/${projectId}/buildings/${building.id}/stages`}
+          className="truncate text-caption-l font-semibold text-black-500 hover:text-[#004DE7] hover:underline"
+        >
+          {building.name}
+        </Link>
+        {building.code ? <span className="shrink-0 text-xs font-medium text-grey-450">{building.code}</span> : null}
       </div>
-      <div className="flex flex-col gap-1.5 mt-2">
-        <div className="flex items-center justify-between text-xs text-gray-500">
-          <span>Progress</span>
-          <span className="font-medium text-gray-900">{building.progressPercent}%</span>
-        </div>
-        <ProgressBar value={building.progressPercent} className="h-2" />
+      <BuildingStatusBadge status={building.status} />
+      <div className="flex w-40 shrink-0 items-center gap-3 max-sm:w-24">
+        <ProgressBar value={building.progressPercent} className="h-1.5 flex-1" aria-label={`${building.name} progress`} />
+        <span className="w-9 text-right text-xs font-semibold tabular-nums text-black-500">{building.progressPercent}%</span>
       </div>
-    </Card>
+    </li>
   );
 }
 
@@ -117,14 +98,17 @@ export default function ProjectOverview() {
       ))}
 
       {realBuildings.length > 1 ? (
-        <section className="mt-8 flex flex-col gap-4">
-          <h2 className="text-sm font-semibold text-gray-900">Buildings</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <OverviewCard
+          title="Buildings"
+          className="mt-8"
+          action={<CardHeaderLink to={`/project/${project.id}/buildings`}>View All</CardHeaderLink>}
+        >
+          <ul className="divide-y divide-[#EEEEEE]">
             {realBuildings.map((b) => (
-              <BuildingCard key={b.id} building={b} projectId={project.id} />
+              <BuildingRow key={b.id} building={b} projectId={project.id} />
             ))}
-          </div>
-        </section>
+          </ul>
+        </OverviewCard>
       ) : null}
 
       <ProjectSetupChecklist />

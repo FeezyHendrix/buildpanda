@@ -1,3 +1,4 @@
+import { toast } from "@/lib/toast";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { FormDrawer } from "@/components/molecules/form-drawer";
@@ -174,7 +175,19 @@ export function InviteParticipantDrawer({
     } else {
       invite.mutate(
         { projectId, email, name: name.trim() || undefined, role: effectiveRole, grants },
-        { onSuccess: () => onOpenChange(false) },
+        {
+          onSuccess: (created) => {
+            onOpenChange(false);
+            const link = created?.inviteUrl;
+            // the email is on its way; the same link can go by WhatsApp or SMS with one click on the toast
+            if (link) {
+              toast(`Invite sent to ${email}. Click here to copy the invite link.`, "success", {
+                duration: 10000,
+                onClick: () => void navigator.clipboard.writeText(link).then(() => toast("Invite link copied.", "success")),
+              });
+            }
+          },
+        },
       );
     }
   }

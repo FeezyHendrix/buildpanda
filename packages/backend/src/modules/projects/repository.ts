@@ -218,7 +218,7 @@ export function projectsRepository(db: Knex) {
      * the register, health from the Panda AI analysis. Not a user edit, so it
      * leaves updated_at alone.
      */
-    async setStanding(id: string, patch: { status?: ProjectStatus; risk?: RiskLevel; health_score?: number }): Promise<void> {
+    async setStanding(id: string, patch: { status?: ProjectStatus; risk?: RiskLevel; health_score?: number; progress_percent?: number }): Promise<void> {
       await db("projects").where({ id }).update(patch);
     },
 

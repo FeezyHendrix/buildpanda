@@ -4,6 +4,8 @@ export type ProgressBasis = (typeof PROGRESS_BASES)[number];
 
 /** The stage fields progress is worked out from. */
 export interface ProgressStage {
+  /** Present on a multi-building project. */
+  buildingId?: string | null;
   status: string;
   progressPercent: number;
   value: number;

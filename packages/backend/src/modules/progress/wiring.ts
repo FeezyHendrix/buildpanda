@@ -8,6 +8,6 @@ import { progressService } from "./service.ts";
 export function buildProgressService(db: Knex) {
   return progressService(progressRepository(db), {
     stages: (projectId, buildingId) => buildStagesReadService(db).list(projectId, buildingId),
-    setStatus: (projectId, status) => projectsRepository(db).setStanding(projectId, { status }),
+    setStanding: (projectId, standing) => projectsRepository(db).setStanding(projectId, standing),
   });
 }

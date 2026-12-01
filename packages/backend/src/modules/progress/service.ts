@@ -57,8 +57,8 @@ export function endOfPreviousMonth(today: string): string {
 export interface ProgressDeps {
   /** The project's stages, read through the stages module. */
   stages: (projectId: string, buildingId?: string) => Promise<ProgressStage[]>;
-  /** Stores the project status the programme implies. */
-  setStatus?: (projectId: string, status: ProjectStatus) => Promise<void>;
+  /** Stores the project's progress and the status the programme implies, so every screen reads one figure. */
+  setStanding?: (projectId: string, standing: { status: ProjectStatus; progress_percent: number }) => Promise<void>;
   today?: () => string;
 }
 
@@ -69,7 +69,7 @@ export function progressService(repository: ProgressRepository, deps: ProgressDe
 
   async function record(projectId: string): Promise<void> {
     const figures = progressFigures(await deps.stages(projectId), today());
-    await deps.setStatus?.(projectId, statusFromVariance(variance(figures)));
+    await deps.setStanding?.(projectId, { status: statusFromVariance(variance(figures)), progress_percent: figures.percent });
     await repository.upsertSnapshot({
       id: generateId("pps"),
       project_id: projectId,
@@ -81,6 +81,16 @@ export function progressService(repository: ProgressRepository, deps: ProgressDe
   }
 
   return {
+    /** Each building's progress on the same weighting as the project figure. */
+    async byBuilding(projectId: string): Promise<Map<string, number>> {
+      const groups = new Map<string, ProgressStage[]>();
+      for (const stage of await deps.stages(projectId)) {
+        if (!stage.buildingId) continue;
+        groups.set(stage.buildingId, [...(groups.get(stage.buildingId) ?? []), stage]);
+      }
+      return new Map([...groups].map(([buildingId, stages]) => [buildingId, progressFigures(stages, today()).percent]));
+    },
+
     /** Takes today's reading. Called after anything that changes a stage's progress, value or dates. */
     record,
 
@@ -91,7 +101,7 @@ export function progressService(repository: ProgressRepository, deps: ProgressDe
       // multi-building project has no month comparison. Add a building column when that is wanted.
       if (buildingId) return { ...figures, varianceFromPlan, lastMonth: null, changeSinceLastMonth: null };
       // Time alone moves the plan, so a project can fall behind with no edit. Reading progress keeps its status honest.
-      await deps.setStatus?.(projectId, statusFromVariance(varianceFromPlan));
+      await deps.setStanding?.(projectId, { status: statusFromVariance(varianceFromPlan), progress_percent: figures.percent });
       // A project that predates this table gets its first reading on first view, so next month has something to compare with.
       if (!(await repository.hasAny(projectId))) await record(projectId);
       const previous = await repository.latestOnOrBefore(projectId, endOfPreviousMonth(today()));

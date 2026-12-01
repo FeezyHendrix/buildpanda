@@ -47,6 +47,11 @@ export interface TeamEntry {
   status: ParticipantStatus;
   permissions: Record<string, string>;
   grants: Record<string, string[]> | null;
+  /**
+   * The personal link of a pending invite, for sharing outside email. Sent only
+   * to people who may manage the team. Only the invited email can accept it.
+   */
+  inviteUrl?: string | null;
   createdAt: string;
 }
 

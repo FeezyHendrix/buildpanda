@@ -33,6 +33,8 @@ export interface ProjectParticipant {
   status: ParticipantStatus;
   permissions: ParticipantPermissions;
   grants: Record<string, string[]> | null;
+  /** The personal link of a pending invite; present only for people who may manage the team. */
+  inviteUrl?: string | null;
   createdAt: string;
 }
 

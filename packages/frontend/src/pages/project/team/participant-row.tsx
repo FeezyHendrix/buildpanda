@@ -11,6 +11,7 @@ import {
 } from "@/components/atoms/dropdown-menu";
 import { useRemoveParticipant } from "@/hooks/use-participants";
 import type { ProjectParticipant } from "@/lib/project-types";
+import { toast } from "@/lib/toast";
 import { SIDE_LABEL, displayName, roleLabel } from "./shared";
 
 /** One person with access: who they are, their role (a menu into editing it) and a remove button. */
@@ -28,6 +29,15 @@ export function ParticipantRow({
   const isOwner = participant.role === "owner";
   const name = displayName(participant);
   const label = name ?? participant.email;
+  const inviteUrl = participant.inviteUrl ?? null;
+
+  function copyInviteLink() {
+    if (!inviteUrl) return;
+    navigator.clipboard.writeText(inviteUrl).then(
+      () => toast(`Invite link copied. Only ${participant.email} can use it.`, "success"),
+      () => toast("Could not copy the link. Copy it from the invitation email instead."),
+    );
+  }
 
   return (
     <div className="flex h-[72px] items-center gap-4 border-b border-[#F7F7F7] pl-6 pr-8.25">
@@ -71,6 +81,7 @@ export function ParticipantRow({
               />
               <DropdownMenuContent align="end" className="min-w-[180px]">
                 <DropdownMenuItem onSelect={onEdit}>Edit role &amp; access</DropdownMenuItem>
+                {inviteUrl ? <DropdownMenuItem onSelect={copyInviteLink}>Copy invite link</DropdownMenuItem> : null}
               </DropdownMenuContent>
             </DropdownMenu>
             <button

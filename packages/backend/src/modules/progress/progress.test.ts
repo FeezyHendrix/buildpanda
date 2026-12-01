@@ -42,3 +42,16 @@ test("compares with the last reading of the previous month", async () => {
   await service.record("p");
   assert.equal(rows.at(-1)?.recorded_on, "2026-12-01");
 });
+
+test("each building is weighted on its own stages", async () => {
+  const repo = { upsertSnapshot: async () => {}, latestOnOrBefore: async () => undefined, hasAny: async () => true } as ProgressRepository;
+  const service = progressService(repo, {
+    stages: async () => [
+      stage({ buildingId: "a", value: 300, progressPercent: 100 }),
+      stage({ buildingId: "a", value: 100, progressPercent: 0 }),
+      stage({ buildingId: "b", progressPercent: 20 }),
+    ],
+    today: () => "2026-12-01",
+  });
+  assert.deepEqual([...(await service.byBuilding("p"))], [["a", 75], ["b", 20]]);
+});
