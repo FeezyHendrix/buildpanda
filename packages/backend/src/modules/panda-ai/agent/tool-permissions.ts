@@ -1,4 +1,5 @@
 import { requireToolFileReferences } from "../../files/tool-access.ts";
+import { canonicalFinanceReader } from "./finance-design-tools.ts";
 import {
   assertProjectPermission,
   canProjectPermission,
@@ -151,7 +152,8 @@ export function toolsForCaller(tools: AgentTool[], ctx: ToolContext): AgentTool[
           permission.action,
         );
         await requireToolFileReferences(runCtx.db, runCtx.projectId, callerAccessContext(runCtx), args);
-        return entry.run(runCtx, args);
+        // v2 finance design: these five readers answer from the same services the finance screens use
+        return (canonicalFinanceReader(name) ?? entry.run)(runCtx, args);
       },
     });
   }
