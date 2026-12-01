@@ -4,7 +4,7 @@ import { CreateButton } from "@/components/molecules/create-button";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
 import { Spinner } from "@/components/atoms/spinner";
 import { EmptyState } from "@/components/molecules/empty-state";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
+import { FilterPills } from "@/components/molecules/list-filter-bar";
 import { KpiCard } from "@/components/molecules/kpi-card";
 import { PageHeader } from "@/components/molecules/page-header";
 import { UpsertRiskDialog, type UpsertRiskValues } from "@/components/molecules/upsert-risk-dialog";
@@ -133,7 +133,7 @@ export default function ProjectRisks() {
       </section>
 
       <div className="mt-6">
-        <FilterTabs items={FILTERS} value={filter} onChange={setFilter} ariaLabel="Filter risks" />
+        <FilterPills items={FILTERS} value={filter} onChange={setFilter} ariaLabel="Filter risks" />
       </div>
 
       <div className="mt-4 flex flex-col gap-3">

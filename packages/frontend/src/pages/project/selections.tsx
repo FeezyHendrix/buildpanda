@@ -4,7 +4,7 @@ import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
 import { Spinner } from "@/components/atoms/spinner";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { PageHeader } from "@/components/molecules/page-header";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
+import { FilterPills } from "@/components/molecules/list-filter-bar";
 import {
   SelectionCard,
 } from "@/components/molecules/selection-card";
@@ -120,7 +120,7 @@ export default function ProjectSelections() {
       />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <FilterTabs items={FILTERS} value={filter} onChange={setFilter} ariaLabel="Filter selections" />
+        <FilterPills items={FILTERS} value={filter} onChange={setFilter} ariaLabel="Filter selections" />
         <span className="text-sm text-gray-500">{openCount} awaiting a decision</span>
       </div>
 
