@@ -86,6 +86,8 @@ import importSessionRoutes from "./modules/import-sessions/routes.ts";
 import orgProfileRoutes from "./modules/org-profile/routes.ts";
 import dataCommitmentRoutes from "./modules/data-commitment/routes.ts";
 import proposalRoutes from "./modules/proposals/routes.ts";
+import takeoffRoutes from "./modules/takeoffs/routes.ts";
+import takeoffDocumentRoutes from "./modules/takeoffs/document-routes.ts";
 import proposalEstimateRoutes from "./modules/proposals/estimate-routes.ts";
 import publicProposalRoutes from "./modules/proposals/public-routes.ts";
 import proposalPackRoutes from "./modules/proposals/pack-routes.ts";
@@ -237,6 +239,8 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(dwgTakeoffRoutes);
   await app.register(pdfTakeoffRoutes);
   await app.register(preconAssistRoutes);
+  await app.register(takeoffRoutes);
+  await app.register(takeoffDocumentRoutes);
   await app.register(importSessionRoutes);
   await app.register(orgProfileRoutes);
   await app.register(dataCommitmentRoutes);

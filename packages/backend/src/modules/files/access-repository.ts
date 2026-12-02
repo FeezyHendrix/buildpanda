@@ -31,12 +31,14 @@ export function fileAccessRepository(db: Knex) {
       return results.flat() as NarrativeReference[];
     },
     async organizationReferences(fileId: string) {
-      const [narratives, ...rows] = await Promise.all([
+      const [narratives, takeoffDrawings, ...rows] = await Promise.all([
         narrativeOrganizationReferences(db, fileId),
+        // a drawing in a take-off folder is read with the take-off permission, with or without a proposal
+        db("proposal_plans as f").join("takeoffs as t", "t.id", "f.takeoff_id").where("f.file_id", fileId).select<{ organizationId: string }[]>("t.org_id as organizationId"),
         db("proposal_plans as f").join("proposals as p", "p.id", "f.proposal_id").where("f.file_id", fileId).select<{ organizationId: string }[]>("p.org_id as organizationId"),
         db("estimates as e").join("proposals as p", "p.id", "e.proposal_id").where("e.snapshot_file_id", fileId).select<{ organizationId: string }[]>("p.org_id as organizationId"),
       ]);
-      return [...narratives, ...rows.flat().map((row) => ({ ...row, resource: "proposals", action: "view" }))];
+      return [...narratives, ...takeoffDrawings.map((row) => ({ ...row, resource: "takeoffs", action: "view" })), ...rows.flat().map((row) => ({ ...row, resource: "proposals", action: "view" }))];
     },
     async messageReferences(fileId: string, userId: string) {
       return db("messages as m").join("channels as c", "c.id", "m.channel_id")

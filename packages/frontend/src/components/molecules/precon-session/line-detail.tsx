@@ -1,3 +1,4 @@
+import { displayMeasure, useMeasureProfile } from "@/lib/measure-profile";
 import { ImageTextarea } from "@/components/molecules/image-textarea";
 import { useState } from "react";
 import { Badge } from "@/components/atoms/badge";
@@ -32,6 +33,7 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
   const update = useUpdatePreconRow(sessionId);
   const remove = useDeletePreconRow(sessionId);
   const [qtyDraft, setQtyDraft] = useState<string | null>(null);
+  const { plain, lengthUnit } = useMeasureProfile();
   const [rateDraft, setRateDraft] = useState<string | null>(null);
   const [descriptionDraft, setDescriptionDraft] = useState<string | null>(null);
   const measuredByAi = row.origin === "ai" || row.origin === "prompt";
@@ -63,6 +65,9 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
 
   return (
     <div className="space-y-3 rounded-lg border border-line bg-gray-50 p-3">
+      {/* how a line was made and how sure the engine is: a reviewer's concern, not a designer's */}
+      {plain && !measuredByAi ? null : (
+      <>
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium uppercase text-ink-muted">{ROW_ORIGIN_LABEL[row.origin]}</p>
         {row.confidence ? (
@@ -70,6 +75,8 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
         ) : null}
       </div>
       <LineEvidence row={row} />
+      </>
+      )}
 
       {row.editedAt ? (
         <p className="rounded-md bg-white px-2 py-1 text-xs text-gray-600">
@@ -90,26 +97,27 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
         />
       </label>
 
-      {row.qtyGross !== null ? (
+      {/* gross less cutouts is worth showing only when something was cut out */}
+      {row.qtyGross !== null && !(plain && row.deductions.length === 0) ? (
         <dl className="space-y-1 text-xs">
           <div className="flex justify-between">
             <dt className="text-gray-500">Gross</dt>
             <dd className="font-medium text-gray-900">
-              {row.qtyGross} {row.unit}
+              {displayMeasure(row.qtyGross, row.unit, lengthUnit)}
             </dd>
           </div>
           {row.deductions.map((d, i) => (
             <div key={`${d.label}-${i}`} className="flex justify-between">
               <dt className="text-gray-500">Less {d.label}</dt>
               <dd className="font-medium text-red-600">
-                −{d.qty} {row.unit}
+                −{displayMeasure(d.qty, row.unit, lengthUnit)}
               </dd>
             </div>
           ))}
           <div className="flex justify-between border-t border-line pt-1">
             <dt className="text-gray-600">Net quantity</dt>
             <dd className="font-semibold text-gray-900">
-              {row.qty} {row.unit}
+              {displayMeasure(row.qty, row.unit, lengthUnit)}
             </dd>
           </div>
         </dl>
@@ -117,7 +125,8 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
 
       <div className="grid grid-cols-2 gap-2">
         <label className="text-xs text-gray-500">
-          Qty
+          {/* the stored figure is edited in its stored unit, so the field names it */}
+          Qty{row.unit ? ` (${row.unit === "m2" ? "m²" : row.unit === "m3" ? "m³" : row.unit})` : ""}
           <input
             className={FIELD}
             inputMode="decimal"
@@ -143,10 +152,10 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
           />
         </label>
       </div>
-      {row.rateSource ? <p className="text-xs text-gray-400">Rate from {row.rateSource}</p> : null}
+      {row.rateSource && !plain ? <p className="text-xs text-gray-400">Rate from {row.rateSource}</p> : null}
 
       <div className="flex gap-2">
-        {canVerify ? (
+        {canVerify && !(plain && !measuredByAi) ? (
           <Button
             size="sm"
             loading={verify.isPending}
@@ -171,7 +180,7 @@ export function LineDetail({ row, sessionId, onConflict }: Props) {
           Delete
         </Button>
       </div>
-      {row.verifiedBy && row.status === "verified" ? (
+      {row.verifiedBy && row.status === "verified" && !plain ? (
         <p className="text-xs text-gray-400">Verified {row.verifiedAt ? formatShortDate(row.verifiedAt) : ""}</p>
       ) : null}
     </div>

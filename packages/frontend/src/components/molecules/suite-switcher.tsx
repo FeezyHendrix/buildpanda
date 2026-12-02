@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useFeatureFlag } from "@/hooks/use-feature-flags";
+import { useHasOrgPermission } from "@/hooks/use-organization";
 import { cn } from "@/lib/utils";
 
 const LAST_SUITE_KEY = "buildpanda:last-suite";
 const SUITE_SALES = "sales";
 const SUITE_CONSTRUCTION = "construction";
+const SUITE_MEASURE = "measure";
 
 const SUITES = [
   {
@@ -24,6 +27,13 @@ const SUITES = [
     icon: "📐",
     matches: (pathname: string) => pathname === "/sales" || pathname.startsWith("/sales/"),
   },
+  {
+    id: SUITE_MEASURE,
+    href: "/measure",
+    label: "Measure",
+    icon: "📏",
+    matches: (pathname: string) => pathname === "/measure" || pathname.startsWith("/measure/"),
+  },
 ] as const;
 
 interface SuiteSwitcherProps {
@@ -36,7 +46,12 @@ function SuiteSwitcher({ variant = "navbar", className }: SuiteSwitcherProps) {
   const ref = useRef<HTMLDivElement>(null);
   const location = useLocation();
 
-  const active = SUITES.find((s) => s.matches(location.pathname)) ?? SUITES[0];
+  // Measure is offered only to people who may open it: its route sends anyone
+  // else back to the dashboard, so an unpermitted link would be a dead end.
+  const canMeasure = useHasOrgPermission("takeoffs", "view");
+  const measureOn = useFeatureFlag("ai.automatedTakeoff");
+  const suites = SUITES.filter((s) => s.id !== SUITE_MEASURE || (canMeasure && measureOn));
+  const active = suites.find((s) => s.matches(location.pathname)) ?? suites[0]!;
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -50,7 +65,7 @@ function SuiteSwitcher({ variant = "navbar", className }: SuiteSwitcherProps) {
   if (variant === "tabs") {
     return (
       <div className={cn("flex items-center gap-1 rounded-full bg-surface-alt p-1", className)}>
-        {SUITES.map((suite) => {
+        {suites.map((suite) => {
           const isActive = suite.id === active.id;
           return (
             <Link
@@ -75,12 +90,12 @@ function SuiteSwitcher({ variant = "navbar", className }: SuiteSwitcherProps) {
     );
   }
 
-  // Both workspaces always visible as a segmented toggle — no dropdown needed
-  // for a two-way switch. Used in the full-height sidebar.
+  // Every workspace always visible as a segmented toggle — no dropdown needed
+  // for a short list. Used in the full-height sidebar.
   if (variant === "segmented") {
     return (
       <div className={cn("flex flex-col gap-0.5 rounded-lg bg-surface-alt p-1", className)}>
-        {SUITES.map((suite) => {
+        {suites.map((suite) => {
           const isActive = suite.id === active.id;
           return (
             <Link
@@ -147,7 +162,7 @@ function SuiteSwitcher({ variant = "navbar", className }: SuiteSwitcherProps) {
           <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-widest text-gray-400">
             Workspaces
           </p>
-          {SUITES.map((suite) => {
+          {suites.map((suite) => {
             const isActive = suite.id === active.id;
             const baseClass =
               "flex items-center gap-3 px-3 py-2.5 text-sm font-medium";
@@ -204,4 +219,4 @@ function CheckMark() {
 
 SuiteSwitcher.displayName = "SuiteSwitcher";
 
-export { SuiteSwitcher, LAST_SUITE_KEY, SUITE_SALES, SUITE_CONSTRUCTION };
+export { SuiteSwitcher, LAST_SUITE_KEY, SUITE_SALES, SUITE_CONSTRUCTION, SUITE_MEASURE };

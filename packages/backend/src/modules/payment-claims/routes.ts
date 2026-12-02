@@ -44,7 +44,8 @@ const createPaymentClaimBody = {
     claimNumber: { type: "string", minLength: 1, maxLength: 100 },
     periodStart: { type: "string", maxLength: 30 },
     periodEnd: { type: "string", maxLength: 30 },
-    amount: { type: "number", minimum: 0 },
+    // the column is decimal(14,2): a larger sum overflows it and returned a 500
+    amount: { type: "number", minimum: 0, maximum: 999_999_999_999.99 },
     status: statusSchema,
     submittedAt: { type: "string", maxLength: 40 },
     approvedAt: { type: "string", maxLength: 40 },

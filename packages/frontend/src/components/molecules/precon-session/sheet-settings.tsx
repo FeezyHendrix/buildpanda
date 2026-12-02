@@ -10,6 +10,7 @@ import { toast } from "@/lib/toast";
 import { LayerMapTable } from "./layer-map-table";
 import { INPUT_SM_CLASS } from "@/components/atoms/input";
 import { cn } from "@/lib/utils";
+import { downloadMarkedUpSheet } from "@/components/molecules/precon-sheet-viewer/export-markup";
 
 interface Props {
   sessionId: string;
@@ -112,6 +113,18 @@ export function SheetSettings({ sessionId, sheet, onDrawScale, onClose }: Props)
       <button type="button" onClick={onDrawScale} className="text-xs font-medium text-primary-600 hover:underline">
         Or draw a known dimension on the sheet
       </button>
+      <Button
+        size="sm"
+        variant="secondary"
+        className="w-full"
+        onClick={() =>
+          void downloadMarkedUpSheet(`${(sheet.title ?? sheet.code ?? "drawing").replace(/[^a-z0-9]+/gi, "-")}-marked-up.png`).catch((error: unknown) =>
+            toast(error instanceof Error ? error.message : "Could not make the marked-up drawing.", "error"),
+          )
+        }
+      >
+        Download the marked-up drawing (PNG)
+      </Button>
 
       {scale.preview ? (
         <div className="rounded-md border border-primary-100 bg-primary-50 p-2" data-settings-scale-preview>

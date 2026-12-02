@@ -55,7 +55,8 @@ export function ScalePromptBanner({
           value={prompt.distance}
           onChange={(e) => onPatch({ distance: e.target.value })}
           onKeyDown={(e) => {
-            if (e.key === "Enter") onPreview();
+            // the Enter that finished the line must not also submit an empty distance
+            if (e.key === "Enter" && prompt.distance.trim()) onPreview();
           }}
         />
         <select aria-label="Distance unit" className={cn(INPUT_SM_CLASS, "w-16")} value={prompt.unit} onChange={(e) => onPatch({ unit: e.target.value as ScaleUnit })}>
@@ -65,7 +66,7 @@ export function ScalePromptBanner({
             </option>
           ))}
         </select>
-        <span>apart — drag an endpoint to correct it</span>
+        <span>apart. Drag an endpoint to correct it.</span>
         <Button size="sm" loading={previewing} onClick={onPreview}>
           Preview new scale
         </Button>

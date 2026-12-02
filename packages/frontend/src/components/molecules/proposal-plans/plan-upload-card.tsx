@@ -16,6 +16,8 @@ export interface UploadItem {
 interface Props {
   uploads: UploadItem[];
   onFiles: (files: FileList | null) => void;
+  /** A short drop target for a list that already has drawings in it. */
+  compact?: boolean;
 }
 
 const ACCEPT = ".dwg,.pdf,.png,.jpg,.jpeg,.webp";
@@ -50,11 +52,12 @@ function UploadRow({ item }: { item: UploadItem }) {
 }
 UploadRow.displayName = "UploadRow";
 
-export function PlanUploadCard({ uploads, onFiles }: Props) {
+export function PlanUploadCard({ uploads, onFiles, compact = false }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <FileUpload
-        height={150}
+        height={compact ? 56 : 150}
+        compact={compact}
         multiple
         accept={ACCEPT}
         hint="PDF or DWG drawings can be measured by Panda AI · PNG, JPG and WEBP are kept as reference"

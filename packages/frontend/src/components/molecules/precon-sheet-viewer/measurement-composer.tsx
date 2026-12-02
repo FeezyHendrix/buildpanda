@@ -1,3 +1,4 @@
+import { displayMeasure, useMeasureProfile } from "@/lib/measure-profile";
 import { ImageTextarea } from "@/components/molecules/image-textarea";
 import { ContentText } from "@/components/molecules/rich-content";
 import { useMemo, useRef, useState } from "react";
@@ -73,6 +74,7 @@ AssemblyItemsPreview.displayName = "AssemblyItemsPreview";
  */
 export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, onClose, onCreated }: Props) {
   const meta = PRECON_TOOL_META.find((m) => m.measure === pending.tool)!;
+  const { plain, lengthUnit } = useMeasureProfile();
   // The canonical operation envelope: the receipt names a real audit event, so
   // a measurement is undoable the moment it is created. The operationId is
   // minted once per composer so a retried Add is recorded once.
@@ -107,7 +109,8 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
   const factor = needsHeight ? { heightM: factorValue } : needsDepth ? { depthM: factorValue } : {};
   const preview = previewQuantity(pending.tool, pending.vertices, sheet.scaleMmPerPt ?? 0, factor, typical);
 
-  const effectiveGroup = elementGroup?.trim() || assembly?.elementGroup || "";
+  // a plain take-off does not have to name a group before its first measurement saves
+  const effectiveGroup = elementGroup?.trim() || assembly?.elementGroup || (plain ? "General" : "");
   const canSubmit =
     (assembly !== null || description.trim() !== "") && effectiveGroup !== "" && (!(needsHeight || needsDepth) || factorValue !== undefined);
 
@@ -140,7 +143,7 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
   const submit = () => {
     if (!canSubmit) return;
     if (assembly) return submitAssembly(assembly);
-    if (!elementGroup) return;
+    if (!effectiveGroup) return;
     const command: CreateGeometryCommand = {
       kind: "create-geometry",
       sheetId: sheet.id,
@@ -148,7 +151,7 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
       // shape is authoritative; the server derives the tessellation (§7)
       ...(pending.shape ? { shape: pending.shape } : { vertices: pending.vertices }),
       description: description.trim(),
-      elementGroup: elementGroup.trim(),
+      elementGroup: effectiveGroup,
       unit: unit.trim() || undefined,
       code: code.trim() || undefined,
       typical: typical > 1 ? typical : undefined,
@@ -166,7 +169,7 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
           const snapshot = await preconApi.snapshot(sessionId);
           const row = snapshot.rows.find((r) => r.id === receipt.rows[0]?.id) ?? null;
           if (row) {
-            toast(`${row.description} added: ${formatQty(row.qty ?? 0)} ${unitLabel(row.unit ?? "")}`, "success");
+            toast(`${row.description} added: ${displayMeasure(row.qty ?? 0, row.unit ?? "", lengthUnit)}`, "success");
             onCreated(row);
           }
           onClose();
@@ -185,7 +188,7 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
   // sheet while it is named, and the sheet can still be panned behind it.
   return (
     <form
-      className="absolute right-3 top-3 z-20 flex w-[22rem] max-h-[calc(100%-1.5rem)] flex-col gap-3 overflow-y-auto rounded-lg border border-line bg-white p-4 shadow-lg"
+      className="absolute right-0 top-0 z-20 flex w-[min(380px,100%)] max-h-full flex-col gap-3 overflow-y-auto rounded-lg border border-line bg-white p-4 shadow-lg"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -197,7 +200,7 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-sm font-semibold text-gray-900">Name this {meta.label.toLowerCase()}</p>
-          <p className="text-xs text-gray-500">On {sheet.code ?? sheet.fileName}. It joins the bill as a verified line with the drawn shape as evidence.</p>
+          <p className="text-xs text-gray-500">On {sheet.code ?? sheet.fileName}. {plain ? "It joins your measurements with the drawn shape kept as its record." : "It joins the bill as a verified line with the drawn shape as evidence."}</p>
         </div>
         <button type="button" aria-label="Discard this shape" className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700" onClick={onClose}>
           <X className="size-4" aria-hidden="true" />
@@ -207,10 +210,10 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
         {preview ? (
           <>
             <span className="font-semibold tabular-nums">
-              {formatQty(preview.gross)} {unitLabel(preview.unit)}
+              {displayMeasure(preview.gross, preview.unit, lengthUnit)}
             </span>
             {preview.secondary ? <span className="text-primary-700"> · {preview.secondary}</span> : null}
-            {typical > 1 ? <span className="text-primary-700"> · × {typical} typical = {formatQty(preview.qty)} {unitLabel(preview.unit)}</span> : null}
+            {typical > 1 ? <span className="text-primary-700"> · × {typical} typical = {displayMeasure(preview.qty, preview.unit, lengthUnit)}</span> : null}
           </>
         ) : needsHeight ? (
           "Enter the wall height to see the area."
@@ -221,8 +224,9 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
         )}
       </p>
 
+      {plain && assemblies.length === 0 ? null : (
       <label className={LABEL}>
-        From an assembly
+        {plain ? "Use a saved set" : "From an assembly"}
         <select
           className={FIELD}
           value={assemblyId}
@@ -240,32 +244,35 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
           ))}
         </select>
       </label>
+      )}
 
       {assembly ? (
         <AssemblyItemsPreview assembly={assembly} gross={preview ? preview.gross * typical : null} />
       ) : (
         <label className={LABEL}>
           Description
-          <ImageTextarea autoFocus className={FIELD} value={description} placeholder="225 mm blockwork wall" onChange={(e) => setDescription(e.target.value)} />
+          <ImageTextarea autoFocus className={FIELD} value={description} placeholder={plain ? "Base unit, 600 wide" : "225 mm blockwork wall"} onChange={(e) => setDescription(e.target.value)} />
         </label>
       )}
 
       <label className={LABEL}>
-        Element group
-        <ComboInput items={groupItems} value={elementGroup} onChange={setElementGroup} placeholder="walls, floor finishes…" emptyText="Keep typing to name a new group." className="mt-1 h-9 px-3" />
+        {plain ? "Group" : "Element group"}
+        <ComboInput items={groupItems} value={elementGroup} onChange={setElementGroup} placeholder={plain ? "Kitchen cabinets, worktops…" : "walls, floor finishes…"} emptyText="Keep typing to name a new group." className="mt-1 h-9 px-3" />
       </label>
 
       <div className="grid grid-cols-2 gap-3">
-        {assembly ? null : (
+        {assembly || plain ? null : (
           <label className={LABEL}>
             Unit
             <UnitInput value={unit} onChange={setUnit} className="mt-1 h-9 px-3" />
           </label>
         )}
+        {plain ? null : (
         <label className={LABEL}>
           Work section / code
           <input className={FIELD} value={code} placeholder="optional" onChange={(e) => setCode(e.target.value)} />
         </label>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-3">
@@ -276,15 +283,16 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
           </label>
         ) : null}
         <label className={LABEL}>
-          Typical × floors or areas
+          {plain ? "How many times" : "Typical × floors or areas"}
           <input className={FIELD} inputMode="numeric" value={typicalRaw} onChange={(e) => setTypicalRaw(e.target.value)} />
         </label>
       </div>
 
       {assembly ? null : (
         <div className="grid grid-cols-2 gap-3">
+          {plain && rates.length === 0 ? null : (
           <label className={LABEL}>
-            From the rate library
+            {plain ? "Your saved rates" : "From the rate library"}
             <select
               className={FIELD}
               value=""
@@ -304,7 +312,8 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
               ))}
             </select>
           </label>
-          <label className={LABEL}>
+          )}
+          <label className={cn(LABEL, plain && rates.length === 0 && "col-span-2")}>
             Rate (₦, optional)
             <input className={FIELD} inputMode="decimal" value={rateRaw} placeholder="unpriced" onChange={(e) => setRateRaw(e.target.value)} />
           </label>
@@ -337,7 +346,7 @@ export function MeasurementComposer({ sessionId, sheet, pending, elementGroups, 
           Discard
         </Button>
         <Button type="submit" size="sm" loading={submitting} disabled={!canSubmit}>
-          {assembly ? `Add ${assembly.items.length} line${assembly.items.length === 1 ? "" : "s"}` : "Add to bill"}
+          {assembly ? `Add ${assembly.items.length} line${assembly.items.length === 1 ? "" : "s"}` : plain ? "Add measurement" : "Add to bill"}
         </Button>
       </div>
     </form>
