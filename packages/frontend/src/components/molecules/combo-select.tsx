@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +16,7 @@ export function ComboSelect({
   searchPlaceholder = "Search…",
   emptyText = "No matches",
   className,
+  icon,
   id,
 }: {
   items: ComboItem[];
@@ -25,6 +26,8 @@ export function ComboSelect({
   searchPlaceholder?: string;
   emptyText?: string;
   className?: string;
+  /** Replaces the trailing ▾ glyph. */
+  icon?: ReactNode;
   /** Put on the trigger so a `<Label htmlFor>` points at something real. */
   id?: string;
 }) {
@@ -44,7 +47,7 @@ export function ComboSelect({
       <Combobox.Trigger
         id={id}
         className={cn(
-          "flex h-11 w-full items-center justify-between gap-2 rounded-lg bg-[#F6F6F6] px-3 text-sm text-gray-900",
+          "flex h-11 w-full items-center justify-between gap-2 bg-[#F6F6F6] px-3 text-sm text-gray-900",
           "border-0 outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10",
           "cursor-default select-none",
           className,
@@ -59,15 +62,15 @@ export function ComboSelect({
             )
           }
         </Combobox.Value>
-        <span className="text-gray-400">▾</span>
+        {icon ?? <span className="text-gray-400">▾</span>}
       </Combobox.Trigger>
       <Combobox.Portal>
         <Combobox.Positioner align="start" sideOffset={4} className="z-50">
-          <Combobox.Popup className="z-50 max-h-72 w-[var(--anchor-width)] overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
+          <Combobox.Popup className="z-50 max-h-72 w-[var(--anchor-width)] overflow-y-auto border border-gray-200 bg-white p-1 shadow-lg">
             <div className="p-1">
               <Combobox.Input
                 placeholder={searchPlaceholder}
-                className="h-9 w-full rounded-md bg-[#F6F6F6] px-2 text-sm outline-none"
+                className="h-9 w-full bg-[#F6F6F6] px-2 text-sm outline-none"
               />
             </div>
             <Combobox.Empty className="px-3 py-2 text-sm text-gray-400">
@@ -80,7 +83,7 @@ export function ComboSelect({
                   <Combobox.Item
                     key={id}
                     value={id}
-                    className="flex cursor-default items-center justify-between rounded-md px-3 py-2 text-sm text-gray-700 data-[highlighted]:bg-[#F6F6F6] data-[highlighted]:text-gray-900"
+                    className="flex cursor-default items-center justify-between px-3 py-2 text-sm text-gray-700 data-[highlighted]:bg-[#F6F6F6] data-[highlighted]:text-gray-900"
                   >
                     <span className="truncate">{item?.label ?? id}</span>
                     {item?.group && (

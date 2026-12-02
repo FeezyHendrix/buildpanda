@@ -47,7 +47,7 @@ const RISK_OPTIONS_CONFIG: RiskOptionConfig[] = [
     description:
       "Funds are only released to contractors after you verify stage completion.",
     icon: (
-      <img src={milestoneIcon} alt="" aria-hidden="true" className="size-[50px]" />
+      <img src={milestoneIcon} alt="" aria-hidden="true" className="size-12.5" />
     ),
   },
   {
@@ -56,7 +56,7 @@ const RISK_OPTIONS_CONFIG: RiskOptionConfig[] = [
     description:
       "A certified third-party professional verifies all material costs and usage.",
     icon: (
-      <img src={independentIcon} alt="" aria-hidden="true" className="size-[50px]" />
+      <img src={independentIcon} alt="" aria-hidden="true" className="size-12.5" />
     ),
   },
   {
@@ -65,7 +65,7 @@ const RISK_OPTIONS_CONFIG: RiskOptionConfig[] = [
     description:
       "Weekly high-resolution aerial photos and videos of your construction site.",
     icon: (
-      <img src={droneMonitoringIcon} alt="" aria-hidden="true" className="size-[50px]" />
+      <img src={droneMonitoringIcon} alt="" aria-hidden="true" className="size-12.5" />
     ),
   },
   {
@@ -74,7 +74,7 @@ const RISK_OPTIONS_CONFIG: RiskOptionConfig[] = [
     description:
       "Professional structural inspections at the foundation, lintel, and roofing stages.",
     icon: (
-      <img src={thirdPartyQualityIcon} alt="" aria-hidden="true" className="size-[50px]" />
+      <img src={thirdPartyQualityIcon} alt="" aria-hidden="true" className="size-12.5" />
     ),
   },
 ];

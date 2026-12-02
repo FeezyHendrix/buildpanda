@@ -143,7 +143,7 @@ export function EstimateTab({ proposalId, estimate, currency, projectId, validUn
       </div>
 
       {(shareUrl ?? estimate.shareToken) && (
-        <div className="flex items-center gap-3 rounded-lg border border-primary-500/20 bg-blue-50 px-4 py-3">
+        <div className="flex items-center gap-3 border border-primary-500/20 bg-blue-50 px-4 py-3">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0 text-primary-500">
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
@@ -164,19 +164,19 @@ export function EstimateTab({ proposalId, estimate, currency, projectId, validUn
       )}
 
       {estimate.status === "Draft" && !scheduleComplete ? (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <p className="bg-amber-50 px-3 py-2 text-xs text-amber-800">
           Payment stages total {scheduleTotal(estimate)} %. They must make exactly 100 % before this revision can be sent.
         </p>
       ) : null}
       {estimate.acceptedAt ? (
-        <p className="rounded-lg bg-success-50 px-3 py-2 text-xs text-success-700">
+        <p className="bg-success-50 px-3 py-2 text-xs text-success-700">
           Accepted by {estimate.acceptedByName ?? "the client"} on {new Date(estimate.acceptedAt).toLocaleString("en-GB")}
           {estimate.acceptedIp ? ` from ${estimate.acceptedIp}` : ""}.
           {estimate.acceptedPdfHash ? ` Document hash ${estimate.acceptedPdfHash.slice(0, 12)}…` : ""}
         </p>
       ) : null}
       {estimate.responseMessage && estimate.status !== "Accepted" ? (
-        <p className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-700">
+        <p className="bg-gray-50 px-3 py-2 text-xs text-gray-700">
           Client wrote: <span className="italic">“{estimate.responseMessage}”</span>
         </p>
       ) : null}

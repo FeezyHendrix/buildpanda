@@ -1,12 +1,9 @@
 import { ContentText } from "@/components/molecules/rich-content";
 import { useState } from "react";
-import { ReactSVG } from "react-svg";
-import { icons } from "@/assets/icons/icons";
-import { Card } from "@/components/atoms/card";
+import { RowActionsMenu } from "@/components/molecules/row-actions-menu";
+import { CardHeaderLink, OverviewCard } from "./overview-card";
 import { Badge } from "@/components/atoms/badge";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
-import { IconBox } from "@/components/atoms/icon-box";
-import { AlertIcon } from "@/components/atoms/project-nav-icons";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { UpsertRiskDialog, type UpsertRiskValues } from "@/components/molecules/upsert-risk-dialog";
 import { useCreateRiskFactor, useDeleteRiskFactor, useEditRiskFactor } from "@/hooks/use-risks";
@@ -42,24 +39,21 @@ export function RiskFactorsPanel({
   }
 
   return (
-    <Card className={className}>
-      <div className="flex items-center justify-between py-3 px-5">
-        <div className="flex gap-2 items-center">
-          <h3 className="text-[13px] font-semibold text-black-300">
-            Identified Risk Factors
-          </h3>
-        </div>
-      </div>
-      <div className="h-full px-5 pb-5">
+    <OverviewCard
+      title="Risk Factors"
+      className={className}
+      action={<CardHeaderLink to={`/project/${projectId}/risks`}>Risk Register</CardHeaderLink>}
+    >
+      <div>
         {risks.length === 0 ? (
           <EmptyState
             variant="inline"
+            className="px-3.5"
             title="No active risks yet"
-            icon={<ReactSVG src={icons.riskShield} />}
             description="Add a risk factor to track and mitigate issues on this project."
           />
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="divide-y divide-[#EEEEEE]">
             {risks.map((risk) => (
               <RiskFactorRow key={risk.id} projectId={projectId} risk={risk} />
             ))}
@@ -76,7 +70,7 @@ export function RiskFactorsPanel({
         isSubmitting={createRisk.isPending}
         error={createRisk.error ? errorMessage(createRisk.error) : null}
       />
-    </Card>
+    </OverviewCard>
   );
 }
 
@@ -104,31 +98,24 @@ function RiskFactorRow({
   }
 
   return (
-    <li className="flex items-start gap-3 rounded-xl border border-[#FDECEC] bg-[#FFF7F7] p-3">
-      <IconBox tone="red" size="sm" icon={<AlertIcon className="size-4" />} />
+    <li className="flex items-start gap-3 px-3.5 py-3">
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-gray-900">{risk.title}</p>
-        <p className="mt-1 text-xs text-gray-500"><ContentText value={risk.description} /></p>
-        <div className="mt-2 flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-caption-l font-semibold text-black-500">{risk.title}</p>
           <Badge tone={RISK_SEVERITY_TONE[risk.severity]} size="sm">
             {risk.severity}
           </Badge>
-          <button
-            type="button"
-            onClick={() => setEditOpen(true)}
-            className="text-xs font-medium text-gray-500 hover:text-gray-900"
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            onClick={() => setDeleteOpen(true)}
-            className="text-xs font-medium text-red-500 hover:text-red-600"
-          >
-            Delete
-          </button>
         </div>
+        <p className="mt-0.5 line-clamp-2 text-xs text-grey-450"><ContentText value={risk.description} /></p>
       </div>
+      <RowActionsMenu
+        appearance="house"
+        ariaLabel={`Actions for ${risk.title}`}
+        items={[
+          { label: "Edit", onSelect: () => setEditOpen(true) },
+          { label: "Delete", tone: "danger", onSelect: () => setDeleteOpen(true) },
+        ]}
+      />
 
       <UpsertRiskDialog
         open={editOpen}

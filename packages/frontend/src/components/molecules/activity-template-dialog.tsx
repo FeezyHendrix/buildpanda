@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_TITLE, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { ContentText } from "@/components/molecules/rich-content";
 import { useEffect, useMemo, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
@@ -60,19 +61,18 @@ function ActivityTemplateDialog({
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-black/30 backdrop-blur-sm transition-opacity duration-300",
-            "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+            DIALOG_BACKDROP,
+            "z-50",
           )}
         />
         <Dialog.Popup
           className={cn(
             "fixed inset-y-visible right-0 z-50 flex w-[min(520px,100vw)] flex-col border-l border-line-hair bg-white shadow-drawer outline-none",
-            "transition-transform duration-300 ease-out",
-            "data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
+            DRAWER_POPUP_MOTION,
           )}
         >
           <header className="border-b border-line-hair px-6 py-5">
-            <Dialog.Title className="text-lg font-semibold text-ink">
+            <Dialog.Title className={DIALOG_TITLE}>
               Choose a work item
             </Dialog.Title>
             <Dialog.Description className="mt-1.5 text-sm text-ink-muted text-pretty">
@@ -122,7 +122,7 @@ function ActivityTemplateDialog({
                 {sections.map((section) => (
                   <div key={section.code} className="flex flex-col gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-500">
+                      <span className="bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-500">
                         {library.standard} · {section.code}
                       </span>
                       <span className="text-sm font-semibold text-ink">{section.group}</span>
@@ -134,7 +134,7 @@ function ActivityTemplateDialog({
                           type="button"
                           onClick={() => onPick(item)}
                           className={cn(
-                            "flex items-center justify-between gap-3 rounded-lg border border-line-hair bg-white px-3.5 py-3 text-left",
+                            "flex items-center justify-between gap-3 border border-line-hair bg-white px-3.5 py-3 text-left",
                             "transition-colors hover:border-primary-500 hover:bg-primary-50",
                             "outline-none focus-visible:shadow-focus",
                           )}
@@ -174,7 +174,7 @@ function SwitchHint({
   onSwitch: () => void;
 }) {
   return (
-    <p className="rounded-lg bg-surface-alt px-3 py-2 text-xs text-ink-muted">
+    <p className="bg-surface-alt px-3 py-2 text-xs text-ink-muted">
       {otherMatches} more in the {otherLabel} library.{" "}
       <button type="button" onClick={onSwitch} className="font-semibold text-primary-600 underline">
         Switch to {otherLabel}

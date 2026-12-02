@@ -41,7 +41,7 @@ export function InvoiceHistoryPanel({ projectId, invoiceId, currency }: InvoiceH
 
   if (isError) {
     return (
-      <p className="rounded-lg bg-surface-alt p-4 text-sm text-negative-600">
+      <p className="bg-surface-alt p-4 text-sm text-negative-600">
         {errorMessage(error, "Could not load the certificate history.")}
       </p>
     );
@@ -49,7 +49,7 @@ export function InvoiceHistoryPanel({ projectId, invoiceId, currency }: InvoiceH
 
   if (events.length === 0) {
     return (
-      <p className="rounded-lg bg-surface-alt p-4 text-sm text-ink-muted">
+      <p className="bg-surface-alt p-4 text-sm text-ink-muted">
         Nothing recorded against this certificate yet.
       </p>
     );
@@ -60,7 +60,7 @@ export function InvoiceHistoryPanel({ projectId, invoiceId, currency }: InvoiceH
       {events.map((event) => {
         const meta = EVENT_META[event.type] ?? { label: event.type, tone: "neutral" as BadgeTone };
         return (
-          <li key={event.id} className="rounded-lg bg-surface-alt p-4">
+          <li key={event.id} className="bg-surface-alt p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={meta.tone} size="sm" dot>

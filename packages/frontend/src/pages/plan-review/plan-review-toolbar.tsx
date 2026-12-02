@@ -44,7 +44,7 @@ export function MarkupToolbar({
             title={`${label} (${shortcut})`}
             onClick={() => onSelectTool(id)}
             className={cn(
-              "flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium",
+              "flex min-h-9 items-center gap-1.5 px-2.5 text-xs font-medium",
               activeTool === id ? "bg-primary-600 text-white" : "text-gray-600 hover:bg-surface-alt",
             )}
           >
@@ -77,7 +77,7 @@ export function MarkupToolbar({
           title={markupVisible ? "Hide annotations" : "Show annotations"}
           aria-pressed={!markupVisible}
           onClick={onToggleMarkup}
-          className="flex min-h-9 min-w-9 items-center justify-center rounded-lg text-gray-600 hover:bg-surface-alt"
+          className="flex min-h-9 min-w-9 items-center justify-center text-gray-600 hover:bg-surface-alt"
         >
           {markupVisible ? <Eye size={16} /> : <EyeOff size={16} />}
         </button>

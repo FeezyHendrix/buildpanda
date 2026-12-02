@@ -1,3 +1,6 @@
+import type { FilesService } from "../files/service.ts";
+import { purchaseOrderAttachments } from "./attachments.ts";
+import { requireDateRange } from "../../lib/date-range.ts";
 import { BadRequestError, ConflictError, NotFoundError } from "../../lib/errors.ts";
 import { generateId } from "../../lib/ids.ts";
 import type { NewPurchaseOrderItemRecord, PurchaseOrdersRepository } from "./repository.ts";
@@ -23,6 +26,7 @@ import {
 export type { CreatePurchaseOrderInput, EditPurchaseOrderInput, PurchaseOrderItemInput };
 
 export interface PurchaseOrdersDeps {
+  files?: Pick<FilesService, "findRows">;
   // Wired by the route plugin from the stages module so this service never
   // touches project_phases directly.
   stageBelongsToProject?: (projectId: string, stageId: string) => Promise<boolean>;
@@ -74,6 +78,7 @@ function itemRecords(
     id: generateId("poi"),
     purchase_order_id: purchaseOrderId,
     description: item.description.trim(),
+    unit: optional(item.unit) ?? null, image_file_ids: JSON.stringify(item.imageFileIds ?? []),
     quantity: String(item.quantity ?? 1),
     unit_price: String(item.unitPrice ?? 0),
   }));
@@ -89,7 +94,7 @@ export function purchaseOrdersService(
       repository.findById(row.id),
       repository.listItemsForPurchaseOrders([row.id]),
     ]);
-    return toPurchaseOrder(withStage ?? { ...row, stage_name: null }, items);
+    return (await purchaseOrderAttachments(row.project_id, [toPurchaseOrder(withStage ?? { ...row, stage_name: null }, items)], await repository.listReceipts([row.id]), deps.files))[0]!;
   }
 
   async function resolveStageId(
@@ -145,7 +150,7 @@ export function purchaseOrdersService(
         if (bucket) bucket.push(item);
         else grouped.set(item.purchase_order_id, [item]);
       }
-      return rows.map((row) => toPurchaseOrder(row, grouped.get(row.id) ?? []));
+      return purchaseOrderAttachments(projectId, rows.map((row) => toPurchaseOrder(row, grouped.get(row.id) ?? [])), await repository.listReceipts(rows.map((row) => row.id)), deps.files);
     },
 
     /** Committed = issued and beyond; a draft or cancelled PO commits nothing. */
@@ -172,7 +177,9 @@ export function purchaseOrdersService(
           id,
           project_id: projectId,
           po_number: await resolveNumber(projectId, input.poNumber),
+          source_file_id: optional(input.sourceFileId) ?? null,
           vendor_name: input.vendorName.trim(),
+          attachment_file_ids: JSON.stringify(input.attachmentFileIds ?? []),
           supplier_id: optional(input.supplierId) ?? null,
           material_order_id: null,
           status: "Draft",
@@ -242,6 +249,8 @@ export function purchaseOrdersService(
           patch.po_number = await resolveNumber(projectId, trimmed);
         }
       }
+      if (input.sourceFileId !== undefined) patch.source_file_id = optional(input.sourceFileId) ?? null;
+      if (input.attachmentFileIds !== undefined) patch.attachment_file_ids = JSON.stringify(input.attachmentFileIds);
       if (input.vendorName !== undefined) patch.vendor_name = input.vendorName.trim();
       if (input.supplierId !== undefined) patch.supplier_id = optional(input.supplierId) ?? null;
       if (input.orderDate !== undefined) patch.order_date = optional(input.orderDate) ?? null;
@@ -289,8 +298,13 @@ export function purchaseOrdersService(
       input: ReceivePurchaseOrderInput,
       actorId: string,
     ): Promise<PurchaseOrder> {
+      const receivedAt = input.receivedAt ?? today();
+      requireDateRange(receivedAt, receivedAt);
+      if (receivedAt > today()) throw new BadRequestError("A delivery receipt cannot be dated in the future.");
+      if (new Set(input.lines.map((line) => line.itemId)).size !== input.lines.length) throw new BadRequestError("Each received line must appear once.");
       const current = await getOwnedPurchaseOrder(projectId, purchaseOrderId);
       assertAction(current.status, ["Issued", "PartiallyReceived"], "received against");
+      if (input.sourceFileId && await repository.hasReceiptFile(purchaseOrderId, input.sourceFileId)) throw new ConflictError("This delivery evidence is already attached to the purchase order. Review its current received quantities.");
       if (input.lines.length === 0) throw new BadRequestError("Record what was received on at least one line");
 
       const items = await repository.listItemsForPurchaseOrders([purchaseOrderId]);
@@ -313,8 +327,9 @@ export function purchaseOrdersService(
         status: complete ? "Received" : "PartiallyReceived",
         over_receipt: overReceipt || current.over_receipt,
         ...(input.note ? { notes: [current.notes, input.note.trim()].filter(Boolean).join("\n") } : {}),
-      });
+      }, { id: generateId("por"), purchase_order_id: purchaseOrderId, lines: received, attachment_file_ids: input.attachmentFileIds ?? [], note: input.note?.trim() ?? null, received_at: receivedAt, created_by_id: actorId ?? null });
       if (!row) throw new NotFoundError("Purchase order");
+      if (input.sourceFileId) await repository.attachReceiptFile(purchaseOrderId, input.sourceFileId, actorId);
       // Received quantities are running totals; only what is new this time
       // arrived now. A correction downwards is the PO's own record, not a
       // delivery, so it does not reach the order.

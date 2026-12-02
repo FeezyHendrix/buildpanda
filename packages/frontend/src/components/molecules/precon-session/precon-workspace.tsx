@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { PreconBoqPanel } from "@/components/molecules/precon-boq-panel";
+import { PreconSchedule } from "@/components/molecules/precon-session/precon-schedule";
 import { PreconSheetViewer, type PreconTool } from "@/components/molecules/precon-sheet-viewer";
 import { PreconWorkbook, type SourceAction } from "@/components/molecules/precon-workbook";
 import { StaleRevisionBanner } from "@/components/molecules/precon-session/stale-revision-banner";
 import { StructureFields } from "@/components/molecules/precon-session/structure-fields";
-import { WorkspaceModeControl } from "@/components/molecules/precon-session/workspace-mode-control";
+import type { Companion } from "@/components/molecules/precon-session/workspace-view-control";
 import {
-  canSplit,
   COMPACT_WORKBOOK_WIDTH,
   PANE_GAP,
   resolveMode,
@@ -16,6 +16,7 @@ import {
 import type { PreconSheet, PreconSnapshot } from "@/api/precon";
 import { usePreconFocus } from "@/hooks/use-precon";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/atoms/button";
 
 export interface ZoomRequest {
   seq: number;
@@ -32,6 +33,8 @@ export interface WorkspaceView {
   /** Which annotation the source chooser settled on, if any. */
   focusGeometry: { seq: number; geometryId: string } | null;
   mode: WorkspaceMode;
+  /** Beside the drawing: the working list or the schedule. */
+  companion: Companion;
   /** Which pane wins when Split is asked for but will not fit. */
   collapseTo: CollapsePreference;
 }
@@ -43,8 +46,9 @@ interface Props {
   onSelectSheet: (sheetId: string) => void;
   onSelectRow: (rowId: string | null, sheetId?: string | null) => void;
   onToolChange: (tool: PreconTool) => void;
-  onModeChange: (mode: WorkspaceMode) => void;
   onSourceAction: (action: SourceAction) => void;
+  /** Docked under the drawing, inside its column: the request bar. */
+  sheetFooter?: ReactNode;
 }
 
 /**
@@ -64,12 +68,13 @@ export function PreconWorkspace({
   onSelectSheet,
   onSelectRow,
   onToolChange,
-  onModeChange,
   onSourceAction,
+  sheetFooter = null,
 }: Props) {
   const { session } = snapshot;
   const [structureOpen, setStructureOpen] = useState(false);
   const [workbookFocused, setWorkbookFocused] = useState(false);
+  const { companion } = view;
   const [frameWidth, setFrameWidth] = useState(0);
   const frame = useRef<HTMLDivElement | null>(null);
 
@@ -98,30 +103,31 @@ export function PreconWorkspace({
   const workbookPaneWidth = resolved.showDrawings ? (frameWidth - PANE_GAP) / 2 : frameWidth;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3" ref={frame}>
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-2" ref={frame}>
       {session.stale && !session.supersededBy ? <StaleRevisionBanner session={session} /> : null}
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        {hasDrawings ? (
-          <WorkspaceModeControl mode={view.mode} splitAvailable={canSplit(frameWidth)} onChange={onModeChange} />
-        ) : null}
+      {resolved.splitCollapsed || (!structureOpen && hasDrawings && !manual) ? (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-1">
         {resolved.splitCollapsed ? (
-          <span className="text-[11px] leading-snug text-ink-muted">
+          <span className="text-caption-m leading-snug text-ink-muted">
             Not enough room for both panes — showing the {resolved.showWorkbook ? "workbook" : "drawing"}.
           </span>
         ) : null}
         {structureOpen ? null : hasDrawings && !manual ? (
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant="ghost"
             onClick={() => setStructureOpen(true)}
-            className="text-xs font-medium text-primary-600 hover:underline sm:ml-auto"
+            className="text-primary-600 sm:ml-auto"
           >
             {session.structureContext?.confidence === "high"
               ? "Structure reading confirmed · edit"
               : "Check the structure reading Panda AI used"}
-          </button>
+          </Button>
         ) : null}
       </div>
+      ) : null}
       {structureOpen ? <StructureFields session={session} onClose={() => setStructureOpen(false)} /> : null}
 
       {/* Below lg the panes cannot share one viewport height without collapsing
@@ -129,8 +135,9 @@ export function PreconWorkspace({
           a height it can actually be worked in. */}
       <div
         className={cn(
-          "grid min-h-0 flex-1 gap-4",
-          showBill && "max-lg:auto-rows-min max-lg:overflow-y-auto lg:grid-cols-[1fr_420px]",
+          "grid min-h-0 flex-1 gap-2",
+          showBill && "max-lg:auto-rows-min max-lg:overflow-y-auto",
+          showBill && (companion === "schedule" ? "lg:grid-cols-[minmax(0,1fr)_minmax(480px,40%)]" : "lg:grid-cols-[minmax(0,1fr)_380px]"),
         )}
       >
         <div
@@ -158,6 +165,7 @@ export function PreconWorkspace({
                 focusGeometry={view.focusGeometry}
                 shortcutsEnabled={!workbookFocused}
               />
+              {sheetFooter ? <div className="pt-2">{sheetFooter}</div> : null}
             </div>
           ) : null}
 
@@ -174,7 +182,10 @@ export function PreconWorkspace({
 
         {/* Kept mounted so its queries, scroll position and any open row detail
             survive a trip through the workbook. */}
-        <div className={cn("flex min-h-0 min-w-0 flex-col", !showBill && "hidden")}>
+        <div className={cn("flex min-h-0 min-w-0 flex-col", !(showBill && companion === "schedule") && "hidden")}>
+          <PreconSchedule sessionId={sessionId} snapshot={snapshot} selectedRowId={view.selectedRowId} onSelectRow={onSelectRow} />
+        </div>
+        <div className={cn("flex min-h-0 min-w-0 flex-col", !(showBill && companion === "list") && "hidden")}>
           <PreconBoqPanel
             sessionId={sessionId}
             snapshot={snapshot}

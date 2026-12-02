@@ -180,9 +180,9 @@ export default function BimViewer({ fileUrl, onSelect }: Props) {
   }, [fileUrl, onSelect]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-lg bg-ink [&_[data-thatopen-logo]]:!hidden">
+    <div className="relative h-full w-full overflow-hidden bg-ink [&_[data-thatopen-logo]]:!hidden">
       <div ref={containerRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute bottom-3 left-3 z-10 select-none rounded-md bg-black/30 px-2.5 py-1 text-xs font-semibold tracking-wide text-white/80 backdrop-blur-sm">
+      <div className="pointer-events-none absolute bottom-3 left-3 z-10 select-none bg-black/30 px-2.5 py-1 text-xs font-semibold tracking-wide text-white/80 backdrop-blur-sm">
         BuildPanda · BIM
       </div>
       {status !== "ready" && (

@@ -2,6 +2,7 @@ import api from "./client";
 import type { Stage, StageStatus } from "@/lib/project-types";
 
 export interface StageInput {
+  buildingPhaseId?: string | null;
   name: string;
   buildingId?: string;
   status?: StageStatus;
@@ -78,8 +79,8 @@ export const stagesApi = {
   remove: (projectId: string, stageId: string) =>
     api.delete(`/projects/${projectId}/stages/${stageId}`).then((r) => r.data),
 
-  reorder: (projectId: string, stageIds: string[]) =>
-    api.patch<Stage[]>(`/projects/${projectId}/stages/reorder`, { stageIds }).then((r) => r.data),
+  reorder: (projectId: string, stageIds: string[], buildingPhaseId?: string, buildingId?: string) =>
+    api.patch<Stage[]>(`/projects/${projectId}/stages/reorder`, { stageIds, buildingPhaseId, buildingId }).then((r) => r.data),
 
   scheduleOfValues: (projectId: string, stageId: string) =>
     api

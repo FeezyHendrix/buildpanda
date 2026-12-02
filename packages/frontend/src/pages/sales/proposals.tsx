@@ -7,7 +7,7 @@ import { Button } from "@/components/atoms/button";
 import { CreateButton } from "@/components/molecules/create-button";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/atoms/table";
 import { EmptyState } from "@/components/molecules/empty-state";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
+import { FilterPills } from "@/components/molecules/list-filter-bar";
 import { FormDrawer } from "@/components/molecules/form-drawer";
 import { JobProfilePicker } from "@/components/molecules/job-profile-picker";
 import type { JobProfile } from "@/api/proposals";
@@ -148,7 +148,7 @@ function CreateProposalDrawer({
       onSubmit={handleSubmit}
     >
       {template ? (
-        <p className="rounded-lg bg-primary-50 px-3 py-2 text-xs text-primary-800">
+        <p className="bg-primary-50 px-3 py-2 text-xs text-primary-800">
           Starting from the <strong>{template.name}</strong> template ({JOB_PROFILE_LABEL[template.jobProfile]}). Its payment stages, terms and pack text are applied to the first revision.
         </p>
       ) : null}
@@ -285,7 +285,7 @@ export default function ProposalsPage() {
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <FilterTabs
+        <FilterPills
           items={STATUS_FILTERS}
           value={statusFilter}
           onChange={(status) => {
@@ -322,7 +322,7 @@ export default function ProposalsPage() {
         />
       ) : (
         <>
-          <div className="overflow-hidden rounded-lg border border-line">
+          <div className="overflow-hidden border border-line">
             <Table>
               <TableHead>
                 <tr>

@@ -1,3 +1,4 @@
+import { projectsRepository } from "../projects/repository.ts";
 import type { Knex } from "knex";
 import type { QueueManager } from "../../lib/queue/index.ts";
 import { generateInsights } from "../../lib/insight-engine.ts";
@@ -76,6 +77,8 @@ export async function runAnalysis(
     const metrics = await buildProjectMetrics(db, data.projectId);
     const result = await generateInsights(metrics);
     await repo.markComplete(data.insightId, result, metrics);
+    // the project carries its latest health score, so reports and lists do not show the placeholder 0
+    await projectsRepository(db).setStanding(data.projectId, { health_score: result.healthScore });
     if (queue) {
       await notifyProjectInsights(db, queue, data.projectId, metrics, result, previousScore);
     }

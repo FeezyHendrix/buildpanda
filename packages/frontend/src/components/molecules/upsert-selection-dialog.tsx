@@ -191,7 +191,7 @@ function UpsertSelectionDialog({
       <div className="flex flex-col gap-2">
         <Label>Options</Label>
         {options.map((option, index) => (
-          <div key={index} className="flex flex-col gap-2 rounded-lg border border-line-hair p-3">
+          <div key={index} className="flex flex-col gap-2 border border-line-hair p-3">
             <div className="flex items-center gap-2">
               <input
                 value={option.name}

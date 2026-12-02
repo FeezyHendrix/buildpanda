@@ -1,3 +1,9 @@
+import type { AuthorizationRequest } from "../../lib/authorization-request.ts";
+
+export interface AccessComputationRequest extends AuthorizationRequest {
+  user?: { id: string } | null;
+}
+
 export const PARTICIPANT_STATUSES = ["invited", "active", "revoked"] as const;
 export type ParticipantStatus = (typeof PARTICIPANT_STATUSES)[number];
 
@@ -41,6 +47,11 @@ export interface TeamEntry {
   status: ParticipantStatus;
   permissions: Record<string, string>;
   grants: Record<string, string[]> | null;
+  /**
+   * The personal link of a pending invite, for sharing outside email. Sent only
+   * to people who may manage the team. Only the invited email can accept it.
+   */
+  inviteUrl?: string | null;
   createdAt: string;
 }
 

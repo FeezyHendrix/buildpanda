@@ -17,13 +17,17 @@
     "lint": "eslint src/",
     "test:stage-filter": "tsx --test src/lib/stage-filter.test.ts src/modules/panda-ai/agent/tool-permissions-gate.test.ts ../frontend/src/hooks/stage-scope-cache.test.ts",
     "test:takeoff-editor": "tsx scripts/takeoff-suites.ts",
-    "test:user-deletion": "tsx --test src/modules/admin/user-deletion.test.ts"
+    "test:user-deletion": "tsx --test src/modules/admin/user-deletion.test.ts",
+    "test:messaging-agent": "tsx scripts/messaging-agent-suites.ts",
+    "test:client-ip": "tsx --test src/lib/client-geo.test.ts",
+    "telegram:webhook:check": "tsx scripts/telegram-webhook.ts --check",
+    "telegram:webhook:register": "tsx scripts/telegram-webhook.ts --register"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1057.0",
     "@aws-sdk/lib-storage": "^3.1057.0",
     "@aws-sdk/s3-request-presigner": "3.1057.0",
-    "@better-auth/expo": "1.5.6",
+    "@better-auth/expo": "1.6.22",
     "@byteink/mppjs": "^0.1.5",
     "@fastify/ajv-compiler": "^4.0.5",
     "@fastify/cors": "^11.0.0",
@@ -37,7 +41,7 @@
     "@univerjs/preset-sheets-node-core": "1.0.0",
     "@univerjs/presets": "1.0.0",
     "@xeokit/xeokit-convert": "^1.3.2",
-    "better-auth": "1.5.6",
+    "better-auth": "1.6.22",
     "bullmq": "^5.77.6",
     "cheerio": "^1.2.0",
     "decimal.js": "^10.6.0",

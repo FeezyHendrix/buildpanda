@@ -132,7 +132,7 @@ export function PreviewState({
 
       <div>
         <h3 className="mb-2 text-sm font-semibold text-ink">Parsed schedule preview</h3>
-        <div className="max-h-64 space-y-3 overflow-y-auto rounded-lg border border-line-hair p-3">
+        <div className="max-h-64 space-y-3 overflow-y-auto border border-line-hair p-3">
           {result.phases.map((phase) => (
             <PhasePreview key={phase.key} phase={phase} activities={result.activities} />
           ))}
@@ -140,7 +140,7 @@ export function PreviewState({
       </div>
 
       {applyError && (
-        <div className="rounded-md bg-negative-50 p-3 text-sm text-negative-600">{applyError}</div>
+        <div className="bg-negative-50 p-3 text-sm text-negative-600">{applyError}</div>
       )}
 
       <div className="flex items-center justify-end">

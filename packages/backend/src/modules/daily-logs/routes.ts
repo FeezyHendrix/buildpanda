@@ -1,27 +1,22 @@
+import { buildDailyLogsService } from "./wiring.ts";
 import type { FastifyPluginAsync } from "fastify";
-import { canProjectPermission } from "../../lib/authorization.ts";
+import { dailyLogEntryVoidActor } from "./access.ts";
 import { dailyLogsRepository } from "./repository.ts";
-import { dailyLogsService } from "./service.ts";
 import { dailyLogCoverage, dailyLogCoverageDeps } from "./coverage.ts";
 import { dailyReportService } from "./report.ts";
 import { periodReportService } from "./period-report.ts";
 import type { ReportPeriod } from "../../lib/report-period.ts";
-import { updatesRepository } from "../updates/repository.ts";
-import { updatesService } from "../updates/service.ts";
-import { activitiesRepository } from "../activities/repository.ts";
-import { activitiesService } from "../activities/service.ts";
-import { buildingsService } from "../buildings/service.ts";
-import { buildingsRepository } from "../buildings/repository.ts";
 import { filesRepository } from "../files/repository.ts";
 import { filesService } from "../files/service.ts";
-import { dailyLogTemplatesRepository } from "../daily-log-templates/repository.ts";
-import { dailyLogTemplatesService } from "../daily-log-templates/service.ts";
-import { PROGRESS_RECOMPUTE_QUEUE } from "../activities/progress-job.ts";
-import type { CreateDailyLogEntryInput, LinkActivityInput, UpsertDailyLogInput } from "./types.ts";
+import { FOLLOW_UP_KINDS } from "./types.ts";
+import type { CreateDailyLogEntryInput, FollowUpSources, LinkActivityInput, UpsertDailyLogInput } from "./types.ts";
+import { FOLLOW_UP_PERMISSIONS } from "./follow-ups.ts";
+import { buildFollowUpSources, buildFollowUpsService } from "./follow-ups-wiring.ts";
 import {
   projectIdParams,
   dateParams,
   listQuery,
+  buildingQuery,
   upsertBody,
   linkActivityBody,
   coverageSchema,
@@ -30,6 +25,7 @@ import {
   reportEmailBody,
   entryBody,
   entryParams,
+  followUpsResponse,
 } from "./schemas.ts";
 
 function todayIso(): string {
@@ -37,27 +33,8 @@ function todayIso(): string {
 }
 
 const dailyLogRoutes: FastifyPluginAsync = async (fastify) => {
-  const buildings = buildingsRepository(fastify.db);
-  const updates = updatesService(updatesRepository(fastify.db));
-  const activitiesRepo = activitiesRepository(fastify.db);
-  const activities = activitiesService(activitiesRepo, (projectId) =>
-    fastify.queue.enqueue(PROGRESS_RECOMPUTE_QUEUE, "recompute", { projectId }),
-    (projectId) => buildings.soleRealBuildingId(projectId),
-  );
-  const templates = dailyLogTemplatesService(dailyLogTemplatesRepository(fastify.db));
-  const service = dailyLogsService(dailyLogsRepository(fastify.db), {
-    assertBuilding: buildingsService(buildings).assertRealBuilding,
-    createUpdate: (projectId, input, actor) => updates.create(projectId, input, actor),
-    fillTemplate: (projectId, templateId, responses) => templates.fill(projectId, templateId, responses),
-    markActivityInProgress: async (projectId, activityId) => {
-      const current = await activitiesRepo.findById(activityId).catch(() => undefined);
-      if (current && current.status === "Planned") {
-        await activities
-          .update(projectId, activityId, { status: "InProgress" })
-          .catch(() => undefined);
-      }
-    },
-  }, (projectId) => buildings.soleRealBuildingId(projectId));
+  const service = buildDailyLogsService(fastify.db, fastify.queue);
+  const followUps = buildFollowUpsService(fastify.db);
 
   const reports = dailyReportService(fastify.db, {
     logs: service,
@@ -123,29 +100,35 @@ const dailyLogRoutes: FastifyPluginAsync = async (fastify) => {
     },
   );
 
+  // POST, not GET: it reads the saved entry and runs a model over it.
+  fastify.post<{ Params: { id: string; date: string; entryId: string } }>(
+    "/projects/:id/daily-logs/:date/entries/:entryId/follow-ups",
+    { schema: { params: entryParams, response: { 200: followUpsResponse } } },
+    async (request) => {
+      const { id, date, entryId } = request.params;
+      const project = await request.requireProjectPermission(id, "dailyLog", "create");
+      const user = request.requireAuth();
+      const all = buildFollowUpSources(fastify.db, fastify.queue, request, project, date);
+      const sources: FollowUpSources = {};
+      for (const kind of FOLLOW_UP_KINDS) {
+        const checks = FOLLOW_UP_PERMISSIONS[kind].map(([resource, action]) =>
+          request.requireProjectPermission(id, resource, action).then(() => true, () => false),
+        );
+        // every permission must hold; anything unknown denies
+        if ((await Promise.all(checks)).every(Boolean)) sources[kind] = all[kind];
+      }
+      return { suggestions: await followUps.suggest(project.id, date, entryId, user.id, sources) };
+    },
+  );
+
   fastify.post<{ Params: { id: string; date: string; entryId: string }; Body: { reason: string } }>(
     "/projects/:id/daily-logs/:date/entries/:entryId/void",
     { schema: { params: entryParams, body: voidBody } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "dailyLog", "create");
       const user = request.requireAuth();
-      const canManage = canProjectPermission(
-        { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        {
-          userId: user.id,
-          orgRoles: request.orgRoles,
-          projectRoles: request.projectRoles,
-          orgPermissions: request.orgPermissions,
-          projectSectionPermissions: request.projectSectionPermissions,
-        },
-        "dailyLog",
-        "void",
-      );
-      return service.voidEntry(project.id, request.params.entryId, request.body.reason, {
-        id: user.id,
-        name: user.name,
-        canManage,
-      });
+      return service.voidEntry(project.id, request.params.entryId, request.body.reason,
+        dailyLogEntryVoidActor(request, project, user));
     },
   );
 
@@ -192,26 +175,26 @@ const dailyLogRoutes: FastifyPluginAsync = async (fastify) => {
     },
   );
 
-  fastify.post<{ Params: { id: string; date: string }; Body: { reason: string } }>(
+  fastify.post<{ Params: { id: string; date: string }; Querystring: { buildingId?: string }; Body: { reason: string } }>(
     "/projects/:id/daily-logs/:date/void",
-    { schema: { params: dateParams, body: voidBody } },
+    { schema: { params: dateParams, querystring: buildingQuery, body: voidBody } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "dailyLog", "void");
       const user = request.requireAuth();
-      return service.voidLog(project.id, request.params.date, request.body.reason, user.id);
+      return service.voidLog(project.id, request.params.date, request.body.reason, user.id, request.query.buildingId);
     },
   );
 
-  fastify.get<{ Params: { id: string; date: string } }>(
+  fastify.get<{ Params: { id: string; date: string }; Querystring: { buildingId?: string } }>(
     "/projects/:id/daily-logs/:date/report",
-    { schema: { params: dateParams } },
+    { schema: { params: dateParams, querystring: buildingQuery } },
     async (request, reply) => {
       const project = await request.requireProjectPermission(
         request.params.id,
         "dailyLog",
         "report",
       );
-      const report = await reports.build(project.id, request.params.date);
+      const report = await reports.build(project.id, request.params.date, request.query.buildingId);
       return reply
         .header("content-type", "application/pdf")
         .header("content-disposition", `attachment; filename="${report.fileName}"`)
@@ -221,7 +204,7 @@ const dailyLogRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.post<{
     Params: { id: string; date: string };
-    Body: { email?: string };
+    Body: { email?: string; buildingId?: string };
   }>(
     "/projects/:id/daily-logs/:date/report/email",
     { schema: { params: dateParams, body: reportEmailBody } },
@@ -235,7 +218,7 @@ const dailyLogRoutes: FastifyPluginAsync = async (fastify) => {
       const result = await reports.emailTo(project.id, request.params.date, {
         email: request.body.email ?? user.email,
         name: user.name,
-      });
+      }, request.body.buildingId);
       return { sentTo: request.body.email ?? user.email, logDate: result.day.logDate };
     },
   );

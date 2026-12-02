@@ -12,13 +12,11 @@ import { SALES_TOUR_KEY, SALES_TOUR_STEPS } from "@/lib/tour-steps";
 import type { ProposalListItem, ProposalStatus } from "@/api/proposals";
 import type { Lead, LeadStatus } from "@/api/leads";
 import { formatWholeCurrency } from "@/lib/formatters";
-import { PageHeader } from "@/components";
 import {
   AttentionPanel,
-  FunnelPanel,
+  FigureStrip,
   LeadsPanel,
-  MetricCard,
-  RecentProposals,
+  OpenProposals,
   type AttentionItem,
   type AttentionTone,
 } from "./dashboard-panels";
@@ -156,17 +154,11 @@ export default function SalesDashboard() {
       count: leads.filter((l) => l.status === s.status).length,
     }));
 
-    const recent = [...proposals]
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      )
-      .slice(0, 5);
-
     return {
       pipelineValue: sumTotals(inPipeline),
       openCount: inPipeline.length,
       awaitingCount: awaiting.length,
+      decided,
       winRate: decided > 0 ? Math.round((won.length / decided) * 100) : 0,
       wonCount: won.length,
       lostCount: lost.length,
@@ -174,9 +166,14 @@ export default function SalesDashboard() {
       funnel,
       leadRows,
       attention: buildAttention(proposals, leads),
-      recent,
     };
   }, [proposals, leads]);
+
+  const newProposal = (
+    <CreateButton data-tour="sales-new" size="sm" onClick={() => navigate("/sales/proposals")}>
+      New Proposal
+    </CreateButton>
+  );
 
   if (loadingProposals || loadingLeads) {
     return (
@@ -189,10 +186,11 @@ export default function SalesDashboard() {
   if (proposals.length === 0 && leads.length === 0) {
     return (
       <div className="flex flex-col gap-6 p-6">
-        <Header onNew={() => navigate("/sales/proposals")} />
+        <h1 className="sr-only">Pre-Construction</h1>
         <EmptyState
           title="No deals in the pipeline yet"
           description="Capture a lead or draft your first proposal to start tracking deals here."
+          action={newProposal}
         />
       </div>
     );
@@ -200,50 +198,41 @@ export default function SalesDashboard() {
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      <Header onNew={() => navigate("/sales/proposals")} />
+      <h1 className="sr-only">Pre-Construction</h1>
 
-      <div
-        data-tour="sales-metrics"
-        className="grid grid-cols-2 gap-4 lg:grid-cols-4"
-      >
-        <MetricCard
-          tone="brand"
-          label="Pipeline value"
-          value={formatWholeCurrency(m.pipelineValue, CURRENCY)}
-          sub={`${m.openCount} open proposal${m.openCount === 1 ? "" : "s"}`}
-        />
-        <MetricCard
-          tone="amber"
-          label="Awaiting reply"
-          value={String(m.awaitingCount)}
-          sub="sent, awaiting client"
-        />
-        <MetricCard
-          tone="green"
-          label="Win rate"
-          value={`${m.winRate}%`}
-          sub={`${m.wonCount} won · ${m.lostCount} lost`}
-        />
-        <MetricCard
-          tone="purple"
-          label="Ready to convert"
-          value={String(m.readyToConvert)}
-          sub="accepted proposals"
+      <div data-tour="sales-metrics">
+        <FigureStrip
+          figures={[
+            {
+              label: "Pipeline value",
+              value: formatWholeCurrency(m.pipelineValue, CURRENCY),
+              note: `${m.openCount} open proposal${m.openCount === 1 ? "" : "s"}`,
+            },
+            { label: "Awaiting reply", value: String(m.awaitingCount), note: "Sent, awaiting client" },
+            {
+              label: "Win rate",
+              value: m.decided > 0 ? `${m.winRate}%` : "No result yet",
+              note: `${m.wonCount} won · ${m.lostCount} lost`,
+            },
+            {
+              label: "Ready to convert",
+              value: String(m.readyToConvert),
+              note: `Accepted proposal${m.readyToConvert === 1 ? "" : "s"}`,
+            },
+          ]}
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <div data-tour="sales-funnel" className="lg:col-span-2">
-          <FunnelPanel rows={m.funnel} />
+          <OpenProposals stages={m.funnel} proposals={proposals} action={newProposal} />
         </div>
-        <div data-tour="sales-attention">
-          <AttentionPanel items={m.attention} />
+        <div className="flex flex-col gap-4">
+          <div data-tour="sales-attention">
+            <AttentionPanel items={m.attention} />
+          </div>
+          <LeadsPanel rows={m.leadRows} total={leads.length} />
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <RecentProposals rows={m.recent} />
-        <LeadsPanel rows={m.leadRows} total={leads.length} />
       </div>
 
       <TourGuide
@@ -256,16 +245,5 @@ export default function SalesDashboard() {
         onSkip={tour.skip}
       />
     </div>
-  );
-}
-
-function Header({ onNew }: { onNew: () => void }) {
-  return (
-    <PageHeader
-      title="Pre-Construction"
-      actions={
-        <CreateButton data-tour="sales-new" onClick={onNew}>New Proposal</CreateButton>
-      }
-    />
   );
 }

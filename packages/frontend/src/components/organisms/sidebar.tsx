@@ -40,7 +40,7 @@ function SidebarLink({ item }: { item: SidebarItem }) {
       end={item.to === "/dashboard"}
       className={({ isActive }) =>
         cn(
-          "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-500",
+          "flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-gray-500",
           "outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10",
           isActive && "bg-gray-100 text-gray-900",
         )
@@ -49,7 +49,7 @@ function SidebarLink({ item }: { item: SidebarItem }) {
       {Icon ? (
         <Icon />
       ) : (
-        <img src={item.icon as string} alt="" className="size-[18px]" />
+        <img src={item.icon as string} alt="" className="size-4.5" />
       )}
       {item.label}
     </NavLink>
@@ -78,7 +78,7 @@ export default function Sidebar() {
           type="button"
           onClick={() => setLogoutOpen(true)}
           className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-500",
+            "flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-red-500",
             "outline-none hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-gray-900/10",
           )}
         >

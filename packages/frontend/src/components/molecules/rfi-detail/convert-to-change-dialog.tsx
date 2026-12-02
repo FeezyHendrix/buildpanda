@@ -95,7 +95,7 @@ function ConvertToChangeDialog({
             aria-pressed={mode === option.value}
             onClick={() => setMode(option.value)}
             className={cn(
-              "rounded-lg border p-3 text-left text-sm outline-none transition-colors",
+              "border p-3 text-left text-sm outline-none transition-colors",
               mode === option.value
                 ? "border-primary-500 bg-primary-50 text-gray-900"
                 : "border-line-hair bg-white text-gray-700 hover:bg-surface-alt",

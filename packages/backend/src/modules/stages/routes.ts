@@ -1,174 +1,17 @@
+import { buildProgressService } from "../progress/wiring.ts";
+import { buildStagesService } from "./wiring.ts";
 import { expenseReaderId } from "../transactions/access.ts";
 import type { FastifyPluginAsync } from "fastify";
-import { activitiesRepository } from "../activities/repository.ts";
-import { buildingsRepository } from "../buildings/repository.ts";
-import { contractsRepository } from "../contracts/repository.ts";
-import { contractsService } from "../contracts/service.ts";
-import { dailyLogsRepository } from "../daily-logs/repository.ts";
-import { documentsRepository } from "../documents/repository.ts";
-import { claimChain } from "../finances/claim-chain.ts";
-import { financesRepository } from "../finances/repository.ts";
-import { purchaseOrdersRepository } from "../purchase-orders/repository.ts";
-import { transactionsRepository } from "../transactions/repository.ts";
 import { invoiceCertificateRepository } from "../invoices/certificate-repository.ts";
 import { periodLock, withForecastFlags } from "./period-lock.ts";
-import { phaseRollup } from "./phase-rollup.ts";
-import { stagesRepository } from "./repository.ts";
 import {
-  stagesService,
   type CreateStageInput,
   type ScheduleOfValueLineInput,
 } from "./service.ts";
-import type { UpdateScheduleProgressBody, UpdateStageInput } from "./types.ts";
+import type { ReorderStagesInput, UpdateScheduleProgressBody, UpdateStageInput } from "./types.ts";
+import { stageReadData } from "./service-factory.ts";
 
-const projectIdParams = {
-  type: "object",
-  properties: { id: { type: "string", minLength: 1 } },
-  required: ["id"],
-  additionalProperties: false,
-} as const;
-
-const stageParams = {
-  type: "object",
-  required: ["id", "stageId"],
-  additionalProperties: false,
-  properties: {
-    id: { type: "string", minLength: 1 },
-    stageId: { type: "string", minLength: 1 },
-  },
-} as const;
-
-const buildingQuery = {
-  type: "object",
-  additionalProperties: false,
-  properties: { buildingId: { type: "string", minLength: 1 } },
-} as const;
-
-const STATUS = ["Done", "InProgress", "Pending"] as const;
-
-const createStageBody = {
-  type: "object",
-  required: ["name"],
-  additionalProperties: false,
-  properties: {
-    name: { type: "string", minLength: 1, maxLength: 120 },
-    buildingId: { type: ["string", "null"], minLength: 1, maxLength: 100 },
-    status: { type: "string", enum: STATUS },
-    startDate: { type: ["string", "null"], maxLength: 40 },
-    endDate: { type: ["string", "null"], maxLength: 40 },
-    progressPercent: { type: "integer", minimum: 0, maximum: 100 },
-    value: { type: "number", minimum: 0 },
-  },
-} as const;
-
-const updateStageBody = {
-  type: "object",
-  additionalProperties: false,
-  minProperties: 1,
-  properties: {
-    name: { type: "string", minLength: 1, maxLength: 120 },
-    status: { type: "string", enum: STATUS },
-    startDate: { type: ["string", "null"], maxLength: 40 },
-    endDate: { type: ["string", "null"], maxLength: 40 },
-    progressPercent: { type: "integer", minimum: 0, maximum: 100 },
-    value: { type: "number", minimum: 0 },
-    contractId: { type: ["string", "null"], minLength: 1, maxLength: 100 },
-    expectedCost: { type: "number", minimum: 0 },
-    estimatedLaborHours: { type: "number", minimum: 0 },
-    laborBudget: { type: "number", minimum: 0 },
-    materialBudget: { type: "number", minimum: 0 },
-  },
-} as const;
-
-const reorderBody = {
-  type: "object",
-  required: ["stageIds"],
-  additionalProperties: false,
-  properties: {
-    stageIds: {
-      type: "array",
-      items: { type: "string", minLength: 1 },
-      maxItems: 200,
-    },
-  },
-} as const;
-
-const scheduleOfValuesBody = {
-  type: "object",
-  required: ["lines"],
-  additionalProperties: false,
-  properties: {
-    lines: {
-      type: "array",
-      maxItems: 240,
-      items: {
-        type: "object",
-        required: ["period", "percent"],
-        additionalProperties: false,
-        properties: {
-          period: { type: "string", pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$" },
-          percent: { type: "number", minimum: 0, maximum: 100 },
-          billed: { type: "boolean" },
-        },
-      },
-    },
-  },
-} as const;
-
-const periodParams = {
-  type: "object",
-  required: ["id", "stageId", "period"],
-  additionalProperties: false,
-  properties: {
-    id: { type: "string", minLength: 1 },
-    stageId: { type: "string", minLength: 1 },
-    period: { type: "string", pattern: "^[0-9]{4}-(0[1-9]|1[0-2])$" },
-  },
-} as const;
-
-const scheduleProgressBody = {
-  type: "object",
-  required: ["percentComplete"],
-  additionalProperties: false,
-  properties: {
-    percentComplete: { type: ["number", "null"], minimum: 0, maximum: 100 },
-    /** A month later than the current one is a projection, never a claim. */
-    forecast: { type: "boolean" },
-  },
-} as const;
-
-const scheduleOfValueSchema = {
-  type: "object",
-  properties: {
-    id: { type: "string" },
-    stageId: { type: "string" },
-    period: { type: "string" },
-    percent: { type: "number" },
-    amount: { type: "number" },
-    billed: { type: "boolean" },
-    sortOrder: { type: "integer" },
-    percentComplete: { type: ["number", "null"] },
-    periodPercent: { type: "number" },
-    periodAmount: { type: "number" },
-    toDateAmount: { type: "number" },
-    forecast: { type: "boolean" },
-    claimable: { type: "boolean" },
-  },
-} as const;
-
-const scheduleOfValuesResponse = {
-  200: { type: "array", items: scheduleOfValueSchema },
-} as const;
-
-const valueSummarySchema = {
-  type: "object",
-  properties: {
-    valueTotal: { type: "number" },
-    contractSum: { type: "number" },
-    unallocated: { type: "number" },
-    allocatedPercent: { type: "number" },
-  },
-} as const;
+import { projectIdParams, stageParams, buildingQuery, createStageBody, updateStageBody, reorderBody, scheduleOfValuesBody, periodParams, scheduleProgressBody, scheduleOfValuesResponse, valueSummarySchema } from "./route-schemas.ts";
 
 const stageRoutes: FastifyPluginAsync = async (fastify) => {
   const certificates = invoiceCertificateRepository(fastify.db);
@@ -177,42 +20,22 @@ const stageRoutes: FastifyPluginAsync = async (fastify) => {
   const lock = periodLock({
     certificateForPeriod: (projectId, period) => certificates.certificateForPeriod(projectId, period),
   });
-  const buildings = buildingsRepository(fastify.db);
-  const finances = financesRepository(fastify.db);
-  const stages = stagesRepository(fastify.db);
-  const contracts = contractsService(contractsRepository(fastify.db), {
-    finances,
-    stages,
-    documents: documentsRepository(fastify.db),
-  });
-  const service = (readerId: string | undefined) => stagesService(
-    stages,
-    (projectId) => buildings.soleRealBuildingId(projectId),
-    async (projectId) => {
-      const summary = await finances.findSummary(projectId);
-      return summary ? Number(summary.contract_sum) : 0;
-    },
-    async (projectId, stage) => {
-      await claimChain(finances).markStageMilestonesClaimable(projectId, stage, null);
-    },
-    {
-      rollup: phaseRollup({
-        dailyLogs: dailyLogsRepository(fastify.db),
-        purchaseOrders: purchaseOrdersRepository(fastify.db),
-        transactions: transactionsRepository(fastify.db, readerId),
-        mainContractId: (projectId) => contracts.mainContractId(projectId),
-      }),
-      contractBelongsToProject: (projectId, contractId) => contracts.belongsToProject(projectId, contractId),
-    },
-    (stageId) => activitiesRepository(fastify.db).countByPhase(stageId),
-  );
+  const service = (readerId: string | undefined) => buildStagesService(fastify.db, readerId);
 
-  fastify.get<{ Params: { id: string }; Querystring: { buildingId?: string } }>(
+  // Any successful write to a stage can move the project's progress, so take
+  // today's reading afterwards. It runs after the response and never fails the request.
+  fastify.addHook("onResponse", async (request, reply) => {
+    const projectId = (request.params as { id?: string }).id;
+    if (request.method === "GET" || reply.statusCode >= 300 || !projectId) return;
+    await buildProgressService(fastify.db).record(projectId).catch((err) => request.log.warn({ err, projectId }, "progress reading failed"));
+  });
+
+  fastify.get<{ Params: { id: string }; Querystring: { buildingId?: string; buildingPhaseId?: string } }>(
     "/projects/:id/stages",
     { schema: { params: projectIdParams, querystring: buildingQuery } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "stages", "view");
-      return service(expenseReaderId(request, project)).list(project.id, request.query.buildingId);
+      return stageReadData(request, project, await service(expenseReaderId(request, project)).list(project.id, request.query.buildingId, request.query.buildingPhaseId));
     },
   );
 
@@ -221,8 +44,9 @@ const stageRoutes: FastifyPluginAsync = async (fastify) => {
     { schema: { params: projectIdParams, body: createStageBody } },
     async (request, reply) => {
       const project = await request.requireProjectPermission(request.params.id, "stages", "manage");
-      const stage = await service(expenseReaderId(request, project)).create(project.id, request.body);
-      return reply.status(201).send(stage);
+      if (request.body.value !== undefined) await request.requireProjectPermission(project.id, "finances", "manage");
+      const stage = await service(expenseReaderId(request, project)).create(project.id, request.body, request.requireAuth().id);
+      return reply.status(201).send(stageReadData(request, project, stage));
     },
   );
 
@@ -236,12 +60,12 @@ const stageRoutes: FastifyPluginAsync = async (fastify) => {
     },
   );
 
-  fastify.patch<{ Params: { id: string }; Body: { stageIds: string[] } }>(
+  fastify.patch<{ Params: { id: string }; Body: ReorderStagesInput }>(
     "/projects/:id/stages/reorder",
     { schema: { params: projectIdParams, body: reorderBody } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "stages", "manage");
-      return service(expenseReaderId(request, project)).reorder(project.id, request.body.stageIds);
+      return stageReadData(request, project, await service(expenseReaderId(request, project)).reorder(project.id, request.body.stageIds, request.body.buildingPhaseId, request.body.buildingId));
     },
   );
 
@@ -250,7 +74,9 @@ const stageRoutes: FastifyPluginAsync = async (fastify) => {
     { schema: { params: stageParams, body: updateStageBody } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "stages", "manage");
-      return service(expenseReaderId(request, project)).update(project.id, request.params.stageId, request.body);
+      // Money fields on a stage are finance records; planning permission alone does not change them.
+      if (["value", "contractId", "expectedCost", "estimatedLaborHours", "laborBudget", "materialBudget"].some((key) => key in request.body)) await request.requireProjectPermission(project.id, "finances", "manage");
+      return stageReadData(request, project, await service(expenseReaderId(request, project)).update(project.id, request.params.stageId, request.body));
     },
   );
 

@@ -36,6 +36,13 @@ function toParticipant(r: ParticipantRow): TeamEntry {
   };
 }
 
+/** The link a pending, unexpired invite is accepted through; null once it is used, revoked or expired. */
+function inviteUrlFor(r: Pick<ParticipantRow, "status" | "invite_token" | "invite_expires_at">): string | null {
+  if (r.status !== "invited" || !r.invite_token) return null;
+  if (r.invite_expires_at && new Date(r.invite_expires_at) < new Date()) return null;
+  return `${config.mail.appUrl}/accept-project-invite/${r.invite_token}`;
+}
+
 /** A participant's side defaults from the starter role they were invited on. */
 function sideFor(explicit: ParticipantSide | undefined, role: string): ParticipantSide | null {
   return explicit ?? ROLE_PRESET_SIDES[role] ?? null;
@@ -114,13 +121,17 @@ const participantRoutes: FastifyPluginAsync = async (fastify) => {
           "p.permissions",
           "p.grants",
           "p.invited_by_id",
+          "p.invite_token",
+          "p.invite_expires_at",
           "p.created_at",
           "p.updated_at",
           db.raw("COALESCE(p.name, u.name) as name"),
         )
         .orderBy("p.created_at", "asc");
 
-      const participants: TeamEntry[] = rows.map(toParticipant);
+      // An invite link grants access, so it goes only to people who could have sent the invite.
+      const canManage = await request.requireProjectPermission(project.id, "participants", "manage").then(() => true, () => false);
+      const participants: TeamEntry[] = rows.map((row) => (canManage ? { ...toParticipant(row), inviteUrl: inviteUrlFor(row) } : toParticipant(row)));
       const owner = await resolveProjectOwner(project.owner_id, project.organization_id);
       if (owner && !participants.some((p) => p.userId === owner.id)) {
         participants.unshift({
@@ -267,7 +278,7 @@ const participantRoutes: FastifyPluginAsync = async (fastify) => {
       }
 
       const row = await db<ParticipantRow>("project_participants").where({ id: record.id }).first();
-      return reply.status(201).send(toParticipant(row!));
+      return reply.status(201).send({ ...toParticipant(row!), inviteUrl: inviteUrlFor(row!) });
     },
   );
 

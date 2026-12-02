@@ -60,7 +60,7 @@ export function TotalsCard({
 
       <div className="border-t border-line-hair px-5 py-4">
         {error ? (
-          <p className="mb-3 rounded-lg bg-error-50 px-3 py-2 text-xs text-error-700">
+          <p className="mb-3 bg-error-50 px-3 py-2 text-xs text-error-700">
             {error}
           </p>
         ) : null}

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { FIELD_TYPE_META, FIELD_TYPE_ORDER, type DraftField } from "./field-types";
 
 export const ICON_BUTTON = cn(
-  "inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-gray-400 outline-none transition-colors",
+  "inline-flex size-8 shrink-0 items-center justify-center text-gray-400 outline-none transition-colors",
   "hover:bg-gray-100 hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-gray-900/10",
   "disabled:pointer-events-none disabled:opacity-30",
 );

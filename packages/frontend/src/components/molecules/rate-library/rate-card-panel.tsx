@@ -94,7 +94,7 @@ export function RateCardPanel({ card, canManage, onBuildUp }: Props) {
   const remove = useDeleteRateCard();
   const [confirmOpen, setConfirmOpen] = useState(false);
   return (
-    <section className="overflow-hidden rounded-lg border border-line bg-white">
+    <section className="overflow-hidden border border-line bg-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-hair bg-gray-50 px-4 py-3">
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold text-gray-900">{card.name}</h2>

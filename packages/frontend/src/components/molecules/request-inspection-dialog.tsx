@@ -1,5 +1,5 @@
 import { ImageTextarea } from "@/components/molecules/image-textarea";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useInspectionDraft } from "@/hooks/use-inspection-draft";
 import { FormDrawer } from "./form-drawer";
 import { Label } from "@/components/atoms/label";
@@ -37,6 +37,8 @@ interface RequestInspectionDialogProps {
   canAddCategory: boolean;
   onSubmit: (input: RequestInspectionInput) => Promise<unknown>;
   error?: string | null;
+  /** Starting values read from a daily log entry. */
+  prefill?: { title: string; description: string; location: string; scheduledAt: string };
 }
 
 /** Planned but never started: inspecting it is a wasted trip (finding F44). */
@@ -58,11 +60,21 @@ function InspectionRequestForm({
   canAddCategory,
   onSubmit,
   error,
+  prefill,
 }: RequestInspectionDialogProps) {
   // Stay busy through the successful navigation so the draft exit guard allows it.
   const [isSubmitting, setIsSubmitting] = useState(false);
   const draft = useInspectionDraft(projectId);
   const { title, category, description, scheduledAt, activityId, location, holdPoint, feeAmount } = draft.values;
+
+  useEffect(() => {
+    if (!prefill) return;
+    draft.setField("title", prefill.title);
+    draft.setField("description", prefill.description);
+    draft.setField("location", prefill.location);
+    draft.setField("scheduledAt", prefill.scheduledAt);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill]);
 
   const { data: activities = EMPTY_ACTIVITIES } = useProjectActivities(open ? projectId : undefined);
   const { data: profile } = useProjectProfile(open ? projectId : undefined);
@@ -209,7 +221,7 @@ function InspectionRequestForm({
             emptyText="No activities match"
           />
           {warnUnstarted ? (
-            <p className="rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700">
+            <p className="bg-warning-50 px-3 py-2 text-xs text-warning-700">
               ⚠ {linkedActivity?.name} has not started yet. Check the date before the inspector
               travels — the request is still allowed.
             </p>
@@ -234,7 +246,7 @@ function InspectionRequestForm({
           </p>
         </div>
 
-        <div className="flex items-start justify-between gap-3 rounded-lg border border-line-hair p-3">
+        <div className="flex items-start justify-between gap-3 border border-line-hair p-3">
           <span className="text-sm text-gray-700">
             <span className="block font-medium text-gray-900">This is a hold point</span>
             <span className="mt-0.5 block text-xs text-gray-500">

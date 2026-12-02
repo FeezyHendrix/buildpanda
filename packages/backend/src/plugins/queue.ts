@@ -1,3 +1,4 @@
+import { bindErrorQueue } from "../modules/error-reports/runtime.ts";
 import type { FastifyPluginAsync } from "fastify";
 import fp from "fastify-plugin";
 import { QueueManager } from "../lib/queue/index.ts";
@@ -16,6 +17,7 @@ import { registerLifecycleEmailWorker } from "../modules/lifecycle/index.ts";
 import { registerDecisionChasingWorker } from "../modules/lifecycle/decision-chasing-job.ts";
 import { registerProposalExpiryWorker } from "../modules/proposals/expiry-job.ts";
 import { registerRfiReminderWorker } from "../modules/rfis/reminder-job.ts";
+import { registerOrphanFileWorker } from "../modules/files/orphan-sweep.ts";
 import { registerBimProcessingWorker } from "../modules/bim/job.ts";
 import { registerBoqImportWorker } from "../modules/materials-equipment/boq-job.ts";
 import { registerProgrammeImportWorker } from "../modules/panda-ai/programme/job.ts";
@@ -26,6 +28,7 @@ import { registerProgressRecomputeWorker } from "../modules/activities/progress-
 import { registerWeatherImpactWorker } from "../modules/weather/impact-job.ts";
 import { registerWeeklyUpdateDraftWorker } from "../modules/updates/weekly-draft-job.ts";
 import { registerDailyDigestWorker } from "../modules/updates/daily-digest-job.ts";
+import { registerMessagingWorker } from "../modules/messaging-agent/jobs.ts";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -39,6 +42,7 @@ const queuePlugin: FastifyPluginAsync = async (fastify) => {
   const inlineModeRequiresLocalWorkers = manager.mode === "inline";
   const runWorkers = inlineModeRequiresLocalWorkers || config.worker.runWorkers;
 
+  await bindErrorQueue(manager, runWorkers);
   if (runWorkers) {
     registerPandaAiWorker(fastify.db, manager);
     registerProposalExpiryWorker(fastify.db, manager);
@@ -59,11 +63,13 @@ const queuePlugin: FastifyPluginAsync = async (fastify) => {
     registerPermitExpiryWorker(fastify.db, manager);
     registerComplianceExpiryWorker(fastify.db, manager);
     registerKeyDateReminderWorker(fastify.db, manager);
+    registerOrphanFileWorker(fastify.db, manager, fastify.log);
     registerLifecycleEmailWorker(fastify.db, manager);
     registerDecisionChasingWorker(fastify.db, manager, fastify.log);
     registerWeatherImpactWorker(fastify.db, manager, fastify.log);
     registerWeeklyUpdateDraftWorker(fastify.db, manager, fastify.log);
     registerDailyDigestWorker(fastify.db, manager, fastify.log);
+    registerMessagingWorker(fastify.db, manager, fastify.log);
     manager.startWorkers();
   }
 

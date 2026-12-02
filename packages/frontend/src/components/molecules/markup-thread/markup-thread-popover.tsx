@@ -143,7 +143,7 @@ export function MarkupThreadPopover({
       <ThreadBadges markup={markup} links={links} />
       <ul className="mt-2 flex max-h-72 flex-col gap-1.5 overflow-y-auto">
         {markup.comments.length === 0 ? (
-          <li className="rounded-lg bg-surface-alt px-2.5 py-2 text-xs text-gray-500">No comments yet.</li>
+          <li className="bg-surface-alt px-2.5 py-2 text-xs text-gray-500">No comments yet.</li>
         ) : (
           markup.comments.map((c) => (
             <MarkupCommentItem key={c.id} comment={c} canEditOwn={Boolean(currentUserId && c.authorId === currentUserId && onEditComment)} onEdit={onEditComment} />
@@ -179,7 +179,7 @@ export function MarkupThreadPopover({
             </select>
           ) : null}
           {confirmingDelete ? (
-            <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-red-50 px-2.5 py-2">
+            <div className="mt-2 flex items-center gap-1.5 bg-red-50 px-2.5 py-2">
               <p className="text-xs font-medium text-red-700">Delete this markup and every comment on it?</p>
               <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setConfirmingDelete(false)}>
                 Keep

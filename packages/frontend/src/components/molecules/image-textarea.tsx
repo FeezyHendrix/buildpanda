@@ -29,7 +29,7 @@ export function ImageTextarea({ value, onChange, projectId, disabled, readOnly, 
   }
   return <div className={cn("flex min-w-0 flex-col gap-2", containerClassName)} data-content-upload-pending={upload.pending || undefined}
     onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget) && !upload.pending) onCommit?.(); }}>
-    <textarea {...props} className={cn("w-full rounded-lg border border-line-hair px-3 py-2 text-sm outline-none focus:border-primary-500", className)} ref={textarea} disabled={disabled} readOnly={readOnly} value={textWithoutImages(latest.current)}
+    <textarea {...props} className={cn("w-full border border-line-hair px-3 py-2 text-sm outline-none focus:border-primary-500", className)} ref={textarea} disabled={disabled} readOnly={readOnly} value={textWithoutImages(latest.current)}
       onChange={(event) => change(textWithImages(event.target.value, latest.current))}
       onDragOver={(event) => { props.onDragOver?.(event); if (event.dataTransfer.types.includes('Files') && upload.canUpload && !disabled && !readOnly) event.preventDefault(); }}
       onPaste={(event) => { props.onPaste?.(event); const file = Array.from(event.clipboardData.files).find((file) => file.type.startsWith('image/')); if (file && upload.canUpload && !disabled && !readOnly) { event.preventDefault(); void pick(file); } }}

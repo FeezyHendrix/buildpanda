@@ -7,7 +7,8 @@ import { Spinner } from "@/components/atoms/spinner";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
 import { ShieldIcon } from "@/components/atoms/project-nav-icons";
 import { PageHeader } from "@/components/molecules/page-header";
-import { FilterTabs, type FilterTabItem } from "@/components/molecules/filter-tabs";
+import type { FilterTabItem } from "@/components/molecules/filter-tabs";
+import { FilterPills } from "@/components/molecules/list-filter-bar";
 import { EmptyState } from "@/components/molecules/empty-state";
 import {
   UpsertPermitDialog,
@@ -187,7 +188,7 @@ export default function ProjectPermits() {
 
   return (
     <div className="w-full px-4 lg:px-6 pt-4 pb-8 sm:px-10">
-      <PageHeader
+      <PageHeader topBar
         title="Permits & Compliance"
         actions={
           canManage ? (
@@ -198,7 +199,7 @@ export default function ProjectPermits() {
 
       {!isLoading && permits.length > 0 && (
         <div className="mt-6 mb-4 flex flex-wrap items-center justify-between gap-3">
-          <FilterTabs
+          <FilterPills
             items={urgencyFilterItems(counts)}
             value={filterUrgency}
             onChange={setFilterUrgency}

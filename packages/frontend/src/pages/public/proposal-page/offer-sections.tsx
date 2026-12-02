@@ -23,7 +23,7 @@ export function CompanyBlock({ company }: { company: PublicCompany }) {
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="flex items-center gap-3">
-        {company.logo ? <img src={company.logo} alt="" className="size-10 rounded-lg object-cover" /> : null}
+        {company.logo ? <img src={company.logo} alt="" className="size-10 object-cover" /> : null}
         <div>
           <p className="text-sm font-semibold text-gray-900">{company.name}</p>
           {lines.length > 0 ? <p className="text-xs text-gray-500">{lines.join(" · ")}</p> : null}
@@ -87,7 +87,7 @@ export function PriceSection({ estimate, currency }: { estimate: Estimate; curre
     <div>
       <SectionHeading>Price</SectionHeading>
       {estimate.items.length > 0 ? (
-        <div className="mb-4 overflow-hidden rounded-lg border border-line">
+        <div className="mb-4 overflow-hidden border border-line">
           <Table>
             <TableHead>
               <tr>
@@ -113,7 +113,7 @@ export function PriceSection({ estimate, currency }: { estimate: Estimate; curre
           </Table>
         </div>
       ) : null}
-      <div className="rounded-lg bg-gray-50 p-4">
+      <div className="bg-gray-50 p-4">
         <Row label="Subtotal" value={fmt(estimate.subtotal, currency)} />
         {estimate.contingencyPct > 0 ? (
           <Row label={`Contingency (${estimate.contingencyPct}%)`} value={fmt((estimate.subtotal * estimate.contingencyPct) / 100, currency)} />
@@ -140,7 +140,7 @@ export function StagesSection({ estimate, currency }: { estimate: Estimate; curr
       <SectionHeading>Pay as you go</SectionHeading>
       <div className="flex flex-col gap-2">
         {estimate.schedule.map((s) => (
-          <div key={s.id} className="flex items-center justify-between rounded-lg border border-line-hair bg-gray-50 px-4 py-3 text-sm">
+          <div key={s.id} className="flex items-center justify-between border border-line-hair bg-gray-50 px-4 py-3 text-sm">
             <div>
               <p className="font-medium text-gray-800">
                 {s.label}
@@ -167,7 +167,7 @@ export function BuyingListSection({ lines }: { lines: BuyingListLine[] }) {
     <div>
       <SectionHeading>Your buying list</SectionHeading>
       <p className="mb-3 text-sm text-gray-600">This is a labour-only job. You buy these materials; the quantities come from the measured drawings.</p>
-      <div className="overflow-hidden rounded-lg border border-line">
+      <div className="overflow-hidden border border-line">
         <Table>
           <TableHead>
             <tr>

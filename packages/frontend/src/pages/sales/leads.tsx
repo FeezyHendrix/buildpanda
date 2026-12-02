@@ -3,7 +3,7 @@ import { Spinner } from "@/components/atoms/spinner";
 import { Button } from "@/components/atoms/button";
 import { Table, TableBody, TableHead, TableHeaderCell } from "@/components/atoms/table";
 import { EmptyState } from "@/components/molecules/empty-state";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
+import { FilterPills } from "@/components/molecules/list-filter-bar";
 import { useLeads } from "@/hooks/use-leads";
 import { LEAD_STATUSES, type Lead, type LeadStatus } from "@/api/leads";
 import { DEFAULT_PAGE_SIZE } from "@/lib/constants";
@@ -51,7 +51,7 @@ export default function LeadsPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <FilterTabs
+        <FilterPills
           items={STATUS_FILTERS}
           value={statusFilter}
           onChange={(status) => {
@@ -88,7 +88,7 @@ export default function LeadsPage() {
         />
       ) : (
         <>
-          <div className="overflow-hidden rounded-lg border border-line">
+          <div className="overflow-hidden border border-line">
             <Table>
               <TableHead>
                 <tr>

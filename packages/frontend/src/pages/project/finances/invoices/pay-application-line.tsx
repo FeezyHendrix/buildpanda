@@ -154,7 +154,7 @@ function AmountField({
         aria-label={`${rowLabel} ${label.toLowerCase()}`}
         aria-invalid={invalid || undefined}
         onChange={onChange}
-        className="h-[38px] px-3"
+        className="h-9.5 px-3"
       />
     </label>
   );
@@ -215,7 +215,7 @@ export function PayApplicationLineRow({
   return (
     <li
       className={cn(
-        "rounded-lg border bg-white p-3",
+        "border bg-white p-3",
         totals.overBilled ? "border-error-300" : "border-line-hair",
       )}
     >
@@ -241,7 +241,7 @@ export function PayApplicationLineRow({
             type="button"
             aria-label={`Remove ${line.stageName || "stage"} from this application`}
             onClick={() => onRemove(line.key)}
-            className="flex size-7 shrink-0 items-center justify-center rounded-md p-1.5 text-ink-muted outline-none transition-colors hover:bg-black/5 hover:text-ink focus-visible:shadow-focus"
+            className="flex size-7 shrink-0 items-center justify-center p-1.5 text-ink-muted outline-none transition-colors hover:bg-black/5 hover:text-ink focus-visible:shadow-focus"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
               <path
@@ -301,7 +301,7 @@ export function PayApplicationLineRow({
       </div>
 
       {totals.overBilled ? (
-        <p className="mt-2 rounded-lg bg-error-50 px-3 py-2 text-xs font-medium text-error-600">
+        <p className="mt-2 bg-error-50 px-3 py-2 text-xs font-medium text-error-600">
           Over the scheduled value by{" "}
           {formatCurrency(totals.overBy.toNumber(), currency)}. A stage cannot be
           billed past its contract value — trim this period or stored materials

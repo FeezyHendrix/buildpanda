@@ -63,7 +63,7 @@ function ActivityPredecessorsField({ value, options, onChange }: ActivityPredece
       <Label htmlFor="activity-predecessor-pick">Predecessors</Label>
 
       {value.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-line-hair rounded-lg border border-line-hair">
+        <ul className="flex flex-col divide-y divide-line-hair border border-line-hair">
           {value.map((dep) => (
             <li key={dep.activityId} className="flex items-center justify-between gap-3 px-3 py-2">
               <div className="min-w-0">
