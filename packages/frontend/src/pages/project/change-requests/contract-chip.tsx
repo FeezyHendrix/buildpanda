@@ -7,7 +7,7 @@ export function ContractChip({ projectId, contractId }: { projectId: string; con
     <Link
       to={`/project/${projectId}/${CONTRACTS_PHASES_PATH}?drawer=${encodeURIComponent(contractId)}`}
       onClick={(event) => event.stopPropagation()}
-      className="inline-flex h-5 items-center gap-1 rounded-md bg-primary-50 px-2 text-xs font-medium text-primary-500 hover:underline"
+      className="inline-flex h-5 items-center gap-1 bg-primary-50 px-2 text-xs font-medium text-primary-500 hover:underline"
     >
       <span aria-hidden="true">⎘</span>
       Contract

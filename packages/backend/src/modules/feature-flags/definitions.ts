@@ -28,6 +28,7 @@ export const FEATURE_FLAGS = [
       "/proposals/:id/plans/:planId/automated-takeoff",
       "/proposals/:id/automated-takeoff",
       "/precon",
+      "/takeoffs",
     ],
   },
   {
@@ -68,7 +69,7 @@ export const FEATURE_FLAGS = [
     group: "Project controls",
     description: "Document library, versions, uploads and file shares.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/documents", "/files", "/share"],
+    routePrefixes: ["/projects/:id/documents", "/share"],
   },
   {
     key: "projects.schedule",
@@ -293,7 +294,7 @@ export const FEATURE_FLAGS = [
     key: "workflow.changeRequests",
     label: "Change requests",
     group: "Workflow",
-    description: "Change requests, budgets and client approvals.",
+    description: "Change requests, budgets and approvals.",
     enabledByDefault: true,
     routePrefixes: ["/projects/:id/change-requests"],
   },

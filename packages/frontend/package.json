@@ -8,11 +8,13 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --host 0.0.0.0 --port ${PORT:-4173}",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:telegram": "node --experimental-strip-types --test src/lib/messaging-connection.test.ts && node scripts/telegram-browser.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
     "@buildpanda/rich-content": "file:../rich-content",
+    "@buildpanda/rich-text-editor": "file:../rich-text-editor",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -58,6 +60,7 @@
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.184.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "playwright": "1.61.1",
     "tailwindcss": "^4.0.0",
     "typescript": "~5.7.0",
     "vite": "^6.0.0"

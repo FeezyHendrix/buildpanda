@@ -8,14 +8,16 @@ COPY tsconfig.shared.json /tsconfig.shared.json
 
 FROM base AS dev
 COPY packages/rich-content /rich-content
+COPY packages/rich-text-editor /rich-text-editor
 COPY packages/frontend/package.json ./
 # Railway builds each service in isolation. npm 10 can crash while resolving
 # `file:` workspace packages there, so install registry dependencies first and
 # then place the copied shared source at the package's normal resolution path.
-RUN node -e "const fs=require('fs');const p=require('./package.json');delete p.dependencies['@buildpanda/rich-content'];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')" \
+RUN node -e "const fs=require('fs');const p=require('./package.json');delete p.dependencies['@buildpanda/rich-content'];delete p.dependencies['@buildpanda/rich-text-editor'];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')" \
   && npm install \
   && mkdir -p node_modules/@buildpanda \
-  && cp -R /rich-content node_modules/@buildpanda/rich-content
+  && cp -R /rich-content node_modules/@buildpanda/rich-content \
+  && cp -R /rich-text-editor node_modules/@buildpanda/rich-text-editor
 COPY packages/frontend ./
 EXPOSE 5173
 CMD ["npx", "vite", "--host", "0.0.0.0"]
@@ -25,27 +27,29 @@ FROM base AS build
 ARG VITE_API_BASE_URL
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 COPY packages/rich-content /rich-content
+COPY packages/rich-text-editor /rich-text-editor
 COPY packages/frontend/package.json ./
-RUN node -e "const fs=require('fs');const p=require('./package.json');delete p.dependencies['@buildpanda/rich-content'];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')" \
+RUN node -e "const fs=require('fs');const p=require('./package.json');delete p.dependencies['@buildpanda/rich-content'];delete p.dependencies['@buildpanda/rich-text-editor'];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')" \
   && npm install \
   && mkdir -p node_modules/@buildpanda \
-  && cp -R /rich-content node_modules/@buildpanda/rich-content
+  && cp -R /rich-content node_modules/@buildpanda/rich-content \
+  && cp -R /rich-text-editor node_modules/@buildpanda/rich-text-editor
 COPY packages/frontend ./
 RUN npm run build
 
 FROM nginx:stable-alpine AS prod
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# Shipped as a TEMPLATE, not as conf.d/default.conf: the platform picks the port
-# at runtime via $PORT and nginx cannot read env vars from its config. The image
-# entrypoint renders /etc/nginx/templates/*.template into /etc/nginx/conf.d/,
-# which also overwrites the stock default.conf.
+# Shipped as a template so the entrypoint can substitute ${PORT} and
+# ${NGINX_LOCAL_RESOLVERS}, which nginx cannot read from the environment itself.
+# LOCAL_RESOLVERS=1 is required or 15-local-resolvers.envsh never populates it.
 #
-# NGINX_ENVSUBST_FILTER is not optional — without it envsubst would also expand
-# $uri, $host, $remote_addr and every other nginx runtime variable in the config
-# into empty strings.
+# The filter is an awk regex over env var NAMES and must match BOTH: the narrower
+# `PORT` leaves ${NGINX_LOCAL_RESOLVERS} literal and nginx refuses to start, while
+# dropping it blanks out $uri, $host and every other nginx runtime variable.
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 ENV PORT=8080
-ENV NGINX_ENVSUBST_FILTER=PORT
+ENV NGINX_ENVSUBST_FILTER="^(PORT|NGINX_LOCAL_RESOLVERS)$"
 COPY packages/frontend/nginx.conf /etc/nginx/templates/default.conf.template
 EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]

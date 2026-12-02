@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { FormDialog } from "@/components/molecules/form-dialog";
-import { RadioCard } from "@/components/atoms/radio-card";
 import type { TakeoffKind, TakeoffMode, TakeoffScope, TakeoffScopeKind } from "@/api/precon";
 import {
   DEFAULT_MEASURE_SCOPES,
@@ -42,6 +41,8 @@ interface Props {
   initialMode?: TakeoffMode;
   /** WS-M3B: re-measuring on a newer revision starts from the scope of the take-off it replaces. */
   initialScope?: TakeoffScope;
+  /** For people who do not work in bills of quantities: measuring by hand asks nothing about scope. */
+  plainLanguage?: boolean;
 }
 
 const MODE_OPTIONS: { value: TakeoffMode; label: string; hint: string }[] = [
@@ -51,20 +52,71 @@ const MODE_OPTIONS: { value: TakeoffMode; label: string; hint: string }[] = [
 
 const SUBMIT_LABEL: Record<TakeoffMode, string> = { ai: "Start measuring", manual: "Open the sheets" };
 
+/** One choice in a group: a radio mark, a name and one line of help, as a row. */
+function OptionRow({ title, hint, selected, onSelect }: { title: string; hint: string; selected: boolean; onSelect: () => void }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onSelect}
+      className={cn(
+        "flex w-full items-start gap-3 px-3 py-2.5 text-left outline-none transition-colors",
+        "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/40",
+        selected ? "bg-primary-50" : "bg-white hover:bg-grey-50",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border",
+          selected ? "border-primary-500 bg-primary-500" : "border-grey-300 bg-white",
+        )}
+      >
+        {selected ? <span className="size-1.5 rounded-full bg-white" /> : null}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-caption-l font-semibold text-ink">{title}</span>
+        <span className="block text-pretty text-caption-m text-ink-muted">{hint}</span>
+      </span>
+    </button>
+  );
+}
+OptionRow.displayName = "OptionRow";
+
+/** A named group of choices in one bordered list, so both questions in the dialog look the same. */
+function OptionGroup({ label, columns = false, children }: { label: string; columns?: boolean; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-caption-l font-semibold text-ink">{label}</p>
+      <div
+        role="radiogroup"
+        aria-label={label}
+        className={cn(
+          "border border-line",
+          columns ? "grid grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:divide-x sm:divide-y-0" : "flex flex-col divide-y divide-line",
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+OptionGroup.displayName = "OptionGroup";
+
 function ModePicker({ value, onChange }: { value: TakeoffMode; onChange: (mode: TakeoffMode) => void }) {
   return (
-    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Who measures">
+    <OptionGroup label="Who measures" columns>
       {MODE_OPTIONS.map((option) => (
-        <RadioCard
+        <OptionRow
           key={option.value}
           title={option.label}
-          description={option.hint}
+          hint={option.hint}
           selected={value === option.value}
-          onClick={() => onChange(option.value)}
-          className="p-3"
+          onSelect={() => onChange(option.value)}
         />
       ))}
-    </div>
+    </OptionGroup>
   );
 }
 ModePicker.displayName = "ModePicker";
@@ -76,11 +128,11 @@ function SectionChip({ label, selected, onToggle }: { label: string; selected: b
       aria-pressed={selected}
       onClick={onToggle}
       className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors",
-        "outline-none focus-visible:shadow-focus",
+        "inline-flex h-7 items-center gap-1.5 border px-2.5 text-caption-m font-medium transition-colors",
+        "outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40",
         selected
-          ? "border-primary-500 bg-primary-50 text-primary-700"
-          : "border-line bg-white text-gray-600 hover:border-line-hover",
+          ? "border-primary-500 bg-primary-50 text-primary-500"
+          : "border-line bg-white text-ink-subtle hover:bg-grey-50",
       )}
     >
       {selected ? <Check className="size-3.5" aria-hidden="true" /> : null}
@@ -94,10 +146,10 @@ function SectionPicker({ selected, onChange }: { selected: string[]; onChange: (
   const toggle = (element: string) =>
     onChange(selected.includes(element) ? selected.filter((e) => e !== element) : [...selected, element]);
   return (
-    <div className="space-y-3 rounded-lg border border-line p-4">
+    <div className="space-y-3 border border-line p-3">
       {TAKEOFF_SECTIONS.map((section) => (
         <div key={section.group}>
-          <p className="mb-1.5 text-xs font-medium uppercase text-ink-muted">{section.group}</p>
+          <p className="mb-1.5 text-caption-m font-medium text-ink-muted">{section.group}</p>
           <div className="flex flex-wrap gap-1.5">
             {section.elements.map((element) => (
               <SectionChip
@@ -110,7 +162,7 @@ function SectionPicker({ selected, onChange }: { selected: string[]; onChange: (
           </div>
         </div>
       ))}
-      {selected.length === 0 ? <p className="text-xs text-red-600">Pick at least one section.</p> : null}
+      {selected.length === 0 ? <p role="alert" className="text-caption-m text-error-400">Pick at least one section.</p> : null}
     </div>
   );
 }
@@ -128,7 +180,7 @@ function replacedBy(existing: ExistingTakeoff[], kind: TakeoffScopeKind, mode: T
  * be measured by hand and the choice is not shown.
  */
 export function MeasurePlanDialog({
-  open, onOpenChange, plans, submitting, error, onConfirm, jobProfile, existing = [], initialMode = "ai", initialScope,
+  open, onOpenChange, plans, submitting, error, onConfirm, jobProfile, existing = [], initialMode = "ai", initialScope, plainLanguage = false,
 }: Props) {
   const scopes = (jobProfile && SCOPES_FOR_PROFILE[jobProfile]) || DEFAULT_MEASURE_SCOPES;
   const aiCanRead = plans.some((p) => MEASURABLE_PLAN.test(p.fileName));
@@ -140,40 +192,48 @@ export function MeasurePlanDialog({
   const pdfCount = plans.filter((p) => PDF_PLAN.test(p.fileName)).length;
   const pictureCount = plans.filter((p) => PICTURE_PLAN.test(p.fileName)).length;
   const dwgCount = plans.length - pdfCount - pictureCount;
-  const fileLabel = plans.length === 1 ? plans[0]!.fileName : `${plans.length} drawings`;
-  const submitDisabled = kind === "sections" && elements.length === 0;
-  const replaced = replacedBy(existing, kind, mode);
+  // the title names the drawing, not its file type
+  const fileLabel = plans.length === 1 ? plans[0]!.fileName.replace(/\.[a-z0-9]{2,5}$/i, "") : `${plans.length} drawings`;
+  // by hand the person draws what they need, so the scope question is noise for them
+  const askScope = !(plainLanguage && mode === "manual");
+  const scopeKind: TakeoffScopeKind = askScope ? kind : "full";
+  const submitDisabled = scopeKind === "sections" && elements.length === 0;
+  const replaced = replacedBy(existing, scopeKind, mode);
 
   return (
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
       title={`Measure ${fileLabel}`}
-      description="Nothing is final. Every line stays editable, and the take-off only reaches the estimate when you bring it in."
+      description={
+        plainLanguage
+          ? "Nothing is final. Every measurement stays editable after you draw it."
+          : "Nothing is final. Every line stays editable, and the take-off only reaches the estimate when you bring it in."
+      }
       submitLabel={SUBMIT_LABEL[mode]}
       submitting={submitting}
       submitDisabled={submitDisabled}
       error={error}
-      onSubmit={() => onConfirm({ kind, elements: kind === "sections" ? elements : [] }, mode)}
+      onSubmit={() => onConfirm({ kind: scopeKind, elements: scopeKind === "sections" ? elements : [] }, mode)}
       className="w-[min(560px,calc(100vw-2rem))]"
     >
       {aiCanRead ? <ModePicker value={mode} onChange={setPickedMode} /> : null}
-      <div className="flex flex-col gap-2">
-        <p className="text-xs font-medium uppercase text-ink-muted">What to measure</p>
+      {askScope ? (
+      <OptionGroup label="What to measure">
         {scopes.map((option) => (
-          <RadioCard
+          <OptionRow
             key={option}
             title={TAKEOFF_SCOPE_META[option].label}
-            description={TAKEOFF_SCOPE_META[option].description}
+            hint={TAKEOFF_SCOPE_META[option].description}
             selected={kind === option}
-            onClick={() => setKind(option)}
-            className="p-4"
+            onSelect={() => setKind(option)}
           />
         ))}
-      </div>
-      {kind === "sections" ? <SectionPicker selected={elements} onChange={setElements} /> : null}
+      </OptionGroup>
+      ) : null}
+      {askScope && kind === "sections" ? <SectionPicker selected={elements} onChange={setElements} /> : null}
       {replaced.length > 0 ? (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        <p className="border border-warning-100 bg-warning-50 px-3 py-2 text-caption-m text-warning-500">
           {replaced.length === 1
             ? `${replaced[0]!.title} already has this take-off (Rev ${replaced[0]!.revision}).`
             : `${replaced.length} of these drawings already have this take-off.`}{" "}
@@ -181,12 +241,12 @@ export function MeasurePlanDialog({
         </p>
       ) : null}
       {dwgCount > 0 && mode === "ai" ? (
-        <p className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">
+        <p className="bg-grey-50 px-3 py-2 text-caption-m text-ink-muted">
           {dwgCount === 1 ? "The DWG drawing is" : `${dwgCount} DWG drawings are`} read whole by the automated take-off. Scope applies to PDF drawings.
         </p>
       ) : null}
       {pictureCount > 0 ? (
-        <p className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500">
+        <p className="bg-grey-50 px-3 py-2 text-caption-m text-ink-muted">
           {pictureCount === 1 ? "The picture opens" : `${pictureCount} pictures open`} as a sheet with no scale. Use Set scale (S) on two points
           a known distance apart, then measure.
         </p>

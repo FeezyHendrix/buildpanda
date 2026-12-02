@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { useSetPageTitle } from "@/contexts/page-title-context";
 import { cn } from "@/lib/utils";
 
 interface PageHeaderProps {
@@ -7,6 +8,17 @@ interface PageHeaderProps {
   actions?: ReactNode;
   badges?: ReactNode;
   className?: string;
+  /**
+   * Project pages show their title in the top bar, like Build stages. With this
+   * set the header puts the title there and renders only its action row.
+   */
+  topBar?: boolean;
+}
+
+function TopBarHeader({ title, description, actions, badges, className }: PageHeaderProps) {
+  useSetPageTitle(title, description);
+  if (!actions && !badges) return null;
+  return <div className={cn("flex flex-wrap items-center justify-end gap-2", className)}>{badges}{actions}</div>;
 }
 
 function PageHeader({
@@ -15,7 +27,9 @@ function PageHeader({
   actions,
   badges,
   className,
+  topBar = false,
 }: PageHeaderProps) {
+  if (topBar) return <TopBarHeader title={title} description={description} actions={actions} badges={badges} className={className} />;
   return (
     <div
       className={cn(
@@ -25,13 +39,13 @@ function PageHeader({
     >
       <div className="flex-1 min-w-0 order-2 lg:order-1">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-[22px] font-bold leading-tight text-black-900 text-balance">
+          <h1 className="text-body-l font-semibold text-ink text-balance">
             {title}
           </h1>
           {/* {badges} */}
         </div>
         {description && (
-          <p className="mt-2 max-w-2xl text-[13px] text-black-300 text-pretty">
+          <p className="mt-1 max-w-2xl text-caption-l text-ink-muted text-pretty">
             {description}
           </p>
         )}

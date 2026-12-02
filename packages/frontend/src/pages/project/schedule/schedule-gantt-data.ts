@@ -117,7 +117,8 @@ function activityRows(activities: Activity[], usedPhaseIds: ReadonlySet<string>,
       text: activity.isDelayed ? `${activity.name} · delayed` : activity.name,
       type: isSummary ? "summary" : activity.isMilestone ? "milestone" : "task",
       parent,
-      open: isSummary ? true : undefined,
+      // Any row with rows under it starts open, so a row added from the chart is not hidden.
+      open: parentActivityIds.has(activity.id) ? true : undefined,
       start,
       end: taskEnd,
       progress: Math.round(activity.percentComplete),
@@ -133,7 +134,8 @@ function activityRows(activities: Activity[], usedPhaseIds: ReadonlySet<string>,
       // to the activity's planned end, which made every delay look project-sized.
       const delayFinish = delayBarEnd(delay) ?? delayStart;
       rows.push({
-        id: `${activity.id}-${delay.id}`,
+        // The prefix lets the chart style delay rows without a custom renderer.
+        id: `delay:${activity.id}:${delay.id}`,
         text: `Delay: ${delay.reasonName} (${delay.daysLost} d)`,
         type: "task",
         parent,

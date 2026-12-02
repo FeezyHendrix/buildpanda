@@ -15,7 +15,7 @@ export function StartStep({ onSelect, isCreating }: StartStepProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center text-center mt-12">
-      <h1 className="text-3xl font-semibold text-ink mb-4">
+      <h1 className="mb-3 text-h6 font-semibold text-ink text-balance">
         Set up a project
       </h1>
       <p className="text-ink-muted mb-12 max-w-2xl">

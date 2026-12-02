@@ -1,11 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { Avatar } from "@/components/atoms/avatar";
-import { NotificationBell } from "@/components/atoms/notification-bell";
 import { GlobalSearch } from "@/components/molecules/global-search";
-import { useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from "@/hooks/use-notifications";
-import { notificationHref } from "@/lib/notification-link";
-import { formatTimeAgo } from "@/lib/formatters";
+import { NotificationsMenu } from "@/components/molecules/notifications-menu";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/images/logo.svg";
 
@@ -21,6 +18,7 @@ type NavbarProps = {
   sticky?: boolean;
   searchPlaceholder?: string;
   leadingSlot?: ReactNode;
+  centerSlot?: ReactNode;
   // Either is optional: a slim topbar (e.g. when the user lives in a sidebar)
   // can render with neither, leaving just search + notifications.
   userSlot?: ReactNode;
@@ -36,32 +34,14 @@ function Navbar({
   sticky = false,
   searchPlaceholder = "Search Build Panda",
   leadingSlot,
+  centerSlot,
   userSlot,
   className,
 }: NavbarProps) {
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const notificationsRef = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
-  const { data: notificationsData } = useNotifications({ limit: 8 });
-  const markRead = useMarkNotificationRead();
-  const markAllRead = useMarkAllNotificationsRead();
-  const resolvedNotificationCount = notificationCount ?? notificationsData?.unreadCount ?? 0;
-
-  useEffect(() => {
-    if (!notificationsOpen) return;
-    const handlePointer = (event: MouseEvent) => {
-      if (notificationsRef.current && !notificationsRef.current.contains(event.target as Node)) {
-        setNotificationsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handlePointer);
-    return () => document.removeEventListener("mousedown", handlePointer);
-  }, [notificationsOpen]);
-
   return (
     <nav
       className={cn(
-        "flex h-16 items-center justify-between border-b border-[#F6F6F6] bg-white px-4 py-3",
+        "flex h-16 items-stretch justify-between border-b border-[#F6F6F6] bg-white px-4",
         "lg:grid lg:grid-cols-3 lg:px-8",
         sticky && "sticky top-0 z-40",
         className,
@@ -75,74 +55,30 @@ function Navbar({
         )}
         {leadingSlot && (
           <>
-            {showLogo && <span className="hidden h-6 w-px shrink-0 bg-gray-200 sm:block" aria-hidden="true" />}
+            {showLogo && (
+              <span
+                className="hidden h-6 w-px shrink-0 bg-gray-200 sm:block"
+                aria-hidden="true"
+              />
+            )}
             <div className="flex min-w-0 items-center">{leadingSlot}</div>
           </>
         )}
       </div>
 
-      {/* Search — hidden on mobile to avoid overflow, centered on desktop */}
+      {/* Center — tab nav when provided, otherwise search */}
       <div className="hidden lg:flex lg:justify-center">
-        <GlobalSearch className="w-72" placeholder={searchPlaceholder} />
+        {centerSlot ?? (
+          <div className="flex items-center">
+            <GlobalSearch className="w-72" placeholder={searchPlaceholder} />
+          </div>
+        )}
       </div>
 
       <div className="flex items-center justify-end">
-        <div className="flex items-center gap-2 rounded-full bg-[#F6F6F6] p-1.5">
+        <div className="flex items-center gap-2 rounded-full p-1.5">
           {showNotifications && (
-            <div ref={notificationsRef} className="relative">
-              <NotificationBell
-                count={resolvedNotificationCount}
-                onClick={() => setNotificationsOpen((open) => !open)}
-                aria-expanded={notificationsOpen}
-              />
-              {notificationsOpen && (
-                <div className="absolute -right-15 lg:-right-10 top-full z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl">
-                  <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900">Notifications</p>
-                      <p className="text-xs text-gray-500">{resolvedNotificationCount} unread</p>
-                    </div>
-                    {resolvedNotificationCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => markAllRead.mutate()}
-                        className="text-xs font-medium text-primary-500 hover:text-primary-600"
-                      >
-                        Mark all read
-                      </button>
-                    )}
-                  </div>
-                  <div className="max-h-96 space-y-1 overflow-y-auto p-2.5">
-                    {(notificationsData?.notifications ?? []).length === 0 ? (
-                      <div className="px-4 py-8 text-center text-sm text-gray-500">No notifications yet.</div>
-                    ) : (
-                      notificationsData!.notifications.map((notification) => (
-                        <button
-                          key={notification.id}
-                          type="button"
-                          onClick={() => {
-                            if (!notification.readAt) markRead.mutate(notification.id);
-                            setNotificationsOpen(false);
-                            navigate(notificationHref(notification));
-                          }}
-                          className={cn(
-                            "flex w-full gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-gray-50",
-                            !notification.readAt && "bg-primary-50/60",
-                          )}
-                        >
-                          <span className={cn("mt-1 size-2 shrink-0 rounded-full", notification.readAt ? "bg-gray-200" : "bg-primary-500")} />
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-medium text-gray-900">{notification.title}</span>
-                            {notification.body && <span className="mt-0.5 block text-xs text-gray-500">{notification.body}</span>}
-                            <span className="mt-1 block text-[11px] text-gray-400">{formatTimeAgo(notification.createdAt)}</span>
-                          </span>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
+            <NotificationsMenu count={notificationCount} />
           )}
           {userSlot ??
             (user ? (

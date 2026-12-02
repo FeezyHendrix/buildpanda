@@ -104,7 +104,7 @@ export function ScanInvoiceDialog({
         />
         <div
           className={cn(
-            "flex items-center justify-between gap-3 rounded-lg border-2 border-dashed border-line bg-surface-alt px-3 py-3",
+            "flex items-center justify-between gap-3 border-2 border-dashed border-line bg-surface-alt px-3 py-3",
             file && "border-primary-500/30 bg-primary-50",
           )}
         >
@@ -134,7 +134,7 @@ export function ScanInvoiceDialog({
         </div>
 
         {isSubmitting && (
-          <div className="mt-2 flex flex-col gap-2 rounded-lg border border-primary-100 bg-primary-50 px-3 py-3">
+          <div className="mt-2 flex flex-col gap-2 border border-primary-100 bg-primary-50 px-3 py-3">
             <div className="flex items-center gap-2.5">
               <Spinner size="sm" label={statusLabel} />
               <p className="text-sm font-medium text-gray-900">{statusLabel}</p>

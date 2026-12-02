@@ -60,7 +60,7 @@ export default function SharePage() {
     return (
       <div className="flex h-dvh items-center justify-center bg-surface-alt p-6">
         <div className="max-w-md text-center">
-          <div className="mx-auto mb-4 inline-flex size-14 items-center justify-center rounded-lg bg-negative-50 text-negative-500">
+          <div className="mx-auto mb-4 inline-flex size-14 items-center justify-center bg-negative-50 text-negative-500">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 8v5M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -86,7 +86,7 @@ export default function SharePage() {
         <a
           href={fileHref}
           download={meta.fileName}
-          className="shrink-0 rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-600"
+          className="shrink-0 bg-primary-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-600"
         >
           Download
         </a>
@@ -102,7 +102,7 @@ export default function SharePage() {
         ) : (
           <div className="flex h-full w-full items-center justify-center p-6">
             <div className="max-w-md text-center">
-              <div className="mx-auto mb-4 inline-flex size-14 items-center justify-center rounded-lg bg-primary-50 text-primary-500">
+              <div className="mx-auto mb-4 inline-flex size-14 items-center justify-center bg-primary-50 text-primary-500">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
                   <path d="M14 2v6h6" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
@@ -113,7 +113,7 @@ export default function SharePage() {
               <a
                 href={fileHref}
                 download={meta.fileName}
-                className="mt-4 inline-block rounded-lg bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-600"
+                className="mt-4 inline-block bg-primary-500 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-600"
               >
                 Download {meta.fileName}
               </a>

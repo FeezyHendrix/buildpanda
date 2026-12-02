@@ -110,6 +110,8 @@ export interface PreconSession {
   orgId: string;
   projectId: string | null;
   proposalId: string | null;
+  /** the take-off folder this session sits in */
+  takeoffId?: string | null;
   status: PreconSessionStatus;
   title: string;
   error: string | null;

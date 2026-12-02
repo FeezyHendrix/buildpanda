@@ -1,4 +1,19 @@
-import type { Currency } from "./common";
+import type { Tone, Currency } from "./general";
+export interface BudgetPhase {
+  id: string;
+  name: string;
+  planned: number;
+  actual: number;
+}
+
+export interface MaterialProcurement {
+  id: string;
+  name: string;
+  purchasedAt: string;
+  receipt: string;
+  amount: number;
+  thumbnailTone: Tone;
+}
 
 export type MaterialOrderStatus =
   | "Draft"
@@ -72,15 +87,13 @@ export interface MaterialOrder extends LifecycleLinks {
   cancelReason: string | null;
   rejectedReason: string | null;
   requestedById: string | null;
+  procurementId: string | null;
   /** Computed by the backend, never stored: past its needed-by, or promised after it. */
   late: boolean;
   deliveredQuantity: number;
   outstandingQuantity: number;
   deliveries: MaterialDelivery[];
-  /**
-   * The material approval this order relies on — the newest request in its
-   * resubmission chain — and its status. Null when none covers the material.
-   */
+  /** The newest material approval this order relies on, and its status. Null when none covers the material. */
   approvalId: string | null;
   approvalTitle: string | null;
   approvalStatus: string | null;

@@ -1,3 +1,5 @@
+import type { ProjectStatus, RiskLevel } from "./types.ts";
+import type { BuildingPhaseRow } from "../building-phases/types.ts";
 import type { Knex } from "knex";
 import type { CurrencyCode } from "../../lib/currencies.ts";
 import type {
@@ -6,6 +8,7 @@ import type {
   ProjectPhaseRow,
   ProjectRow,
   ProjectSetup,
+  ProjectListQuery,
 } from "./types.ts";
 
 export interface NewProjectRecord {
@@ -25,6 +28,8 @@ export interface NewProjectRecord {
   folder_tone: "orange" | "brand" | "green" | "purple";
   budget_min: number;
   budget_max: number;
+  start_date?: string | null;
+  completion_date?: string | null;
   setup: ProjectSetup;
   project_type: string | null;
 }
@@ -48,6 +53,7 @@ export interface ProjectUpdatePatch {
 }
 
 export interface NewPhaseRecord {
+  building_phase_id?: string; start_date?: string | null; end_date?: string | null; baseline_start_date?: string | null; baseline_end_date?: string | null; created_by_id?: string | null;
   id: string;
   project_id: string;
   building_id: string;
@@ -130,7 +136,13 @@ export function projectsRepository(db: Knex) {
     async listForUser(
       ownerId: string,
       orgRoles: ReadonlyMap<string, string>,
-    ): Promise<ProjectRow[]> {
+      query: ProjectListQuery = {},
+      timeZone = "UTC",
+      page = 1,
+      pageSize = 1000,
+      readableOrgIds?: readonly string[],
+      readableParticipantIds?: readonly string[],
+    ): Promise<{ rows: ProjectRow[]; total: number }> {
       const activeOrgIds = [...orgRoles.keys()];
 
       const participantQuery = db("project_participants as pp")
@@ -138,9 +150,10 @@ export function projectsRepository(db: Knex) {
         .where("pp.user_id", ownerId)
         .whereNot("pp.status", "revoked");
       if (activeOrgIds.length) participantQuery.whereIn("p.organization_id", activeOrgIds);
+      if (readableParticipantIds) participantQuery.whereIn("pp.project_id", readableParticipantIds);
       const participantProjectIds = await participantQuery.pluck<string[]>("pp.project_id");
 
-      return db<ProjectRow>("projects")
+      const visible = db<ProjectRow>("projects")
         .where(function () {
           this.where(function () {
             this.where("owner_id", ownerId).andWhere(function () {
@@ -149,15 +162,41 @@ export function projectsRepository(db: Knex) {
             });
           }).orWhere(function () {
             this.whereNull("owner_id").whereNull("organization_id");
+            if (readableOrgIds) this.whereRaw("false");
           });
-          if (activeOrgIds.length) this.orWhereIn("organization_id", activeOrgIds);
+          if ((readableOrgIds ?? activeOrgIds).length) this.orWhereIn("organization_id", readableOrgIds ?? activeOrgIds);
           if (participantProjectIds.length) this.orWhereIn("id", participantProjectIds);
-        })
-        .orderBy("updated_at", "desc");
+        });
+      if (query.q) {
+        const like = `%${query.q.replace(/[%_]/g, (c) => `\\${c}`)}%`;
+        visible.andWhere((b) => b.whereILike("name", like).orWhereILike("address", like));
+      }
+      if (query.createdFrom) visible.whereRaw("(created_at AT TIME ZONE ?)::date >= ?", [timeZone, query.createdFrom]);
+      if (query.createdTo) visible.whereRaw("(created_at AT TIME ZONE ?)::date <= ?", [timeZone, query.createdTo]);
+      const counted = (await visible.clone().count("id as count")) as { count: string }[];
+      const order: Record<NonNullable<ProjectListQuery["sort"]>, [string, "asc" | "desc"]> = {
+        recent: ["updated_at", "desc"],
+        name_asc: ["name", "asc"],
+        name_desc: ["name", "desc"],
+        newest: ["created_at", "desc"],
+        oldest: ["created_at", "asc"],
+      };
+      const [column, direction] = order[query.sort ?? "recent"];
+      // id breaks ties, so equal names or timestamps cannot repeat or vanish across pages.
+      const rows = await visible
+        .orderBy([{ column, order: direction }, { column: "id", order: "asc" }])
+        .limit(pageSize)
+        .offset((page - 1) * pageSize);
+      return { rows, total: Number(counted[0]?.count ?? 0) };
     },
 
     findById(id: string): Promise<ProjectRow | undefined> {
       return db<ProjectRow>("projects").where({ id }).first();
+    },
+
+    currencyForShare(id: string): Promise<Pick<ProjectRow, "id" | "currency"> | undefined> {
+      if (!db.isTransaction) throw new Error("Confirming an expense requires the caller's transaction");
+      return db<ProjectRow>("projects").where({ id }).select("id", "currency").forShare().first();
     },
 
     /** The contract completion date and where an awarded extension moved it to. */
@@ -172,6 +211,15 @@ export function projectsRepository(db: Knex) {
       await db("projects")
         .where({ id: projectId })
         .update({ revised_completion_date: date, updated_at: new Date().toISOString() });
+    },
+
+    /**
+     * The derived standing of a project: status from the programme, risk from
+     * the register, health from the Panda AI analysis. Not a user edit, so it
+     * leaves updated_at alone.
+     */
+    async setStanding(id: string, patch: { status?: ProjectStatus; risk?: RiskLevel; health_score?: number; progress_percent?: number }): Promise<void> {
+      await db("projects").where({ id }).update(patch);
     },
 
     async update(id: string, patch: ProjectUpdatePatch): Promise<void> {
@@ -213,6 +261,7 @@ export function projectsRepository(db: Knex) {
       phases: NewPhaseRecord[],
       finances: NewFinancesRecord,
       taskSeed?: TaskSeed,
+      buildingPhases: BuildingPhaseRow[] = [],
     ): Promise<void> {
       return db.transaction(async (trx) => {
         await trx("projects").insert({
@@ -220,6 +269,7 @@ export function projectsRepository(db: Knex) {
           setup: JSON.stringify(project.setup),
         });
         await trx("buildings").insert(buildings);
+        if (buildingPhases.length) await trx("building_phases").insert(buildingPhases);
         if (phases.length) await trx("project_phases").insert(phases);
         await trx("project_finances").insert(finances);
         if (taskSeed) {

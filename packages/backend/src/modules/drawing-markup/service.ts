@@ -45,6 +45,13 @@ function assertGeometryMatchesKind(kind: MarkupKind, geometry: MarkupGeometry): 
     (geometry.kind === MARKUP_KIND.PEN && geometry.points.length < 2) ||
     (geometry.kind === MARKUP_KIND.CLOUD && (geometry.rect.w <= 0 || geometry.rect.h <= 0));
   if (invalid) throw new BadRequestError(`Incomplete geometry for a ${kind} markup`);
+  const points = geometry.kind === "pin" ? [geometry.at] : geometry.kind === "pen" ? geometry.points
+    : geometry.kind === "measure" ? [geometry.a, geometry.b]
+    : [{ x: geometry.rect.x, y: geometry.rect.y }, { x: geometry.rect.x + geometry.rect.w, y: geometry.rect.y + geometry.rect.h }];
+  if (points.some((point) => !Number.isFinite(point.x) || !Number.isFinite(point.y))) throw new BadRequestError("Drawing coordinates must be finite numbers");
+  if ((geometry.space ?? "percent") === "percent" && points.some((point) => point.x < 0 || point.x > 100 || point.y < 0 || point.y > 100)) {
+    throw new BadRequestError("Drawing positions must be between 0 and 100 percent of the page");
+  }
 }
 
 function nonNull(values: (string | null)[]): string[] {
@@ -69,11 +76,10 @@ export function drawingMarkupService(
   /** One batched round of lookups for a set of markups — never a query per row. */
   async function buildContext(rows: DrawingMarkupRow[]): Promise<MarkupContext> {
     const markupIds = rows.map((r) => r.id);
-    const [commentRows, rfiLinks, approvalLinks] = await Promise.all([
-      repo.commentsForMarkups(markupIds),
-      repo.rfiLinksForMarkups(markupIds),
-      repo.approvalLinksForMarkups(markupIds),
-    ]);
+    // Sequential: the repository may run on a transaction, whose one connection cannot run queries concurrently.
+    const commentRows = await repo.commentsForMarkups(markupIds);
+    const rfiLinks = await repo.rfiLinksForMarkups(markupIds);
+    const approvalLinks = await repo.approvalLinksForMarkups(markupIds);
 
     const userIds = new Set<string>();
     for (const r of rows) if (r.created_by_id) userIds.add(r.created_by_id);
@@ -82,21 +88,15 @@ export function drawingMarkupService(
       if (c.assignee_id) userIds.add(c.assignee_id);
     }
 
-    const documentIds = nonNull(rows.map((r) => r.document_id));
-    const versionIds = nonNull(rows.map((r) => r.document_version_id));
-    const [users, documents, versions] = await Promise.all([
-      repo.usersByIds([...userIds]),
-      Promise.all(documentIds.map((id) => repo.currentVersionIdForDocument(id))),
-      Promise.all(versionIds.map((id) => repo.versionById(id))),
-    ]);
+    const documentIds = [...new Set(nonNull(rows.map((r) => r.document_id)))];
+    const versionIds = [...new Set(nonNull(rows.map((r) => r.document_version_id)))];
+    const users = await repo.usersByIds([...userIds]);
+    const documents = await repo.currentVersionIdsForDocuments(documentIds);
+    const versions = await repo.versionsByIds(versionIds);
 
     const names = new Map(users.map((u) => [u.id, u.name]));
-    const currentVersionByDocument = new Map(
-      documentIds.map((id, i) => [id, documents[i]?.current_version_id ?? null]),
-    );
-    const revisionByVersion = new Map(
-      versionIds.map((id, i) => [id, versions[i]?.revision_label ?? null]),
-    );
+    const currentVersionByDocument = new Map(documents.map((d) => [d.id, d.current_version_id ?? null]));
+    const revisionByVersion = new Map(versions.map((v) => [v.id, v.revision_label ?? null]));
 
     const comments = new Map<string, DrawingMarkupComment[]>();
     for (const row of commentRows) {

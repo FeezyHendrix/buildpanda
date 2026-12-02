@@ -8,7 +8,9 @@ import type { PlanDiscipline, PlanRevisionStatus } from "./types.ts";
 
 export interface ProposalPlanRow {
   id: string;
-  proposal_id: string;
+  // null on a drawing uploaded into a take-off that has no proposal
+  proposal_id: string | null;
+  takeoff_id: string | null;
   file_id: string;
   label: string | null;
   sheet_code: string | null;
@@ -23,7 +25,8 @@ export interface ProposalPlanRow {
 
 export interface ProposalPlan {
   id: string;
-  proposalId: string;
+  proposalId: string | null;
+  takeoffId: string | null;
   fileId: string;
   fileName: string;
   sizeBytes: number;

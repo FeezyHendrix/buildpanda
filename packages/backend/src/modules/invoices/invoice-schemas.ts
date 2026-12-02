@@ -60,6 +60,7 @@ export const createInvoiceBody = {
   additionalProperties: false,
   properties: {
     ...certificateFields,
+    vendorPhone: { type: ["string", "null"], maxLength: 60 },
     vendorName: { type: "string", minLength: 1, maxLength: 200 },
     trade: { type: "string", minLength: 1, maxLength: 120 },
     number: { type: "string", maxLength: 100 },

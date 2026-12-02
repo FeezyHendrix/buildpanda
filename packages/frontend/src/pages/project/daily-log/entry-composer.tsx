@@ -152,7 +152,7 @@ export function EntryComposer({ projectId, logDate, autoFocus }: EntryComposerPr
         }
       />
       {addEntry.error ? (
-        <p className="rounded-lg bg-negative-50 px-3 py-2 text-xs text-negative-600">{errorMessage(addEntry.error)}</p>
+        <p className="bg-negative-50 px-3 py-2 text-xs text-negative-600">{errorMessage(addEntry.error)}</p>
       ) : null}
       <div className="flex items-center justify-end gap-3">
         {template && missing.length > 0 ? (

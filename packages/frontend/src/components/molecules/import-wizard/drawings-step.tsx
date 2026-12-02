@@ -101,7 +101,7 @@ export function DrawingsStep({ sessionId, projectId, onNext }: DrawingsStepProps
           onDragLeave={onDragLeave}
           onDrop={onDrop}
           className={cn(
-            "flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 transition-colors",
+            "flex flex-col items-center justify-center border-2 border-dashed p-12 transition-colors",
             isDragging ? "border-primary-500 bg-primary-50" : "border-line bg-white hover:bg-surface-alt",
             uploading && "pointer-events-none opacity-50"
           )}

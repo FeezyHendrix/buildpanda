@@ -27,7 +27,7 @@ function NewCardForm() {
   const [name, setName] = useState("");
   const [region, setRegion] = useState("");
   return (
-    <div className="flex flex-wrap items-end gap-2 rounded-lg border border-dashed border-line bg-gray-50 p-4">
+    <div className="flex flex-wrap items-end gap-2 border border-dashed border-line bg-gray-50 p-4">
       <div className="min-w-56 flex-1">
         <label className="text-xs font-medium text-gray-600" htmlFor="rate-card-name">New rate card</label>
         <Input id="rate-card-name" inputSize="sm" className="mt-1" placeholder="e.g. Lagos residential 2026" value={name} onChange={(e) => setName(e.target.value)} />

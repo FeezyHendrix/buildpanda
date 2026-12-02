@@ -22,7 +22,7 @@ function qty(value: number): string {
 function OrderRow({ projectId, order }: { projectId: string; order: MaterialOrder }) {
   const status = ORDER_STATUS[order.status];
   return (
-    <li className="flex items-center gap-3 rounded-lg border border-line-hair px-3 py-2">
+    <li className="flex items-center gap-3 border border-line-hair px-3 py-2">
       <div className="min-w-0 flex-1">
         <Link
           to={`/project/${projectId}/materials?q=${encodeURIComponent(order.title)}`}

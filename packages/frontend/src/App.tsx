@@ -7,6 +7,7 @@ import {
   HomeRedirect,
   RequireAuth,
   RequireCompany,
+  RequireOnboarding,
   ProjectFeatureFlagGate,
   ProjectPermissionGate,
   OrgPermissionGate,
@@ -61,8 +62,18 @@ const ForgotPassword = lazy(() => import("@/pages/auth/forgot-password"));
 const ResetPassword = lazy(() => import("@/pages/auth/reset-password"));
 const VerifyEmail = lazy(() => import("@/pages/auth/verify-email"));
 
+const OnboardingLayout = lazy(() => import("@/layouts/onboarding-layout"));
+const OnboardingCompanyInfo = lazy(() => import("@/pages/onboarding/company-info"));
+const OnboardingRepresentative = lazy(() => import("@/pages/onboarding/representative"));
+const OnboardingUsage = lazy(() => import("@/pages/onboarding/use-of-buildpanda"));
+
 const DashboardLayout = lazy(() => import("@/layouts/dashboard-layout"));
 const SalesLayout = lazy(() => import("@/layouts/sales-layout"));
+const MeasureLayout = lazy(() => import("@/layouts/measure-layout"));
+const MeasurePage = lazy(() => import("@/pages/measure/index"));
+const TakeoffFolderPage = lazy(() => import("@/pages/measure/takeoff"));
+const TakeoffDocumentPage = lazy(() => import("@/pages/measure/document"));
+const ProgrammeSheetPage = lazy(() => import("@/pages/measure/programme-sheet"));
 const SalesDashboard = lazy(() => import("@/pages/sales/index"));
 const SalesLeads = lazy(() => import("@/pages/sales/leads"));
 const SalesProposals = lazy(() => import("@/pages/sales/proposals"));
@@ -91,6 +102,7 @@ const ProjectFinances = lazy(() => import("@/pages/project/finances"));
 const ProjectContractsPhasesPage = lazy(() => import("@/pages/project/finances/contracts-phases-page"));
 const ProjectExpensesPage = lazy(() => import("@/pages/project/finances/expenses-page"));
 const ProjectBudgetInvoicesPage = lazy(() => import("@/pages/project/finances/budget-invoices-page"));
+const ProjectChangeOrdersPage = lazy(() => import("@/pages/project/finances/change-orders-page"));
 const ProjectPandaAi = lazy(() => import("@/pages/project/panda-ai"));
 const ProjectMaterials = lazy(() => import("@/pages/project/materials"));
 const ProjectMaterialLog = lazy(() => import("@/pages/project/material-log"));
@@ -127,6 +139,7 @@ const SharePage = lazy(() => import("@/pages/public/share-page"));
 const PrivacyPolicyPage = lazy(() => import("@/pages/public/privacy-page"));
 const DataPolicyPage = lazy(() => import("@/pages/public/data-policy-page"));
 const TermsOfServicePage = lazy(() => import("@/pages/public/terms-page"));
+
 
 function pf(flag: FeatureFlagKey, el: ReactElement) {
   return <ProjectFeatureFlagGate flag={flag}>{el}</ProjectFeatureFlagGate>;
@@ -168,6 +181,12 @@ function pfr(flag: FeatureFlagKey, resource: string, el: ReactElement) {
     </ProjectFeatureFlagGate>
   );
 }
+function TakeoffRedirect() {
+  const { sessionId = "" } = useParams<{ sessionId: string }>();
+  const { search } = useLocation();
+  return <Navigate to={`/measure/takeoff/${sessionId}${search}`} replace />;
+}
+
 function sf(flag: FeatureFlagKey, el: ReactElement) {
   return <SalesFeatureFlagGate flag={flag}>{el}</SalesFeatureFlagGate>;
 }
@@ -187,6 +206,7 @@ export const router = sentryCreateBrowserRouter([
     path: "/",
     element: <HomeRedirect />,
   },
+
   {
     path: "/auth",
     element: <AuthLayout />,
@@ -197,6 +217,19 @@ export const router = sentryCreateBrowserRouter([
       { path: "forgot-password", element: <ForgotPassword /> },
       { path: "reset-password", element: <ResetPassword /> },
       { path: "verify-email", element: <VerifyEmail /> },
+    ],
+  },
+  {
+    path: "/onboarding",
+    element: (
+      <RequireOnboarding>
+        <OnboardingLayout />
+      </RequireOnboarding>
+    ),
+    children: [
+      { index: true, element: <OnboardingCompanyInfo /> },
+      { path: "representative", element: <OnboardingRepresentative /> },
+      { path: "usage", element: <OnboardingUsage /> },
     ],
   },
   {
@@ -232,7 +265,8 @@ export const router = sentryCreateBrowserRouter([
       { path: "leads", element: sf("sales.leads", <SalesLeads />) },
       { path: "proposals", element: sf("sales.proposals", <SalesProposals />) },
       { path: "proposals/:id", element: sf("sales.proposals", <SalesProposalWorkspace />) },
-      { path: "takeoff/:sessionId", element: sf("ai.automatedTakeoff", <SalesPreconSession />) },
+      // the workspace moved to Measure; old links and bookmarks still land on it
+      { path: "takeoff/:sessionId", element: <TakeoffRedirect /> },
       {
         path: "team",
         element: (
@@ -245,6 +279,25 @@ export const router = sentryCreateBrowserRouter([
       { path: "settings/rate-library", element: <SalesRateLibrary /> },
       { path: "settings/compliance-docs", element: <SalesComplianceDocs /> },
       { path: "settings/templates", element: sf("sales.proposals", <SalesProposalTemplates />) },
+    ],
+  },
+  {
+    // Measure: take-offs with or without a proposal. The route needs the
+    // take-off view permission; each write is gated again where it happens.
+    path: "/measure",
+    element: (
+      <RequireCompany>
+        <OrgPermissionGate resource="takeoffs" action="view">
+          <MeasureLayout />
+        </OrgPermissionGate>
+      </RequireCompany>
+    ),
+    children: [
+      { index: true, element: sf("ai.automatedTakeoff", <MeasurePage />) },
+      { path: "takeoff/:sessionId", element: sf("ai.automatedTakeoff", <SalesPreconSession />) },
+      { path: "takeoff/:sessionId/programme", element: sf("ai.automatedTakeoff", <ProgrammeSheetPage />) },
+      { path: ":takeoffId", element: sf("ai.automatedTakeoff", <TakeoffFolderPage />) },
+      { path: ":takeoffId/documents/:documentId", element: sf("ai.automatedTakeoff", <TakeoffDocumentPage />) },
     ],
   },
   {
@@ -288,14 +341,6 @@ export const router = sentryCreateBrowserRouter([
     element: (
       <RequireAuth>
         <MyBuild />
-      </RequireAuth>
-    ),
-  },
-  {
-    path: "/plan-review",
-    element: (
-      <RequireAuth>
-        <DrawingReviewWorkspace />
       </RequireAuth>
     ),
   },
@@ -371,6 +416,7 @@ export const router = sentryCreateBrowserRouter([
       { path: "finances/contracts-phases", element: pfr("commercial.finances", "finances", <ProjectContractsPhasesPage />) },
       { path: "finances/expenses", element: pfr("commercial.finances", "finances", <ProjectExpensesPage />) },
       { path: "finances/budget-invoices", element: pfr("commercial.finances", "finances", <ProjectBudgetInvoicesPage />) },
+      { path: "finances/change-orders", element: pfr("workflow.changeRequests", "change-requests", <ProjectChangeOrdersPage />) },
       ...legacyFinanceRoutes,
 
       { path: "materials", element: pf("commercial.materialsEquipment", <ProjectMaterials />) },

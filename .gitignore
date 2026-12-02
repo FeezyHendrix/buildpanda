@@ -34,10 +34,6 @@ coverage/
 /packages/backend/benchmark/
 /packages/backend/src/modules/panda-ai/benchmark/
 
-# Build-stage filtering, persistence and cache regression coverage.
-!/packages/backend/src/lib/stage-filter.test.ts
-!/packages/frontend/src/hooks/stage-scope-cache.test.ts
-
 # Exception: the take-off regression suites must travel with the branch. They
 # are the only proof that a saved measurement keeps its definition, its geometry
 # id, its basis sentence and its undo chain against a real database, and that a
@@ -57,8 +53,7 @@ coverage/
 # with that manifest — do NOT widen this to un-ignore tests generally, and do
 # NOT un-ignore a historical worktree to pick a suite up.
 #
-# packages/backend/src/modules/panda-ai/pdf-takeoff — 44
-!/packages/backend/src/modules/panda-ai/pdf-takeoff/drawing-evidence.test.ts
+# packages/backend/src/modules/panda-ai/pdf-takeoff — 43
 !/packages/backend/src/modules/panda-ai/pdf-takeoff/apply-to-estimate-locks.test.ts
 !/packages/backend/src/modules/panda-ai/pdf-takeoff/apply-to-estimate.test.ts
 !/packages/backend/src/modules/panda-ai/pdf-takeoff/editor-audit-restore.test.ts
@@ -144,6 +139,14 @@ coverage/
 !/packages/frontend/src/components/molecules/precon-workbook/workbook-protection.test.ts
 !/packages/frontend/src/components/molecules/precon-workbook/workbook-serialization.test.ts
 
+# Error reporting regression tests
+!/packages/backend/src/modules/error-reports/redis.test.ts
+!/packages/backend/src/modules/error-reports/routes.test.ts
+!/packages/backend/src/modules/error-reports/runtime.test.ts
+!/packages/backend/src/modules/error-reports/service.test.ts
+!/packages/backend/src/modules/error-reports/slack.test.ts
+!/packages/backend/src/modules/error-reports/worker.test.ts
+
 # Docker
 postgres_data/
 
@@ -168,8 +171,6 @@ screenshots/
 /*.jpeg
 /*.pptx
 /_qa/
-temp_interactive_push.bat
-branch_structure.json
 .worktrees/
 
 # Generated agent/package-manager scratch at the repo root. Ignored, never
@@ -178,17 +179,3 @@ branch_structure.json
 # slash so a real .claude/skills or a package's own store is unaffected.
 /.claude/worktrees/
 /.pnpm-store/
-
-# Native stage scope and offline migration regressions.
-!/packages/mobile/scripts/stage-scope.test.mjs
-!/packages/mobile/scripts/messaging.test.mjs
-!/packages/mobile/scripts/sqlite-worker.test.mjs
-
-# Mobile RBAC and voice contracts: explicit regression suite entry points.
-!/packages/backend/src/lib/mobile-rbac.test.ts
-!/packages/backend/src/modules/panda-ai/voice-report/coverage.test.ts
-!/packages/backend/src/modules/panda-ai/voice-report/context-db.test.ts
-!/packages/mobile/scripts/rbac/policies.test.mjs
-!/packages/mobile/scripts/rbac/repositories.test.mjs
-!/packages/mobile/scripts/rbac/session.test.mjs
-!/packages/mobile/scripts/voice/execution.test.mjs

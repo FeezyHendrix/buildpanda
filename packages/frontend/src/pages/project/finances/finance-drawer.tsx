@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_TITLE, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { Dialog } from "@base-ui/react/dialog";
 import { type ReactNode } from "react";
 import { Button } from "@/components/atoms/button";
@@ -51,22 +52,21 @@ function DetailDrawer({
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-black/30 transition-opacity duration-300",
-            "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+            DIALOG_BACKDROP,
+            "z-50",
           )}
         />
         <Dialog.Popup
           className={cn(
             "fixed inset-y-visible right-0 z-50 flex flex-col border-l border-line-hair bg-white shadow-drawer outline-none",
-            "transition-transform duration-300 ease-out",
-            "data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
+            DRAWER_POPUP_MOTION,
             WIDTH_CLASS[width],
             className,
           )}
         >
           <header className="flex items-start justify-between gap-8 border-b border-line px-8 py-6">
             <div className="min-w-0 flex-1">
-              <Dialog.Title className="truncate text-2xl font-medium text-ink">{title}</Dialog.Title>
+              <Dialog.Title className={cn(DIALOG_TITLE, "truncate")}>{title}</Dialog.Title>
               {headerMeta ? <div className="mt-2 flex flex-wrap items-center gap-2">{headerMeta}</div> : null}
             </div>
             <div className="flex shrink-0 items-center gap-1">
@@ -108,7 +108,7 @@ DrawerSectionTitle.displayName = "DrawerSectionTitle";
 /** A label/value tile for a drawer's Details grid. */
 function DrawerMetric({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-lg border border-line-hair bg-white p-3">
+    <div className="border border-line-hair bg-white p-3">
       <p className="text-xs font-medium text-ink-muted">{label}</p>
       <p className="mt-1 text-sm font-medium tabular-nums text-ink [overflow-wrap:anywhere]">{value}</p>
     </div>

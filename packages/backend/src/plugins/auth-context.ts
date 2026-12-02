@@ -17,6 +17,7 @@ import {
 import type { ProjectRow } from "../modules/projects/types.ts";
 import { accessContextRepository } from "../modules/access-context/repository.ts";
 import { resolveAccessContext } from "../modules/access-context/service.ts";
+import { isMessagingWebhook } from "../lib/public-webhooks.ts";
 
 export interface AuthUser {
   id: string;
@@ -186,7 +187,7 @@ const authContextPlugin: FastifyPluginAsync = async (fastify) => {
     request.projectRoles = new Map<string, string>();
     request.projectSectionPermissions = new Map<string, ProjectSectionPermissions>();
     request.projectGrants = new Map<string, Record<string, readonly string[]>>();
-    if (request.url.startsWith("/api/auth/")) return;
+    if (request.url.startsWith("/api/auth/") || isMessagingWebhook(request)) return;
 
     try {
       const session = await auth.api.getSession({ headers: toHeaders(request.headers) });
@@ -271,8 +272,8 @@ const authContextPlugin: FastifyPluginAsync = async (fastify) => {
         // no session to check: the opaque invitation id is the credential, as
         // with the project-invite link above. Reading it returns only the org
         // name, invited email and role; declining only moves pending -> rejected.
-        (method === "GET" && /^\/invitations\/[^/?]+(\?|$)/.test(url)) ||
-        (method === "POST" && /^\/invitations\/[^/?]+\/decline(\?|$)/.test(url)) ||
+        (method === "GET" && /^\/v2\/invitations\/[^/?]+(\?|$)/.test(url)) ||
+        (method === "POST" && /^\/v2\/invitations\/[^/?]+\/decline(\?|$)/.test(url)) ||
         (method === "GET" && /^\/share\/[^/?]+(\/file)?$/.test(url)) ||
         (method === "POST" && /^\/rfi-reply\/[^/?]+$/.test(url)) ||
         (method === "POST" && url === "/leads/consultation") ||

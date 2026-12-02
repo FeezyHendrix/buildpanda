@@ -1,4 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useProtectedProjectQuery } from "./use-project-action";
+import { useProtectedProjectMutation } from "./use-project-mutation";
+import { useQueryClient } from "@tanstack/react-query";
 import { invoicesApi, type InvoiceInput, type PayApplicationLineInput, type PaymentInput, type SendInvoiceInput } from "@/api/invoices";
 
 export type {
@@ -44,15 +46,17 @@ function invalidateInvoiceAndPosition(
 }
 
 export function useProjectInvoices(projectId: string | undefined, stageId?: string) {
-  return useQuery({
-    queryKey: invoiceKeys.list(projectId ?? "__none__", stageId),
+  return useProtectedProjectQuery(projectId, "financeRead", {
+    queryKey: projectId
+      ? invoiceKeys.list(projectId, stageId)
+      : invoiceKeys.list("__none__"),
     queryFn: () => invoicesApi.list(projectId!, stageId),
     enabled: Boolean(projectId),
   });
 }
 
 export function useInvoiceDetail(projectId: string | undefined, invoiceId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey: projectId && invoiceId
       ? invoiceKeys.detail(projectId, invoiceId)
       : invoiceKeys.detail("__none__", "__none__"),
@@ -63,7 +67,7 @@ export function useInvoiceDetail(projectId: string | undefined, invoiceId: strin
 
 /** Recorded invoice payments; consumers distinguish unavailable data from an empty ledger. */
 export function useInvoicePayments(projectId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey: invoiceKeys.payments(projectId ?? "__none__"),
     queryFn: () => invoicesApi.payments(projectId!),
     enabled: Boolean(projectId),
@@ -78,7 +82,7 @@ interface CreateInvoiceVariables extends InvoiceInput {
 export function useCreateInvoice() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, ...body }: CreateInvoiceVariables) => invoicesApi.create(projectId, body),
     onSuccess: (_data, { projectId }) => invalidateInvoiceAndPosition(queryClient, projectId),
   });
@@ -92,7 +96,7 @@ interface EditInvoiceVariables extends InvoiceInput {
 export function useEditInvoice() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, invoiceId, ...patch }: EditInvoiceVariables) => invoicesApi.update(projectId, invoiceId, patch),
     onSuccess: (_data, { projectId }) => invalidateInvoiceAndPosition(queryClient, projectId),
   });
@@ -106,7 +110,7 @@ interface DeleteInvoiceVariables {
 export function useDeleteInvoice() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, invoiceId }: DeleteInvoiceVariables) => invoicesApi.delete(projectId, invoiceId),
     onSuccess: (_data, { projectId }) => invalidateInvoiceAndPosition(queryClient, projectId),
   });
@@ -120,7 +124,7 @@ interface AddPaymentVariables extends PaymentInput {
 export function useAddInvoicePayment() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeSignOff", {
     mutationFn: ({ projectId, invoiceId, ...body }: AddPaymentVariables) => invoicesApi.addPayment(projectId, invoiceId, body),
     onSuccess: (_data, { projectId }) => invalidateInvoiceAndPosition(queryClient, projectId),
   });
@@ -135,7 +139,7 @@ interface DeletePaymentVariables {
 export function useDeleteInvoicePayment() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeSignOff", {
     mutationFn: ({ projectId, invoiceId, paymentId }: DeletePaymentVariables) => invoicesApi.deletePayment(projectId, invoiceId, paymentId),
     onSuccess: (_data, { projectId }) => invalidateInvoiceAndPosition(queryClient, projectId),
   });
@@ -149,7 +153,7 @@ interface SendInvoiceVariables extends SendInvoiceInput {
 export function useSendInvoice() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, invoiceId, ...body }: SendInvoiceVariables) => invoicesApi.send(projectId, invoiceId, body),
     onSuccess: (_data, { projectId }) => invalidateInvoiceAndPosition(queryClient, projectId),
   });
@@ -165,7 +169,7 @@ export function useInvoiceCertificate(
   invoiceId: string | undefined,
   enabled = true,
 ) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey: invoiceKeys.certificate(projectId ?? "__none__", invoiceId ?? "__none__"),
     queryFn: () => invoicesApi.certificate(projectId!, invoiceId!),
     enabled: Boolean(projectId && invoiceId) && enabled,
@@ -178,7 +182,7 @@ export function useInvoiceHistory(
   invoiceId: string | undefined,
   enabled = true,
 ) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey: invoiceKeys.history(projectId ?? "__none__", invoiceId ?? "__none__"),
     queryFn: () => invoicesApi.history(projectId!, invoiceId!),
     enabled: Boolean(projectId && invoiceId) && enabled,
@@ -189,7 +193,7 @@ export function useInvoiceHistory(
 export function useVoidInvoice() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeSignOff", {
     mutationFn: ({ projectId, invoiceId, reason }: { projectId: string; invoiceId: string; reason: string }) =>
       invoicesApi.void(projectId, invoiceId, reason),
     onSuccess: (_data, { projectId }) => invalidateInvoiceAndPosition(queryClient, projectId),
@@ -200,7 +204,7 @@ export function useVoidInvoice() {
 export function useQueryInvoice() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeDispute", {
     mutationFn: ({ projectId, invoiceId, reason }: { projectId: string; invoiceId: string; reason: string }) =>
       invoicesApi.query(projectId, invoiceId, reason),
     onSuccess: (_data, { projectId }) => invalidateInvoiceAndPosition(queryClient, projectId),
@@ -208,13 +212,13 @@ export function useQueryInvoice() {
 }
 
 export function useInvoicePdf() {
-  return useMutation({
+  return useProtectedProjectMutation("financeRead", {
     mutationFn: ({ projectId, invoiceId }: { projectId: string; invoiceId: string }) => invoicesApi.pdf(projectId, invoiceId),
   });
 }
 
 export function useScanInvoice() {
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, fileId }: { projectId: string; fileId: string }) => invoicesApi.scan(projectId, fileId),
   });
 }
@@ -222,7 +226,7 @@ export function useScanInvoice() {
 
 
 export function useInvoiceAllocations(projectId: string | undefined, invoiceId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey: [...invoiceKeys.list(projectId ?? "__none__"), invoiceId, "allocations"],
     queryFn: () => invoicesApi.getAllocations(projectId!, invoiceId!),
     enabled: Boolean(projectId && invoiceId),
@@ -232,7 +236,7 @@ export function useInvoiceAllocations(projectId: string | undefined, invoiceId: 
 export function useSetInvoiceAllocations() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, invoiceId, allocations }: { projectId: string; invoiceId: string; allocations: { budgetCategoryId: string; amount: number }[] }) => invoicesApi.setAllocations(projectId, invoiceId, allocations),
     onSuccess: (_data, { projectId }) => {
       queryClient.invalidateQueries({ queryKey: invoiceKeys.list(projectId) });
@@ -245,7 +249,7 @@ export function usePayApplication(
   projectId: string | undefined,
   invoiceId: string | undefined,
 ) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey: invoiceKeys.payApplication(
       projectId ?? "__none__",
       invoiceId ?? "__none__",
@@ -258,7 +262,7 @@ export function usePayApplication(
 export function useSetPayApplication() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({
       projectId,
       invoiceId,

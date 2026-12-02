@@ -47,11 +47,14 @@ export function UpsertRequestDialog({
   }
 
   const amountNumber = Number(values.amount);
+  // the server stores at most 12 digits before the decimal point
+  const amountTooLarge = amountNumber >= 1e12;
   const isValid =
     values.claimNumber.trim().length > 0 &&
     values.amount.trim().length > 0 &&
     Number.isFinite(amountNumber) &&
-    amountNumber >= 0;
+    amountNumber >= 0 &&
+    !amountTooLarge;
 
   function handleSubmit(): void {
     if (!isValid) return;
@@ -114,6 +117,9 @@ export function UpsertRequestDialog({
             currencySymbol={symbol}
             placeholder="0.00"
           />
+          {amountTooLarge ? (
+            <p role="alert" className="text-xs text-error-700">Enter an amount below 1,000,000,000,000.</p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-1.5">

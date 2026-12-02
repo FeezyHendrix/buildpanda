@@ -27,6 +27,12 @@ interface PanelProps {
   canManage: boolean;
 }
 
+interface PaymentsPanelProps extends PanelProps {
+  /** When the sheet owns the "Record payment" button, it also owns the drawer's open state. */
+  addOpen?: boolean;
+  onAddOpenChange?: (open: boolean) => void;
+}
+
 export function InvoiceDetailsPanel({ projectId, invoice, currency, canManage }: PanelProps) {
   const money = (value: number) => formatCurrency(value, currency);
   return (
@@ -73,14 +79,14 @@ export function InvoiceDetailsPanel({ projectId, invoice, currency, canManage }:
       {invoice.notes ? (
         <section>
           <DrawerSectionTitle>Notes</DrawerSectionTitle>
-          <p className="mt-3 rounded-lg bg-surface-alt p-4 text-sm leading-6 text-gray-700"><ContentText value={invoice.notes} /></p>
+          <p className="mt-3 bg-surface-alt p-4 text-sm leading-6 text-gray-700"><ContentText value={invoice.notes} /></p>
         </section>
       ) : null}
 
       {invoice.paymentInstructions ? (
         <section>
           <DrawerSectionTitle>Payment details</DrawerSectionTitle>
-          <p className="mt-3 whitespace-pre-line rounded-lg bg-surface-alt p-4 text-sm leading-6 text-gray-700">
+          <p className="mt-3 whitespace-pre-line bg-surface-alt p-4 text-sm leading-6 text-gray-700">
             {invoice.paymentInstructions}
           </p>
         </section>
@@ -95,10 +101,10 @@ InvoiceDetailsPanel.displayName = "InvoiceDetailsPanel";
 
 export function InvoiceLineItemsPanel({ invoice, currency }: Pick<PanelProps, "invoice" | "currency">) {
   if (invoice.lineItems.length === 0) {
-    return <p className="rounded-lg bg-surface-alt p-4 text-sm text-ink-muted">No line items on this invoice.</p>;
+    return <p className="bg-surface-alt p-4 text-sm text-ink-muted">No line items on this invoice.</p>;
   }
   return (
-    <div className="overflow-hidden rounded-lg border border-line-hair">
+    <div className="overflow-hidden border border-line-hair">
       <Table>
         <TableHead>
           <tr>
@@ -135,8 +141,10 @@ export function InvoiceLineItemsPanel({ invoice, currency }: Pick<PanelProps, "i
 
 InvoiceLineItemsPanel.displayName = "InvoiceLineItemsPanel";
 
-export function InvoicePaymentsPanel({ projectId, invoice, currency, canManage }: PanelProps) {
-  const [addOpen, setAddOpen] = useState(false);
+export function InvoicePaymentsPanel({ projectId, invoice, currency, canManage, addOpen: controlledOpen, onAddOpenChange }: PaymentsPanelProps) {
+  const [ownOpen, setOwnOpen] = useState(false);
+  const addOpen = controlledOpen ?? ownOpen;
+  const setAddOpen = onAddOpenChange ?? setOwnOpen;
   const [removeId, setRemoveId] = useState<string | null>(null);
   const removePayment = useDeleteInvoicePayment();
   const fixedInvoice = useMemo(() => [invoice], [invoice]);
@@ -176,12 +184,12 @@ export function InvoicePaymentsPanel({ projectId, invoice, currency, canManage }
           Payments · {formatCurrency(invoice.amountPaid, currency)} of {formatCurrency(invoice.totalInvoiced, currency)}
         </DrawerSectionTitle>
         {payable.reason ? (
-          <p className="mt-3 rounded-lg bg-surface-alt p-4 text-sm text-ink-muted"><ContentText value={payable.reason} /></p>
+          <p className="mt-3 bg-surface-alt p-4 text-sm text-ink-muted"><ContentText value={payable.reason} /></p>
         ) : null}
         {invoice.payments.length === 0 ? (
-          <p className="mt-3 rounded-lg bg-surface-alt p-4 text-sm text-ink-muted">No payments recorded yet.</p>
+          <p className="mt-3 bg-surface-alt p-4 text-sm text-ink-muted">No payments recorded yet.</p>
         ) : (
-          <div className="mt-3 overflow-hidden rounded-lg border border-line-hair">
+          <div className="mt-3 overflow-hidden border border-line-hair">
             <Table>
               <TableHead>
                 <tr>

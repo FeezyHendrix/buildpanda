@@ -1,24 +1,18 @@
 import { useState } from "react";
 import { ReactSVG } from "react-svg";
-import { Card } from "@/components/atoms/card";
+import { Select } from "@/components/atoms/select";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
-import { DocumentsIcon } from "@/components/atoms/project-nav-icons";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableEmptyRow,
-  TableHead,
-  TableHeaderCell,
-  TableRow,
-} from "@/components/atoms/table";
-import { icons } from "@/assets/icons/icons";
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/atoms/dropdown-menu";
 import {
   UpsertDocumentDialog,
   type UpsertDocumentValues,
 } from "@/components/molecules/upsert-document-dialog";
 import { DocumentVersionsDialog } from "@/components/molecules/document-versions-dialog";
-import { EmptyState } from "@/components/molecules/empty-state";
 import { FileViewerDialog } from "@/components/molecules/file-viewer-dialog";
 import {
   documentVersionViewUrl,
@@ -29,74 +23,207 @@ import {
 import { getApiErrorMessage, getApiErrorStatus } from "@/lib/api-error";
 import { formatShortDate } from "@/lib/formatters";
 import { toast } from "@/lib/toast";
-import { RowActionsMenu, type RowActionItem } from "@/components/molecules/row-actions-menu";
+import { cn } from "@/lib/utils";
+import type { DocumentCategory, ProjectDocument } from "@/lib/project-types";
+import { Badge } from "@/components";
+import { getFileTypeIcon } from "@/lib/file-type-icon";
+import { DateFilterPopover } from "@/components/molecules/date-filter-popover";
+import { ToolbarSearch } from "@/components/molecules/toolbar-search";
 
-import type {
-  DocumentCategory,
-  ProjectDocument,
-} from "@/lib/project-types";
+type StatusFilter = "all" | "Verified" | "Pending" | "Expired";
 
-const IMAGE_EXTS = new Set(["jpg", "jpeg", "png", "gif", "webp", "bmp", "tiff", "svg"]);
+const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "Verified", label: "Verified" },
+  { value: "Pending", label: "Pending" },
+  { value: "Expired", label: "Expired" },
+];
 
-function getFileTypeIcon(fileName: string): string {
-  const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
-  if (IMAGE_EXTS.has(ext)) return icons.jpg;
-  if (ext === "pdf") return icons.pdf;
-  // doc, docx, txt, csv, xlsx, xls, ppt, pptx, dwg, dxf, and anything else → doc icon
-  return icons.doc;
+function StatusBadge({ status }: { status: string }) {
+  if (status === "Verified")
+    return (
+      <Badge tone="success" size="md">
+        Verified
+      </Badge>
+    );
+  if (status === "Expired")
+    return (
+      <Badge tone="danger" size="md">
+        Expired
+      </Badge>
+    );
+  return (
+    <Badge tone="neutral" variant='outline' size="md">
+      Pending
+    </Badge>
+  );
 }
+
+const PAGE_SIZE = 10;
 
 export function DocumentsTable({
   documents,
   projectId,
   categories,
   canManage,
+  emptyMessage = "No documents found.",
   onOpenDocument,
-  emptyMessage = "No documents uploaded yet.",
 }: {
   documents: ProjectDocument[];
   projectId: string;
   categories: DocumentCategory[];
   canManage: boolean;
-  onOpenDocument?: (doc: ProjectDocument) => void;
-  /** Shown when there are no rows — the page says whether that is "none uploaded" or "none match". */
   emptyMessage?: string;
+  /** Replaces the built-in viewer when a page opens documents elsewhere (Plans review). */
+  onOpenDocument?: (doc: ProjectDocument) => void;
 }) {
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [page, setPage] = useState(1);
+
+  const filtered = documents.filter((d) => {
+    const needle = search.toLowerCase();
+    const matchSearch = !search || d.fileName.toLowerCase().includes(needle) || (d.category ?? "").toLowerCase().includes(needle);
+    const matchStatus = statusFilter === "all" || d.status === statusFilter;
+    const matchFrom = !dateFrom || (d.uploadedAt ?? "") >= dateFrom;
+    const matchTo = !dateTo || (d.uploadedAt ?? "") <= dateTo;
+    return matchSearch && matchStatus && matchFrom && matchTo;
+  });
+
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageDocs = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const showFrom = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const showTo = Math.min(currentPage * PAGE_SIZE, total);
+
+  function buildPageNumbers(): (number | "…")[] {
+    if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1);
+    const pages: (number | "…")[] = [1, 2, 3, 4];
+    if (totalPages > 5) pages.push("…");
+    pages.push(totalPages);
+    return pages;
+  }
+
   return (
-    <Card padding="none" className="overflow-hidden border-none">
-      <Table className="min-w-[640px]">
-        <TableHead>
-          <tr>
-            <TableHeaderCell>File Name</TableHeaderCell>
-            <TableHeaderCell>Category</TableHeaderCell>
-            <TableHeaderCell>Date Uploaded</TableHeaderCell>
-            <TableHeaderCell align="right">Actions</TableHeaderCell>
-          </tr>
-        </TableHead>
-        <TableBody>
-          {documents.length === 0 ? (
-            <TableEmptyRow colSpan={4}>
-              <EmptyState
-                variant="inline"
-                icon={<DocumentsIcon />}
-                title={emptyMessage.replace(/\.$/, "")}
-              />
-            </TableEmptyRow>
-          ) : (
-            documents.map((doc) => (
-              <DocumentRow
-                key={doc.id}
-                doc={doc}
-                projectId={projectId}
-                categories={categories}
-                canManage={canManage}
-                onOpenDocument={onOpenDocument}
-              />
-            ))
-          )}
-        </TableBody>
-      </Table>
-    </Card>
+    <div>
+      {/* Search + filters */}
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <ToolbarSearch
+          value={search}
+          onChange={(value) => { setSearch(value); setPage(1); }}
+          placeholder="Search Documents"
+        />
+
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Date range */}
+          <DateFilterPopover
+            dateFrom={dateFrom}
+            dateTo={dateTo}
+            onApply={(from, to) => {
+              setDateFrom(from);
+              setDateTo(to);
+              setPage(1);
+            }}
+          />
+
+          {/* Status */}
+          <Select
+            options={STATUS_OPTIONS}
+            value={statusFilter}
+            onChange={(v) => { if (v) { setStatusFilter(v as StatusFilter); setPage(1); } }}
+            placeholder="All Status"
+            className="h-10 w-[140px]"
+          />
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="overflow-hidden border border-[#EBEBEB] bg-white">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px] text-left">
+            <thead className="border-b border-[#EBEBEB] bg-[#FAFAFA]">
+              <tr>
+                <th className="px-6 py-3 text-xs font-semibold text-[#111827]">File Name</th>
+                <th className="px-6 py-3 text-xs font-semibold text-[#111827]">Category</th>
+                <th className="px-6 py-3 text-xs font-semibold text-[#111827]">Status</th>
+                <th className="px-6 py-3 text-xs font-semibold text-[#111827]">Date Uploaded</th>
+                <th className="px-3 py-3" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F0F0F0]">
+              {pageDocs.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-10 text-center text-sm text-[#9CA3AF]">
+                    {emptyMessage}
+                  </td>
+                </tr>
+              ) : (
+                pageDocs.map((doc) => (
+                  <DocumentRow
+                    key={doc.id}
+                    doc={doc}
+                    projectId={projectId}
+                    categories={categories}
+                    canManage={canManage}
+                    onOpen={onOpenDocument}
+                  />
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="mt-4 flex items-center justify-between">
+        <p className="text-xs text-[#9CA3AF]">
+          Showing {showFrom} to {showTo} of {total} Documents
+        </p>
+
+        {totalPages > 1 && (
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage === 1}
+              className="flex size-8 items-center justify-center border border-[#EBEBEB] bg-white text-[#6B7280] hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+            </button>
+            {buildPageNumbers().map((p, i) =>
+              p === "…" ? (
+                <span key={`ellipsis-${i}`} className="flex size-8 items-center justify-center text-sm text-[#9CA3AF]">…</span>
+              ) : (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPage(p)}
+                  className={cn(
+                    "flex size-8 items-center justify-center border text-sm",
+                    currentPage === p
+                      ? "border-[#004DE7] bg-[#004DE7] font-semibold text-white"
+                      : "border-[#EBEBEB] bg-white text-[#374151] hover:bg-[#F9FAFB]",
+                  )}
+                >
+                  {p}
+                </button>
+              ),
+            )}
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage === totalPages}
+              className="flex size-8 items-center justify-center border border-[#EBEBEB] bg-white text-[#6B7280] hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -105,13 +232,13 @@ function DocumentRow({
   projectId,
   categories,
   canManage,
-  onOpenDocument,
+  onOpen,
 }: {
   doc: ProjectDocument;
   projectId: string;
   categories: DocumentCategory[];
   canManage: boolean;
-  onOpenDocument?: (doc: ProjectDocument) => void;
+  onOpen?: (doc: ProjectDocument) => void;
 }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -170,65 +297,103 @@ function DocumentRow({
 
   return (
     <>
-      <TableRow>
-        <TableCell>
+      <tr className="hover:bg-[#FAFAFA]">
+        {/* File Name */}
+        <td className="px-6 py-3.5">
           <div className="flex items-center gap-3">
             <ReactSVG src={getFileTypeIcon(doc.fileName)} className="shrink-0" />
-            {onOpenDocument ? (
-              <button
-                type="button"
-                onClick={() => onOpenDocument(doc)}
-                title={`Open ${doc.fileName} in the review workspace`}
-                className="group min-w-0 text-left outline-none focus-visible:shadow-focus"
-              >
-                <p className="truncate text-sm font-medium text-gray-900 group-hover:text-primary-600 group-hover:underline">
-                  {doc.fileName}
-                </p>
-                <p className="text-xs text-gray-500">
-                  {doc.size}
-                  {doc.versionNo > 0 ? ` · v${doc.versionNo}` : ""}
-                </p>
-              </button>
-            ) : (
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-gray-900">
-                  {doc.fileName}
-                </p>
-                <p className="text-xs text-gray-500">
-                  {doc.size}
-                  {doc.versionNo > 0 ? ` · v${doc.versionNo}` : ""}
-                </p>
-              </div>
-            )}
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-[#111827]">{doc.fileName}</p>
+              <p className="text-xs text-[#9CA3AF]">
+                {doc.size}{doc.versionNo > 0 ? ` · v${doc.versionNo}` : ""}
+              </p>
+            </div>
           </div>
-        </TableCell>
-        <TableCell className="text-gray-600">{doc.category}</TableCell>
-        <TableCell className="whitespace-nowrap text-gray-600">
-          {formatShortDate(doc.uploadedAt) || doc.uploadedAt}
-        </TableCell>
-        <TableCell>
-          <RowMenu
-            doc={doc}
-            canManage={canManage}
-            shareCopied={shareCopied}
-            onOpen={onOpenDocument ? () => onOpenDocument(doc) : undefined}
-            onView={() => setViewerOpen(true)}
-            onShare={handleShare}
-            onVersions={() => setVersionsOpen(true)}
-            onEdit={() => setEditOpen(true)}
-            onDelete={() => setDeleteOpen(true)}
-          />
-        </TableCell>
-      </TableRow>
+        </td>
+
+        {/* Category */}
+        <td className="px-6 py-3.5 text-sm text-[#6B7280]">{doc.category}</td>
+
+        {/* Status */}
+        <td className="px-6 py-3.5">
+          <StatusBadge status={doc.status} />
+        </td>
+
+        {/* Date Uploaded */}
+        <td className="whitespace-nowrap px-6 py-3.5 text-sm text-[#6B7280]">
+          {formatShortDate(doc.uploadedAt) || "—"}
+        </td>
+
+        {/* Actions */}
+        <td className="px-3 py-3.5">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <button
+                  type="button"
+                  className="flex size-7 items-center justify-center rounded-full text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#374151]"
+                  aria-label="Document actions"
+                />
+              }
+            >
+              {/* Info circle icon matching design */}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-[160px] p-1">
+              {doc.currentVersionId && (
+                <DropdownMenuItem
+                  onSelect={() => (onOpen ? onOpen(doc) : setViewerOpen(true))}
+                  className="text-[13px]"
+                >
+                  View
+                </DropdownMenuItem>
+              )}
+              {doc.currentVersionId && (
+                <DropdownMenuItem
+                  onSelect={handleShare}
+                  className="text-[13px]"
+                >
+                  {shareCopied ? "Copied!" : "Share"}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem
+                onSelect={() => setVersionsOpen(true)}
+                className="text-[13px]"
+              >
+                Versions{doc.versionCount > 1 ? ` (${doc.versionCount})` : ""}
+              </DropdownMenuItem>
+              {canManage && (
+                <>
+                  <DropdownMenuItem
+                    onSelect={() => setEditOpen(true)}
+                    className="text-[13px]"
+                  >
+                    Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    tone="danger"
+                    onSelect={() => setDeleteOpen(true)}
+                    className="text-[13px]"
+                  >
+                    Delete
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </td>
+      </tr>
 
       <UpsertDocumentDialog
         open={editOpen}
         onOpenChange={setEditOpen}
         projectId={projectId}
         mode="edit"
-        initial={{
-          categoryId,
-        }}
+        initial={{ categoryId }}
         onSubmit={handleEdit}
         isSubmitting={editDocument.isPending}
         error={editDocument.error ? getApiErrorMessage(editDocument.error) : null}
@@ -259,51 +424,10 @@ function DocumentRow({
           title={doc.fileName}
           fileName={doc.fileName}
           url={documentVersionViewUrl(projectId, doc.id, doc.currentVersionId)}
+          status={doc.status}
+          fileSize={doc.size}
         />
       )}
     </>
-  );
-}
-
-function RowMenu({
-  doc,
-  canManage,
-  shareCopied,
-  onOpen,
-  onView,
-  onShare,
-  onVersions,
-  onEdit,
-  onDelete,
-}: {
-  doc: ProjectDocument;
-  canManage: boolean;
-  shareCopied: boolean;
-  onOpen?: () => void;
-  onView: () => void;
-  onShare: () => void;
-  onVersions: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
-}) {
-  // A plan opens in the review workspace, a document in the viewer: one
-  // "View" either way, never a choice between two ways to look at the same file.
-  const view = onOpen ?? (doc.currentVersionId ? onView : null);
-  const items: RowActionItem[] = [
-    ...(view ? [{ label: "View", onSelect: view }] : []),
-    ...(doc.currentVersionId ? [{ label: shareCopied ? "Copied!" : "Share", onSelect: onShare }] : []),
-    { label: `Versions${doc.versionCount > 1 ? ` (${doc.versionCount})` : ""}`, onSelect: onVersions },
-    ...(canManage
-      ? [
-          { label: "Edit", onSelect: onEdit },
-          { label: "Delete", onSelect: onDelete, tone: "danger" as const },
-        ]
-      : []),
-  ];
-
-  return (
-    <div className="flex items-center justify-end">
-      <RowActionsMenu ariaLabel="Actions" items={items} />
-    </div>
   );
 }

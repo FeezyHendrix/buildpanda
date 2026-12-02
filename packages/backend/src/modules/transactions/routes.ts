@@ -1,16 +1,11 @@
+import { FINANCE_IMAGE_TYPES, requireFileAttachments } from "../files/access.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { filesService } from "../files/service.ts";
 import { filesRepository } from "../files/repository.ts";
 import { fileAccessRepository } from "../files/access-repository.ts";
 import { requireFileAttachment } from "../files/access.ts";
 import { idParams as projectIdParams } from "../../lib/schemas.ts";
-import { stagesRepository } from "../stages/repository.ts";
-import {
-  customCategoriesRepository,
-  transactionsRepository,
-} from "./repository.ts";
-import { transactionsService } from "./service.ts";
-import { expenseReaderId } from "./access.ts";
+import { buildTransactionsService } from "./wiring.ts";
 import type { AuthorizationRequest, AuthorizedProject } from "../../lib/authorization-request.ts";
 import type {
   CreateCustomCategoryInput,
@@ -47,37 +42,12 @@ const listQuery = {
     stageId: { type: "string", minLength: 1, maxLength: 200 },
     from: { type: "string", minLength: 1, maxLength: 30 },
     to: { type: "string", minLength: 1, maxLength: 30 },
+    page: { type: "integer", minimum: 1 }, pageSize: { type: "integer", minimum: 1, maximum: 100 },
     search: { type: "string", minLength: 1, maxLength: 200 },
   },
 } as const;
 
-const createTransactionBody = {
-  type: "object",
-  required: ["title", "category", "amount", "transactedAt"],
-  additionalProperties: false,
-  properties: {
-    title: { type: "string", minLength: 1, maxLength: 200 },
-    description: { type: ["string", "null"], maxLength: 2000 },
-    category: { type: "string", minLength: 1, maxLength: 200 },
-    amount: { type: "number", minimum: 0 },
-    transactedAt: { type: "string", minLength: 1, maxLength: 30 },
-    vendor: { type: ["string", "null"], maxLength: 200 },
-    reference: { type: ["string", "null"], maxLength: 200 },
-    receiptFileId: { type: ["string", "null"], maxLength: 200 },
-    stageId: { type: ["string", "null"], maxLength: 200 },
-    /** A refund or credit note against this category rather than an outlay. */
-    credit: { type: "boolean" },
-    /** A refundable outlay — a plant-hire deposit, a bond. */
-    recoverable: { type: "boolean" },
-  },
-} as const;
-
-const editTransactionBody = {
-  type: "object",
-  additionalProperties: false,
-  minProperties: 1,
-  properties: createTransactionBody.properties,
-} as const;
+import { createTransactionBody, editTransactionBody } from "./schemas.ts";
 
 const createCategoryBody = {
   type: "object",
@@ -96,21 +66,15 @@ function toFilters(query: Record<string, unknown>): TransactionListFilters {
   if (typeof query.from === "string") filters.from = query.from;
   if (typeof query.to === "string") filters.to = query.to;
   if (typeof query.search === "string") filters.search = query.search;
+  if (typeof query.page === "number") filters.page = query.page;
+  if (typeof query.pageSize === "number") filters.pageSize = query.pageSize;
   return filters;
 }
 
 const transactionRoutes: FastifyPluginAsync = async (fastify) => {
   const files = filesService(filesRepository(fastify.db));
   const fileAccess = fileAccessRepository(fastify.db);
-  const stages = stagesRepository(fastify.db);
-  const serviceFor = (request: AuthorizationRequest, project: AuthorizedProject) => transactionsService(
-    transactionsRepository(fastify.db, expenseReaderId(request, project)),
-    customCategoriesRepository(fastify.db),
-    {
-      stageBelongsToProject: async (projectId, stageId) =>
-        (await stages.findById(stageId))?.project_id === projectId,
-    },
-  );
+  const serviceFor = (request: AuthorizationRequest, project: AuthorizedProject) => buildTransactionsService(fastify.db, request, project);
 
   fastify.get<{ Params: { id: string }; Querystring: Record<string, unknown> }>(
     "/projects/:id/transactions",
@@ -122,7 +86,8 @@ const transactionRoutes: FastifyPluginAsync = async (fastify) => {
         "viewCosts",
       );
       const orgId = project.organization_id ?? project.owner_id ?? project.id;
-      return serviceFor(request, project).list(project.id, orgId, toFilters(request.query));
+      const filters = toFilters(request.query);
+      return filters.page === undefined ? serviceFor(request, project).list(project.id, orgId, filters) : serviceFor(request, project).page(project.id, orgId, filters);
     },
   );
 
@@ -195,7 +160,7 @@ const transactionRoutes: FastifyPluginAsync = async (fastify) => {
         "manage",
       );
       const orgId = project.organization_id ?? project.owner_id ?? project.id;
-      const csv = await serviceFor(request, project).exportCsv(project.id, orgId, toFilters(request.query));
+      const csv = await serviceFor(request, project).exportCsv(project.id, orgId, { ...toFilters(request.query), page: undefined, pageSize: undefined });
       const filename = `transactions-${project.id}-${new Date().toISOString().slice(0, 10)}.csv`;
       return reply
         .header("Content-Type", "text/csv; charset=utf-8")
@@ -230,6 +195,7 @@ const transactionRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       const orgId = project.organization_id ?? project.owner_id ?? project.id;
       await requireFileAttachment(request, project.id, request.body.receiptFileId, files, fileAccess);
+      await requireFileAttachments(request, project.id, [request.body.proofFileId], filesRepository(fastify.db), fileAccess, FINANCE_IMAGE_TYPES);
       const created = await serviceFor(request, project).create(project.id, orgId, user.id, request.body);
       return reply.status(201).send(created);
     },
@@ -249,6 +215,7 @@ const transactionRoutes: FastifyPluginAsync = async (fastify) => {
       );
       const orgId = project.organization_id ?? project.owner_id ?? project.id;
       await requireFileAttachment(request, project.id, request.body.receiptFileId, files, fileAccess);
+      await requireFileAttachments(request, project.id, [request.body.proofFileId], filesRepository(fastify.db), fileAccess, FINANCE_IMAGE_TYPES);
       return serviceFor(request, project).edit(
         project.id,
         orgId,

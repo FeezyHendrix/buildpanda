@@ -1,3 +1,6 @@
+import { canProjectPermission, type EnrichedAccessContext } from "../../lib/authorization.ts";
+import { mapAllows } from "../../lib/permissions.ts";
+import { config } from "../../config/index.ts";
 import type { CurrencyCode } from "../../lib/currencies.ts";
 import { toIso } from "../../lib/dates.ts";
 import { BadRequestError, NotFoundError } from "../../lib/errors.ts";
@@ -20,6 +23,7 @@ import type {
   ProjectSettings,
   UpdateProjectBudgetInput,
   UpdateProjectProfileInput,
+  ProjectListQuery,
 } from "./types.ts";
 
 function toProfile(row: ProjectRow): ProjectProfile {
@@ -39,12 +43,16 @@ function toProfile(row: ProjectRow): ProjectProfile {
   };
 }
 
+const isoDay = (v: Date | string | null) => (v ? new Date(v).toISOString().slice(0, 10) : null);
+
 function toPhase(row: ProjectPhaseRow): ProjectPhase {
   return {
     id: row.id,
     name: row.name,
     status: row.status,
     dateRange: row.date_range ?? "",
+    startDate: isoDay(row.start_date),
+    endDate: isoDay(row.end_date),
   };
 }
 
@@ -52,6 +60,7 @@ function toProject(row: ProjectRow, phases: ProjectPhaseRow[], spendToDate = 0):
   return {
     id: row.id,
     ownerId: row.owner_id,
+    startDate: isoDay(row.start_date), endDate: isoDay(row.completion_date),
     name: row.name,
     address: row.address,
     status: row.status,
@@ -80,12 +89,15 @@ export function projectsService(repository: ProjectsRepository) {
     async listForUser(
       ownerId: string,
       orgRoles: ReadonlyMap<string, string>,
-    ): Promise<Project[]> {
-      const rows = await repository.listForUser(ownerId, orgRoles);
-      if (rows.length === 0) return [];
+      query: ProjectListQuery = {},
+      access?: EnrichedAccessContext,
+    ): Promise<{ items: Project[]; total: number; page: number; pageSize: number }> {
+      const page = Math.max(1, query.page ?? 1);
+      const pageSize = query.page === undefined ? 1000 : Math.min(100, Math.max(1, query.pageSize ?? 12));
+      const { rows, total } = await repository.listForUser(ownerId, orgRoles, query, config.timezone, page, pageSize, access ? [...orgRoles.keys()].filter((orgId) => mapAllows(access.orgPermissions.get(orgId) ?? new Map(), "project", "view")) : undefined, access ? [...(access.projectRoles?.keys() ?? [])].filter((id) => canProjectPermission({ id, ownerId: null, organizationId: null }, access, "project", "view")) : undefined);
       const ids = rows.map((r) => r.id);
       const [phases, spend] = await Promise.all([
-        repository.findPhasesByProjects(ids),
+        ids.length ? repository.findPhasesByProjects(ids) : [],
         repository.spendByProjects(ids),
       ]);
       const grouped = new Map<string, ProjectPhaseRow[]>();
@@ -94,7 +106,7 @@ export function projectsService(repository: ProjectsRepository) {
         list.push(phase);
         grouped.set(phase.project_id, list);
       }
-      return rows.map((row) => toProject(row, grouped.get(row.id) ?? [], spend.get(row.id) ?? 0));
+      return { items: rows.map((row) => toProject(row, grouped.get(row.id) ?? [], spend.get(row.id) ?? 0)), total, page, pageSize };
     },
 
     async getById(id: string): Promise<Project> {
@@ -125,11 +137,12 @@ export function projectsService(repository: ProjectsRepository) {
       input: CreateProjectInput,
       ownerId: string | null,
       organizationId: string | null,
+      actorId: string | null = ownerId,
     ): Promise<Project> {
-      const { project, buildings, phases, financesCurrency, taskSeed } = buildCreate(
+      const { project, buildings, phases, buildingPhases, financesCurrency, taskSeed } = buildCreate(
         input,
         ownerId,
-        organizationId,
+        organizationId, actorId,
       );
       await repository.create(
         project,
@@ -144,7 +157,7 @@ export function projectsService(repository: ProjectsRepository) {
       variations_total: 0,
       certified_gross_to_date: 0,
     },
-        taskSeed,
+        taskSeed, buildingPhases,
       );
       return this.getById(project.id);
     },

@@ -23,6 +23,7 @@ export type RealtimeEvent =
   | "workbook.updated"
   | "precon.progress"
   | "precon.presence"
+  | "precon.cursor"
   | "access.updated";
 
 export interface RealtimePayload {
@@ -38,7 +39,12 @@ interface Socket {
   channels: Set<string>;
   authorize?: (payload: RealtimePayload) => Promise<boolean>;
   delivery: Promise<void>;
+  /** When each channel last passed authorization, for the pointer stream. */
+  checked: Map<string, number>;
 }
+
+// pointers arrive many times a second; re-reading grants for each one would flood the database
+const CURSOR_GRANT_MS = 30_000;
 
 const REDIS_CHANNEL = "buildpanda:realtime";
 
@@ -58,7 +64,9 @@ export class RealtimeHub {
       this.subscriber = new IORedis(redisUrl, { maxRetriesPerRequest: null });
       this.subscriber.on("error", (err) => this.logger.error({ err }, "Realtime subscriber error"));
       this.publisher.on("error", (err) => this.logger.error({ err }, "Realtime publisher error"));
-      void this.subscriber.subscribe(REDIS_CHANNEL);
+      void this.subscriber.subscribe(REDIS_CHANNEL).catch((err) => {
+        this.logger.error({ err }, "Realtime subscribe failed");
+      });
       this.subscriber.on("message", (_channel, raw) => {
         try {
           this.deliverLocal(JSON.parse(raw) as RealtimePayload);
@@ -81,7 +89,7 @@ export class RealtimeHub {
         if (ws.readyState === ws.OPEN) ws.send(data);
       },
       channels: new Set(),
-      authorize, delivery: Promise.resolve(),
+      authorize, delivery: Promise.resolve(), checked: new Map(),
     };
     this.sockets.add(socket);
     const set = this.byUser.get(userId) ?? new Set<Socket>();
@@ -140,12 +148,18 @@ export class RealtimeHub {
 
   private sendAuthorized(socket: Socket, raw: string, payload: RealtimePayload): void {
     if (!socket.authorize) { socket.send(raw); return; }
+    const channel = payload.channelId;
+    if (payload.event === "precon.cursor" && channel && Date.now() - (socket.checked.get(channel) ?? 0) < CURSOR_GRANT_MS) {
+      socket.send(raw);
+      return;
+    }
     // Preserve message order while authorization reads the current grants.
     socket.delivery = socket.delivery.then(async () => {
       if (!this.sockets.has(socket)) return;
       if (await socket.authorize!(payload)) {
+        if (channel) socket.checked.set(channel, Date.now());
         if (this.sockets.has(socket) && (!payload.channelId || payload.userId || socket.channels.has(payload.channelId))) socket.send(raw);
-      } else if (payload.channelId) socket.channels.delete(payload.channelId);
+      } else if (payload.channelId) { socket.channels.delete(payload.channelId); socket.checked.delete(payload.channelId); }
     }).catch((error: unknown) => this.logger.error({ err: error }, "Realtime authorization failed"));
   }
 

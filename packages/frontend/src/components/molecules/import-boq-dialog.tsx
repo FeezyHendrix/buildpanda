@@ -147,7 +147,7 @@ function ImportBoqDialog({ open, onOpenChange, projectId, currency, onImported }
             </Badge>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-auto rounded-lg border border-line-hair">
+          <div className="min-h-0 flex-1 overflow-auto border border-line-hair">
             <Table>
               <TableHead className="sticky top-0">
                 <tr>
@@ -197,7 +197,7 @@ function ImportBoqDialog({ open, onOpenChange, projectId, currency, onImported }
                       <button
                         type="button"
                         onClick={() => removeRow(i)}
-                        className="rounded-md p-1.5 text-ink-muted outline-none hover:bg-black/5 hover:text-negative-500"
+                        className="p-1.5 text-ink-muted outline-none hover:bg-black/5 hover:text-negative-500"
                         aria-label="Remove material"
                       >
                         ×

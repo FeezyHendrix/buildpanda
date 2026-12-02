@@ -16,7 +16,7 @@ import type {
 export interface ContractsDeps {
   finances: Pick<FinancesRepository, "findSummary">;
   stages: Pick<StagesRepository, "countByContract">;
-  documents: Pick<DocumentsRepository, "fileNamesByIds">;
+  documents: Pick<DocumentsRepository, "fileNamesByIds" | "findDocumentById">;
 }
 
 const MAIN_CONTRACT_TITLE = "Main contract";
@@ -37,6 +37,7 @@ function toContract(
 ): Contract {
   return {
     id: row.id,
+    reference: row.reference ?? null,
     projectId: row.project_id,
     kind: row.kind,
     changeRequestId: row.change_request_id,
@@ -119,9 +120,23 @@ export function contractsService(repository: ContractsRepository, deps: Contract
   }
 
   return {
+    async documentFile(projectId: string, documentId: string): Promise<string> {
+      const document = await deps.documents.findDocumentById(documentId);
+      if (!document || document.project_id !== projectId || !document.file_id) throw new BadRequestError("Select a stored signed document from this project.");
+      return document.file_id;
+    },
     async listByProject(projectId: string): Promise<Contract[]> {
       await ensureMain(projectId);
       return decorate(projectId, await repository.listByProject(projectId));
+    },
+
+    /** Planning and read-only tools must not create or amend a contractual record. */
+    async listRecorded(projectId: string): Promise<Contract[]> {
+      return decorate(projectId, await repository.listByProject(projectId));
+    },
+
+    async recordedMainContractId(projectId: string): Promise<string | null> {
+      return (await repository.findMain(projectId))?.id ?? null;
     },
 
     async get(projectId: string, contractId: string): Promise<Contract> {
@@ -204,6 +219,9 @@ export function contractsService(repository: ContractsRepository, deps: Contract
 
     async update(projectId: string, contractId: string, input: UpdateContractInput): Promise<Contract> {
       const existing = await owned(projectId, contractId);
+      const finalDocument = input.documentId === undefined ? existing.document_id : input.documentId;
+      if ((input.status ?? existing.status) === "Signed" && !finalDocument) throw new BadRequestError("Upload the signed contract first.");
+      if (finalDocument) await this.documentFile(projectId, finalDocument);
       const patch: ContractUpdatePatch = {};
       if (input.title !== undefined) patch.title = input.title.trim();
       if (input.trade !== undefined) patch.trade = clean(input.trade);

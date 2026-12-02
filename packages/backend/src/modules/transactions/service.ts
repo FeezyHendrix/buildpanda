@@ -1,9 +1,9 @@
+import { transactionsCsv } from "./export.ts";
 import { BadRequestError, ConflictError, NotFoundError } from "../../lib/errors.ts";
 import { generateId } from "../../lib/ids.ts";
 import {
   asIsoDate,
   categoryDisplay,
-  csvEscape,
   isPresetKey,
   toCustomCategory,
   toTransaction,
@@ -121,6 +121,10 @@ export function transactionsService(
       return rows.map((row) => toTransaction(row, customIndex, startDate));
     },
 
+    async page(projectId: string, orgId: string, filters: TransactionListFilters) {
+      const [items, totals] = await Promise.all([this.list(projectId, orgId, filters), transactions.totals(projectId, filters)]);
+      return { items, total: Number(totals.count), page: filters.page ?? 1, pageSize: filters.pageSize ?? 10 };
+    },
     async get(
       projectId: string,
       orgId: string,
@@ -158,6 +162,7 @@ export function transactionsService(
         vendor: trim(input.vendor),
         reference: trim(input.reference),
         receipt_file_id: trim(input.receiptFileId),
+        proof_file_id: trim(input.proofFileId),
         stage_id: await resolveStageId(projectId, input.stageId),
         credit: input.credit ?? false,
         recoverable: input.recoverable ?? false,
@@ -181,7 +186,7 @@ export function transactionsService(
       transactionId: string,
       input: EditTransactionInput,
     ): Promise<Transaction> {
-      await getOwned(projectId, transactionId);
+      const existing = await getOwned(projectId, transactionId);
 
       const patch: Parameters<typeof transactions.update>[1] = {};
       if (input.title !== undefined) {
@@ -190,8 +195,8 @@ export function transactionsService(
         patch.title = title;
       }
       if (input.description !== undefined) patch.description = trim(input.description);
-      if (input.credit !== undefined) patch.credit = input.credit;
-      if (input.recoverable !== undefined) patch.recoverable = input.recoverable;
+      if (input.credit !== undefined && input.credit !== existing.credit) throw new BadRequestError("A recorded expense cannot change between expenditure and credit. Record a correction instead.");
+      if (input.recoverable !== undefined && input.recoverable !== existing.recoverable) throw new BadRequestError("A recorded expense cannot change its recoverable-deposit classification. Record a correction instead.");
       if (input.category !== undefined) {
         const resolved = await resolveCategory(orgId, input.category);
         patch.category = resolved.category;
@@ -209,6 +214,7 @@ export function transactionsService(
       if (input.receiptFileId !== undefined) {
         patch.receipt_file_id = trim(input.receiptFileId);
       }
+      if (input.proofFileId !== undefined) patch.proof_file_id = trim(input.proofFileId);
       if (input.stageId !== undefined) patch.stage_id = await resolveStageId(projectId, input.stageId);
 
       const updated = await transactions.update(transactionId, patch);
@@ -344,35 +350,7 @@ export function transactionsService(
       filters?: TransactionListFilters,
     ): Promise<string> {
       const rows = await this.list(projectId, orgId, filters);
-      const header = [
-        "Date",
-        "Title",
-        "Category",
-        "Stage",
-        "Amount",
-        "Vendor",
-        "Reference",
-        "Description",
-        "Logged By",
-        "Logged At",
-      ];
-      const body = rows.map((r) =>
-        [
-          r.transactedAt,
-          r.title,
-          r.categoryLabel,
-          r.stageName ?? "",
-          r.amount.toFixed(2),
-          r.vendor ?? "",
-          r.reference ?? "",
-          r.description ?? "",
-          r.createdByName ?? "",
-          r.createdAt,
-        ]
-          .map(csvEscape)
-          .join(","),
-      );
-      return [header.map(csvEscape).join(","), ...body].join("\n");
+      return transactionsCsv(rows);
     },
   };
 }

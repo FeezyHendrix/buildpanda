@@ -18,7 +18,7 @@ function PaletteItem({ type, compact, onAdd }: { type: TemplateFieldType; compac
       title={`${meta.hint}. Drag onto the form, or click to add at the end.`}
       onClick={() => onAdd(type)}
       className={cn(
-        "group flex items-center gap-2.5 rounded-lg border border-line bg-white text-left outline-none transition-colors",
+        "group flex items-center gap-2.5 border border-line bg-white text-left outline-none transition-colors",
         "hover:border-primary-300 hover:bg-primary-50 focus-visible:ring-2 focus-visible:ring-primary-500/30",
         "cursor-grab active:cursor-grabbing",
         compact ? "shrink-0 px-3 py-2" : "px-3 py-2.5",

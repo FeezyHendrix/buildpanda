@@ -13,6 +13,7 @@ export const rfiParams = {
   },
 } as const;
 
+// The field-action read tool's filter; the HTTP list has its own schema in list-routes.ts.
 export const listQuery = {
   type: "object",
   additionalProperties: false,
@@ -140,7 +141,7 @@ export const commentBody = {
   type: "object",
   required: ["body"],
   additionalProperties: false,
-  properties: { body: { type: "string", minLength: 1, maxLength: 4000 } },
+  properties: { body: { type: "string", minLength: 1, maxLength: 4000 }, contentHtml: respondBody.properties.contentHtml, attachments: respondBody.properties.attachments, references: respondBody.properties.references },
 } as const;
 
 export const distributionBody = {

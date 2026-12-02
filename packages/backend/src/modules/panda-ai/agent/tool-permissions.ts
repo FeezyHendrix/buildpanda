@@ -1,4 +1,5 @@
 import { requireToolFileReferences } from "../../files/tool-access.ts";
+import { canonicalFinanceReader } from "./finance-design-tools.ts";
 import {
   assertProjectPermission,
   canProjectPermission,
@@ -7,6 +8,7 @@ import {
 import { ForbiddenError } from "../../../lib/errors.ts";
 import type { AgentTool, ToolPermission } from "./tool-helpers.ts";
 import type { ToolContext } from "./tools.ts";
+import { fieldReadToolPermissions } from "../../field-actions/read-tools-policy.ts";
 
 /**
  * Which resource/action every agent tool needs, mirroring the HTTP route that
@@ -20,12 +22,14 @@ import type { ToolContext } from "./tools.ts";
  * through the API or through Panda AI.
  *
  * `null` means the tool reads no project data of its own: `navigate` returns a
- * path, and the two sweep tools gate each domain they touch individually (see
+ * path, sweep tools gate each domain they touch individually, and conversation
+ * reads enforce the target's project/workspace grants and membership (see
  * sectionsFor callers in tools.ts). Every other tool MUST have an entry —
  * `permissionFor` denies an unknown name, so a tool added without a policy is
  * withheld rather than silently readable by anyone.
  */
 export const TOOL_PERMISSIONS: Record<string, ToolPermission | null> = {
+  ...fieldReadToolPermissions,
   // Composite sweeps — gated per domain inside the tool.
   find_work_records: null,
   get_open_items: null,
@@ -39,6 +43,7 @@ export const TOOL_PERMISSIONS: Record<string, ToolPermission | null> = {
   get_buildings: { resource: "buildings", action: "view" },
   get_key_dates: { resource: "key-dates", action: "view" },
   get_schedule_of_values: { resource: "stages", action: "view" },
+  get_progress: { resource: "stages", action: "view" },
 
   // Money the employer sees: the certified contract position.
   get_finances: { resource: "finances", action: "view" },
@@ -89,6 +94,7 @@ export const TOOL_PERMISSIONS: Record<string, ToolPermission | null> = {
   get_estimate: { resource: "estimates", action: "view" },
   get_boq_items: { resource: "proposals", action: "view" },
   get_precon_boq: { resource: "takeoffs", action: "view" },
+  get_takeoff_documents: { resource: "takeoffs", action: "view" },
 
   // Writes — the same checks POST /tasks and POST /rfis run.
   create_task: { resource: "tasks", action: "add" },
@@ -113,6 +119,7 @@ export function callerAccessContext(ctx: ToolContext): EnrichedAccessContext {
 
 /** May the caller read this resource/action on this project? */
 export function canRead(ctx: ToolContext, resource: string, action: string): boolean {
+  if (ctx.readableResource && !ctx.readableResource(resource)) return false;
   return canProjectPermission(ctx.caller.project, callerAccessContext(ctx), resource, action);
 }
 
@@ -138,6 +145,7 @@ export function toolsForCaller(tools: AgentTool[], ctx: ToolContext): AgentTool[
       // async so a refusal is always a rejected promise, never a synchronous
       // throw the caller has to guard separately.
       run: async (runCtx, args) => {
+        if (runCtx.readableResource && !runCtx.readableResource(permission.resource)) throw new ForbiddenError("This record feature is disabled.");
         assertProjectPermission(
           runCtx.caller.project,
           callerAccessContext(runCtx),
@@ -145,7 +153,8 @@ export function toolsForCaller(tools: AgentTool[], ctx: ToolContext): AgentTool[
           permission.action,
         );
         await requireToolFileReferences(runCtx.db, runCtx.projectId, callerAccessContext(runCtx), args);
-        return entry.run(runCtx, args);
+        // v2 finance design: these five readers answer from the same services the finance screens use
+        return (canonicalFinanceReader(name) ?? entry.run)(runCtx, args);
       },
     });
   }

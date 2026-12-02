@@ -70,7 +70,7 @@ export function EditableNumberCell({ value, display, editable, onCommit, ariaLab
         title="Click to edit"
         aria-label={`${ariaLabel}: ${display}. Click to edit`}
         className={cn(
-          "-mx-2 rounded-md px-2 py-1 text-left tabular-nums hover:bg-primary-50 focus-visible:outline-none focus-visible:shadow-focus",
+          "-mx-2 px-2 py-1 text-left tabular-nums hover:bg-primary-50 focus-visible:outline-none focus-visible:shadow-focus",
           saving && "opacity-60",
         )}
       >
@@ -94,7 +94,7 @@ export function EditableNumberCell({ value, display, editable, onCommit, ariaLab
       onClick={(event) => event.stopPropagation()}
       aria-label={ariaLabel}
       aria-invalid={invalid || undefined}
-      className={cn(INPUT_SM_CLASS, "min-w-[96px] px-2 text-right tabular-nums")}
+      className={cn(INPUT_SM_CLASS, "min-w-[96px] px-2 text-left tabular-nums")}
     />
   );
 }

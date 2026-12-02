@@ -20,7 +20,7 @@ export function Toaster() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className={`flex items-center gap-3 rounded-lg px-4 py-3 shadow-lg text-sm max-w-sm ${VARIANT_STYLES[t.variant]}`}
+          className={`flex items-center gap-3 px-4 py-3 shadow-lg text-sm max-w-sm ${VARIANT_STYLES[t.variant]}`}
         >
           {t.onClick ? (
             <button

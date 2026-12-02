@@ -13,13 +13,12 @@ import {
 
 import { Button } from "@/components/atoms/button";
 import { CreateButton } from "@/components/molecules/create-button";
-import { SearchInput } from "@/components/atoms/search-input";
 import {
   CreateActivityDialog,
   type ActivityPrefill,
 } from "@/components/molecules/create-activity-dialog";
 import { ActivityTemplateDialog } from "@/components/molecules/activity-template-dialog";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
+import { ListFilterBar } from "@/components/molecules/list-filter-bar";
 import { KpiCard } from "@/components/molecules/kpi-card";
 import { PageHeader } from "@/components/molecules/page-header";
 import { RaiseDelayDialog } from "@/components/molecules/raise-delay-dialog";
@@ -114,7 +113,7 @@ export default function ProjectActivities() {
 
   return (
     <div className="w-full px-4 pt-4 pb-8 sm:px-10 lg:px-6">
-      <PageHeader
+      <PageHeader topBar
         title="Site activity"
         actions={
           canManage ? (
@@ -145,22 +144,15 @@ export default function ProjectActivities() {
         </section>
       ) : null}
 
-      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0 flex-1 rounded-lg border border-line-hair bg-white lg:max-w-md">
-          <SearchInput
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search activities"
-            aria-label="Search activities"
-          />
-        </div>
-        <FilterTabs
-          items={ACTIVITY_STATUS_FILTERS}
-          value={statusFilter}
-          onChange={setStatusFilter}
-          ariaLabel="Filter activities"
-        />
-      </div>
+      <ListFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchLabel="Search activities"
+        items={ACTIVITY_STATUS_FILTERS}
+        value={statusFilter}
+        onChange={setStatusFilter}
+        filterLabel="Filter activities"
+      />
 
       <ActivitiesTable
         activities={filtered}

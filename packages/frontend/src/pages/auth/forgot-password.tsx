@@ -1,47 +1,96 @@
-import { useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { Button } from "@/components/atoms/button";
-import { FormField } from "@/components/molecules/form-field";
-import { useRequestPasswordReset } from "@/hooks/use-auth-recovery";
-import { authRecoveryPath, readAuthRecovery, rememberAuthRecovery } from "@/lib/auth-recovery";
-import { safeReturnPath, signInPath } from "@/lib/return-path";
-import { errorMessage } from "@/lib/api-error";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/atoms";
+import { FormField } from "@/components/molecules";
+import { authClient } from "@/lib/auth-client";
+import { BackArrowIcon } from "@/components/atoms/project-nav-icons";
 
 export default function ForgotPasswordForm() {
-  const [params] = useSearchParams();
-  const [saved] = useState(() => readAuthRecovery("password"));
-  const [email, setEmail] = useState(saved?.email ?? "");
-  const redirectTo = safeReturnPath(params.get("redirect")) ?? saved?.redirectTo ?? null;
-  const reset = useRequestPasswordReset();
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (reset.isPending) return;
-    reset.mutate({ email: email.trim(), redirectTo: authRecoveryPath("reset-password", redirectTo) }, {
-      onSuccess: () => rememberAuthRecovery("password", email.trim(), redirectTo),
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    const { error: resetError } = await authClient.requestPasswordReset({
+      email,
+      redirectTo: "/auth/reset-password",
     });
+
+    setLoading(false);
+
+    if (resetError) {
+      setError(resetError.message ?? "Failed to send reset link.");
+      return;
+    }
+
+    setSent(true);
   }
 
-  if (reset.isSuccess) {
-    return <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-medium text-ink">Check your email</h1>
-        <p className="text-sm text-ink-muted">If an account exists for <strong>{email}</strong>, you’ll receive a password reset link. Check your spam folder too.</p>
+  if (sent) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <h4 className="text-h4 font-bold text-black-500">
+            Check your email
+          </h4>
+          <p className="text-caption-l text-grey-450 max-w-[412px]">
+            We sent a password reset link to <strong>{email}</strong>. Check
+            your inbox and follow the instructions.
+          </p>
+        </div>
+
+        <Link to="/auth/sign-in">
+          <Button type="button" size='lg' className="w-full">
+            Back to sign in
+          </Button>
+        </Link>
       </div>
-      <Button variant="secondary" onClick={() => reset.reset()}>Use a different email</Button>
-      <Link className="text-sm text-primary-500" to={signInPath(redirectTo ?? "/")}>Back to sign in</Link>
-    </div>;
+    );
   }
 
-  return <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-    <div className="flex flex-col gap-2">
-      <h1 className="text-2xl font-medium text-ink">Reset your password</h1>
-      <p className="text-sm text-ink-muted">Enter the email address linked to your account and we’ll send you a reset link.</p>
-    </div>
-    {reset.error ? <p role="alert" className="text-sm text-negative-600">{errorMessage(reset.error)}</p> : null}
-    <FormField label="Email address" name="email" type="email" placeholder="you@example.com" autoComplete="email" disabled={reset.isPending}
-      value={email} onChange={event => setEmail(event.target.value)} required />
-    <Button type="submit" className="w-full h-[48px]" loading={reset.isPending} disabled={reset.isPending}>Send reset link</Button>
-    <Link className="text-sm text-primary-500" to={signInPath(redirectTo ?? "/")}>Back to sign in</Link>
-  </form>;
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <Link
+        to="/auth/sign-in"
+        aria-label="Back to sign in" className="flex items-center justify-start gap-1 cursor-pointer -mb-2"
+      >
+        <BackArrowIcon className="size-5" />
+        <p className="text-caption-l font-medium text-black-500">Back</p>
+      </Link>
+      <div className="flex flex-col gap-1">
+        <h4 className="text-h4 font-bold text-black-500">
+          Reset Your Password
+        </h4>
+        <p className="text-caption-l text-grey-450 max-w-[412px]">
+          Enter the email address associated with your account, and we'll send you a link to reset your password.
+        </p>
+      </div>
+
+      {error && (
+        <p className="bg-red-50 px-4 py-3 text-sm text-red-600">
+          {error}
+        </p>
+      )}
+
+      <FormField
+        label="Email address"
+        name="email"
+        type="email"
+        placeholder="you@example.com"
+        autoComplete="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+      />
+
+      <Button type="submit" className="w-full h-12" disabled={loading || !email}>
+        {loading ? "Sending..." : "Send Reset Link"}
+      </Button>
+    </form>
+  );
 }

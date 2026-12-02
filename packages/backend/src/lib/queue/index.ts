@@ -1,3 +1,4 @@
+import type { QueueWorkerOptions } from "./types.ts";
 import { Queue, Worker, type Job } from "bullmq";
 import IORedis, { type Redis } from "ioredis";
 import type { FastifyBaseLogger } from "fastify";
@@ -34,7 +35,9 @@ export class QueueManager {
   private readonly connection: Redis | null;
   private readonly queues = new Map<string, Queue>();
   private readonly workers = new Map<string, Worker>();
+  private readonly workerOptions = new Map<string, QueueWorkerOptions>();
   private readonly processors = new Map<string, JobProcessor>();
+  private readonly repeatTimers = new Set<ReturnType<typeof setInterval>>();
   private started = false;
 
   readonly mode: QueueMode;
@@ -65,11 +68,13 @@ export class QueueManager {
   registerProcessor<TData>(
     queueName: string,
     processor: JobProcessor<TData>,
+    options: QueueWorkerOptions = {},
   ): void {
     if (this.processors.has(queueName)) {
       throw new Error(`Processor already registered for queue "${queueName}"`);
     }
     this.processors.set(queueName, processor as JobProcessor);
+    this.workerOptions.set(queueName, options);
   }
 
   /**
@@ -81,6 +86,7 @@ export class QueueManager {
     if (!this.connection) return;
 
     for (const [queueName, processor] of this.processors) {
+      if (this.workers.has(queueName)) continue;
       const worker = new Worker(
         queueName,
         async (job: Job) => {
@@ -89,7 +95,7 @@ export class QueueManager {
             () => processor(job.data),
           );
         },
-        { connection: this.connection, concurrency: 2 },
+        { connection: this.connection, concurrency: 2, ...this.workerOptions.get(queueName) },
       );
       worker.on("failed", (job, err) => {
         this.logger.error(
@@ -210,12 +216,12 @@ export class QueueManager {
         removeOnFail: 50,
       });
     } else {
-      setInterval(() => {
+      this.repeatTimers.add(setInterval(() => {
         void (processor(data) as Promise<void>).catch((err) => {
           this.logger.error({ err, queue: queueName }, "Inline repeating job failed");
           captureBug(err, { tags: { area: "background_job", queue: queueName, kind: "repeating", mode: "inline" } });
         });
-      }, intervalMs);
+      }, intervalMs));
     }
   }
 
@@ -223,6 +229,8 @@ export class QueueManager {
    * Gracefully drain workers, queues and the Redis connection.
    */
   async close(): Promise<void> {
+    for (const timer of this.repeatTimers) clearInterval(timer);
+    this.repeatTimers.clear();
     await Promise.all(
       [...this.workers.values()].map((worker) => worker.close()),
     );

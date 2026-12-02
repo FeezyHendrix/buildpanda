@@ -1,15 +1,13 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
-import { filesApi } from "@/api/files";
-import { useContentUpload } from "@/hooks/use-content-files";
-import { FILE_ID, MAX_CONTENT_IMAGES, fileIdFromPath, filePath, embeddedImages, plainTextFromHtml } from "@buildpanda/rich-content";
-import { ImagePlus } from "lucide-react";
-import { Spinner } from "@/components/atoms/spinner";
+import { uploadFileRequest, resolveFileUrl } from "@/hooks/use-files";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { ReactSVG } from "react-svg";
+import { icons2 } from "@/assets/icons2/icon2";
 
 export interface UploadedAttachment {
   fileId: string;
@@ -18,7 +16,7 @@ export interface UploadedAttachment {
 }
 
 export interface RichTextEditorHandle {
-  insertImageFile: (file: File) => void;
+  insertImageFile: (file: File) => Promise<void>;
 }
 
 interface Props {
@@ -30,70 +28,75 @@ interface Props {
   placeholder?: string;
   disabled?: boolean;
   ariaLabel?: string;
+  /**
+   * `panel` is the flat comment box used in side panels: a 30px grey toolbar with
+   * the numbered list before the bullets, and room for a `footer` action inside
+   * the box. `default` is unchanged.
+   */
+  variant?: "default" | "panel";
+  /** Rendered inside the box, bottom right, in the `panel` variant (e.g. the submit button). */
+  footer?: ReactNode;
 }
 
-// Store canonical file references; resolve short-lived URLs only for the view.
+// Persist only the stable file id on the image node, never the src. The src is
+// a short-lived S3 presigned URL resolved from data-file-id at render time, so
+// serialized HTML must omit it — otherwise saved content would bake an expiring
+// link. renderHTML drops src whenever a data-file-id is present.
 const FileImage = Image.extend({
   addAttributes() {
     return {
       ...this.parent?.(),
       "data-file-id": {
         default: null,
-        parseHTML: (el) => el.getAttribute("data-file-id") ?? fileIdFromPath(el.getAttribute("src") ?? ""),
+        parseHTML: (el) => el.getAttribute("data-file-id"),
         renderHTML: (attrs) =>
-          attrs["data-file-id"] ? { "data-file-id": attrs["data-file-id"] } : {},
+          attrs["data-file-id"]
+            ? { "data-file-id": attrs["data-file-id"] }
+            : {},
       },
     };
   },
   parseHTML() {
-    return [{ tag: "img", getAttrs: (element) => {
-      const id = element.getAttribute('data-file-id') ?? fileIdFromPath(element.getAttribute('src') ?? '');
-      return id && FILE_ID.test(id) ? {} : false;
-    } }];
+    return [{ tag: "img[src]" }, { tag: "img[data-file-id]" }];
   },
   renderHTML({ HTMLAttributes }) {
     if (HTMLAttributes["data-file-id"]) {
       const { src: _src, ...rest } = HTMLAttributes;
-      return ["img", { ...rest, src: filePath(String(HTMLAttributes["data-file-id"])) }];
+      return ["img", rest];
     }
     return ["img", HTMLAttributes];
   },
 });
-
-/** An empty tiptap doc serializes as "<p></p>", which is not "" — treat both as blank. */
-function isBlank(html: string): boolean {
-  return html.replace(/<p>\s*(<br\s*\/?>)?\s*<\/p>/g, "").trim().length === 0;
-}
-
-function isSameDoc(a: string, b: string): boolean {
-  if (a === b) return true;
-  return isBlank(a) && isBlank(b);
-}
 
 function ToolbarButton({
   active,
   onClick,
   label,
   children,
-  disabled = false,
+  panel = false,
 }: {
-  disabled?: boolean;
   active?: boolean;
   onClick: () => void;
   label: string;
   children: React.ReactNode;
+  panel?: boolean;
 }) {
   return (
     <button
       type="button"
-      disabled={disabled}
       aria-label={label}
       title={label}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={onClick}
+      onMouseDown={(e) => {
+        e.preventDefault();
+        onClick();
+      }}
       className={cn(
-        "flex h-9 min-w-9 items-center justify-center rounded px-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50",
-        active ? "bg-primary-50 text-primary-700" : "text-ink-muted hover:bg-black/5 hover:text-ink",
+        panel
+          ? "flex h-7.5 w-[32px] items-center justify-center text-sm"
+          : "flex h-7 min-w-7 items-center justify-center rounded px-1.5 text-sm",
+        active
+          ? panel ? "bg-[#E4E4E4] text-gray-900" : "bg-grey-100 text-gray-900"
+          : panel ? "text-[#1E1E1E] hover:bg-[#E8E8E8]" : "text-gray-600 hover:bg-grey-100",
       )}
     >
       {children}
@@ -101,92 +104,91 @@ function ToolbarButton({
   );
 }
 
-export function RichTextEditor({ value, onChange, onAttach, projectId, onReady, placeholder, disabled, ariaLabel }: Props) {
+export function RichTextEditor({
+  value,
+  onChange,
+  onAttach,
+  projectId,
+  onReady,
+  placeholder,
+  disabled,
+  ariaLabel,
+  variant = "default",
+  footer,
+}: Props) {
+  const panel = variant === "panel";
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const upload = useContentUpload(projectId);
-  const insertRef = useRef<(file: File) => void>(() => undefined);
 
   const editor = useEditor({
     extensions: [
       StarterKit,
       FileImage.configure({ inline: false }),
-      Placeholder.configure({ placeholder: placeholder ?? "Write a response…" }),
+      Placeholder.configure({
+        placeholder: placeholder ?? "Write a response…",
+        // A read-only box still says what it is for.
+        showOnlyWhenEditable: false,
+      }),
     ],
     content: value,
     editable: !disabled,
-    // A label's htmlFor cannot name a contenteditable, so without this the
-    // editor has no accessible name for screen readers or getByLabel.
-    // never undefined: tiptap reads editorProps.dispatchTransaction without a
-    // guard, so passing undefined here throws before the view is created
-    editorProps: {
-      attributes: { role: "textbox", "aria-multiline": "true", "aria-label": ariaLabel ?? placeholder ?? "Description" },
-      handlePaste: (_view, event) => {
-        const file = Array.from(event.clipboardData?.files ?? []).find((file) => file.type.startsWith('image/'));
-        if (!file || disabled || !upload.canUpload) return false;
-        event.preventDefault(); insertRef.current(file); return true;
-      },
-      handleDrop: (_view, event) => {
-        const file = Array.from(event.dataTransfer?.files ?? []).find((file) => file.type.startsWith('image/'));
-        if (!file || disabled || !upload.canUpload) return false;
-        event.preventDefault(); insertRef.current(file); return true;
-      },
-    },
-    onUpdate: ({ editor: e }) => onChange(e.getHTML(), plainTextFromHtml(e.getHTML())),
+    // never undefined: tiptap reads editorProps.dispatchTransaction without a guard
+    editorProps: ariaLabel ? { attributes: { "aria-label": ariaLabel } } : {},
+    onUpdate: ({ editor: e }) => onChange(e.getHTML(), e.getText()),
   });
 
   const insertImage = useCallback(
     async (file: File) => {
-      if (!editor || disabled || !upload.canUpload || upload.pending) return;
+      if (!editor) return;
       try {
-        let count = 0;
-        editor.state.doc.descendants((node) => { if (node.type.name === 'image') count += 1; });
-        if (count >= MAX_CONTENT_IMAGES) throw new Error('A field can contain up to 20 images.');
-        const uploaded = await upload.upload(file);
-        if (editor.isDestroyed || !editor.isEditable) return;
-        const url = filePath(uploaded.fileId);
+        const uploaded = await uploadFileRequest(file, undefined, projectId);
+        const url = await resolveFileUrl(uploaded.id);
         editor
           .chain()
           .focus()
-          .setTextSelection(editor.state.selection.to)
-          .setImage({ src: url, alt: uploaded.name, "data-file-id": uploaded.fileId } as {
+          .setImage({
+            src: url,
+            alt: uploaded.fileName,
+            "data-file-id": uploaded.id,
+          } as {
             src: string;
             alt: string;
           })
+          .createParagraphNear()
           .run();
-        onAttach?.({ fileId: uploaded.fileId, url, name: uploaded.name });
-      } catch (error) {
-        toast(error instanceof Error ? error.message : "Could not upload image", "error");
+        onAttach?.({ fileId: uploaded.id, url, name: uploaded.fileName });
+      } catch {
+        toast("Could not upload image", "error");
       }
     },
-    [editor, onAttach, disabled, upload],
+    [editor, onAttach, projectId],
   );
-
-  insertRef.current = (file) => { void insertImage(file); };
-  useEffect(() => { editor?.setEditable(!disabled); }, [editor, disabled]);
 
   const onPickFile = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (file) void insertImage(file);
+      const files = Array.from(e.target.files ?? []);
       e.target.value = "";
+      void (async () => {
+        for (const file of files) await insertImage(file);
+      })();
     },
     [insertImage],
   );
 
   useEffect(() => {
-    if (editor) onReady?.({ insertImageFile: (file) => void insertImage(file) });
+    if (editor) onReady?.({ insertImageFile: (file) => insertImage(file) });
   }, [editor, onReady, insertImage]);
 
-  // tiptap only reads `content` when the view is created, so a dialog that
-  // stays mounted between creates kept the previous body (RFI-3 was saved with
-  // RFI-2's question) and an edit form opened empty over saved text. Mirror an
-  // *external* change of `value` into the editor; typing is ignored because
-  // onUpdate has already pushed the same HTML upwards.
+  // Keep editor in sync when `value` changes externally (e.g. mention autocomplete).
   useEffect(() => {
     if (!editor) return;
-    if (isSameDoc(editor.getHTML(), value)) return;
-    editor.commands.setContent(value || "", { emitUpdate: false });
-  }, [editor, value]);
+    const current = editor.getHTML();
+    // Normalize empty
+    const next = value || "<p></p>";
+    if (current !== value && current !== next) {
+      // Use setContent without adding to history so caret stays reasonable
+      editor.commands.setContent(next, { emitUpdate: false });
+    }
+  }, [value, editor]);
 
   // Refresh each embedded image's src from its stable data-file-id. Presigned
   // S3 URLs expire, so the stored HTML keeps only the id and we fetch a live
@@ -201,9 +203,8 @@ export function RichTextEditor({ value, onChange, onAttach, projectId, onReady, 
     );
     for (const img of images) {
       const fileId = img.getAttribute("data-file-id");
-      img.removeAttribute("src");
-      if (!fileId || !upload.ready) continue;
-      void filesApi.resolveUrl(fileId)
+      if (!fileId) continue;
+      void resolveFileUrl(fileId)
         .then((url) => {
           if (!cancelled) img.src = url;
         })
@@ -211,57 +212,98 @@ export function RichTextEditor({ value, onChange, onAttach, projectId, onReady, 
     }
     return () => {
       cancelled = true;
-      for (const img of images) img.removeAttribute("src");
     };
-  }, [editor, value, upload.key, upload.ready]);
+  }, [editor, value]);
 
   if (!editor) return null;
 
+  const lists = [
+    <ToolbarButton
+      key="ordered"
+      panel={panel}
+      label="Numbered list"
+      active={editor.isActive("orderedList")}
+      onClick={() => editor.chain().focus().toggleOrderedList().run()}
+    >
+      <ReactSVG src={icons2.orderedList} />
+    </ToolbarButton>,
+    <ToolbarButton
+      key="bullet"
+      panel={panel}
+      label="Bullet list"
+      active={editor.isActive("bulletList")}
+      onClick={() => editor.chain().focus().toggleBulletList().run()}
+    >
+      <ReactSVG src={icons2.unorderedList} />
+    </ToolbarButton>,
+  ];
+  // The default editor lists bullets first; the panel lists numbers first.
+  const orderedLists = panel ? lists : [lists[1], lists[0]];
+  const divider = <div className={cn("self-stretch bg-[#0000001F]", panel ? "mx-1.25 w-px" : "-my-1.5 w-px")} />;
+
   return (
-    <div className="rounded-lg border border-line-hair bg-white" data-content-upload-pending={upload.pending || undefined}>
-      <div className="flex flex-wrap items-center gap-1 border-b border-line-hair px-2 py-1.5">
-        <ToolbarButton disabled={disabled} label="Bold" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
-          <span className="font-bold">B</span>
+    <div className={cn("bg-white", panel ? "flex min-h-[206px] flex-col border border-[#EEEEEE]" : "border-[0.5px] border-border")}>
+      <div
+        className={cn(
+          "flex items-center",
+          panel
+            ? "h-7.75 shrink-0 border-b border-[#E6E6E6] bg-[#F0F0F0] pl-2.5"
+            : "flex-wrap gap-1 border-b-[0.5px] border-border bg-grey-50 px-2 py-1.5",
+        )}
+      >
+        <ToolbarButton
+          panel={panel}
+          label="Bold"
+          active={editor.isActive("bold")}
+          onClick={() => editor.chain().focus().toggleBold().run()}
+        >
+          <ReactSVG src={icons2.bold} />
         </ToolbarButton>
-        <ToolbarButton disabled={disabled} label="Italic" active={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()}>
-          <span className="italic">I</span>
+        <ToolbarButton
+          panel={panel}
+          label="Italic"
+          active={editor.isActive("italic")}
+          onClick={() => editor.chain().focus().toggleItalic().run()}
+        >
+          <ReactSVG src={icons2.italic} />
         </ToolbarButton>
-        <ToolbarButton disabled={disabled} label="Bullet list" active={editor.isActive("bulletList")} onClick={() => editor.chain().focus().toggleBulletList().run()}>
-          •
+        <ToolbarButton
+          panel={panel}
+          label="Strikethrough"
+          active={editor.isActive("strike")}
+          onClick={() => editor.chain().focus().toggleStrike().run()}
+        >
+          <ReactSVG src={icons2.strikethrough} />
         </ToolbarButton>
-        <ToolbarButton disabled={disabled} label="Numbered list" active={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
-          1.
+        {divider}
+        {orderedLists}
+        {divider}
+        <ToolbarButton
+          panel={panel}
+          label="Attach image"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <ReactSVG src={icons2.image} />
         </ToolbarButton>
-        <span className="mx-1 h-5 w-px bg-gray-100" />
-        {upload.canUpload ? <ToolbarButton disabled={disabled || upload.pending} label="Attach image" onClick={() => fileInputRef.current?.click()}>
-          {upload.pending ? <Spinner size="xs" /> : <ImagePlus size={16} />}
-        </ToolbarButton> : null}
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-          disabled={disabled || upload.pending || !upload.canUpload}
+          accept="image/*"
+          multiple
           className="hidden"
           onChange={onPickFile}
         />
       </div>
-      {upload.pending ? <p role="status" className="px-3 py-1 text-xs text-ink-muted">Uploading image. Wait before saving.</p> : null}
-      {upload.error ? <p role="alert" className="px-3 py-1 text-xs text-red-600">{upload.error}</p> : null}
-      {!disabled ? <div className="flex flex-wrap gap-2 px-3">
-        {embeddedImages(value).map((image, index) => <button key={`${image.fileId}:${index}`} type="button" className="min-h-9 rounded px-2 text-xs text-ink-muted hover:bg-gray-50" aria-label={`Remove ${image.name}`} onClick={() => {
-          const positions: { from: number; to: number }[] = [];
-          editor.state.doc.descendants((node, position) => {
-            if (node.type.name === 'image' && node.attrs['data-file-id'] === image.fileId) positions.push({ from: position, to: position + node.nodeSize });
-          });
-          const transaction = editor.state.tr;
-          positions.reverse().forEach(({ from, to }) => transaction.delete(from, to));
-          editor.view.dispatch(transaction);
-        }}>Remove {image.name}</button>)}
-      </div> : null}
       <EditorContent
         editor={editor}
-        className="prose prose-sm max-w-none px-3 py-2 text-base lg:text-sm [&_.ProseMirror]:min-h-[120px] [&_.ProseMirror]:max-h-[40vh] [&_.ProseMirror]:overflow-y-auto [&_.ProseMirror]:outline-none [&_img]:max-h-64 [&_img]:rounded"
+        className={cn(
+          "prose prose-sm max-w-none text-base lg:text-sm [&_.ProseMirror]:overflow-y-auto [&_.ProseMirror]:outline-none [&_img]:max-h-64 [&_img]:rounded [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0",
+          panel
+            ? "flex-1 px-6 pt-4.5 text-sm [&_.ProseMirror]:min-h-[96px] [&_.ProseMirror]:max-h-[30vh] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-[#A5A5A5]"
+            : "px-3 py-2 [&_.ProseMirror]:min-h-[120px] [&_.ProseMirror]:max-h-[40vh] [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-gray-400",
+        )}
       />
+      {panel && footer ? <div className="flex justify-end px-2 pb-1.75">{footer}</div> : null}
     </div>
   );
 }

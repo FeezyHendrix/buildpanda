@@ -246,9 +246,9 @@ function ProjectDetailsStep({
                     type="button"
                     onClick={() => onCurrencyChange(c)}
                     className={cn(
-                      "rounded-lg border px-3 py-2.5 text-center text-[12px] font-medium transition-colors",
+                      "border px-3 py-2.5 text-center text-[12px] font-medium transition-colors",
                       currency === c
-                        ? "border-primary bg-primary-50 text-primary rounded-lg"
+                        ? "border-primary bg-primary-50 text-primary"
                         : "border-none bg-surface-alt text-black-500 hover:bg-surface-alt",
                     )}
                   >
@@ -288,9 +288,9 @@ function ProjectDetailsStep({
                     type="button"
                     onClick={() => onBudgetChange([preset.min, preset.max])}
                     className={cn(
-                      "rounded-lg border px-3 py-3 text-center text-[12px] font-medium transition-colors",
+                      "border px-3 py-3 text-center text-[12px] font-medium transition-colors",
                       isActive
-                        ? "border-primary bg-primary-50 text-primary rounded-lg"
+                        ? "border-primary bg-primary-50 text-primary"
                         : "border-none bg-surface-alt text-black-500 hover:bg-surface-alt",
                     )}
                   >
@@ -354,7 +354,7 @@ function CustomBudgetInput({
   return (
     <label className="flex flex-col gap-1.5">
       <span className="text-sm font-medium text-gray-500">{label}</span>
-      <div className="flex h-12 items-center rounded-lg border border-line-hair bg-white px-3 focus-within:ring-2 focus-within:ring-gray-900/10">
+      <div className="flex h-12 items-center border border-line-hair bg-white px-3 focus-within:ring-2 focus-within:ring-gray-900/10">
         <span className="mr-2 shrink-0 text-sm font-medium text-gray-400">{symbol}</span>
         <input
           type="text"

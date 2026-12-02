@@ -1,5 +1,3 @@
-import { useProjectAccess } from "@/lib/project-access-provider";
-import { projectAccess } from "@/lib/project-access-store";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { useEffect, useMemo } from "react";
 import { updatesApi } from "@/api/updates";
@@ -13,8 +11,6 @@ import {
   type LocalProjectUpdate,
   type LocalUpdateInput,
 } from "@/db/updates-repository";
-import { effectiveStageId, matchesStage } from "@/lib/stage-filter";
-import { useStageScope } from "@/lib/stage-scope";
 import { useSyncState } from "@/lib/sync-provider";
 
 function groupByUpdate(rows: readonly ProjectUpdateMediaRow[]): Map<string, ProjectUpdateMediaRow[]> {
@@ -39,17 +35,15 @@ function groupByUpdate(rows: readonly ProjectUpdateMediaRow[]): Map<string, Proj
  * screen, and the crew member would see the same update twice. Drafts never
  * reach this table — Field Tools is for what has been posted.
  */
-export function useProjectUpdates(db: Db, projectId: string, scoped = true) {
+export function useProjectUpdates(db: Db, projectId: string) {
   const { isOnline } = useSyncState();
-  const { generation } = useProjectAccess();
-  const { stageId, activityStages } = useStageScope();
-  const query = useMemo(() => updatesRepository.listQuery(db, projectId), [db, projectId, generation]);
-  const mediaQuery = useMemo(() => updatesRepository.mediaQuery(db, projectId), [db, projectId, generation]);
+  const query = useMemo(() => updatesRepository.listQuery(db, projectId), [db, projectId]);
+  const mediaQuery = useMemo(() => updatesRepository.mediaQuery(db, projectId), [db, projectId]);
   const live = useLiveQuery(query, [query]);
   const liveMedia = useLiveQuery(mediaQuery, [mediaQuery]);
 
   useEffect(() => {
-    if (!isOnline || !projectAccess.can(projectId, "updates", "view")) return;
+    if (!isOnline) return;
     let cancelled = false;
     void (async () => {
       if (await hasPendingCreates(db, UPDATES_RESOURCE)) return;
@@ -68,21 +62,19 @@ export function useProjectUpdates(db: Db, projectId: string, scoped = true) {
     return () => {
       cancelled = true;
     };
-  }, [db, projectId, isOnline, generation]);
+  }, [db, projectId, isOnline]);
 
   const data = useMemo<LocalProjectUpdate[]>(() => {
     const media = groupByUpdate(liveMedia.data ?? []);
-    return (live.data ?? [])
-      .map((row) => toProjectUpdate(row, media.get(row.id) ?? []))
-      .filter((row) => !scoped || matchesStage(effectiveStageId(row, activityStages), stageId));
-  }, [live.data, liveMedia.data, scoped, stageId, activityStages]);
+    return (live.data ?? []).map((row) => toProjectUpdate(row, media.get(row.id) ?? []));
+  }, [live.data, liveMedia.data]);
 
   return { data, isPending: live.updatedAt === undefined && !live.error, error: live.error };
 }
 
 export function useProjectUpdate(db: Db, projectId: string, updateId: string) {
-  const { data, isPending } = useProjectUpdates(db, projectId, false);
-  const update = useMemo(() => data.find((row) => row.id === updateId || row.localId === updateId), [data, updateId]);
+  const { data, isPending } = useProjectUpdates(db, projectId);
+  const update = useMemo(() => data.find((row) => row.id === updateId), [data, updateId]);
   return { update, isPending };
 }
 

@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Badge, type BadgeTone } from "@/components/atoms/badge";
 import { Table, TableBody, TableCell, TableRow } from "@/components/atoms/table";
@@ -9,6 +10,12 @@ import { cn } from "@/lib/utils";
 
 const CURRENCY = "NGN";
 
+interface Figure {
+  label: string;
+  value: string;
+  note: string;
+}
+
 type AttentionTone = "danger" | "warning" | "info";
 
 interface AttentionItem {
@@ -18,118 +25,96 @@ interface AttentionItem {
   text: string;
 }
 
-const METRIC_DOT: Record<"brand" | "green" | "amber" | "purple", string> = {
-  brand: "bg-primary-500",
-  green: "bg-emerald-500",
-  amber: "bg-amber-500",
-  purple: "bg-violet-500",
-};
-
-export function MetricCard({
-  label,
-  value,
-  sub,
-  tone,
+/** One shell for every dashboard panel: a titled strip over the body, as the shared MetricCard has. */
+function Panel({
+  title,
+  aside,
+  className,
+  children,
 }: {
-  label: string;
-  value: string;
-  sub: string;
-  tone: "brand" | "green" | "amber" | "purple";
+  title: string;
+  aside?: ReactNode;
+  className?: string;
+  children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-line bg-white p-5">
-      <div className="flex items-center gap-2">
-        <span className={cn("size-2 rounded-full", METRIC_DOT[tone])} />
-        <span className="text-xs font-medium uppercase tracking-wide text-gray-400">
-          {label}
-        </span>
+    <section className={cn("flex h-full flex-col border border-line bg-white", className)}>
+      <div className="flex min-h-11 items-center justify-between gap-3 border-b border-line px-4 py-1.5">
+        <h2 className="text-caption-l font-semibold text-ink">{title}</h2>
+        {aside}
       </div>
-      <p className="text-2xl font-semibold tracking-tight text-gray-900">
-        {value}
-      </p>
-      <p className="text-xs text-gray-500">{sub}</p>
-    </div>
+      {children}
+    </section>
   );
 }
 
-export function FunnelPanel({
-  rows,
-}: {
-  rows: { status: ProposalStatus; count: number; value: number }[];
-}) {
-  const maxCount = Math.max(1, ...rows.map((r) => r.count));
+/** A count that recedes at zero, so the stages that hold work stand out. */
+function Count({ value }: { value: number }) {
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-line bg-white p-5 lg:col-span-2">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-gray-900">
-          Pipeline by status
-        </h2>
-        <span className="text-xs text-gray-400">count · value</span>
-      </div>
-      <div className="flex flex-col gap-3">
-        {rows.map((row) => (
-          <div key={row.status} className="flex items-center gap-3">
-            <div className="w-28 shrink-0">
-              <Badge tone={PROPOSAL_STATUS_TONE[row.status] ?? "neutral"}>
-                {PROPOSAL_STATUS_LABEL[row.status] ?? row.status}
-              </Badge>
-            </div>
-            <span className="w-5 shrink-0 text-sm font-semibold text-gray-900">
-              {row.count}
-            </span>
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-gray-100">
-              <div
-                className="h-full rounded-full bg-primary-500"
-                style={{
-                  width: `${Math.max(row.count === 0 ? 0 : 6, Math.round((row.count / maxCount) * 100))}%`,
-                }}
-              />
-            </div>
-            <span className="w-28 shrink-0 text-right text-xs font-medium text-gray-500">
-              {row.value > 0 ? formatWholeCurrency(row.value, CURRENCY) : "-"}
-            </span>
-          </div>
-        ))}
-      </div>
+    <span
+      className={cn(
+        "w-6 shrink-0 text-right text-caption-l tabular-nums",
+        value === 0 ? "text-ink-muted" : "font-semibold text-ink",
+      )}
+    >
+      {value}
+    </span>
+  );
+}
+
+function Bar({ share, strong }: { share: number; strong?: boolean }) {
+  return (
+    <div className="h-2 min-w-8 flex-1 bg-grey-50" aria-hidden="true">
+      <div
+        className={cn("h-full", strong ? "bg-primary-500" : "bg-grey-300")}
+        style={{ width: `${share}%` }}
+      />
     </div>
   );
 }
 
 const ATTENTION_DOT: Record<AttentionTone, string> = {
-  danger: "bg-red-500",
-  warning: "bg-amber-500",
+  danger: "bg-error-400",
+  warning: "bg-warning-400",
   info: "bg-primary-500",
+};
+
+// Colour alone does not say how urgent an item is; a screen reader gets the word.
+const ATTENTION_LABEL: Record<AttentionTone, string> = {
+  danger: "Overdue",
+  warning: "Due soon",
+  info: "Ready",
 };
 
 export function AttentionPanel({ items }: { items: AttentionItem[] }) {
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-line bg-white p-5">
-      <h2 className="text-sm font-semibold text-gray-900">Needs attention</h2>
+    <Panel title="Needs attention">
       {items.length === 0 ? (
-        <p className="py-6 text-center text-xs text-gray-400">
+        <p className="flex flex-1 items-center justify-center px-4 py-8 text-center text-caption-m text-ink-muted">
           Nothing needs attention. You're all caught up.
         </p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col py-1.5">
           {items.map((item) => (
             <li key={`${item.tone}-${item.id}`}>
               <Link
                 to={item.to}
-                className="flex items-start gap-2.5 text-sm text-gray-700 hover:text-gray-900"
+                className="flex items-start gap-2.5 px-4 py-2 text-caption-l text-ink-subtle outline-none transition-colors hover:bg-grey-50 hover:text-ink focus-visible:bg-grey-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500/40"
               >
                 <span
-                  className={cn(
-                    "mt-1.5 size-2 shrink-0 rounded-full",
-                    ATTENTION_DOT[item.tone],
-                  )}
+                  aria-hidden="true"
+                  className={cn("mt-1.5 size-2 shrink-0 rounded-full", ATTENTION_DOT[item.tone])}
                 />
-                <span className="leading-snug">{item.text}</span>
+                <span>
+                  <span className="sr-only">{ATTENTION_LABEL[item.tone]}: </span>
+                  {item.text}
+                </span>
               </Link>
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </Panel>
   );
 }
 
@@ -142,85 +127,177 @@ export function LeadsPanel({
 }) {
   const maxCount = Math.max(1, ...rows.map((r) => r.count));
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-line bg-white p-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-gray-900">Leads by status</h2>
-        <span className="text-xs text-gray-400">{total} total</span>
-      </div>
-      <div className="flex flex-col gap-3">
+    <Panel
+      title="Leads by status"
+      aside={<span className="text-caption-m tabular-nums text-ink-muted">{total} total</span>}
+    >
+      <ul className="flex flex-col gap-3 px-4 py-4">
         {rows.map((row) => (
-          <div key={row.status} className="flex items-center gap-3">
-            <div className="w-28 shrink-0">
+          <li key={row.status} className="flex items-center gap-3">
+            <div className="w-32 shrink-0">
               <Badge tone={row.tone}>{row.label}</Badge>
             </div>
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-100">
-              <div
-                className="h-full rounded-full bg-gray-400"
-                style={{
-                  width: `${Math.round((row.count / maxCount) * 100)}%`,
-                }}
-              />
-            </div>
-            <span className="w-5 shrink-0 text-right text-sm font-medium text-gray-700">
-              {row.count}
-            </span>
-          </div>
+            <Bar share={Math.round((row.count / maxCount) * 100)} />
+            <Count value={row.count} />
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </Panel>
   );
 }
 
-export function RecentProposals({ rows }: { rows: ProposalListItem[] }) {
-  const navigate = useNavigate();
+/** The four figures as one band with hairline dividers, not four boxes. */
+export function FigureStrip({ figures }: { figures: Figure[] }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-white lg:col-span-2">
-      <div className="flex items-center justify-between border-b border-line-hair px-5 py-4">
-        <h2 className="text-sm font-semibold text-gray-900">
-          Recent proposals
-        </h2>
-        <Link
-          to="/sales/proposals"
-          className="text-xs font-medium text-primary-500 hover:underline"
+    <dl className="grid grid-cols-2 border border-line bg-white lg:grid-cols-4">
+      {figures.map((f, i) => (
+        <div
+          key={f.label}
+          className={cn(
+            "px-4 py-3",
+            i % 2 === 1 && "border-l border-line",
+            i >= 2 && "border-t border-line lg:border-t-0",
+            i === 2 && "lg:border-l",
+          )}
         >
-          View all
-        </Link>
-      </div>
-      <Table>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={row.id} onClick={() => navigate(`/sales/proposals/${row.id}`)}>
-              <TableCell>
-                <span className="font-mono text-xs font-medium text-gray-400">
-                  {row.numberLabel}
-                </span>
-              </TableCell>
-              <TableCell>
-                <p className="font-medium text-gray-900">{row.title}</p>
-                <p className="text-xs text-gray-500">{row.clientName}</p>
-              </TableCell>
-              <TableCell>
-                <Badge tone={PROPOSAL_STATUS_TONE[row.status] ?? "neutral"}>
-                  {PROPOSAL_STATUS_LABEL[row.status] ?? row.status}
-                </Badge>
-              </TableCell>
-              <TableCell align="right" className="text-gray-700">
-                {row.estimateTotal != null
-                  ? formatWholeCurrency(row.estimateTotal, row.currency)
-                  : "-"}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+          <dt className="text-caption-m font-medium text-ink-muted">{f.label}</dt>
+          <dd className="mt-1 text-2xl font-medium tabular-nums text-ink">{f.value}</dd>
+          <dd className="text-caption-m text-ink-muted">{f.note}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
-MetricCard.displayName = "MetricCard";
-FunnelPanel.displayName = "FunnelPanel";
+const TABLE_ROWS = 8;
+
+function chipClass(active: boolean) {
+  return cn(
+    "flex items-center gap-2 border px-2.5 py-1.5 text-caption-m font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary-500/40",
+    active
+      ? "border-primary-500 bg-primary-50 text-primary-500"
+      : "border-line bg-white text-ink-subtle hover:bg-grey-50",
+  );
+}
+
+/** The open proposals, newest first. The pipeline stages are the filter. */
+export function OpenProposals({
+  stages,
+  proposals,
+  action,
+}: {
+  stages: { status: ProposalStatus; count: number; value: number }[];
+  proposals: ProposalListItem[];
+  /** The create action, shown in the panel's title strip. */
+  action?: ReactNode;
+}) {
+  const navigate = useNavigate();
+  const [status, setStatus] = useState<ProposalStatus | "all">("all");
+  const open = proposals
+    .filter((p) => stages.some((stage) => stage.status === p.status))
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const rows = status === "all" ? open : open.filter((p) => p.status === status);
+  const maxCount = Math.max(1, ...stages.map((stage) => stage.count));
+  const stageValue = status === "all" ? 0 : (stages.find((stage) => stage.status === status)?.value ?? 0);
+
+  return (
+    <Panel
+      title="Open proposals"
+      aside={
+        <div className="flex items-center gap-4">
+          <Link
+            to="/sales/proposals"
+            className="text-caption-m font-medium text-primary-500 outline-none hover:underline focus-visible:underline"
+          >
+            View all
+          </Link>
+          {action}
+        </div>
+      }
+    >
+      <div
+        role="group"
+        aria-label="Filter by status"
+        className="flex flex-wrap gap-2 border-b border-line-hair px-4 py-3"
+      >
+        <button type="button" aria-pressed={status === "all"} onClick={() => setStatus("all")} className={chipClass(status === "all")}>
+          All <span className="tabular-nums">{open.length}</span>
+        </button>
+        {stages.map((stage) => {
+          const active = status === stage.status;
+          return (
+            <button
+              key={stage.status}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setStatus(stage.status)}
+              className={chipClass(active)}
+            >
+              {PROPOSAL_STATUS_LABEL[stage.status] ?? stage.status}
+              <span className={cn("tabular-nums", stage.count === 0 && !active && "text-ink-muted")}>{stage.count}</span>
+              <span aria-hidden="true" className="hidden h-1 w-8 bg-grey-100 sm:block">
+                <span
+                  className="block h-full bg-primary-500"
+                  style={{ width: `${Math.round((stage.count / maxCount) * 100)}%` }}
+                />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {rows.length === 0 ? (
+        <p className="flex flex-1 items-center justify-center px-4 py-10 text-center text-caption-m text-ink-muted">
+          {open.length === 0 ? "No open proposals yet." : "No proposals at this stage."}
+        </p>
+      ) : (
+        <Table>
+          <TableBody>
+            {rows.slice(0, TABLE_ROWS).map((row) => (
+              <TableRow key={row.id} onClick={() => navigate(`/sales/proposals/${row.id}`)}>
+                <TableCell className="w-px whitespace-nowrap pl-4 pr-2">
+                  <span className="font-mono text-caption-m font-medium tabular-nums text-ink-muted">
+                    {row.numberLabel}
+                  </span>
+                </TableCell>
+                <TableCell className="px-2">
+                  <p className="font-medium text-ink">{row.title}</p>
+                  <p className="text-caption-m text-ink-muted">{row.clientName}</p>
+                </TableCell>
+                <TableCell className="w-px whitespace-nowrap px-2">
+                  <Badge tone={PROPOSAL_STATUS_TONE[row.status] ?? "neutral"}>
+                    {PROPOSAL_STATUS_LABEL[row.status] ?? row.status}
+                  </Badge>
+                </TableCell>
+                <TableCell align="right" className="w-px whitespace-nowrap pl-2 pr-4 tabular-nums">
+                  {row.estimateTotal != null ? (
+                    formatWholeCurrency(row.estimateTotal, row.currency)
+                  ) : (
+                    <span className="text-caption-m text-ink-muted">No estimate yet</span>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+      {rows.length > TABLE_ROWS || stageValue > 0 ? (
+        <p className="mt-auto flex justify-between gap-3 border-t border-line-hair px-4 py-2.5 text-caption-m text-ink-muted">
+          <span>{rows.length > TABLE_ROWS ? `Showing ${TABLE_ROWS} of ${rows.length}` : null}</span>
+          {stageValue > 0 ? (
+            <span className="tabular-nums">Stage value {formatWholeCurrency(stageValue, CURRENCY)}</span>
+          ) : null}
+        </p>
+      ) : null}
+    </Panel>
+  );
+}
+
+Panel.displayName = "Panel";
+Count.displayName = "Count";
+Bar.displayName = "Bar";
+FigureStrip.displayName = "FigureStrip";
+OpenProposals.displayName = "OpenProposals";
 AttentionPanel.displayName = "AttentionPanel";
 LeadsPanel.displayName = "LeadsPanel";
-RecentProposals.displayName = "RecentProposals";
 
-export type { AttentionItem, AttentionTone };
+export type { AttentionItem, AttentionTone, Figure };
