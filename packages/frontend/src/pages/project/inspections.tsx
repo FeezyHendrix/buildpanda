@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { prefillText, useFollowUpPrefill } from "@/hooks/use-follow-ups";
 import { useSearchParams } from "react-router-dom";
 import { useUrlState } from "@/hooks/use-url-state";
 import { QueryError } from "@/components/molecules/query-error";
@@ -73,7 +74,27 @@ export default function ProjectInspections() {
   const [editId, setEditId] = useUrlState<string | null>("edit", null);
   const requestOpen = requestView === "new" && canRequest;
   const editTarget = inspections.find(report => report.id === editId) ?? null;
-  const setRequestOpen = (open: boolean) => setRequestView(open ? "new" : null);
+  const { prefill, clear: clearPrefill } = useFollowUpPrefill("inspection", canRequest);
+  const setRequestOpen = (open: boolean) => {
+    setRequestView(open ? "new" : null);
+    if (!open) clearPrefill();
+  };
+  useEffect(() => {
+    if (prefill) setRequestView("new");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill]);
+  const inspectionPrefill = useMemo(
+    () =>
+      prefill
+        ? {
+            title: prefillText(prefill, "title") || prefill.title,
+            description: prefillText(prefill, "description") || prefill.title,
+            location: prefillText(prefill, "location"),
+            scheduledAt: prefill.logDate,
+          }
+        : undefined,
+    [prefill],
+  );
   const setDetailTarget = (report: InspectionReport | null) => setDetailId(report?.id ?? null);
   const setEditTarget = (report: InspectionReport | null) => setEditId(report?.id ?? null);
   const [cancelTarget, setCancelTarget] = useState<InspectionReport | null>(null);
@@ -181,6 +202,7 @@ export default function ProjectInspections() {
       <RequestInspectionDialog
         open={requestOpen}
         onOpenChange={setRequestOpen}
+        prefill={inspectionPrefill}
         projectId={project.id}
         currency={project.currency}
         canAddCategory={canAddCategory}

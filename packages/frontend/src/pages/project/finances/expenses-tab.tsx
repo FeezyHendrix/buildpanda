@@ -1,5 +1,6 @@
 import { SplitButton } from "@/components/molecules/split-button";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { prefillText, useFollowUpPrefill } from "@/hooks/use-follow-ups";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
 import { NumberedPagination } from "@/components/molecules/numbered-pagination";
 import {
@@ -53,6 +54,24 @@ export function ExpensesTab({ tabs }: { tabs: ReactNode }) {
   const exportCsv = useExportTransactionsCsv();
 
   const [upsertTarget, setUpsertTarget] = useState<Transaction | "new" | null>(null);
+  // the server only suggests an expense to someone who may record one, and checks again on save
+  const { prefill, clear: clearPrefill } = useFollowUpPrefill("expense");
+  useEffect(() => {
+    if (prefill) setUpsertTarget("new");
+  }, [prefill]);
+  const expensePrefill = useMemo(
+    () =>
+      prefill
+        ? {
+            title: prefillText(prefill, "title") || prefill.title,
+            amount: prefillText(prefill, "amount"),
+            vendor: prefillText(prefill, "vendor"),
+            transactedAt: prefill.logDate,
+            description: `From the daily log of ${prefill.logDate}`,
+          }
+        : undefined,
+    [prefill],
+  );
   const [deleteTarget, setDeleteTarget] = useState<Transaction | null>(null);
   const [manageCategoriesOpen, setManageCategoriesOpen] = useState(false);
 
@@ -138,8 +157,12 @@ export function ExpensesTab({ tabs }: { tabs: ReactNode }) {
           projectId={projectId}
           currency={currency}
           initial={upsertTarget === "new" ? null : upsertTarget}
+          prefill={upsertTarget === "new" ? expensePrefill : undefined}
           categories={categories}
-          onClose={() => setUpsertTarget(null)}
+          onClose={() => {
+            setUpsertTarget(null);
+            clearPrefill();
+          }}
           onManageCategories={() => {
             setUpsertTarget(null);
             setManageCategoriesOpen(true);

@@ -1,6 +1,7 @@
 import { SplitButton } from "@/components/molecules/split-button";
 import { useUrlState } from "@/hooks/use-url-state";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { prefillText, useFollowUpPrefill } from "@/hooks/use-follow-ups";
 import { useSearchParams } from "react-router-dom";
 import { NumberedPagination } from "@/components/molecules/numbered-pagination";
 import { QueryError } from "@/components/molecules/query-error";
@@ -88,6 +89,27 @@ export function InvoicesTab({ tabs }: { tabs: ReactNode }) {
   const viewed = useMemo(() => invoices.find((invoice) => invoice.id === viewId) ?? null, [invoices, viewId]);
   const isFiltered = status !== "all" || search.trim().length > 0 || dateFrom !== "" || dateTo !== "";
   const unavailable = Boolean(viewId) && isSuccess && !viewed;
+
+  const { prefill, clear: clearPrefill } = useFollowUpPrefill("invoice", canManage);
+  useEffect(() => {
+    if (!prefill) return;
+    setScanResult(null);
+    setComposePeriod(null);
+    setComposerOpen(true);
+  }, [prefill]);
+  const invoicePrefill = useMemo(
+    () =>
+      prefill
+        ? {
+            vendorName: prefillText(prefill, "vendor"),
+            number: prefillText(prefill, "number"),
+            issueDate: prefill.logDate,
+            notes: `From the daily log of ${prefill.logDate}`,
+            lineItems: [{ description: prefill.title, quantity: "1", unit: "", unitRate: prefillText(prefill, "amount") }],
+          }
+        : undefined,
+    [prefill],
+  );
 
   function openComposer(): void {
     setScanResult(null);
@@ -230,7 +252,11 @@ export function InvoicesTab({ tabs }: { tabs: ReactNode }) {
           projectId={project.id}
           currency={currency}
           open={composerOpen}
-          onOpenChange={setComposerOpen}
+          onOpenChange={(open) => {
+            setComposerOpen(open);
+            if (!open) clearPrefill();
+          }}
+          prefill={invoicePrefill}
           scan={scanResult}
           period={composePeriod}
         />

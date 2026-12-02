@@ -30,6 +30,8 @@ export interface MaterialOrderDialogProps {
   projectId: string;
   initial: MaterialOrder | null;
   prefill?: OrderPrefill;
+  /** A shortage read from a daily log entry; unlike `prefill` it is tied to no approved request. */
+  suggested?: { title: string; materialName: string; quantity: string; unit: string };
   onSubmit: (values: MaterialOrderInput) => void;
   isSubmitting: boolean;
   error: string | null;
@@ -42,7 +44,7 @@ const PRIORITY_OPTIONS = (["Low", "Normal", "High", "Critical"] as RequestPriori
 
 const CURRENCIES = ["NGN", "USD"] as const;
 
-export function MaterialOrderDialog({ open, onOpenChange, projectId, initial, prefill, onSubmit, isSubmitting, error, currency = "NGN" }: MaterialOrderDialogProps) {
+export function MaterialOrderDialog({ open, onOpenChange, projectId, initial, prefill, suggested, onSubmit, isSubmitting, error, currency = "NGN" }: MaterialOrderDialogProps) {
   const { data: boqMaterials = [] } = useProjectBoqMaterials(open ? projectId : undefined);
   const [title, setTitle] = useState("");
   const [materialName, setMaterialName] = useState("");
@@ -76,7 +78,14 @@ export function MaterialOrderDialog({ open, onOpenChange, projectId, initial, pr
       setUnit(prefill.unit);
       if (prefill.neededBy) setNeededBy(prefill.neededBy.slice(0, 10));
     }
-  }, [initial, prefill, open, currency]);
+    if (!initial && suggested) {
+      setTitle(suggested.title);
+      setMaterialName(suggested.materialName);
+      if (suggested.quantity) setQuantity(suggested.quantity);
+      if (suggested.unit) setUnit(suggested.unit);
+      setPriority("High");
+    }
+  }, [initial, prefill, suggested, open, currency]);
 
   // Units come from the shared construction list. A legacy custom unit on an
   // existing order is appended so it still displays instead of blanking out.

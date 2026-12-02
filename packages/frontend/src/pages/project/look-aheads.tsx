@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLookAheadPrefill } from "./look-aheads/use-look-ahead-prefill";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
@@ -74,12 +75,10 @@ export default function ProjectLookAheads() {
     ...(filter === "all" ? {} : { status: filter }),
     ...(selectedBuildingId ? { buildingId: selectedBuildingId } : {}),
   });
-  const { data: autoWindow, isLoading: autoWindowLoading } = useAutoWindow(
-    project.id,
-    4,
-  );
+  const { data: autoWindow, isLoading: autoWindowLoading } = useAutoWindow(project.id, 4);
 
   const [formOpen, setFormOpen] = useState(false);
+  const suggested = useLookAheadPrefill(canManage, () => setFormOpen(true));
   const [editTarget, setEditTarget] = useState<LookAhead | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<LookAhead | null>(null);
 
@@ -274,10 +273,11 @@ export default function ProjectLookAheads() {
         open={formOpen}
         onOpenChange={(next) => {
           setFormOpen(next);
-          if (!next) setEditTarget(null);
+          if (!next) (setEditTarget(null), suggested.clear());
         }}
         projectId={project.id}
         initial={editTarget}
+        prefill={editTarget ? undefined : suggested.values}
         isSubmitting={createLookAhead.isPending || updateLookAhead.isPending}
         error={
           createLookAhead.error

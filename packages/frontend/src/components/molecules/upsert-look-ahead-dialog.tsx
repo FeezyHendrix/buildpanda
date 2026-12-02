@@ -34,6 +34,8 @@ interface UpsertLookAheadDialogProps {
   onOpenChange: (open: boolean) => void;
   projectId: string;
   initial?: LookAhead | null;
+  /** Starting text for a new look-ahead, read from a daily log entry. */
+  prefill?: { name: string; description: string };
   onSubmit: (values: LookAheadFormValues) => void;
   isSubmitting?: boolean;
   error?: string | null;
@@ -52,6 +54,7 @@ function UpsertLookAheadDialog({
   onOpenChange,
   projectId,
   initial,
+  prefill,
   onSubmit,
   isSubmitting = false,
   error,
@@ -67,14 +70,14 @@ function UpsertLookAheadDialog({
 
   useEffect(() => {
     if (!open) return;
-    setName(initial?.name ?? "");
-    setDescription(initial?.description ?? "");
+    setName(initial?.name ?? prefill?.name ?? "");
+    setDescription(initial?.description ?? prefill?.description ?? "");
     setStatus(initial?.status ?? "Draft");
     setStartDate(initial?.startDate ?? today());
     setEndDate(initial?.endDate ?? nextWeek());
     setTotalWorkers(initial?.totalWorkers != null ? String(initial.totalWorkers) : "");
     setSelectedActivityIds(new Set(initial?.activities.map((a) => a.activityId) ?? []));
-  }, [open, initial]);
+  }, [open, initial, prefill]);
 
   const activityItems = useMemo(
     () =>

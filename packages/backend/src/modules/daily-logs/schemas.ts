@@ -144,3 +144,23 @@ export const entryParams = {
     entryId: { type: "string", minLength: 1 },
   },
 } as const;
+
+export const followUpsResponse = {
+  type: "object",
+  required: ["suggestions"],
+  properties: {
+    suggestions: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["kind", "title", "evidence", "fields"],
+        properties: {
+          kind: { type: "string" },
+          title: { type: "string" },
+          evidence: { type: "string" },
+          fields: { type: "object", additionalProperties: { type: ["string", "number"] } },
+        },
+      },
+    },
+  },
+} as const;

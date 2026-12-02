@@ -1,6 +1,7 @@
 import { useUrlState } from "@/hooks/use-url-state";
 import { useSetPageTitle } from "@/contexts/page-title-context";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { prefillText, useFollowUpPrefill } from "@/hooks/use-follow-ups";
 import { MessageCircleQuestion } from "lucide-react";
 import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
@@ -91,6 +92,15 @@ export default function ProjectRfis() {
   );
 
   const [createOpen, setCreateOpen] = useState(false);
+  const { prefill, clear: clearPrefill } = useFollowUpPrefill("rfi", canRaise);
+  useEffect(() => {
+    if (prefill) setCreateOpen(true);
+  }, [prefill]);
+  const rfiPrefill = useMemo(() => {
+    if (!prefill) return undefined;
+    const question = prefillText(prefill, "question") || prefill.title;
+    return { subject: prefillText(prefill, "subject") || prefill.title, question, questionHtml: `<p>${question}</p>` };
+  }, [prefill]);
   const [editing, setEditing] = useState<Rfi | null>(null);
   const [detailId, setDetailId] = useUrlState<string | null>("rfi", null);
 
@@ -187,7 +197,11 @@ export default function ProjectRfis() {
 
       <UpsertRfiDialog
         open={createOpen}
-        onOpenChange={setCreateOpen}
+        onOpenChange={(open) => {
+          setCreateOpen(open);
+          if (!open) clearPrefill();
+        }}
+        prefill={rfiPrefill}
         projectId={project.id}
         onSubmit={handleCreate}
         isSubmitting={createRfi.isPending}

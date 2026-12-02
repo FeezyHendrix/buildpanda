@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { prefillText, useFollowUpPrefill } from "@/hooks/use-follow-ups";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { ReactSVG } from "react-svg";
 import { icons2 } from "@/assets/icons2/icon2";
@@ -64,6 +65,15 @@ export default function ProjectMaterials() {
     filter === "all" ? undefined : filter,
   );
   const [createOpen, setCreateOpen] = useState(false);
+  const { prefill, clear: clearPrefill } = useFollowUpPrefill("materialRequest", canRequest);
+  useEffect(() => {
+    if (prefill) setCreateOpen(true);
+  }, [prefill]);
+  const suggested = useMemo(() => {
+    if (!prefill) return undefined;
+    const materialName = prefillText(prefill, "material") || prefill.title;
+    return { title: prefill.title, materialName, quantity: prefillText(prefill, "quantity"), unit: prefillText(prefill, "unit") };
+  }, [prefill]);
   const [importOpen, setImportOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<MaterialOrder | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<MaterialOrder | null>(null);
@@ -315,10 +325,12 @@ export default function ProjectMaterials() {
           if (!open) {
             setCreateOpen(false);
             setEditTarget(null);
+            clearPrefill();
           }
         }}
         projectId={project.id}
         initial={editTarget}
+        suggested={suggested}
         onSubmit={upsert}
         isSubmitting={createOrder.isPending || updateOrder.isPending}
         error={

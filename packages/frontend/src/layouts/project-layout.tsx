@@ -13,6 +13,7 @@ import { ErrorBoundary } from "@/components/atoms/error-boundary";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Navbar } from "@/components/organisms/navbar";
 import { ProjectSidebar } from "@/components/organisms/project-sidebar";
+import { FollowUpsCard } from "@/components/organisms/follow-ups-card";
 import { PandaAiPane } from "@/components/organisms/panda-ai-pane";
 import { QuickCapture } from "@/components/molecules/quick-capture-sheet";
 import { UserMenu } from "@/components/molecules/user-menu";
@@ -124,6 +125,7 @@ export default function ProjectLayout() {
               {pandaAiChatEnabled && !location.pathname.endsWith("/chat") && (
                 <PandaAiPane projectId={project.id} projectName={project.name} />
               )}
+              <FollowUpsCard projectId={project.id} />
               {access &&
                 access.relationship !== "none" &&
                 access.capabilities.canComment &&
