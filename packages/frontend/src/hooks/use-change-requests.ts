@@ -1,4 +1,6 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useProtectedProjectQuery } from "./use-project-action";
+import { useProtectedProjectMutation } from "./use-project-mutation";
+import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import {
   changeRequestsApi,
   type ChangeActionInput,
@@ -13,7 +15,7 @@ import type { ChangeAction, ChangeStatus } from "@/lib/project-types";
 export type { ChangeActionInput, ChangeRequestInput, ChangeRequestBudgetLink, ChangeRequestSummary };
 
 export function useChangeRequestPage(projectId: string | undefined, query: ChangeRequestPageQuery) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "changesRead", {
     queryKey: changeRequestKeys.page(projectId ?? "__none__", query),
     queryFn: () => changeRequestsApi.page(projectId!, query),
     enabled: Boolean(projectId),
@@ -22,7 +24,7 @@ export function useChangeRequestPage(projectId: string | undefined, query: Chang
 }
 
 export function useChangeRequests(projectId: string | undefined, status?: ChangeStatus) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "changesRead", {
     queryKey: changeRequestKeys.list(projectId ?? "__none__", status),
     queryFn: () => changeRequestsApi.list(projectId!, status),
     enabled: Boolean(projectId),
@@ -31,7 +33,7 @@ export function useChangeRequests(projectId: string | undefined, status?: Change
 
 /** Status counts for the cards; the endpoint may not be live yet, so a failure reads as "no data" (cards show a dash). */
 export function useChangeRequestSummary(projectId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "changesRead", {
     queryKey: changeRequestKeys.summary(projectId ?? "__none__"),
     queryFn: () => changeRequestsApi.summary(projectId!),
     enabled: Boolean(projectId),
@@ -40,7 +42,7 @@ export function useChangeRequestSummary(projectId: string | undefined) {
 }
 
 export function useChangeRequest(projectId: string | undefined, changeId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "changesRead", {
     queryKey: changeRequestKeys.detail(projectId ?? "__none__", changeId ?? "__none__"),
     queryFn: () => changeRequestsApi.detail(projectId!, changeId!),
     enabled: Boolean(projectId && changeId),
@@ -49,7 +51,7 @@ export function useChangeRequest(projectId: string | undefined, changeId: string
 
 export function useCreateChangeRequest() {
   const qc = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("changesManage", {
     mutationFn: ({ projectId, ...body }: ChangeRequestInput & { projectId: string }) =>
       changeRequestsApi.create(projectId, body),
     onSuccess: (_d, { projectId }) =>
@@ -59,7 +61,7 @@ export function useCreateChangeRequest() {
 
 export function useUpdateChangeRequest() {
   const qc = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("changesManage", {
     mutationFn: ({
       projectId,
       changeId,
@@ -78,7 +80,7 @@ export function useUpdateChangeRequest() {
  */
 export function useChangeRequestAction() {
   const qc = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("changesManage", {
     mutationFn: ({
       projectId,
       changeId,
@@ -97,7 +99,7 @@ export function useChangeRequestAction() {
 
 export function useDeleteChangeRequest() {
   const qc = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("changesManage", {
     mutationFn: ({ projectId, changeId }: { projectId: string; changeId: string }) =>
       changeRequestsApi.remove(projectId, changeId),
     onSuccess: (_d, { projectId }) =>
@@ -107,7 +109,7 @@ export function useDeleteChangeRequest() {
 
 export function useAddChangeComment() {
   const qc = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("changesComment", {
     mutationFn: ({
       projectId,
       changeId,
@@ -115,7 +117,7 @@ export function useAddChangeComment() {
     }: {
       projectId: string;
       changeId: string;
-      body: { content: string; internalOnly?: boolean };
+      body: { content: string; internalOnly?: boolean; attachmentFileIds?: string[]; parentId?: string | null };
     }) => changeRequestsApi.addComment(projectId, changeId, body),
     onSuccess: (_d, { projectId, changeId }) =>
       qc.invalidateQueries({ queryKey: changeRequestKeys.detail(projectId, changeId) }),
@@ -126,7 +128,7 @@ export function useChangeRequestBudgetLinks(
   projectId: string | undefined,
   changeId: string | undefined,
 ) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "changesRead", {
     queryKey: [
       ...changeRequestKeys.detail(projectId ?? "__none__", changeId ?? "__none__"),
       "budget-links",
@@ -138,7 +140,7 @@ export function useChangeRequestBudgetLinks(
 
 export function useSetChangeRequestBudgetLinks() {
   const qc = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("changesManage", {
     mutationFn: ({
       projectId,
       changeId,

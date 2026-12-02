@@ -28,7 +28,7 @@ function TitleCell({ session }: { session: PreconSession }) {
   return (
     <span className="flex min-w-0 flex-col">
       <span className="truncate font-medium text-ink">{session.title}</span>
-      <span className="truncate text-xs text-ink-muted">{meta.join(" · ")}</span>
+      <span className="truncate text-caption-m text-ink-muted">{meta.join(" · ")}</span>
     </span>
   );
 }
@@ -45,12 +45,12 @@ function StateCell({ session }: { session: PreconSession }) {
         {PRECON_STATUS_LABEL[session.status]}
       </Badge>
       {running ? (
-        <span className="flex items-center gap-1 text-xs text-ink-muted">
+        <span className="flex items-center gap-1 text-caption-m text-ink-muted">
           <Spinner size="xs" />
           <span className="truncate">{latest?.message ?? "Waiting for a worker…"}</span>
         </span>
       ) : session.status === "failed" ? (
-        <span className="line-clamp-1 text-xs text-error-500" title={session.error ?? undefined}>
+        <span className="line-clamp-1 text-caption-m text-error-500" title={session.error ?? undefined}>
           {session.error ?? "Panda AI could not measure this drawing."}
         </span>
       ) : null}
@@ -90,7 +90,7 @@ function ActionsCell({ session }: { session: PreconSession }) {
           Retry
         </Button>
       ) : null}
-      <Link to={`/sales/takeoff/${session.id}`}>
+      <Link to={`/measure/takeoff/${session.id}`}>
         <Button size="sm" variant={primary ? "primary" : "ghost"}>
           {primary ? "Review" : "Open"}
         </Button>
@@ -137,7 +137,7 @@ export function TakeoffTable({ sessions, isLoading }: Props) {
       searchPlaceholder="Search take-offs"
       initialSort={{ columnId: "measured", direction: "desc" }}
       isLoading={isLoading}
-      onRowClick={(s) => navigate(`/sales/takeoff/${s.id}`)}
+      onRowClick={(s) => navigate(`/measure/takeoff/${s.id}`)}
       emptyState={
         <EmptyState
           title="No take-offs yet"

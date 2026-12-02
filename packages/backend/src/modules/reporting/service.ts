@@ -1,5 +1,7 @@
+import { allowedReportReads } from "./snapshot-policy.ts";
+import { reportingSnapshotRepository } from "./snapshot-repository.ts";
+import { daysBetween, toNumber, round2, toCashFlowCurve, daysUntil } from "./snapshot-figures.ts";
 import type { Knex } from "knex";
-import type { Currency } from "../projects/types.ts";
 import { budgetRepository } from "../budget/repository.ts";
 import { financesRepository } from "../finances/repository.ts";
 import { stageBudgetLines } from "../finances/finance-summary.ts";
@@ -19,78 +21,22 @@ import {
   sumByPeriod,
 } from "./finance-position.ts";
 import type {
+  ReportingReadOptions,
   BudgetCategoryPoint,
-  CashFlowPoint,
   HealthPoint,
   InvoiceAgingBuckets,
   PhaseRef,
   ProjectReportingSnapshot,
 } from "./types.ts";
 
-const HEALTH_TREND_LIMIT = 30;
 const RECENT_WINDOW_DAYS = 14;
 
-function daysBetween(fromIso: string, to: Date): number | null {
-  const fromMs = Date.parse(fromIso);
-  if (Number.isNaN(fromMs)) return null;
-  return Math.floor((to.getTime() - fromMs) / 86_400_000);
-}
-
-function toNumber(value: unknown): number {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function round2(value: number): number {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
-}
-
-function daysUntil(dueDate: string, today: string): number {
-  const due = Date.parse(dueDate);
-  const now = Date.parse(today);
-  if (Number.isNaN(due) || Number.isNaN(now)) return Number.POSITIVE_INFINITY;
-  return Math.floor((due - now) / 86_400_000);
-}
-
-interface ProjectInfoRow {
-  name: string;
-  status: string;
-  currency: Currency;
-  progress_percent: number;
-}
-
-interface PhaseRow {
-  id: string;
-  name: string;
-  status: string;
-  progress_percent: number;
-  sort_order: number;
-}
-
-function toCashFlowCurve(
-  periods: Array<{ period: string; planned: string; actual: string }>,
-): CashFlowPoint[] {
-  let cumulativePlanned = 0;
-  let cumulativeActual = 0;
-  return periods.map((row) => {
-    const planned = toNumber(row.planned);
-    const actual = toNumber(row.actual);
-    cumulativePlanned = round2(cumulativePlanned + planned);
-    cumulativeActual = round2(cumulativeActual + actual);
-    return {
-      period: row.period,
-      planned: round2(planned),
-      actual: round2(actual),
-      cumulativePlanned,
-      cumulativeActual,
-    };
-  });
-}
 
 import { programmeFigures, timelineShiftStatus } from "./programme-figures.ts";
 import { localToday } from "../rfis/service.ts";
 
-export function reportingService(db: Knex) {
+export function reportingService(db: Knex, options: ReportingReadOptions = {}) {
+  const allowed = allowedReportReads(options.can ?? (() => true));
   const budgetRepo = budgetRepository(db);
   const invoiceRepo = invoicesRepository(db);
   const invoices = invoicesService(invoiceRepo);
@@ -99,7 +45,7 @@ export function reportingService(db: Knex) {
   // Only the priced billing-sheet months are wanted here, which is all this
   // narrow wiring of the stages service can answer.
   const stages = stagesService(stagesRepo, async () => undefined);
-  const transactionsRepo = transactionsRepository(db);
+  const transactionsRepo = transactionsRepository(db, options.expenseReaderId);
   // The overview must answer with the same money the finance pages publish, so
   // it reads the stage cost model rather than the hand-kept budget sheet.
   const stageCosts = stageCostsService({
@@ -118,245 +64,19 @@ export function reportingService(db: Knex) {
       now.getTime() - RECENT_WINDOW_DAYS * 86_400_000,
     ).toISOString();
 
-    const [
-      project,
-      categories,
-      periods,
-      budgetDeltas,
-      programmePhasing,
-      invoiceList,
-      milestoneAgg,
-      escrowRow,
-      changeApproved,
-      changePending,
-      phases,
-      pendingApprovals,
-      expiringPermits,
-      overdueActivities,
-      upcomingKeyDates,
-      missedKeyDates,
-      riskOpen,
-      riskHigh,
-      latestInsight,
-      trendRows,
-      inspections,
-      recentUpdates,
-      latestUpdate,
-      recentDailyLogs,
-      lateMaterialOrders,
-      pendingMaterialApprovals,
-      projectDates,
-      eotPosition,
-      delayedActivities,
-      timelineShift,
-      overdueRfis,
-      overdueTasks,
-      expiredPermits,
-      expiringSoonPermits,
-      stageRows,
-      stageCostRows,
-      monthlyActual,
-      sovLines,
-    ] = await Promise.all([
-      db<ProjectInfoRow>("projects")
-        .select("name", "status", "currency", "progress_percent")
-        .where({ id: projectId })
-        .first(),
-      budgetRepo.listCategories(projectId),
-      budgetRepo.listPeriods(projectId),
-      budgetRepo.allocationDeltas(projectId),
-      db("programme_cost_phasing")
-        .where({ project_id: projectId })
-        .where(
-          "programme_version",
-          db("programme_cost_phasing")
-            .where({ project_id: projectId })
-            .max("programme_version"),
-        )
-        .orderBy("period", "asc")
-        .select<{ period: string; planned_cost: string }[]>(
-          "period",
-          "planned_cost",
-        ),
-      invoices.listByProject(projectId),
-      db("milestone_payments")
-        .where({ project_id: projectId })
-        .select("status")
-        .count<{ status: string; count: string }[]>("id as count")
-        .groupBy("status"),
-      db("project_finances")
-        .where({ project_id: projectId })
-        .select("retention_held")
-        .first<{ retention_held: string } | undefined>(),
-      db("change_requests")
-        .where({ project_id: projectId, status: "Approved" })
-        .sum<{ sum: string | null }>("cost_impact as sum")
-        .first(),
-      db("change_requests")
-        .where({ project_id: projectId, status: "Submitted" })
-        .sum<{ sum: string | null }>("cost_impact as sum")
-        .first(),
-      db<PhaseRow>("project_phases")
-        .where({ project_id: projectId })
-        .select("id", "name", "status", "progress_percent", "sort_order")
-        .orderBy("sort_order", "asc"),
-      db("approvals")
-        .where({ project_id: projectId, kind: "client" })
-        .whereIn("status", ["Pending", "Resubmit"])
-        .count<{ count: string }[]>("id as count")
-        .first(),
-      db("permits")
-        .where({ project_id: projectId })
-        .whereIn("status", ["Applied", "Expired"])
-        .count<{ count: string }[]>("id as count")
-        .first(),
-      db("activities")
-        .where({ project_id: projectId })
-        .whereIn("status", ["Planned", "InProgress"])
-        .where("planned_end_at", "<", db.fn.now())
-        .count<{ count: string }[]>("id as count")
-        .first(),
-      db("key_dates")
-        .where({ project_id: projectId })
-        .whereNot("status", "Met")
-        .count<{ count: string }[]>("id as count")
-        .first(),
-      db("key_dates")
-        .where({ project_id: projectId })
-        .where((q) =>
-          q
-            .where("status", "Missed")
-            .orWhere((qq) =>
-              qq.where("status", "Upcoming").andWhere("target_date", "<", db.fn.now()),
-            ),
-        )
-        .count<{ count: string }[]>("id as count")
-        .first(),
-      db("risk_factors")
-        .where({ project_id: projectId })
-        .count<{ count: string }[]>("id as count")
-        .first(),
-      db("risk_factors")
-        .where({ project_id: projectId, severity: "High" })
-        .count<{ count: string }[]>("id as count")
-        .first(),
-      pandaAi.latestForProject(projectId),
-      db("project_ai_insights")
-        .where({ project_id: projectId, status: "complete" })
-        .whereNotNull("health_score")
-        .orderBy("created_at", "desc")
-        .limit(HEALTH_TREND_LIMIT)
-        .select("health_score", "created_at"),
-      db("inspections")
-        .where({ project_id: projectId })
-        .select("status")
-        .count<{ status: string; count: string }[]>("id as count")
-        .groupBy("status"),
-      db("project_updates")
-        .where({ project_id: projectId })
-        .where("created_at", ">=", recentCutoff)
-        .count<{ count: string }>("* as count")
-        .first(),
-      db("project_updates")
-        .where({ project_id: projectId })
-        .max<{ last: string | null }>("created_at as last")
-        .first(),
-      db("daily_logs")
-        .where({ project_id: projectId })
-        .where("created_at", ">=", recentCutoff)
-        .count<{ count: string }>("* as count")
-        .first(),
-      // Late is computed from the dates, never a stored status: wanted before
-      // today and not delivered, or promised after it was wanted.
-      db("material_orders")
-        .where({ project_id: projectId })
-        .whereNotIn("status", ["Delivered", "Cancelled", "Rejected"])
-        .where((q) =>
-          q
-            .where("needed_by", "<", db.raw("to_char(now(), 'YYYY-MM-DD')"))
-            .orWhereRaw("expected_delivery_at IS NOT NULL AND expected_delivery_at > needed_by"),
-        )
-        .count<{ count: string }[]>("id as count")
-        .first(),
-      db("approvals")
-        .where({ project_id: projectId, kind: "material" })
-        .whereIn("status", ["Pending", "Resubmit"])
-        .count<{ count: string }[]>("id as count")
-        .first(),
-      db("projects")
-        .where({ id: projectId })
-        .select("completion_date", "revised_completion_date")
-        .first<{ completion_date: string | null; revised_completion_date: string | null } | undefined>(),
-      // A time claim is a change request of type eot_only; the retired EOT
-      // register is no longer read.
-      db("change_requests")
-        .where({ project_id: projectId, type: "eot_only" })
-        .select<Array<{ status: string; time_impact_days: number; days_awarded: number | null }>>(
-          "status",
-          "time_impact_days",
-          "days_awarded",
-        ),
-      // Activities carrying an OPEN delay, with the time booked against them —
-      // "9 delayed activities" meant nothing without the days.
-      db("activity_delays as d")
-        .join("activities as a", "a.id", "d.activity_id")
-        .where("a.project_id", projectId)
-        .whereNull("d.resolved_at")
-        .first<{ activities: string; days: string | null } | undefined>(
-          db.raw("count(DISTINCT d.activity_id) as activities"),
-          db.raw("COALESCE(SUM(d.days_lost), 0) as days"),
-        ),
-      // How far the projected finish has moved from the baseline programme.
-      db("activities")
-        .where({ project_id: projectId })
-        .whereNotNull("baseline_end_at")
-        .first<{ shift: string | null } | undefined>(
-          db.raw(
-            "MAX(EXTRACT(EPOCH FROM (planned_end_at - baseline_end_at)) / 86400) as shift",
-          ),
-        ),
-      db("rfis")
-        .where({ project_id: projectId })
-        .whereNotIn("status", ["Answered", "Closed", "Void", "Draft"])
-        .whereNotNull("due_date")
-        .where("due_date", "<", db.raw("CURRENT_DATE"))
-        .count<{ count: string }[]>("id as count")
-        .first(),
-      db("tasks as t")
-        .join("task_columns as c", "c.id", "t.column_id")
-        .where("t.project_id", projectId)
-        .whereNot("c.status", "Done")
-        .whereNotNull("t.due_date")
-        .where("t.due_date", "<", db.raw("CURRENT_DATE"))
-        .count<{ count: string }[]>("t.id as count")
-        .first(),
-      db("permits")
-        .where({ project_id: projectId })
-        .where((q) =>
-          q
-            .where("status", "Expired")
-            .orWhere((qq) =>
-              qq
-                .whereNot("status", "Rejected")
-                .whereNotNull("expiry_date")
-                .where("expiry_date", "<", db.raw("CURRENT_DATE")),
-            ),
-        )
-        .count<{ count: string }[]>("id as count")
-        .first(),
-      db("permits")
-        .where({ project_id: projectId })
-        .whereNotIn("status", ["Expired", "Rejected"])
-        .whereNotNull("expiry_date")
-        .where("expiry_date", ">=", db.raw("CURRENT_DATE"))
-        .where("expiry_date", "<=", db.raw("CURRENT_DATE + 30"))
-        .count<{ count: string }[]>("id as count")
-        .first(),
-      stagesRepo.listByProject(projectId),
-      stageCosts.byProject(projectId).catch(() => ({ stages: [] })),
-      transactionsRepo.sumByMonth(projectId),
-      stages.listScheduleOfValues(projectId).catch(() => []),
-    ]);
+    const [database, categories, periods, budgetDeltas, invoiceList, latestInsight, stageRows, stageCostRows, monthlyActual, sovLines] = await Promise.all([
+      reportingSnapshotRepository(db).load(projectId, recentCutoff, allowed, options.taskReaderId),
+allowed.has("categories") ? budgetRepo.listCategories(projectId) : Promise.resolve([]),
+allowed.has("periods") ? budgetRepo.listPeriods(projectId) : Promise.resolve([]),
+allowed.has("budgetDeltas") ? budgetRepo.allocationDeltas(projectId) : Promise.resolve([]),
+allowed.has("invoiceList") ? invoices.listByProject(projectId, allowed.has("categories") ? undefined : "receivable") : Promise.resolve([]),
+allowed.has("latestInsight") ? pandaAi.latestForProject(projectId) : Promise.resolve(undefined),
+allowed.has("stageRows") ? stagesRepo.listByProject(projectId) : Promise.resolve([]),
+allowed.has("stageCostRows") ? stageCosts.byProject(projectId) : Promise.resolve({ stages: [] }),
+allowed.has("monthlyActual") ? transactionsRepo.sumByMonth(projectId) : Promise.resolve([]),
+allowed.has("sovLines") ? stages.listScheduleOfValues(projectId).catch(() => []) : Promise.resolve([])
+]);
+    const { project, programmePhasing, milestoneAgg, escrowRow, changeApproved, changePending, phases, pendingApprovals, expiringPermits, overdueActivities, upcomingKeyDates, missedKeyDates, riskOpen, riskHigh, trendRows, inspections, recentUpdates, latestUpdate, recentDailyLogs, lateMaterialOrders, pendingMaterialApprovals, projectDates, eotPosition, delayedActivities, timelineShift, overdueRfis, overdueTasks, expiredPermits, expiringSoonPermits } = database;
 
     if (!project) {
       throw new Error(`Project ${projectId} not found`);
@@ -373,7 +93,7 @@ export function reportingService(db: Knex) {
       const committed = round2(
         toNumber(c.committed) + (delta?.committed_change ?? 0),
       );
-      const actual = round2(toNumber(c.actual) + (delta?.paid_invoice ?? 0));
+      const actual = options.expenseReaderId ? 0 : round2(toNumber(c.actual) + (delta?.paid_invoice ?? 0));
       return {
         id: c.id,
         name: c.name,
@@ -424,7 +144,7 @@ export function reportingService(db: Knex) {
     const actualMonths = sumByPeriod([
       ...monthlyActual.map((row) => ({ period: row.month, amount: toNumber(row.total) })),
       // A project that keeps its cash flow by hand still gets its actuals drawn.
-      ...(monthlyActual.length === 0
+      ...(monthlyActual.length === 0 && !options.expenseReaderId
         ? periods.map((row) => ({ period: row.period, amount: toNumber(row.actual) }))
         : []),
     ]);
@@ -579,7 +299,7 @@ export function reportingService(db: Knex) {
         },
         timelineShiftDays: Math.round(toNumber(timelineShift?.shift)),
         timelineShiftStatus: timelineShiftStatus(Math.round(toNumber(timelineShift?.shift))),
-        ...(await programmeFigures(db, projectId, localToday(now))),
+        ...(allowed.has("projectDates") ? await programmeFigures(db, projectId, localToday(now), allowed.has("recentDailyLogs")) : { workItems: { total: 0, completed: 0, remaining: 0 }, dailyLogsToday: 0 }),
         progressPercent: toNumber(project.progress_percent),
         phasesInProgress,
         phasesUpcoming,

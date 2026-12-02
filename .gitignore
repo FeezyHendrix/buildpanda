@@ -139,6 +139,14 @@ coverage/
 !/packages/frontend/src/components/molecules/precon-workbook/workbook-protection.test.ts
 !/packages/frontend/src/components/molecules/precon-workbook/workbook-serialization.test.ts
 
+# Error reporting regression tests
+!/packages/backend/src/modules/error-reports/redis.test.ts
+!/packages/backend/src/modules/error-reports/routes.test.ts
+!/packages/backend/src/modules/error-reports/runtime.test.ts
+!/packages/backend/src/modules/error-reports/service.test.ts
+!/packages/backend/src/modules/error-reports/slack.test.ts
+!/packages/backend/src/modules/error-reports/worker.test.ts
+
 # Docker
 postgres_data/
 
@@ -163,8 +171,6 @@ screenshots/
 /*.jpeg
 /*.pptx
 /_qa/
-temp_interactive_push.bat
-branch_structure.json
 .worktrees/
 
 # Generated agent/package-manager scratch at the repo root. Ignored, never
@@ -173,6 +179,3 @@ branch_structure.json
 # slash so a real .claude/skills or a package's own store is unaffected.
 /.claude/worktrees/
 /.pnpm-store/
-
-# Telegram connection permission and handoff regression coverage.
-!/packages/frontend/src/lib/telegram-connection.test.ts

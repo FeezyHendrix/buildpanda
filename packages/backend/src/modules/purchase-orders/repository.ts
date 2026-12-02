@@ -2,6 +2,7 @@ import type { Knex } from "knex";
 import {
   COMMITTED_PURCHASE_ORDER_STATUSES,
   type PurchaseOrderItemRow,
+  type PurchaseOrderReceiptRow, type NewPurchaseOrderReceipt,
   type PurchaseOrderRow,
   type PurchaseOrderRowWithStage,
   type PurchaseOrderStatus,
@@ -9,6 +10,7 @@ import {
 } from "./types.ts";
 
 export interface NewPurchaseOrderRecord {
+  attachment_file_ids?: string;
   id: string;
   project_id: string;
   po_number: string;
@@ -23,6 +25,7 @@ export interface NewPurchaseOrderRecord {
 }
 
 export interface PurchaseOrderUpdatePatch {
+  attachment_file_ids?: string;
   po_number?: string;
   vendor_name?: string;
   supplier_id?: string | null;
@@ -40,11 +43,17 @@ export interface PurchaseOrderUpdatePatch {
 }
 
 export interface NewPurchaseOrderItemRecord {
+  unit?: string | null; image_file_ids?: string;
   id: string;
   purchase_order_id: string;
   description: string;
   quantity: string;
   unit_price: string;
+}
+
+function databasePatch(patch: PurchaseOrderUpdatePatch, db: Knex) {
+  const { attachment_file_ids, ...body } = patch;
+  return { ...body, ...(attachment_file_ids === undefined ? {} : { attachment_file_ids: db.raw("?::jsonb", [attachment_file_ids]) }) };
 }
 
 function withStage(db: Knex) {
@@ -55,6 +64,7 @@ function withStage(db: Knex) {
 
 export function purchaseOrdersRepository(db: Knex) {
   return {
+    listReceipts(ids: string[]): Promise<PurchaseOrderReceiptRow[]> { return db("purchase_order_receipts").whereIn("purchase_order_id", ids).orderBy("created_at"); },
     listByProject(projectId: string): Promise<PurchaseOrderRowWithStage[]> {
       return withStage(db)
         .where("purchase_orders.project_id", projectId)
@@ -105,7 +115,7 @@ export function purchaseOrdersRepository(db: Knex) {
     ): Promise<PurchaseOrderRow> {
       return db.transaction(async (trx) => {
         const [row] = await trx<PurchaseOrderRow>("purchase_orders")
-          .insert(record)
+          .insert({ ...record, attachment_file_ids: trx.raw("?::jsonb", [record.attachment_file_ids ?? "[]"]) })
           .returning("*");
         if (!row) throw new Error("Failed to insert purchase order");
         if (items.length > 0) await trx("purchase_order_items").insert(items);
@@ -121,7 +131,7 @@ export function purchaseOrdersRepository(db: Knex) {
       return db.transaction(async (trx) => {
         const [row] = await trx<PurchaseOrderRow>("purchase_orders")
           .where({ id })
-          .update(patch)
+          .update(databasePatch(patch, db))
           .returning("*");
         if (!row) return undefined;
         await trx("purchase_order_items").where({ purchase_order_id: id }).delete();
@@ -134,7 +144,7 @@ export function purchaseOrdersRepository(db: Knex) {
     async transition(id: string, patch: PurchaseOrderUpdatePatch): Promise<PurchaseOrderRow | undefined> {
       const [row] = await db<PurchaseOrderRow>("purchase_orders")
         .where({ id })
-        .update(patch)
+        .update(databasePatch(patch, db))
         .returning("*");
       return row;
     },
@@ -144,8 +154,11 @@ export function purchaseOrdersRepository(db: Knex) {
       id: string,
       received: Array<{ itemId: string; receivedQuantity: number }>,
       patch: PurchaseOrderUpdatePatch,
+      receipt?: NewPurchaseOrderReceipt,
     ): Promise<PurchaseOrderRow | undefined> {
       return db.transaction(async (trx) => {
+        await trx("purchase_orders").where({ id }).forUpdate().first("id");
+        if (receipt) await trx("purchase_order_receipts").insert({ ...receipt, lines: JSON.stringify(receipt.lines), attachment_file_ids: JSON.stringify(receipt.attachment_file_ids) });
         for (const line of received) {
           await trx("purchase_order_items")
             .where({ id: line.itemId, purchase_order_id: id })
@@ -153,7 +166,7 @@ export function purchaseOrdersRepository(db: Knex) {
         }
         const [row] = await trx<PurchaseOrderRow>("purchase_orders")
           .where({ id })
-          .update(patch)
+          .update(databasePatch(patch, db))
           .returning("*");
         return row;
       });

@@ -113,6 +113,7 @@ export function toInvoice(
     id: row.id,
     invoiceType: row.invoice_type,
     vendorName: row.vendor_name,
+    vendorPhone: row.vendor_phone ?? null,
     trade: row.trade,
     number: row.number,
     status: deriveStatus(row, amountPaid, balanceDue, netPayable),

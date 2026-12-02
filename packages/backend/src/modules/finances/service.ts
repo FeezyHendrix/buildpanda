@@ -22,6 +22,7 @@ export interface FinanceActor {
 }
 
 export interface DepositInput {
+  proofFileId?: string | null;
   amount: number;
   description?: string;
   entryDate?: string;
@@ -106,11 +107,11 @@ export function financesService(repository: FinancesRepository, deps: FinancesDe
       return rows.map(toEvent);
     },
 
-    async getByProject(projectId: string): Promise<ProjectFinances> {
+    async getByProject(projectId: string, includeCosts = true): Promise<ProjectFinances> {
       const [summary, budgetPhases, materials, milestones, ledger] = await Promise.all([
         repository.findSummary(projectId),
-        repository.listBudgetPhases(projectId),
-        repository.listMaterials(projectId),
+        includeCosts ? repository.listBudgetPhases(projectId) : Promise.resolve([]),
+        includeCosts ? repository.listMaterials(projectId) : Promise.resolve([]),
         repository.listMilestones(projectId),
         repository.listLedger(projectId),
       ]);
@@ -192,14 +193,15 @@ export function financesService(repository: FinancesRepository, deps: FinancesDe
       if (input.amount <= 0) {
         throw new BadRequestError("Deposit amount must be positive");
       }
+      const ledgerId = generateId("ledger");
       await repository.deposit({
         projectId,
         amount: input.amount,
         description: input.description ?? "Deposit · Project funding",
         entryDate: input.entryDate ?? new Date().toISOString().slice(0, 10),
-        ledgerId: generateId("ledger"),
+        ledgerId, proofFileId: input.proofFileId, createdById: actor?.id ?? null,
       });
-      await recordEvent(projectId, "deposit", actor ?? null, "Funded project", input.amount);
+      await recordEvent(projectId, "deposit", actor ?? null, "Funded project", input.amount, ledgerId);
       return this.getByProject(projectId);
     },
 

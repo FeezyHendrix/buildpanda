@@ -125,10 +125,10 @@ export const changeRequestsApi = {
   addComment: (
     projectId: string,
     changeId: string,
-    body: { content: string; internalOnly?: boolean },
+    body: { content: string; internalOnly?: boolean; attachmentFileIds?: string[]; parentId?: string | null },
   ) =>
     api
-      .post<ChangeComment>(`/projects/${projectId}/change-requests/${changeId}/comments`, body)
+      .post<ChangeComment>(`/projects/${projectId}/change-requests/${changeId}/comments`, { body: body.content, attachmentFileIds: body.attachmentFileIds, parentId: body.parentId })
       .then((r) => r.data),
 
   listBudgetLinks: (projectId: string, changeId: string) =>

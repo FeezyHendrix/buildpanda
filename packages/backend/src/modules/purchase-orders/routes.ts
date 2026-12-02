@@ -1,3 +1,9 @@
+import { registerQuery, registerResult, pagedRegisterSchema, type RegisterQuery } from "../../lib/register.ts";
+import { csv } from "../../lib/csv.ts";
+import { FINANCE_IMAGE_TYPES, requireFileAttachments } from "../files/access.ts";
+import { fileAccessRepository } from "../files/access-repository.ts";
+import { filesRepository } from "../files/repository.ts";
+import { filesService } from "../files/service.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { assertProjectPermission } from "../../lib/authorization.ts";
 import { idParams as projectIdParams } from "../../lib/schemas.ts";
@@ -30,30 +36,41 @@ const purchaseOrderRoutes: FastifyPluginAsync = async (fastify) => {
   const stages = stagesRepository(fastify.db);
   const materials = materialsEquipmentService(materialsEquipmentRepository(fastify.db));
   const service = purchaseOrdersService(purchaseOrdersRepository(fastify.db), {
+    files: filesService(filesRepository(fastify.db)),
     stageBelongsToProject: async (projectId, stageId) =>
       (await stages.findById(stageId))?.project_id === projectId,
   });
 
-  fastify.get<{ Params: { id: string } }>(
+  fastify.get<{ Params: { id: string }; Querystring: RegisterQuery }>(
     "/projects/:id/purchase-orders",
     {
       schema: {
-        params: projectIdParams,
-        response: { 200: { type: "array", items: purchaseOrderResponse } },
+        params: projectIdParams, querystring: registerQuery,
+        response: { 200: pagedRegisterSchema(purchaseOrderResponse) },
       },
     },
     async (request) => {
       // Committed vendor spend is the contractor's own cost position.
       const project = await request.requireProjectPermission(request.params.id, "finances", "viewCosts");
-      return service.listByProject(project.id);
+      return registerResult(await service.listByProject(project.id), request.query, (row) => `${row.poNumber} ${row.vendorName} ${row.stageName ?? ""}`, (row) => row.expectedDate, (row) => row.status);
     },
   );
+
+  fastify.get<{ Params: { id: string }; Querystring: RegisterQuery }>("/projects/:id/purchase-orders/export.csv", { schema: { params: projectIdParams, querystring: registerQuery } }, async (request, reply) => {
+    const project = await request.requireProjectPermission(request.params.id, "finances", "viewCosts");
+    await request.requireProjectPermission(project.id, "finances", "manage");
+    const rows = registerResult(await service.listByProject(project.id), { ...request.query, page: undefined }, (row) => `${row.poNumber} ${row.vendorName} ${row.stageName ?? ""}`, (row) => row.expectedDate, (row) => row.status);
+    if (!Array.isArray(rows)) throw new Error("Export cannot be paged");
+    return reply.type("text/csv").header("Content-Disposition", 'attachment; filename="purchase-orders.csv"').send(csv([["PO", "Vendor", "Status", "Stage", "Expected", "Value", "Received"], ...rows.map((row) => [row.poNumber, row.vendorName, row.status, row.stageName, row.expectedDate, row.total, row.receivedTotal])]));
+  });
 
   fastify.post<{ Params: { id: string }; Body: CreatePurchaseOrderInput }>(
     "/projects/:id/purchase-orders",
     { schema: { params: projectIdParams, body: createPurchaseOrderBody, response: { 201: purchaseOrderResponse } } },
     async (request, reply) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
+      await requireFileAttachments(request, project.id, request.body.attachmentFileIds ?? [], filesRepository(fastify.db), fileAccessRepository(fastify.db));
+      await requireFileAttachments(request, project.id, request.body.items.flatMap((item) => item.imageFileIds ?? []), filesRepository(fastify.db), fileAccessRepository(fastify.db), FINANCE_IMAGE_TYPES);
       const purchaseOrder = await service.create(project.id, request.body);
       return reply.status(201).send(purchaseOrder);
     },
@@ -94,6 +111,8 @@ const purchaseOrderRoutes: FastifyPluginAsync = async (fastify) => {
     { schema: { params: purchaseOrderParams, body: editPurchaseOrderBody, response: { 200: purchaseOrderResponse } } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
+      await requireFileAttachments(request, project.id, request.body.attachmentFileIds ?? [], filesRepository(fastify.db), fileAccessRepository(fastify.db));
+      await requireFileAttachments(request, project.id, request.body.items.flatMap((item) => item.imageFileIds ?? []), filesRepository(fastify.db), fileAccessRepository(fastify.db), FINANCE_IMAGE_TYPES);
       return service.edit(project.id, request.params.purchaseOrderId, request.body);
     },
   );
@@ -106,7 +125,7 @@ const purchaseOrderRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "approve",
       );
@@ -122,11 +141,12 @@ const purchaseOrderRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "approve",
       );
-      return service.receive(project.id, request.params.purchaseOrderId, request.body);
+      await requireFileAttachments(request, project.id, request.body.attachmentFileIds ?? [], filesRepository(fastify.db), fileAccessRepository(fastify.db));
+      return service.receive(project.id, request.params.purchaseOrderId, request.body, user.id);
     },
   );
 
@@ -147,7 +167,7 @@ const purchaseOrderRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "approve",
       );

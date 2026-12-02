@@ -76,6 +76,8 @@ export interface PreconBoqRowDto {
   confidence: Confidence | null;
   status: RowStatus | null;
   version: number;
+  /** When the line was first recorded; a document uses it to tell a new measurement from one it left out. */
+  createdAt?: string;
   measurementBasis: string | null;
   confidenceReason: string | null;
   provenance: string | null;

@@ -54,7 +54,7 @@ export type { PreconTool };
 // sheet sticks to the top of the scrolling column and keeps a height it can be
 // measured on, so picking a bill line never scrolls away the drawing it marks.
 const VIEWER_SHELL =
-  "flex min-h-0 flex-col overflow-hidden rounded-none border border-line bg-white max-lg:sticky max-lg:top-0 max-lg:z-20 max-lg:h-[32rem]";
+  "flex min-h-0 flex-1 flex-col overflow-hidden rounded-none border border-line bg-white max-lg:h-[62dvh] max-lg:flex-none";
 
 const FLASH_MS = 1600;
 /** Tools that take a mousedown-drag-mouseup box. */
@@ -103,7 +103,7 @@ export function PreconSheetViewer({ sessionId, sheets, activeSheet, onSelectShee
   const [redrawTargetId, setRedrawTargetId] = useState<string | null>(null);
   // A narrow canvas is mostly legend if it opens expanded, so it starts folded
   // there; the toggle is unchanged and still reachable at every width.
-  const [legendOpen, setLegendOpen] = useState(() => typeof window === "undefined" || window.innerWidth >= 1024);
+  const [legendOpen, setLegendOpen] = useState(false);
   // The blocked tool last tried: the palette refuses and says why, on screen.
   const [blockedAttempt, setBlockedAttempt] = useState<{ toolLabel: string; reason: string } | null>(null);
   const [legendGroup, setLegendGroup] = useState<string | null>(null);
@@ -259,7 +259,7 @@ export function PreconSheetViewer({ sessionId, sheets, activeSheet, onSelectShee
           onBlockedAttempt={(m, reason) => setBlockedAttempt({ toolLabel: m.label, reason })}
         />
         <div
-          ref={containerRef}
+          ref={containerRef} data-sheet-canvas
           className={cn("relative min-h-0 flex-1 overflow-hidden bg-grey-100", tool === "select" ? "cursor-grab" : magnifierOn ? "cursor-none" : "cursor-crosshair")}
           onMouseDown={(e) => {
             select.notePress(e);

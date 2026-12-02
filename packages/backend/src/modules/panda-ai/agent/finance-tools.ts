@@ -1,3 +1,6 @@
+import { callerTransactions } from "./finance-design-tools.ts";
+import { buildingPhasesRepository } from "../../building-phases/repository.ts";
+import { buildingPhasesService } from "../../building-phases/service.ts";
 import { contractsRepository } from "../../contracts/repository.ts";
 import { contractsService } from "../../contracts/service.ts";
 import { dailyLogsRepository } from "../../daily-logs/repository.ts";
@@ -13,7 +16,6 @@ import { purchaseOrdersRepository } from "../../purchase-orders/repository.ts";
 import { phaseRollup } from "../../stages/phase-rollup.ts";
 import { stagesRepository } from "../../stages/repository.ts";
 import { stagesService } from "../../stages/service.ts";
-import { transactionsRepository } from "../../transactions/repository.ts";
 import { fn, round2, tool, type AgentTool } from "./tool-helpers.ts";
 import { canRead } from "./tool-permissions.ts";
 import type { ToolContext } from "./tools.ts";
@@ -31,34 +33,34 @@ function contractsFor(ctx: ToolContext) {
 // The same wiring the stages route plugin uses, so the assistant reads the
 // exact estimate-vs-used figures the Phases tab shows.
 function phasesFor(ctx: ToolContext, contracts: ReturnType<typeof contractsFor>) {
-  return stagesService(stagesRepository(ctx.db), async () => undefined, undefined, undefined, {
+  return stagesService(stagesRepository(ctx.db), async () => undefined, undefined, undefined, canRead(ctx, "finances", "viewCosts") ? {
     rollup: phaseRollup({
-      dailyLogs: dailyLogsRepository(ctx.db),
+      dailyLogs: canRead(ctx, "dailyLog", "view") ? dailyLogsRepository(ctx.db) : { hoursByPhase: async () => [] },
       purchaseOrders: purchaseOrdersRepository(ctx.db),
-      transactions: transactionsRepository(ctx.db),
+      transactions: callerTransactions(ctx),
       mainContractId: (projectId) => contracts.mainContractId(projectId),
     }),
     contractBelongsToProject: (projectId, contractId) => contracts.belongsToProject(projectId, contractId),
-  });
+  } : undefined);
 }
 
 /** Read tools over the contract records, the phase estimates and invoice payments. */
 export function financeTools(): AgentTool[] {
   return [
     tool(fn("get_finance_position", "THE answer to 'what is outstanding on the contract', 'how much have we been paid', 'what is owed', 'are we exposed to liquidated damages': the single contract position. Returns the original contract sum, approved variations and the adjusted contract; gross certified to date (from approved receivable certificates only); amount paid to date (from the receipts recorded on those certificates); retention held; advance recovered; outstanding (adjusted contract MINUS certified — still to certify); unpaid certified (certified MINUS paid — certified and awaiting payment); the funding ledger (deposits and milestone releases, which are NOT part of the contract waterfall); liquidated-damages exposure (days late beyond the revised completion date times the daily rate, capped); approved and pending extension-of-time days; and cost versus budget per build stage with the source of each budget figure. Prefer this over get_contracts and get_finances for any 'what is outstanding / owed / paid / late' question. Every figure is a record of money a human moved off-platform; BuildPanda never transacts."), async (ctx) => {
-      const maySeeCosts = canRead(ctx, "finances", "viewCosts");
+      const maySeeCosts = canRead(ctx, "finances", "viewCosts") && canRead(ctx, "stages", "view");
       const repository = financesRepository(ctx.db);
       const stages = stagesRepository(ctx.db);
       const position = await financeSummaryService({
         finances: repository,
         summary: financeSummaryRepository(ctx.db),
-        stageCosts: stageCostsService({
+        stageCosts: maySeeCosts ? stageCostsService({
           finances: repository,
-          transactions: transactionsRepository(ctx.db),
+          transactions: callerTransactions(ctx),
           purchaseOrders: purchaseOrdersRepository(ctx.db),
-        }),
+        }) : { byProject: async () => ({ stages: [] }) },
         stages: async (projectId) =>
-          (await stages.listByProject(projectId)).map((row) => ({
+          (maySeeCosts ? await stages.listByProject(projectId) : []).map((row) => ({
             stageId: row.id,
             name: row.name,
             scheduledValue: Number(row.value),
@@ -124,15 +126,18 @@ export function financeTools(): AgentTool[] {
       // The contract list is finances:view; the build-stage estimate rollup is
       // served by GET /projects/:id/stages, which takes stages:view.
       const maySeeStages = canRead(ctx, "stages", "view");
-      const [contractRows, stages] = await Promise.all([
+      const [contractRows, stages, groups] = await Promise.all([
         contracts.listByProject(ctx.projectId),
         maySeeStages ? phasesFor(ctx, contracts).list(ctx.projectId) : Promise.resolve([]),
+        maySeeStages ? buildingPhasesService(buildingPhasesRepository(ctx.db), { buildingBelongs: async () => false }).list(ctx.projectId) : Promise.resolve([]),
       ]);
       const titleById = new Map(contractRows.map((c) => [c.id, c.title]));
       return {
         output: {
+          buildingPhases: groups,
           contracts: contractRows.map((c) => ({
             id: c.id,
+            reference: c.reference,
             kind: c.kind,
             title: c.title,
             status: c.status,
@@ -145,18 +150,18 @@ export function financeTools(): AgentTool[] {
             phaseCount: c.phaseCount,
           })),
           phases: stages.map((s) => ({
-            stage: s.name,
+            stage: s.name, buildingPhaseId: s.buildingPhaseId, baselineStartDate: s.baselineStartDate, baselineEndDate: s.baselineEndDate,
             status: s.status,
             contract: s.contractId ? (titleById.get(s.contractId) ?? s.contractId) : null,
             scheduledValue: s.value,
-            expectedCost: s.expectedCost,
+            ...(canRead(ctx, "finances", "viewCosts") ? { expectedCost: s.expectedCost,
             estimatedLaborHours: s.estimatedLaborHours,
             laborBudget: s.laborBudget,
             materialBudget: s.materialBudget,
             usedLaborHours: s.usedLaborHours,
             usedMaterialCost: s.usedMaterialCost,
             totalCost: s.totalCost,
-            costVariance: round2(s.expectedCost - s.totalCost),
+            costVariance: round2(s.expectedCost - s.totalCost) } : {}),
           })),
           notPermitted: maySeeStages ? [] : ["phases"],
         },
@@ -169,12 +174,13 @@ export function financeTools(): AgentTool[] {
       const now = Date.now();
       return {
         output: invoices
+          .filter((invoice) => invoice.direction !== "payable" || canRead(ctx, "finances", "viewCosts"))
           .filter((i) => !status || i.workflowStatus === status || (status === "Submitted" && i.workflowStatus === "Sent"))
           .slice(0, 100)
           .map((i) => ({
             id: i.id,
             number: i.number,
-            vendor: i.vendorName,
+            vendor: i.vendorName, vendorPhone: i.vendorPhone,
             billedTo: i.toParty?.name ?? null,
             type: i.invoiceType,
             status: i.status,

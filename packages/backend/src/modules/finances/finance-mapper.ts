@@ -78,6 +78,7 @@ export function toLedgerEntry(row: PaymentLedgerRow): PaymentLedgerEntry {
     date: row.entry_date,
     description: row.description,
     descriptionHtml: row.description_html,
+    proof: row.proof_file_id && row.proof_file_name ? { fileId: row.proof_file_id, fileName: row.proof_file_name, verified: false } : null,
     amount: num(row.amount),
     type: row.type,
   };
@@ -108,6 +109,7 @@ export function toEvent(row: FinanceEventRow): FinanceEvent {
     summary: row.summary,
     amount: row.amount === null ? null : num(row.amount),
     entityId: row.entity_id,
+    proof: row.proof_file_id && row.proof_file_name ? { fileId: row.proof_file_id, fileName: row.proof_file_name, verified: false } : null,
     createdAt: new Date(row.created_at).toISOString(),
   };
 }

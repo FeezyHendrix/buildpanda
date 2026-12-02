@@ -1,10 +1,21 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 
-export default defineConfig({
-  envDir: path.resolve(__dirname, "../../"),
+const envDir = path.resolve(__dirname, "../../");
+
+// Error reports carry the build's commit so frontend and backend reports line up.
+const appRelease = (mode: string) =>
+  loadEnv(mode, envDir, "VITE_").VITE_APP_RELEASE ||
+  process.env["RAILWAY_GIT_COMMIT_SHA"] ||
+  "unknown";
+
+export default defineConfig(({ mode }) => ({
+  define: {
+    "import.meta.env.VITE_APP_RELEASE": JSON.stringify(appRelease(mode)),
+  },
+  envDir,
   plugins: [react(), tailwindcss()],
   resolve: {
     dedupe: ["react", "react-dom"],
@@ -35,4 +46,4 @@ export default defineConfig({
       "Cache-Control": "no-cache",
     },
   },
-});
+}));

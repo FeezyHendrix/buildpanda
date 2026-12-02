@@ -63,6 +63,18 @@ export interface PreconWorkbookSessionRow {
   session_superseded_by: string | null;
 }
 
+export interface TakeoffDocumentQueryRow {
+  id: string;
+  title: string;
+  kind: string;
+  request: string;
+  intro: string | null;
+  notes: string | null;
+  sections: { heading: string; lines: { description: string; qty: number | null; unit: string | null; rate: number | null; amount: number | null; drawing: string }[] }[];
+  refreshed_at: Date;
+  takeoff_title: string;
+}
+
 const livePricedRows = (db: Knex, projectId: string): Knex.QueryBuilder =>
   db("precon_boq_rows as row")
     .join("precon_bills as bill", "bill.id", "row.bill_id")
@@ -155,6 +167,23 @@ export function takeoffAgentRepository(db: Knex) {
           "session.revision as session_revision",
           "session.superseded_by as session_superseded_by",
         );
+    },
+
+    /**
+     * Documents made from a take-off of this project (a schedule, a quote, an
+     * order list). Reached through `document -> take-off -> session ->
+     * session.project_id`, so a document of a take-off that is not on this
+     * project cannot appear.
+     */
+    takeoffDocuments(projectId: string, limit: number): Promise<TakeoffDocumentQueryRow[]> {
+      return db("takeoff_documents as doc")
+        .join("takeoffs as takeoff", "takeoff.id", "doc.takeoff_id")
+        .whereExists(
+          db("precon_sessions as session").whereRaw("session.takeoff_id = takeoff.id").where("session.project_id", projectId).select(db.raw("1")),
+        )
+        .orderBy("doc.created_at", "desc")
+        .limit(limit)
+        .select<TakeoffDocumentQueryRow[]>("doc.id", "doc.title", "doc.kind", "doc.request", "doc.intro", "doc.notes", "doc.sections", "doc.refreshed_at", "takeoff.title as takeoff_title");
     },
   };
 }

@@ -68,6 +68,11 @@ const OnboardingUsage = lazy(() => import("@/pages/onboarding/use-of-buildpanda"
 
 const DashboardLayout = lazy(() => import("@/layouts/dashboard-layout"));
 const SalesLayout = lazy(() => import("@/layouts/sales-layout"));
+const MeasureLayout = lazy(() => import("@/layouts/measure-layout"));
+const MeasurePage = lazy(() => import("@/pages/measure/index"));
+const TakeoffFolderPage = lazy(() => import("@/pages/measure/takeoff"));
+const TakeoffDocumentPage = lazy(() => import("@/pages/measure/document"));
+const ProgrammeSheetPage = lazy(() => import("@/pages/measure/programme-sheet"));
 const SalesDashboard = lazy(() => import("@/pages/sales/index"));
 const SalesLeads = lazy(() => import("@/pages/sales/leads"));
 const SalesProposals = lazy(() => import("@/pages/sales/proposals"));
@@ -96,6 +101,7 @@ const ProjectFinances = lazy(() => import("@/pages/project/finances"));
 const ProjectContractsPhasesPage = lazy(() => import("@/pages/project/finances/contracts-phases-page"));
 const ProjectExpensesPage = lazy(() => import("@/pages/project/finances/expenses-page"));
 const ProjectBudgetInvoicesPage = lazy(() => import("@/pages/project/finances/budget-invoices-page"));
+const ProjectChangeOrdersPage = lazy(() => import("@/pages/project/finances/change-orders-page"));
 const ProjectPandaAi = lazy(() => import("@/pages/project/panda-ai"));
 const ProjectMaterials = lazy(() => import("@/pages/project/materials"));
 const ProjectMaterialLog = lazy(() => import("@/pages/project/material-log"));
@@ -174,6 +180,12 @@ function pfr(flag: FeatureFlagKey, resource: string, el: ReactElement) {
     </ProjectFeatureFlagGate>
   );
 }
+function TakeoffRedirect() {
+  const { sessionId = "" } = useParams<{ sessionId: string }>();
+  const { search } = useLocation();
+  return <Navigate to={`/measure/takeoff/${sessionId}${search}`} replace />;
+}
+
 function sf(flag: FeatureFlagKey, el: ReactElement) {
   return <SalesFeatureFlagGate flag={flag}>{el}</SalesFeatureFlagGate>;
 }
@@ -247,7 +259,8 @@ export const router = createBrowserRouter([
       { path: "leads", element: sf("sales.leads", <SalesLeads />) },
       { path: "proposals", element: sf("sales.proposals", <SalesProposals />) },
       { path: "proposals/:id", element: sf("sales.proposals", <SalesProposalWorkspace />) },
-      { path: "takeoff/:sessionId", element: sf("ai.automatedTakeoff", <SalesPreconSession />) },
+      // the workspace moved to Measure; old links and bookmarks still land on it
+      { path: "takeoff/:sessionId", element: <TakeoffRedirect /> },
       {
         path: "team",
         element: (
@@ -260,6 +273,25 @@ export const router = createBrowserRouter([
       { path: "settings/rate-library", element: <SalesRateLibrary /> },
       { path: "settings/compliance-docs", element: <SalesComplianceDocs /> },
       { path: "settings/templates", element: sf("sales.proposals", <SalesProposalTemplates />) },
+    ],
+  },
+  {
+    // Measure: take-offs with or without a proposal. The route needs the
+    // take-off view permission; each write is gated again where it happens.
+    path: "/measure",
+    element: (
+      <RequireCompany>
+        <OrgPermissionGate resource="takeoffs" action="view">
+          <MeasureLayout />
+        </OrgPermissionGate>
+      </RequireCompany>
+    ),
+    children: [
+      { index: true, element: sf("ai.automatedTakeoff", <MeasurePage />) },
+      { path: "takeoff/:sessionId", element: sf("ai.automatedTakeoff", <SalesPreconSession />) },
+      { path: "takeoff/:sessionId/programme", element: sf("ai.automatedTakeoff", <ProgrammeSheetPage />) },
+      { path: ":takeoffId", element: sf("ai.automatedTakeoff", <TakeoffFolderPage />) },
+      { path: ":takeoffId/documents/:documentId", element: sf("ai.automatedTakeoff", <TakeoffDocumentPage />) },
     ],
   },
   {
@@ -386,6 +418,7 @@ export const router = createBrowserRouter([
       { path: "finances/contracts-phases", element: pfr("commercial.finances", "finances", <ProjectContractsPhasesPage />) },
       { path: "finances/expenses", element: pfr("commercial.finances", "finances", <ProjectExpensesPage />) },
       { path: "finances/budget-invoices", element: pfr("commercial.finances", "finances", <ProjectBudgetInvoicesPage />) },
+      { path: "finances/change-orders", element: pfr("workflow.changeRequests", "change-requests", <ProjectChangeOrdersPage />) },
       ...legacyFinanceRoutes,
 
       { path: "materials", element: pf("commercial.materialsEquipment", <ProjectMaterials />) },

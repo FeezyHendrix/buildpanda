@@ -59,6 +59,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       className={cn(
         "relative inline-flex items-center justify-center gap-2.5 rounded-none font-semibold",
         "outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10",
+        // a press answers at once; no movement for people who ask for less motion
+        "transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100",
         "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-grey-50 disabled:!text-black-500",
         variantStyles[variant],
         sizeStyles[size],

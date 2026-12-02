@@ -1,3 +1,4 @@
+import { canonicalFinanceReader } from "./finance-design-tools.ts";
 import {
   assertProjectPermission,
   canProjectPermission,
@@ -86,6 +87,7 @@ export const TOOL_PERMISSIONS: Record<string, ToolPermission | null> = {
   get_estimate: { resource: "estimates", action: "view" },
   get_boq_items: { resource: "proposals", action: "view" },
   get_precon_boq: { resource: "takeoffs", action: "view" },
+  get_takeoff_documents: { resource: "takeoffs", action: "view" },
 
   // Writes — the same checks POST /tasks and POST /rfis run.
   create_task: { resource: "tasks", action: "add" },
@@ -142,7 +144,7 @@ export function toolsForCaller(tools: AgentTool[], ctx: ToolContext): AgentTool[
           permission.resource,
           permission.action,
         );
-        return entry.run(runCtx, args);
+        return (canonicalFinanceReader(name) ?? entry.run)(runCtx, args);
       },
     });
   }

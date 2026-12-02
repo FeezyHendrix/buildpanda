@@ -1,3 +1,4 @@
+import { useMeasureProfile } from "@/lib/measure-profile";
 import { useState } from "react";
 import { Button } from "@/components/atoms/button";
 import type { PreconBoqRow, PreconGeometry, PreconSheet } from "@/api/precon";
@@ -48,7 +49,7 @@ interface Props {
  * WITHOUT redrawing, whole-number typical, and named cutouts. Every write is
  * one operation-envelope command; a refusal keeps the typed inputs.
  */
-export function MeasurementInspector({ sessionId, row, sheet, rowGeometries, onLegacyConfirm, legacyConfirmed }: Props) {
+function MeasurementInspectorPanel({ sessionId, row, sheet, rowGeometries, onLegacyConfirm, legacyConfirmed }: Props) {
   const commands = useRowCommands(sessionId);
   const definition = definitionOf(row);
   const tool = definition?.tool ?? legacyConfirmed?.tool ?? null;
@@ -168,5 +169,17 @@ export function MeasurementInspector({ sessionId, row, sheet, rowGeometries, onL
       {commands.error ? <p className="rounded-none bg-error-50 px-2 py-1 text-caption-m text-error-500" data-inspector-error>{commands.error}</p> : null}
     </div>
   );
+}
+MeasurementInspectorPanel.displayName = "MeasurementInspectorPanel";
+
+/**
+ * The on-sheet panel for a selected measurement: its formula, scale binding,
+ * repetitions and cutouts. That is a surveyor's reading of a line. Someone
+ * measuring to order or to quote edits the measurement in the side list, so
+ * the panel stays off their drawing; Deduct and Typical remain under More.
+ */
+export function MeasurementInspector(props: Props) {
+  const { plain } = useMeasureProfile();
+  return plain ? null : <MeasurementInspectorPanel {...props} />;
 }
 MeasurementInspector.displayName = "MeasurementInspector";

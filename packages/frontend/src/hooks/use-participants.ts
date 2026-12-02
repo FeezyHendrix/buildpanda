@@ -1,3 +1,5 @@
+import { useEffect, useSyncExternalStore } from "react";
+import { useSession } from "@/stores/auth";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   participantsApi,
@@ -28,18 +30,23 @@ export function usePermissionCatalog() {
 
 /**
  * The caller's relationship + capabilities for a project (drives the UI).
- * Cached indefinitely: invalidated only by participant writes (below) or the
- * `access.updated` realtime event pushed when the caller's own access changes.
+ * Scoped to the current user and workspace; an invalid or expired snapshot
+ * never grants access.
  */
 export function useProjectAccess(projectId: string | undefined) {
-  return useQuery({
-    queryKey: participantKeys.access(projectId ?? "__none__"),
-    queryFn: () => participantsApi.getAccess(projectId!),
-    enabled: Boolean(projectId),
-    staleTime: Infinity,
-    gcTime: 1000 * 60 * 60,
-    refetchOnWindowFocus: false,
-  });
+  const { data: session } = useSession();
+  const identity = `${session?.user.id ?? ""}:${session?.session.activeOrganizationId ?? ""}`;
+  const queryClient = useQueryClient();
+  const key = [...participantKeys.access(projectId ?? "__none__"), identity];
+  const query = useQuery({ queryKey: key, queryFn: () => participantsApi.getAccess(projectId!), enabled: Boolean(projectId && session?.user.id), staleTime: 5 * 60_000, gcTime: 60 * 60_000 });
+  useSyncExternalStore((notify) => queryClient.getQueryCache().subscribe(notify), () => { const state = queryClient.getQueryState(key); return `${state?.isInvalidated}:${state?.status}:${state?.dataUpdatedAt}`; });
+  useEffect(() => {
+    if (!query.dataUpdatedAt) return;
+    const timer = setTimeout(() => { void queryClient.invalidateQueries({ queryKey: key, refetchType: "none" }); }, Math.max(1, query.dataUpdatedAt + 24 * 60 * 60_000 - Date.now()));
+    return () => clearTimeout(timer);
+  }, [queryClient, projectId, identity, query.dataUpdatedAt]);
+  const state = queryClient.getQueryState(key);
+  return { ...query, data: session?.user.id && !query.isError && !state?.isInvalidated && query.dataUpdatedAt > Date.now() - 24 * 60 * 60_000 ? query.data : undefined };
 }
 
 export function useMyProjects() {

@@ -1,8 +1,8 @@
+import { useMeasureProfile } from "@/lib/measure-profile";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Download } from "lucide-react";
 import { Button } from "@/components/atoms/button";
-import { Card } from "@/components/atoms/card";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
 import { PreconApplyDialog } from "@/components/molecules/precon-apply-dialog";
 import { preconApi, preconManualApi, type PreconSnapshot, type PreconSummarySettings } from "@/api/precon";
@@ -12,6 +12,7 @@ import { getApiErrorMessage } from "@/lib/api-error";
 import { toast } from "@/lib/toast";
 import { INPUT_SM_CLASS } from "@/components/atoms/input";
 import { cn } from "@/lib/utils";
+import { MeasuredTable, ResultsLayout } from "@/components/molecules/precon-session/plain-results";
 
 const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 });
 const squareMetres = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
@@ -65,15 +66,15 @@ function BidSummaryCard({ snapshot }: { snapshot: PreconSnapshot }) {
   ];
 
   return (
-    <Card className="space-y-4 p-5">
+    <div className="space-y-4">
       <div>
-        <h2 className="text-sm font-semibold text-ink">Bid summary</h2>
-        <p className="text-xs text-ink-muted">
+        <h2 className="text-caption-l font-semibold text-ink">Bid summary</h2>
+        <p className="text-caption-m text-ink-muted">
           {progress.verified} of {progress.total} items verified ({complete}%). Figures below are recorded draft amounts —
           BuildPanda logs them; no money moves here.
         </p>
       </div>
-      <dl className="space-y-1.5 text-sm">
+      <dl className="space-y-1.5 text-caption-l">
         {lines.map((line) => (
           <div key={line.label} className="flex justify-between">
             <dt className={line.strong ? "font-semibold text-ink" : "text-ink-muted"}>{line.label}</dt>
@@ -85,7 +86,7 @@ function BidSummaryCard({ snapshot }: { snapshot: PreconSnapshot }) {
       </dl>
       <div className="grid grid-cols-3 gap-2 border-t border-line-hair pt-3">
         {SETTING_FIELDS.map(({ key, label }) => (
-          <label key={key} className="text-xs text-ink-muted">
+          <label key={key} className="text-caption-m text-ink-muted">
             {label}
             <input
               className={cn(INPUT_SM_CLASS, "mt-0.5")}
@@ -97,7 +98,7 @@ function BidSummaryCard({ snapshot }: { snapshot: PreconSnapshot }) {
           </label>
         ))}
       </div>
-    </Card>
+    </div>
   );
 }
 BidSummaryCard.displayName = "BidSummaryCard";
@@ -107,14 +108,14 @@ function AreasSummaryCard({ snapshot }: { snapshot: PreconSnapshot }) {
   const spaces = snapshot.rows.filter((r) => r.rowType === "item" && r.status !== "rejected");
   const totalM2 = spaces.reduce((sum, r) => sum + (r.unit === "m2" ? (r.qty ?? 0) : 0), 0);
   return (
-    <Card className="space-y-4 p-5">
+    <div className="space-y-4">
       <div>
-        <h2 className="text-sm font-semibold text-ink">Measured areas</h2>
-        <p className="text-xs text-ink-muted">
+        <h2 className="text-caption-l font-semibold text-ink">Measured areas</h2>
+        <p className="text-caption-m text-ink-muted">
           {progress.verified} of {progress.total} spaces verified. Nothing is priced — this sheet lists floor areas only.
         </p>
       </div>
-      <dl className="space-y-1.5 text-sm">
+      <dl className="space-y-1.5 text-caption-l">
         <div className="flex justify-between">
           <dt className="text-ink-muted">Spaces identified</dt>
           <dd className="tabular-nums text-black-500">{spaces.length}</dd>
@@ -124,7 +125,7 @@ function AreasSummaryCard({ snapshot }: { snapshot: PreconSnapshot }) {
           <dd className="text-lg font-medium text-ink">{squareMetres.format(totalM2)} m²</dd>
         </div>
       </dl>
-    </Card>
+    </div>
   );
 }
 AreasSummaryCard.displayName = "AreasSummaryCard";
@@ -138,6 +139,7 @@ export function PreconOutputPanel({ snapshot }: OutputProps) {
   const [applyOpen, setApplyOpen] = useState(false);
   const [exportingCsv, setExportingCsv] = useState(false);
   const areas = session.scope.kind === "areas";
+  const { plain } = useMeasureProfile();
   const manual = session.takeoffKind === "manual";
   const linked = Boolean(session.proposalId);
   const applyLabel = linked ? "Bring into the estimate" : "Create proposal from this take-off";
@@ -168,56 +170,65 @@ export function PreconOutputPanel({ snapshot }: OutputProps) {
       },
     });
 
+  const unverified = progress.total - progress.verified;
+  const measuredCount = snapshot.rows.filter((r) => (r.rowType === "item" || r.rowType === "provisional_sum") && r.status !== "rejected").length;
+
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      {areas ? <AreasSummaryCard snapshot={snapshot} /> : <BidSummaryCard snapshot={snapshot} />}
-
-      <Card className="space-y-4 p-5">
-        <div>
-          <h2 className="text-sm font-semibold text-ink">{areas ? "Areas schedule" : "Bid pack"}</h2>
-          <p className="text-xs text-ink-muted">
-            {areas
-              ? "Export the areas workbook or bring the spaces into the estimate as lines."
-              : "Export the BOQ workbook or bring the reviewed bill into the estimate. You will see every change first."}
-          </p>
-        </div>
-        <div className="space-y-2">
-          <Button className="w-full" onClick={() => window.open(preconApi.exportUrl(session.id), "_blank")}>
-            {areas ? "Download areas (Excel)" : "Export Excel"}
-          </Button>
-          {areas ? null : (
-            <p className="text-xs text-ink-muted">
-              Live formulas, not pasted figures: net = gross − deductions × typical, amount = net × rate, subtotals and the grand total as SUM.
-              Change a rate in the workbook and the bill re-adds itself. A Measurements sheet lists every line's sheet, tool, gross and basis.
-            </p>
-          )}
-          <Button variant="secondary" className="w-full" loading={exportingCsv} onClick={() => void downloadCsv()}>
-            <Download className="mr-1.5 size-3.5" aria-hidden="true" />
-            Export CSV
-          </Button>
-          {canApply ? (
-            <Button variant="secondary" className="w-full" onClick={() => (linked ? setApplyOpen(true) : setConfirmOpen(true))}>
-              {applyLabel}
+    <>
+      <ResultsLayout
+        summary={areas ? <AreasSummaryCard snapshot={snapshot} /> : plain ? <MeasuredTable snapshot={snapshot} /> : <BidSummaryCard snapshot={snapshot} />}
+        takeoffId={session.takeoffId ?? null}
+        measured={measuredCount}
+        plain={plain}
+        files={
+          <>
+            <Button size="sm" variant="secondary" onClick={() => window.open(preconApi.exportUrl(session.id), "_blank")}>
+              <Download className="mr-1.5 size-3.5" aria-hidden="true" />
+              {areas ? "Areas (Excel)" : plain ? "Excel" : "Excel workbook"}
             </Button>
-          ) : (
-            <p className="text-xs text-ink-muted" data-no-apply-permission>
-              Recording this bill on a proposal or estimate needs the take-off apply permission.
-            </p>
-          )}
-          {progress.total > 0 && progress.verified < progress.total ? (
-            <p className="text-xs text-warning-500">
-              {progress.total - progress.verified} line{progress.total - progress.verified === 1 ? "" : "s"} still
-              unverified. Unreviewed AI lines are applied as drafted.
-            </p>
-          ) : null}
-        </div>
-        <p className="border-t border-line-hair pt-3 text-xs text-black-300">
-          {manual
-            ? "Measured by hand · every line carries the name of the person who drew it in the audit trail. A quantity surveyor must review before the bill is used contractually."
-            : "Measured by Panda AI · verified line items carry the reviewer's name in the audit trail. A quantity surveyor must review before the bill is used contractually."}
-        </p>
-      </Card>
-
+            <Button size="sm" variant="secondary" loading={exportingCsv} onClick={() => void downloadCsv()}>
+              <Download className="mr-1.5 size-3.5" aria-hidden="true" />
+              CSV
+            </Button>
+          </>
+        }
+        filesNote={
+          areas || plain
+            ? null
+            : "The workbook holds live formulas, not pasted figures: change a rate there and the bill adds itself up again. A Measurements sheet lists every line's sheet, tool, gross and basis."
+        }
+        proposalTitle={linked ? "Estimate" : "Proposal"}
+        proposalNote={
+          linked
+            ? "Bring the reviewed lines into the proposal's estimate. You see every change first."
+            : plain
+              ? "Optional. A proposal takes these measurements into a priced offer in Sales."
+              : "Optional. A proposal takes this bill into an estimate in Sales."
+        }
+        proposal={
+          <>
+            {canApply ? (
+              <Button size="sm" variant="secondary" onClick={() => (linked ? setApplyOpen(true) : setConfirmOpen(true))}>
+                {applyLabel}
+              </Button>
+            ) : (
+              <p className="text-caption-m text-ink-muted" data-no-apply-permission>
+                {linked ? "Bringing lines into the estimate" : "Starting a proposal from this take-off"} needs the take-off apply permission.
+              </p>
+            )}
+            {!plain && unverified > 0 ? (
+              <p className="mt-2 text-caption-m text-warning-500">
+                {unverified} line{unverified === 1 ? "" : "s"} still unverified. Unreviewed AI lines are applied as drafted.
+              </p>
+            ) : null}
+          </>
+        }
+        footnote={
+          plain
+            ? "Every measurement keeps the shape it was drawn from and the name of the person who drew it."
+            : `${manual ? "Measured by hand. Every line carries the name of the person who drew it" : "Measured by Panda AI. Verified lines carry the reviewer's name"} in the audit trail. A quantity surveyor must review before the bill is used contractually.`
+        }
+      />
       {session.proposalId ? (
         <PreconApplyDialog open={applyOpen} onOpenChange={setApplyOpen} sessionId={session.id} proposalId={session.proposalId} />
       ) : null}
@@ -230,7 +241,7 @@ export function PreconOutputPanel({ snapshot }: OutputProps) {
         loading={applyToProposal.isPending}
         onConfirm={apply}
       />
-    </div>
+    </>
   );
 }
 PreconOutputPanel.displayName = "PreconOutputPanel";

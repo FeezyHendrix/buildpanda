@@ -1,4 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useProtectedProjectQuery } from "./use-project-action";
+import { useProtectedProjectMutation } from "./use-project-mutation";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   stagesApi,
   type ScheduleOfValueLineInput,
@@ -18,7 +20,7 @@ export type {
 };
 
 export function useStages(projectId: string | undefined, buildingId?: string) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "stagesRead", {
     queryKey: stageKeys.list(projectId ?? "__none__", buildingId),
     queryFn: () => stagesApi.list(projectId!, buildingId),
     enabled: Boolean(projectId),
@@ -27,7 +29,7 @@ export function useStages(projectId: string | undefined, buildingId?: string) {
 
 /** Stage values against the contract sum — what is allocated and what is left. */
 export function useStageValueSummary(projectId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "stagesRead", {
     queryKey: stageKeys.valueSummary(projectId ?? "__none__"),
     queryFn: () => stagesApi.valueSummary(projectId!),
     enabled: Boolean(projectId),
@@ -36,7 +38,7 @@ export function useStageValueSummary(projectId: string | undefined) {
 
 export function useCreateStage() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("stagesManage", {
     mutationFn: ({ projectId, ...body }: StageInput & { projectId: string }) =>
       stagesApi.create(projectId, body),
     onSuccess: (_data, { projectId }) => {
@@ -47,7 +49,7 @@ export function useCreateStage() {
 
 export function useUpdateStage() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("stagesManage", {
     mutationFn: ({
       projectId,
       stageId,
@@ -62,7 +64,7 @@ export function useUpdateStage() {
 
 export function useDeleteStage() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("stagesManage", {
     mutationFn: ({ projectId, stageId }: { projectId: string; stageId: string }) =>
       stagesApi.remove(projectId, stageId),
     onSuccess: (_data, { projectId }) => {
@@ -73,9 +75,9 @@ export function useDeleteStage() {
 
 export function useReorderStages() {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ projectId, stageIds }: { projectId: string; stageIds: string[] }) =>
-      stagesApi.reorder(projectId, stageIds),
+  return useProtectedProjectMutation("stagesManage", {
+    mutationFn: ({ projectId, stageIds, buildingPhaseId, buildingId }: { projectId: string; stageIds: string[]; buildingPhaseId?: string; buildingId?: string }) =>
+      stagesApi.reorder(projectId, stageIds, buildingPhaseId, buildingId),
     onSuccess: (_data, { projectId }) => {
       queryClient.invalidateQueries({ queryKey: stageKeys.all(projectId) });
     },
@@ -86,7 +88,7 @@ export function useScheduleOfValues(
   projectId: string | undefined,
   stageId: string | undefined,
 ) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "stagesRead", {
     queryKey: stageKeys.scheduleOfValues(projectId ?? "__none__", stageId),
     queryFn: () => stagesApi.scheduleOfValues(projectId!, stageId!),
     enabled: Boolean(projectId && stageId),
@@ -95,7 +97,7 @@ export function useScheduleOfValues(
 
 /** Every stage's schedule of values in one request — for list views, so a table doesn't fetch per row. */
 export function useProjectScheduleOfValues(projectId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "stagesRead", {
     queryKey: stageKeys.projectScheduleOfValues(projectId ?? "__none__"),
     queryFn: () => stagesApi.projectScheduleOfValues(projectId!),
     enabled: Boolean(projectId),
@@ -104,7 +106,7 @@ export function useProjectScheduleOfValues(projectId: string | undefined) {
 
 export function useReplaceScheduleOfValues() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("stagesManage", {
     mutationFn: ({
       projectId,
       stageId,
@@ -122,7 +124,7 @@ export function useReplaceScheduleOfValues() {
 
 export function useUpdateScheduleProgress() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, ...input }: UpdateScheduleProgressInput & { projectId: string }) =>
       stagesApi.updateScheduleProgress(projectId, input),
     onSuccess: (_data, { projectId }) => {
