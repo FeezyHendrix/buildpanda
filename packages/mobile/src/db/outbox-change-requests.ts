@@ -1,10 +1,13 @@
 import { settleOutboxItem } from "./sync-write-state";
 import { eq } from "drizzle-orm";
-import { changeCurrency, changeRequestsApi, changeStatus } from "@/api/change-requests";
+import { changeCurrency, changeRequestsApi, changeStatus, type ChangeStatus } from "@/api/change-requests";
 import type { Db } from "./client";
 import { changeRequestsRepository } from "./change-requests-repository";
 import { done, skipped, type OutboxHandlerResult, dropItem, finishItem } from "./outbox-handler";
 import { outbox, type OutboxRow } from "./schema";
+
+/** The action that sends a request for approval, by the status the server holds. */
+const SEND_FROM: Partial<Record<ChangeStatus, "submit" | "resubmit">> = { Draft: "submit", Rejected: "resubmit" };
 
 export async function pushChangeRequestOutboxItem(
   db: Db,
@@ -35,7 +38,10 @@ export async function pushChangeRequestOutboxItem(
   };
 
   if (item.operation === "update") {
-    await changeRequestsApi.update(item.projectId, row.id, { ...fields, status });
+    const server = await changeRequestsApi.update(item.projectId, row.id, fields);
+    // A repeat after a dropped connection finds the request already moved on and skips the action.
+    const action = status === "Submitted" ? SEND_FROM[changeStatus(server.status)] : undefined;
+    if (action) await changeRequestsApi.act(item.projectId, row.id, action);
     settleOutboxItem(db, item);
     return done(true);
   }
