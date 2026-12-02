@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Select } from "@/components/atoms/select";
+import { TextInput } from "@/components/atoms/text-input";
 import { ProgressBar } from "@/components/atoms/progress-bar";
 import { Spinner } from "@/components/atoms/spinner";
 import { FormDrawer } from "./form-drawer";
 import { MediaDropzone } from "./media-dropzone";
+import { getApiErrorMessage } from "@/lib/api-error";
 import type { DocumentCategory, DocumentVisibility, ProjectDocument } from "@/lib/project-types";
 
 /** What a submit hands back. The v2 dialog asks only for the file and its category; the rest is null. */
@@ -24,6 +26,8 @@ interface UploadDocumentDialogProps {
   /** Accepted for the shared upload pages; the v2 dialog does not name a superseded document. */
   documents?: ProjectDocument[];
   onSubmit: (input: UploadDocumentInput) => void;
+  /** Persists the category and resolves its id; a rejection is shown in the panel. */
+  onCreateCategory?: (name: string) => Promise<string>;
   isSubmitting?: boolean;
   progress?: number | null;
   error?: string | null;
@@ -36,25 +40,48 @@ function formatFileSize(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
+function GoBackButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center gap-1 self-start text-sm font-medium text-[#111827] hover:underline"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M19 12H5" />
+        <path d="M12 19l-7-7 7-7" />
+      </svg>
+      Go Back
+    </button>
+  );
+}
 
 function UploadDocumentDialog({
   open,
   onOpenChange,
   categories,
   onSubmit,
+  onCreateCategory,
   isSubmitting = false,
   progress = null,
   error,
 }: UploadDocumentDialogProps) {
+  const [view, setView] = useState<"form" | "addCategory">("form");
   const [categoryId, setCategoryId] = useState<string>("");
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [savingCategory, setSavingCategory] = useState(false);
+  const [categoryError, setCategoryError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) {
+      setView("form");
       setCategoryId("");
       setFile(null);
       setFileError(null);
+      setNewCategoryName("");
+      setCategoryError(null);
     }
   }, [open]);
 
@@ -82,6 +109,53 @@ function UploadDocumentDialog({
     onSubmit({ categoryId, file, title: null, revision: null, supersedesId: null, visibility: "internal", documentDate: null });
   }
 
+  async function handleCreateCategory(): Promise<void> {
+    const name = newCategoryName.trim();
+    if (!name || !onCreateCategory) return;
+    setSavingCategory(true);
+    setCategoryError(null);
+    try {
+      setCategoryId(await onCreateCategory(name));
+      setNewCategoryName("");
+      setView("form");
+    } catch (err) {
+      setCategoryError(getApiErrorMessage(err));
+    } finally {
+      setSavingCategory(false);
+    }
+  }
+
+  if (view === "addCategory") {
+    return (
+      <FormDrawer
+        open={open}
+        onOpenChange={onOpenChange}
+        title="Add Category"
+        description=""
+        submitLabel="Save"
+        submitDisabled={!newCategoryName.trim()}
+        submitting={savingCategory}
+        error={categoryError}
+        onSubmit={handleCreateCategory}
+        footerVariant="stacked"
+      >
+        <GoBackButton onClick={() => { setCategoryError(null); setView("form"); }} />
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[13px] font-medium text-[#1E1E1E]">
+            Category
+          </label>
+          <TextInput
+            value={newCategoryName}
+            onChange={setNewCategoryName}
+            maxLength={60}
+            placeholder="Legal"
+            autoFocus
+          />
+        </div>
+      </FormDrawer>
+    );
+  }
+
   return (
     <FormDrawer
       open={open}
@@ -100,6 +174,15 @@ function UploadDocumentDialog({
           <label htmlFor="document-category" className="text-[13px] font-medium text-[#1E1E1E]">
             Category
           </label>
+          {onCreateCategory && (
+            <button
+              type="button"
+              onClick={() => setView("addCategory")}
+              className="text-xs font-medium text-[#004DE7] hover:underline"
+            >
+              + Add Category
+            </button>
+          )}
         </div>
         <Select
           id="document-category"

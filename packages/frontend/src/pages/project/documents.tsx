@@ -5,6 +5,7 @@ import { useProjectContext } from "@/layouts/project-layout";
 import { useSetPageTitle } from "@/contexts/page-title-context";
 import {
   useCreateDocument,
+  useCreateDocumentCategory,
   useProjectDocumentCategories,
   useProjectDocuments,
 } from "@/hooks/use-documents";
@@ -13,7 +14,6 @@ import { getApiErrorMessage, getApiErrorStatus } from "@/lib/api-error";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { canResourceAction } from "@/lib/project-types";
-import type { CategoryGroup } from "@/lib/project-types";
 import { CategoryMetricsCard } from "./documents/category-metrics-card";
 import { DocumentsTable } from "./documents/documents-table";
 import { Upload } from "lucide-react";
@@ -24,11 +24,18 @@ export default function ProjectDocuments() {
   const { data: categories = [] } = useProjectDocumentCategories(project.id);
   const { data: documents = [] } = useProjectDocuments(project.id);
 
-  const [tab, setTab] = useState<CategoryGroup>("document");
+  const [tab, setTab] = useState<"document" | "plan">("document");
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const uploadFile = useUploadFile();
   const createDocument = useCreateDocument();
+
+  const createCategory = useCreateDocumentCategory();
+
+  async function handleCreateCategory(name: string): Promise<string> {
+    const created = await createCategory.mutateAsync({ projectId: project.id, name, group: tab });
+    return created.id;
+  }
 
   const isPlans = tab === "plan";
 
@@ -136,6 +143,7 @@ export default function ProjectDocuments() {
         progress={uploadProgress}
         error={uploadError}
         onSubmit={handleUpload}
+        onCreateCategory={canManage ? handleCreateCategory : undefined}
       />
 
       <section className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
