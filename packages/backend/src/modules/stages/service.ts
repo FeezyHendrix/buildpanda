@@ -147,7 +147,8 @@ export function stagesService(
       if (!existing || existing.project_id !== projectId) throw new NotFoundError("Stage");
 
       const patch: StageUpdatePatch = {};
-      requireDateRange(input.startDate === undefined ? existing.start_date : input.startDate, input.endDate === undefined ? existing.end_date : input.endDate);
+      // Only when a date is being changed: a stage saved before this rule must still take a status change.
+      if (input.startDate !== undefined || input.endDate !== undefined) requireDateRange(input.startDate === undefined ? existing.start_date : input.startDate, input.endDate === undefined ? existing.end_date : input.endDate);
       if (input.buildingPhaseId !== undefined) {
         if (!grouping) throw new BadRequestError("Building phases are unavailable.");
         patch.building_phase_id = input.buildingPhaseId ? await grouping.requireStagePhase(projectId, existing.building_id, input.buildingPhaseId) : await grouping.ensureGeneral(projectId, existing.building_id);

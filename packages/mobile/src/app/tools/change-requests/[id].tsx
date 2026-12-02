@@ -26,6 +26,7 @@ const STATUS_TONE: Record<ChangeStatus, { bg: string; text: string }> = {
   Draft: { bg: "bg-grey-50", text: "text-grey-500" },
   Submitted: { bg: "bg-primary-50", text: "text-primary-700" },
   Approved: { bg: "bg-success-50", text: "text-success-700" },
+  Executed: { bg: "bg-success-50", text: "text-success-700" },
   Rejected: { bg: "bg-error-50", text: "text-error-600" },
 };
 

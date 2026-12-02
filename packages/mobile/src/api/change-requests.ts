@@ -1,6 +1,6 @@
 import { request } from "./client";
 
-export const CHANGE_STATUSES = ["Draft", "Submitted", "Approved", "Rejected"] as const;
+export const CHANGE_STATUSES = ["Draft", "Submitted", "Approved", "Executed", "Rejected"] as const;
 export type ChangeStatus = (typeof CHANGE_STATUSES)[number];
 
 /** Display names — mirrors the web dialog's STATUS list so both apps read the same. */
@@ -8,6 +8,7 @@ export const CHANGE_STATUS_LABELS: Record<ChangeStatus, string> = {
   Draft: "Draft",
   Submitted: "Submitted",
   Approved: "Approved",
+  Executed: "Executed",
   Rejected: "Rejected",
 };
 
@@ -36,9 +37,9 @@ export interface ChangeRequest {
 }
 
 /**
- * Create accepts everything but `status` (a new request is always a Draft on
- * the server); update accepts all of it. The outbox sends `status` only on
- * PATCH for that reason.
+ * The server never takes a typed status: a request moves only through an
+ * action. `status` here is what the person chose on the device; the outbox
+ * turns "Submitted" into the submit or resubmit action after the fields save.
  */
 export interface UpsertChangeRequestInput {
   stageId?: string | null;
@@ -83,6 +84,13 @@ export const changeRequestsApi = {
     request<ChangeRequest>(`/projects/${projectId}/change-requests/${changeId}`, {
       method: "PATCH",
       body: JSON.stringify(body),
+    }),
+
+  /** Sends a draft for approval, or sends a rejected one back in. */
+  act: (projectId: string, changeId: string, action: "submit" | "resubmit") =>
+    request<ChangeRequest>(`/projects/${projectId}/change-requests/${changeId}/${action}`, {
+      method: "POST",
+      body: "{}",
     }),
 
   remove: (projectId: string, changeId: string) =>
