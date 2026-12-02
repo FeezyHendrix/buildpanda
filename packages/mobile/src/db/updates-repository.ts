@@ -1,15 +1,21 @@
-import { asc, desc, eq, inArray } from "drizzle-orm";
+import { repositoryAccess } from "./permissions";
+import { features } from "@/lib/feature-access";
+import { and, asc, desc, eq, inArray, notInArray } from "drizzle-orm";
 import { randomUUID } from "expo-crypto";
 import type { ProjectUpdate, UpdateCategory } from "@/api/updates";
-import { discardStagedMedia, stageMedia } from "@/lib/stage-media";
+import { discardPendingMedia, stagePendingMedia } from "@/lib/pending-media";
+import { requireCurrentAccess } from "@/lib/project-access-store";
 import type { Db } from "./client";
 import { reviveOrQueue } from "./enqueue-update";
 import {
   projectUpdateMedia,
+  updateComments,
   projectUpdates,
   type ProjectUpdateMediaRow,
   type ProjectUpdateRow,
 } from "./schema";
+
+const access = repositoryAccess(features.updates);
 
 export const UPDATES_RESOURCE = "updates";
 
@@ -28,6 +34,8 @@ export interface LocalUpdateMedia {
    * copy — so a thumbnail renders in a basement, before any upload.
    */
   url: string;
+  fileName: string;
+  staged?: boolean;
 }
 
 /**
@@ -35,9 +43,11 @@ export interface LocalUpdateMedia {
  * id: nothing on the device reads it, and the create endpoint attributes the
  * post from the session rather than the body.
  */
-export type LocalProjectUpdate = Omit<ProjectUpdate, "author"> & {
+export type LocalProjectUpdate = Omit<ProjectUpdate, "author" | "media"> & {
+  localId?: string | null;
   author: { name: string; role: string };
   isPendingSync: boolean;
+  media: LocalUpdateMedia[];
 };
 
 export interface LocalUpdateMediaInput {
@@ -53,6 +63,7 @@ export interface LocalUpdateInput {
   title: string;
   description: string;
   descriptionHtml?: string | null;
+  stageId?: string | null;
   authorName?: string | null;
   media: readonly LocalUpdateMediaInput[];
 }
@@ -61,7 +72,9 @@ function toUpdateMedia(row: ProjectUpdateMediaRow): LocalUpdateMedia {
   return {
     id: row.id,
     type: row.type === "video" ? "video" : "photo",
-    url: row.url ?? row.stagedUri ?? "",
+    url: row.stagedUri ?? row.url ?? "",
+    fileName: row.fileName,
+    staged: Boolean(row.stagedUri),
   };
 }
 
@@ -71,6 +84,9 @@ export function toProjectUpdate(
 ): LocalProjectUpdate {
   return {
     id: row.id,
+    localId: row.localId,
+    stageId: row.stageId,
+    activityId: row.activityId,
     category: row.category as UpdateCategory,
     title: row.title,
     description: row.description,
@@ -91,6 +107,8 @@ export function toProjectUpdate(
 function fromServer(projectId: string, row: ProjectUpdate, now: number) {
   return {
     projectId,
+    stageId: row.stageId ?? null,
+    activityId: row.activityId ?? null,
     category: row.category,
     title: row.title,
     description: row.description,
@@ -142,7 +160,7 @@ export const updatesRepository = {
     db
       .select()
       .from(projectUpdates)
-      .where(eq(projectUpdates.projectId, projectId))
+      .where(access.where(db, projectUpdates.projectId, eq(projectUpdates.projectId, projectId)))
       .orderBy(desc(projectUpdates.createdAt)),
 
   /** Every attachment on the project, so the feed can count and preview them. */
@@ -151,29 +169,32 @@ export const updatesRepository = {
       .select(mediaColumns)
       .from(projectUpdateMedia)
       .innerJoin(projectUpdates, eq(projectUpdateMedia.updateId, projectUpdates.id))
-      .where(eq(projectUpdates.projectId, projectId))
+      .where(access.where(db, projectUpdates.projectId, eq(projectUpdates.projectId, projectId)))
       .orderBy(asc(projectUpdateMedia.position)),
 
   async findById(db: Db, id: string): Promise<ProjectUpdateRow | undefined> {
-    const [row] = await db.select().from(projectUpdates).where(eq(projectUpdates.id, id)).limit(1);
+    const [row] = await db.select().from(projectUpdates).where(access.where(db, projectUpdates.projectId, eq(projectUpdates.id, id))).limit(1);
     return row;
   },
 
   async mediaFor(db: Db, updateId: string): Promise<ProjectUpdateMediaRow[]> {
     return db
-      .select()
+      .select(mediaColumns)
       .from(projectUpdateMedia)
-      .where(eq(projectUpdateMedia.updateId, updateId))
+      .innerJoin(projectUpdates, eq(projectUpdateMedia.updateId, projectUpdates.id))
+      .where(access.where(db, projectUpdates.projectId, eq(projectUpdateMedia.updateId, updateId)))
       .orderBy(asc(projectUpdateMedia.position));
   },
 
   /**
    * Records where one file landed on the server. Written per file, so a push
-   * that dies halfway through ten photos retries from the eleventh rather than
-   * re-sending the bytes it already got up.
+   * that dies halfway through ten photos retries from the one it died on
+   * rather than re-sending the bytes it already got up.
    */
   async setMediaUrl(db: Db, mediaId: string, url: string): Promise<void> {
-    await db.update(projectUpdateMedia).set({ url }).where(eq(projectUpdateMedia.id, mediaId));
+    await db.update(projectUpdateMedia).set({ url }).where(and(eq(projectUpdateMedia.id, mediaId),
+      inArray(projectUpdateMedia.updateId, db.select({ id: projectUpdates.id }).from(projectUpdates)
+        .where(access.where(db, projectUpdates.projectId)))));
   },
 
   /**
@@ -187,12 +208,19 @@ export const updatesRepository = {
     projectId: string,
     rows: readonly ProjectUpdate[],
   ): Promise<void> {
-    if (rows.length === 0) return;
+    access.require(db, projectId);
     const now = Date.now();
-    await db.transaction((tx) => {
+    await access.transaction(db, projectId, "read", (tx) => {
+      const stale = tx.select({ id: projectUpdates.id }).from(projectUpdates).where(and(eq(projectUpdates.projectId, projectId),
+        eq(projectUpdates.isPendingSync, false), rows.length ? notInArray(projectUpdates.id, rows.map((row) => row.id)) : undefined)).all().map((row) => row.id);
+      if (stale.length) {
+        tx.delete(projectUpdateMedia).where(inArray(projectUpdateMedia.updateId, stale)).run();
+        tx.delete(updateComments).where(and(inArray(updateComments.updateId, stale), eq(updateComments.isPendingSync, false))).run();
+        tx.delete(projectUpdates).where(inArray(projectUpdates.id, stale)).run();
+      }
       const cached = new Map(
         tx.select().from(projectUpdates)
-          .where(inArray(projectUpdates.id, rows.map((row) => row.id)))
+          .where(access.where(db, projectUpdates.projectId, inArray(projectUpdates.id, rows.map((row) => row.id))))
           .all().map((row) => [row.id, row]),
       );
       for (const row of rows) {
@@ -219,6 +247,7 @@ export const updatesRepository = {
    * one update cannot overwrite each other.
    */
   async createLocal(db: Db, projectId: string, input: LocalUpdateInput): Promise<string> {
+    const ticket = access.require(db, projectId, "create");
     const id = localId();
     const staged: {
       id: string;
@@ -230,22 +259,24 @@ export const updatesRepository = {
     }[] = [];
 
     try {
-      input.media.forEach((item, position) => {
+      for (const [position, item] of input.media.entries()) {
         const mediaId = localId();
         staged.push({
           id: mediaId,
           type: item.type,
           fileName: item.fileName,
           mimeType: item.mimeType,
-          stagedUri: stageMedia(item.uri, mediaId, item.fileName),
+          stagedUri: await stagePendingMedia(ticket.scope, item.uri, mediaId, item.fileName),
           position,
         });
-      });
-
-      await db.transaction((tx) => {
+      }
+      requireCurrentAccess(ticket);
+      await access.transaction(db, projectId, "create", (tx) => {
         tx.insert(projectUpdates).values({
           id,
           projectId,
+          stageId: input.stageId ?? null,
+          activityId: null,
           category: input.category,
           title: input.title,
           description: input.description,
@@ -282,7 +313,7 @@ export const updatesRepository = {
         });
       });
     } catch (err) {
-      for (const item of staged) discardStagedMedia(item.stagedUri);
+      for (const item of staged) await discardPendingMedia(item.stagedUri);
       throw err;
     }
 
@@ -301,17 +332,19 @@ export const updatesRepository = {
     localRowId: string,
     server: ProjectUpdate,
   ): Promise<void> {
+    access.require(db, projectId);
     const staged = await this.mediaFor(db, localRowId);
     const values = fromServer(projectId, server, Date.now());
-    await db.transaction((tx) => {
+    await access.transaction(db, projectId, "read", (tx) => {
       tx.delete(projectUpdateMedia).where(eq(projectUpdateMedia.updateId, localRowId)).run();
-      tx.delete(projectUpdates).where(eq(projectUpdates.id, localRowId)).run();
+      tx.delete(projectUpdates).where(access.where(db, projectUpdates.projectId, eq(projectUpdates.id, localRowId))).run();
       tx
         .insert(projectUpdates)
-        .values({ id: server.id, ...values })
-        .onConflictDoUpdate({ target: projectUpdates.id, set: values }).run();
+        .values({ id: server.id, ...values, localId: localRowId })
+        .onConflictDoUpdate({ target: projectUpdates.id, set: { ...values, localId: localRowId } }).run();
       replaceServerMedia(tx, server);
+      tx.update(updateComments).set({ updateId: server.id }).where(and(eq(updateComments.projectId, projectId), eq(updateComments.updateId, localRowId))).run();
     });
-    for (const row of staged) discardStagedMedia(row.stagedUri);
+    for (const row of staged) await discardPendingMedia(row.stagedUri);
   },
 };
