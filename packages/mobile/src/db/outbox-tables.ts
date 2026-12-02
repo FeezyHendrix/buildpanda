@@ -7,14 +7,18 @@ import {
   dailyLogs,
   documents,
   drawingMarkupComments,
+  expenses,
   drawingMarkups,
   lookAheads,
   materialApprovalComments,
   materialApprovals,
+  materialLedgerEntries,
   materialOrders,
   projectUpdates,
+  updateComments,
   rfiComments,
   rfis,
+  tasks,
 } from "./schema";
 
 /**
@@ -32,10 +36,14 @@ export const OUTBOX_TABLES: Record<string, SQLiteTable> = {
   "change-request-comments": changeRequestComments,
   documents,
   "material-orders": materialOrders,
+  "material-ledger": materialLedgerEntries,
+  tasks,
+  expenses,
   "look-aheads": lookAheads,
   "material-approvals": materialApprovals,
   "material-approval-comments": materialApprovalComments,
   "drawing-markups": drawingMarkups,
   "drawing-markup-comments": drawingMarkupComments,
   updates: projectUpdates,
+  "update-comments": updateComments,
 };
