@@ -1,3 +1,5 @@
+import { linkedMilestoneIds } from "./milestone-link-repository.ts";
+import { appendLedger, sharedBuildingId } from "./ledger-repository.ts";
 import type { Knex } from "knex";
 import { ConflictError } from "../../lib/errors.ts";
 import { generateId } from "../../lib/ids.ts";
@@ -6,7 +8,6 @@ import type {
   CashFlowEntryRow,
   FinanceEventRow,
   FinancesRow,
-  LedgerType,
   MaterialProcurementRow,
   MilestoneDisputeRow,
   MilestonePaymentRow,
@@ -29,6 +30,7 @@ export interface DepositOperation {
   description: string;
   entryDate: string;
   ledgerId: string;
+  proofFileId?: string | null; createdById?: string | null;
 }
 
 export interface ReleaseOperation {
@@ -76,26 +78,6 @@ export interface ClaimPaymentOperation {
 
 // Handoff links (schedule item → programme task → project phase) are added by
 // another workstream; resolve through them only when every column exists.
-async function linkedMilestoneIds(db: Knex, projectId: string, stageId: string): Promise<string[]> {
-  try {
-    const [hasScheduleItem, hasPhaseTask] = await Promise.all([
-      db.schema.hasColumn("milestone_payments", "schedule_item_id"),
-      db.schema.hasColumn("project_phases", "programme_task_id"),
-    ]);
-    if (!hasScheduleItem || !hasPhaseTask) return [];
-    const hasScheduleTask = await db.schema.hasColumn("estimate_payment_schedule", "programme_task_id");
-    if (!hasScheduleTask) return [];
-    const rows = await db("milestone_payments as m")
-      .join("estimate_payment_schedule as s", "s.id", "m.schedule_item_id")
-      .join("project_phases as p", "p.programme_task_id", "s.programme_task_id")
-      .where("m.project_id", projectId)
-      .andWhere("p.id", stageId)
-      .select<{ id: string }[]>("m.id");
-    return rows.map((r) => r.id);
-  } catch {
-    return [];
-  }
-}
 
 export function financesRepository(db: Knex) {
   return {
@@ -118,9 +100,8 @@ export function financesRepository(db: Knex) {
         .orderBy("sort_order", "asc");
     },
     listLedger(projectId: string): Promise<PaymentLedgerRow[]> {
-      return db<PaymentLedgerRow>("payment_ledger")
-        .where({ project_id: projectId })
-        .orderBy("sort_order", "asc");
+      return db<PaymentLedgerRow>("payment_ledger as l").leftJoin("uploaded_files as f", "f.id", "l.proof_file_id")
+        .where("l.project_id", projectId).select("l.*", "f.file_name as proof_file_name").orderBy("l.sort_order", "asc");
     },
     findMilestone(milestoneId: string): Promise<MilestonePaymentRow | undefined> {
       return db<MilestonePaymentRow>("milestone_payments").where({ id: milestoneId }).first();
@@ -256,6 +237,7 @@ export function financesRepository(db: Knex) {
           description: operation.description,
           amount: operation.amount,
           type: "Deposit",
+          proofFileId: operation.proofFileId, createdById: operation.createdById,
         });
       });
     },
@@ -379,9 +361,9 @@ export function financesRepository(db: Knex) {
     },
 
     listEvents(projectId: string, limit = 100): Promise<FinanceEventRow[]> {
-      return db<FinanceEventRow>("finance_events")
-        .where({ project_id: projectId })
-        .orderBy("created_at", "desc")
+      return db<FinanceEventRow>("finance_events as e").leftJoin("payment_ledger as l", function () { this.on("l.id", "e.entity_id").andOn("l.project_id", "e.project_id"); })
+        .leftJoin("uploaded_files as f", "f.id", "l.proof_file_id").select("e.*", "l.proof_file_id", "f.file_name as proof_file_name")
+        .where("e.project_id", projectId).orderBy("e.created_at", "desc")
         .limit(limit);
     },
 
@@ -398,48 +380,6 @@ export function financesRepository(db: Knex) {
       });
     },
   };
-}
-
-interface LedgerAppend {
-  ledgerId: string;
-  projectId: string;
-  buildingId?: string;
-  entryDate: string;
-  description: string;
-  amount: number;
-  type: LedgerType;
-}
-
-async function sharedBuildingId(db: Knex, projectId: string): Promise<string> {
-  const row = await db("buildings")
-    .where({ project_id: projectId, kind: "shared" })
-    .select("id")
-    .first();
-  if (!row) throw new Error(`No shared building for project ${projectId}`);
-  return row.id;
-}
-
-async function appendLedger(trx: Knex.Transaction, entry: LedgerAppend): Promise<void> {
-  const nextSortOrder =
-    Number(
-      (
-        await trx("payment_ledger")
-          .where({ project_id: entry.projectId })
-          .max<{ max: number | null }>({ max: "sort_order" })
-          .first()
-      )?.max ?? -1,
-    ) + 1;
-
-  await trx("payment_ledger").insert({
-    id: entry.ledgerId,
-    project_id: entry.projectId,
-    building_id: entry.buildingId ?? (await sharedBuildingId(trx, entry.projectId)),
-    entry_date: entry.entryDate,
-    description: entry.description,
-    amount: entry.amount,
-    type: entry.type,
-    sort_order: nextSortOrder,
-  });
 }
 
 export type FinancesRepository = ReturnType<typeof financesRepository>;

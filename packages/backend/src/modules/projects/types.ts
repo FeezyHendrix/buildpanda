@@ -64,6 +64,7 @@ export interface ProjectPhase {
 }
 
 export interface Project {
+  startDate?: string | null; endDate?: string | null;
   id: string;
   ownerId: string | null;
   name: string;
@@ -152,7 +153,9 @@ export interface ProjectSetup {
   riskOptions: string[];
 }
 
+export interface ProjectPhaseInput { name: string; sortOrder?: number; stages: { name: string; startDate?: string | null; targetDate?: string | null; durationWeeks?: number }[] }
 export interface CreateProjectInput {
+  startDate?: string; endDate?: string; phases?: ProjectPhaseInput[];
   title: string;
   projectType: string;
   /** Optional project template that seeds stages and starter tasks. */

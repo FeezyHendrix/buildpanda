@@ -1,3 +1,10 @@
+import { csv } from "../../lib/csv.ts";
+import { invoiceAccessHook, canReadInvoiceCosts } from "./access.ts";
+import { invoiceSummary } from "./summary.ts";
+import { registerResult, registerQuery, type RegisterQuery } from "../../lib/register.ts";
+import { requireFileAttachments } from "../files/access.ts";
+import { filesRepository } from "../files/repository.ts";
+import { fileAccessRepository } from "../files/access-repository.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { assertProjectPermission } from "../../lib/authorization.ts";
 import { idParams as projectIdParams } from "../../lib/schemas.ts";
@@ -67,6 +74,7 @@ const scanInvoiceBody = {
 } as const;
 
 const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
+  invoiceAccessHook(fastify);
   const repository = invoicesRepository(fastify.db);
   const contracts = contractsRepository(fastify.db);
   // A receivable certificate bills against the main contract unless it names
@@ -101,14 +109,34 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
     materialsLedger: materialsLedgerService(materialsLedgerRepository(fastify.db)),
   });
 
-  fastify.get<{ Params: { id: string } }>(
+  fastify.get<{ Params: { id: string }; Querystring: RegisterQuery }>(
     "/projects/:id/invoices",
-    { schema: { params: projectIdParams } },
+    { schema: { params: projectIdParams, querystring: registerQuery } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "view");
-      return service.listByProject(project.id);
+      const invoices = (await service.listByProject(project.id)).filter((invoice) => invoice.direction === "receivable" || canReadInvoiceCosts(request, project));
+      return registerResult(invoices, request.query, (invoice) => `${invoice.number ?? ""} ${invoice.vendorName} ${invoice.trade}`, (invoice) => invoice.issueDate, (invoice) => invoice.status);
     },
   );
+
+  fastify.get<{ Params: { id: string }; Querystring: RegisterQuery }>("/projects/:id/invoices/export.csv", { schema: { params: projectIdParams, querystring: registerQuery } }, async (request, reply) => {
+    const project = await request.requireProjectPermission(request.params.id, "finances", "view");
+    await request.requireProjectPermission(project.id, "finances", "manage");
+    const readable = (await service.listByProject(project.id)).filter((invoice) => invoice.direction === "receivable" || canReadInvoiceCosts(request, project));
+    const rows = registerResult(readable, { ...request.query, page: undefined }, (row) => `${row.number ?? ""} ${row.vendorName} ${row.trade}`, (row) => row.issueDate, (row) => row.status);
+    if (!Array.isArray(rows)) throw new Error("Export cannot be paged");
+    return reply.type("text/csv").header("Content-Disposition", 'attachment; filename="invoices.csv"').send(csv([["Invoice", "Vendor", "Status", "Issued", "Amount", "Paid", "Balance"], ...rows.map((row) => [row.number, row.vendorName, row.status, row.issueDate, row.totalInvoiced, row.amountPaid, row.balanceDue])]));
+  });
+
+  fastify.get<{ Params: { id: string } }>("/projects/:id/invoices/summary", { schema: { params: projectIdParams } }, async (request) => {
+    const project = await request.requireProjectPermission(request.params.id, "finances", "view");
+    return invoiceSummary((await service.listByProject(project.id)).filter((invoice) => invoice.direction === "receivable" || canReadInvoiceCosts(request, project)));
+  });
+
+  fastify.get<{ Params: { id: string; invoiceId: string } }>("/projects/:id/invoices/:invoiceId", { schema: { params: invoiceParams } }, async (request) => {
+    const project = await request.requireProjectPermission(request.params.id, "finances", "view");
+    return service.get(project.id, request.params.invoiceId);
+  });
 
   fastify.post<{ Params: { id: string }; Body: CreateInvoiceInput }>(
     "/projects/:id/invoices",
@@ -117,7 +145,7 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );
@@ -126,10 +154,11 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
       if (status === "Approved") {
         assertProjectPermission(
           { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-          { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+          { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
           "finances", "approve",
         );
       }
+      await requireFileAttachments(request, project.id, [request.body.sourceFileId], filesRepository(fastify.db), fileAccessRepository(fastify.db));
       const invoice = await service.create(project.id, request.body);
       if (invoice.invoiceType === "material") {
         try {
@@ -167,7 +196,7 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );
@@ -176,7 +205,7 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
       if (status === "Approved") {
         assertProjectPermission(
           { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-          { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+          { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
           "finances", "approve",
         );
       }
@@ -203,7 +232,7 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );
@@ -238,7 +267,7 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );

@@ -16,12 +16,18 @@ export interface ProjectTemplateSummary {
   name: string;
   description: string;
   stageCount: number;
+  phaseCount?: number;
+  phases?: { name: string; sortOrder: number; durationWeeks: number; stages: { name: string; durationWeeks: number }[] }[];
   taskCount: number;
   totalWeeks: number;
+  /** Shortest and longest realistic duration; the card shows "46 - 138 Weeks" once the API sends them. */
+  minWeeks?: number;
+  maxWeeks?: number;
   stages: Array<{ name: string; durationWeeks: number; dateRange: string }>;
 }
 
 export interface CreateProjectInput {
+  startDate?: string; endDate?: string; phases?: { name: string; sortOrder?: number; stages: { name: string; startDate?: string | null; targetDate?: string | null }[] }[];
   title: string;
   projectType: string;
   templateId?: string;

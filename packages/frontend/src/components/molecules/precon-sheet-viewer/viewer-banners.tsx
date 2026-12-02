@@ -50,9 +50,10 @@ export function ViewerBanners({ activeSheet, tool, selectedRow, redrawing, onTog
           viewport={draftViewport}
           notice={notice}
           onFixScale={onDrawScale}
+          onTypeScale={onOpenSettings}
         />
       ) : null}
-      {activeSheet && !activeSheet.scaleMmPerPt && !scalePrompt && !tools.viewportDraft ? (
+      {activeSheet && !activeSheet.scaleMmPerPt && !scalePrompt && !tools.viewportDraft && tools.detectionActive ? (
         <NoScaleBanner message={activeSheet.error ?? "No calibrated scale on this sheet."} onOpenSettings={onOpenSettings} onDrawScale={onDrawScale} />
       ) : null}
       {scalePrompt ? (

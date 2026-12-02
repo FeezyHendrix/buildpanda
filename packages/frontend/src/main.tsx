@@ -1,3 +1,5 @@
+import "@/lib/error-reports/bootstrap";
+import { reportFrontendError } from "@/lib/error-reports/client";
 import { StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -20,7 +22,24 @@ if (import.meta.env.PROD && "serviceWorker" in navigator && !didRegisterSw) {
   });
 }
 
-createRoot(document.getElementById("root")!).render(
+function reportReactError(
+  error: unknown,
+  info: { componentStack?: string },
+  log: boolean,
+) {
+  reportFrontendError(error, {
+    kind: "react",
+    componentStack: info.componentStack,
+  });
+  if (log) console.error(error);
+}
+
+createRoot(document.getElementById("root")!, {
+  onUncaughtError: (error, info) => reportReactError(error, info, true),
+  // Caught errors are already logged by the ErrorBoundary.
+  onCaughtError: (error, info) => reportReactError(error, info, false),
+  onRecoverableError: (error, info) => reportReactError(error, info, true),
+}).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RealtimeProvider>

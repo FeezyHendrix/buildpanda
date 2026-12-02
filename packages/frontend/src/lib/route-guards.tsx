@@ -103,6 +103,7 @@ export function homePathFor(
   if (accountType === "project_owner") return "/my-build";
   if (needsWizard) return "/onboarding";
   const lastSuite = localStorage.getItem(LAST_SUITE_KEY);
+  if (lastSuite === "measure") return "/measure";
   return lastSuite === "sales" ? "/sales" : "/dashboard";
 }
 

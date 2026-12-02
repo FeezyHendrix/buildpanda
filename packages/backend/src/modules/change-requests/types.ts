@@ -1,3 +1,4 @@
+import type { FileAttachment } from "../files/access-types.ts";
 import type { CurrencyCode } from "../../lib/currencies.ts";
 
 export const CHANGE_STATUSES = ["Draft", "Submitted", "Approved", "Executed", "Rejected"] as const;
@@ -21,6 +22,7 @@ export type ChangeAction = (typeof CHANGE_ACTIONS)[number];
  * been that is not a record of it.
  */
 export interface ChangeRevision {
+  attachmentFileIds?: string[];
   version: number;
   costImpact: number;
   timeImpactDays: number;
@@ -62,6 +64,7 @@ export interface ChangeDelayRow {
 }
 
 export interface ChangeRequest {
+  attachmentFileIds?: string[]; attachments?: FileAttachment[];
   id: string;
   projectId: string;
   title: string;
@@ -132,6 +135,7 @@ export interface ChangeBudgetLink {
 }
 
 export interface ChangeComment {
+  attachmentFileIds?: string[]; attachments?: FileAttachment[]; parentId?: string | null;
   id: string;
   changeRequestId: string;
   authorId: string;
@@ -145,6 +149,7 @@ export interface ChangeRequestDetail extends ChangeRequest {
 }
 
 export interface ChangeRequestRow {
+  attachment_file_ids?: string[];
   id: string;
   project_id: string;
   title: string;
@@ -178,6 +183,7 @@ export interface ChangeRequestRow {
 }
 
 export interface ChangeCommentRow {
+  attachment_file_ids?: string[]; parent_id?: string | null;
   id: string;
   change_request_id: string;
   author_id: string;
@@ -187,6 +193,7 @@ export interface ChangeCommentRow {
 }
 
 export interface CreateChangeRequestInput {
+  attachmentFileIds?: string[];
   title: string;
   description?: string | null;
   descriptionHtml?: string | null;
@@ -205,6 +212,7 @@ export interface CreateChangeRequestInput {
 
 /** Editing the content of a change. Status never appears here — actions move it. */
 export interface UpdateChangeRequestInput {
+  attachmentFileIds?: string[];
   title?: string;
   description?: string | null;
   descriptionHtml?: string | null;
@@ -243,3 +251,5 @@ export interface ChangeRequestListQuery {
   page?: number;
   pageSize?: number;
 }
+
+export interface AddChangeCommentInput { body: string; attachmentFileIds?: string[]; parentId?: string | null }

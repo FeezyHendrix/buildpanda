@@ -1,5 +1,10 @@
+import { expenseReaderId } from "../transactions/access.ts";
+import { depositBody, cashFlowBody } from "./input-schemas.ts";
+import { requireFileAttachments } from "../files/access.ts";
+import { fileAccessRepository } from "../files/access-repository.ts";
+import { filesRepository } from "../files/repository.ts";
 import type { FastifyPluginAsync } from "fastify";
-import { assertProjectPermission } from "../../lib/authorization.ts";
+import { assertProjectPermission, canRequestProjectPermission } from "../../lib/authorization.ts";
 import { notificationsRepository } from "../notifications/repository.ts";
 import { notificationsService } from "../notifications/service.ts";
 import { purchaseOrdersRepository } from "../purchase-orders/repository.ts";
@@ -45,29 +50,6 @@ const milestoneParams = {
   },
 } as const;
 
-const depositBody = {
-  type: "object",
-  required: ["amount"],
-  additionalProperties: false,
-  properties: {
-    amount: { type: "number", exclusiveMinimum: 0 },
-    description: { type: "string", minLength: 1, maxLength: 200 },
-    entryDate: { type: "string", minLength: 1, maxLength: 30 },
-  },
-} as const;
-
-const cashFlowBody = {
-  type: "object",
-  required: ["category", "amount"],
-  additionalProperties: false,
-  properties: {
-    category: { type: "string", enum: ["valuation", "milestone_payment", "claims_payment"] },
-    amount: { type: "number", exclusiveMinimum: 0 },
-    isCredit: { type: "boolean" },
-    description: { type: "string", minLength: 1, maxLength: 500 },
-    entryDate: { type: "string", minLength: 1, maxLength: 30 },
-  },
-} as const;
 
 const disputeBody = {
   type: "object",
@@ -176,18 +158,13 @@ const financeRoutes: FastifyPluginAsync = async (fastify) => {
   const service = financesService(repository, {
     notifications: notificationsService(notificationsRepository(fastify.db), fastify.queue),
   });
-  const stageCosts = stageCostsService({
-    finances: repository,
-    transactions: transactionsRepository(fastify.db),
-    purchaseOrders: purchaseOrdersRepository(fastify.db),
-  });
   await fastify.register(financeSummaryRoutes);
   fastify.get<{ Params: { id: string } }>(
     "/projects/:id/finances",
     { schema: { params: projectIdParams } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "view");
-      return service.getByProject(project.id);
+      return service.getByProject(project.id, canRequestProjectPermission(request, project, "finances", "viewCosts"));
     },
   );
 
@@ -198,7 +175,7 @@ const financeRoutes: FastifyPluginAsync = async (fastify) => {
       // What a stage has cost is the contractor's own position, not the
       // client's — it takes viewCosts, not plain view.
       const project = await request.requireProjectPermission(request.params.id, "finances", "viewCosts");
-      return stageCosts.byProject(project.id);
+      return stageCostsService({ finances: repository, transactions: transactionsRepository(fastify.db, expenseReaderId(request, project)), purchaseOrders: purchaseOrdersRepository(fastify.db) }).byProject(project.id);
     },
   );
 
@@ -219,10 +196,11 @@ const financeRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );
+      await requireFileAttachments(request, project.id, [request.body.proofFileId], filesRepository(fastify.db), fileAccessRepository(fastify.db), ["image/jpeg", "image/png", "application/pdf"]);
       const finances = await service.deposit(project.id, request.body, { id: user.id, name: user.name });
       return reply.status(201).send(finances);
     },
@@ -256,7 +234,7 @@ const financeRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );
@@ -276,7 +254,7 @@ const financeRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );
@@ -297,7 +275,7 @@ const financeRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );

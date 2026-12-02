@@ -16,6 +16,7 @@ export interface NewInvoiceRecord {
   project_id: string;
   invoice_type: InvoiceType;
   vendor_name: string;
+  vendor_phone?: string | null;
   trade: string;
   number: string | null;
   status: StoredInvoiceStatus;
@@ -58,6 +59,7 @@ export interface NewInvoiceRecord {
 export interface InvoiceUpdatePatch {
   invoice_type?: InvoiceType;
   vendor_name?: string;
+  vendor_phone?: string | null;
   trade?: string;
   number?: string | null;
   status?: StoredInvoiceStatus;
@@ -183,9 +185,9 @@ export function invoicesRepository(db: Knex) {
   }
 
   return {
-    listByProject(projectId: string): Promise<InvoiceRow[]> {
+    listByProject(projectId: string, direction?: string): Promise<InvoiceRow[]> {
       return db<InvoiceRow>("project_invoices")
-        .where({ project_id: projectId })
+        .where({ project_id: projectId }).modify((q) => { if (direction) q.where({ direction }); })
         .orderBy("created_at", "desc");
     },
 

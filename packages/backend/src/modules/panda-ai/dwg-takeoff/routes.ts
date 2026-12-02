@@ -1,4 +1,5 @@
 import { preconService } from "../pdf-takeoff/service.ts";
+import { composeTakeoffs } from "../../takeoffs/compose.ts";
 import { preconRepository } from "../pdf-takeoff/repository.ts";
 import type { FastifyPluginAsync } from "fastify";
 import multipart from "@fastify/multipart";
@@ -122,7 +123,7 @@ const automatedTakeoffRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       const proposal = await fastify.db("proposals")
         .where({ id: request.params.id, org_id: orgId })
-        .first<{ id: string }>();
+        .first<{ id: string; title: string }>();
       if (!proposal) throw new NotFoundError("Proposal");
 
       const plan = await fastify.db("proposal_plans as pp")
@@ -149,6 +150,8 @@ const automatedTakeoffRoutes: FastifyPluginAsync = async (fastify) => {
         storage_path: plan.storage_path,
         requested_by: user.id,
       });
+      // the session joins the proposal's take-off folder through its proposal
+      await composeTakeoffs(fastify.db).ensureForProposal(orgId, proposal.id, proposal.title, user.id);
       const session = await preconService(preconRepository(fastify.db)).createDwgSessionShell(
         orgId,
         user.id,

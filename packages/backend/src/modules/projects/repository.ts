@@ -1,3 +1,4 @@
+import type { BuildingPhaseRow } from "../building-phases/types.ts";
 import type { Knex } from "knex";
 import type { CurrencyCode } from "../../lib/currencies.ts";
 import type {
@@ -26,6 +27,8 @@ export interface NewProjectRecord {
   folder_tone: "orange" | "brand" | "green" | "purple";
   budget_min: number;
   budget_max: number;
+  start_date?: string | null;
+  completion_date?: string | null;
   setup: ProjectSetup;
   project_type: string | null;
 }
@@ -49,6 +52,7 @@ export interface ProjectUpdatePatch {
 }
 
 export interface NewPhaseRecord {
+  building_phase_id?: string; start_date?: string | null; end_date?: string | null; baseline_start_date?: string | null; baseline_end_date?: string | null; created_by_id?: string | null;
   id: string;
   project_id: string;
   building_id: string;
@@ -135,6 +139,8 @@ export function projectsRepository(db: Knex) {
       timeZone = "UTC",
       page = 1,
       pageSize = 1000,
+      readableOrgIds?: readonly string[],
+      readableParticipantIds?: readonly string[],
     ): Promise<{ rows: ProjectRow[]; total: number }> {
       const activeOrgIds = [...orgRoles.keys()];
 
@@ -143,6 +149,7 @@ export function projectsRepository(db: Knex) {
         .where("pp.user_id", ownerId)
         .whereNot("pp.status", "revoked");
       if (activeOrgIds.length) participantQuery.whereIn("p.organization_id", activeOrgIds);
+      if (readableParticipantIds) participantQuery.whereIn("pp.project_id", readableParticipantIds);
       const participantProjectIds = await participantQuery.pluck<string[]>("pp.project_id");
 
       const visible = db<ProjectRow>("projects")
@@ -154,8 +161,9 @@ export function projectsRepository(db: Knex) {
             });
           }).orWhere(function () {
             this.whereNull("owner_id").whereNull("organization_id");
+            if (readableOrgIds) this.whereRaw("false");
           });
-          if (activeOrgIds.length) this.orWhereIn("organization_id", activeOrgIds);
+          if ((readableOrgIds ?? activeOrgIds).length) this.orWhereIn("organization_id", readableOrgIds ?? activeOrgIds);
           if (participantProjectIds.length) this.orWhereIn("id", participantProjectIds);
         });
       if (query.q) {
@@ -238,6 +246,7 @@ export function projectsRepository(db: Knex) {
       phases: NewPhaseRecord[],
       finances: NewFinancesRecord,
       taskSeed?: TaskSeed,
+      buildingPhases: BuildingPhaseRow[] = [],
     ): Promise<void> {
       return db.transaction(async (trx) => {
         await trx("projects").insert({
@@ -245,6 +254,7 @@ export function projectsRepository(db: Knex) {
           setup: JSON.stringify(project.setup),
         });
         await trx("buildings").insert(buildings);
+        if (buildingPhases.length) await trx("building_phases").insert(buildingPhases);
         if (phases.length) await trx("project_phases").insert(phases);
         await trx("project_finances").insert(finances);
         if (taskSeed) {

@@ -1,4 +1,5 @@
 import "./instrument.ts";
+import { failStartup } from "./modules/error-reports/runtime.ts";
 import cluster from "node:cluster";
 import os from "node:os";
 import { config } from "./config/index.ts";
@@ -74,4 +75,4 @@ async function main(): Promise<void> {
   await start();
 }
 
-void main();
+void main().catch((error) => failStartup(error, "Cluster startup failed"));

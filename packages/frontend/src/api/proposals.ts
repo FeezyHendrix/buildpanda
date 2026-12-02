@@ -417,7 +417,9 @@ export interface ConvertPreview {
 
 export interface ProposalPlan {
   id: string;
-  proposalId: string;
+  /** null on a drawing in a take-off that has no proposal */
+  proposalId: string | null;
+  takeoffId?: string | null;
   fileId: string;
   fileName: string;
   sizeBytes: number;

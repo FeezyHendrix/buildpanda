@@ -1,5 +1,8 @@
+import { FILE_STAGING_PERMISSIONS } from "./access-types.ts";
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import multipart from "@fastify/multipart";
+import { requireFileRead } from "./access.ts";
+import { fileAccessRepository } from "./access-repository.ts";
 import { config } from "../../config/index.ts";
 import { canProjectPermission } from "../../lib/authorization.ts";
 import { BadRequestError, ForbiddenError, NotFoundError } from "../../lib/errors.ts";
@@ -13,12 +16,7 @@ const fileIdParams = {
   properties: { id: { type: "string", minLength: 1 } },
 } as const;
 
-const STAGING_PERMISSIONS = [
-  ["documents", "upload"],
-  ["updates", "post"],
-  ["dailyLog", "create"],
-  ["materials", "request"],
-] as const;
+
 
 const fileRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(multipart, {
@@ -42,7 +40,7 @@ const fileRoutes: FastifyPluginAsync = async (fastify) => {
         : null;
     if (projectId) {
       const project = await request.requireProjectAccess(projectId);
-      const canStage = STAGING_PERMISSIONS.some(([resource, action]) =>
+      const canStage = FILE_STAGING_PERMISSIONS.some(([resource, action]) =>
         canProjectPermission(
           { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
           {
@@ -51,6 +49,7 @@ const fileRoutes: FastifyPluginAsync = async (fastify) => {
             projectRoles: request.projectRoles,
             orgPermissions: request.orgPermissions,
             projectSectionPermissions: request.projectSectionPermissions,
+            projectGrants: request.projectGrants,
           },
           resource,
           action,
@@ -72,14 +71,10 @@ const fileRoutes: FastifyPluginAsync = async (fastify) => {
     "/files/:id/url",
     { schema: { params: fileIdParams } },
     async (request) => {
-      const user = request.requireAuth();
+      request.requireAuth();
       const row = await service.findRow(request.params.id);
       if (!row) throw new NotFoundError("File");
-      if (row.project_id) {
-        await request.requireProjectAccess(row.project_id);
-      } else if (row.owner_id !== user.id) {
-        throw new ForbiddenError();
-      }
+      await requireFileRead(request, row, fileAccessRepository(fastify.db));
       const url = await service.presignViewUrl(row);
       return { url };
     },
@@ -89,23 +84,15 @@ const fileRoutes: FastifyPluginAsync = async (fastify) => {
     "/files/:id",
     { schema: { params: fileIdParams } },
     async (request) => {
-      const user = request.requireAuth();
-      return service.getMetadata(user.id, request.params.id);
+      return service.describe(await authorizeRead(request));
     },
   );
 
-  // Same access rule as /files/:id/url: project-linked files are readable by
-  // anyone with project access (update photos are viewed by the whole project
-  // team, not just the uploader); unlinked files stay owner-only.
   async function authorizeRead(request: FastifyRequest<{ Params: { id: string } }>) {
-    const user = request.requireAuth();
+    request.requireAuth();
     const row = await service.findRow(request.params.id);
     if (!row) throw new NotFoundError("File");
-    if (row.project_id) {
-      await request.requireProjectAccess(row.project_id);
-    } else if (row.owner_id !== user.id) {
-      throw new ForbiddenError();
-    }
+    await requireFileRead(request, row, fileAccessRepository(fastify.db));
     return row;
   }
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Sparkles, X } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
@@ -26,6 +26,8 @@ interface Props {
   context?: AssistViewerContext;
   // viewer changes are executed here, in the browser, once the set is applied
   onViewerCommand?: (command: ViewerCommand) => void;
+  /** A request made outside the drawer. A new `seq` sends it once, as if typed here. */
+  request?: { seq: number; text: string } | null;
 }
 
 const SURFACE_HINT: Record<AssistSurface, string> = {
@@ -53,7 +55,7 @@ function PlanList({ plan }: { plan: string[] }) {
 }
 PlanList.displayName = "PlanList";
 
-export function AssistDrawer({ open, onOpenChange, sessionId, surface, surfaceLabel, context, onViewerCommand }: Props) {
+export function AssistDrawer({ open, onOpenChange, sessionId, surface, surfaceLabel, context, onViewerCommand, request = null }: Props) {
   const [prompt, setPrompt] = useState("");
   const [changeSet, setChangeSet] = useState<ChangeSet | null>(null);
   const [editing, setEditing] = useState(true);
@@ -63,8 +65,8 @@ export function AssistDrawer({ open, onOpenChange, sessionId, surface, surfaceLa
   const undo = useUndoChangeSet(sessionId);
   const discard = useDiscardChangeSet(sessionId);
 
-  const submit = () => {
-    const text = prompt.trim();
+  const submit = (override?: string) => {
+    const text = (override ?? prompt).trim();
     if (text.length < 3) return;
     propose.mutate(
       { sessionId, surface, prompt: text, context },
@@ -77,6 +79,18 @@ export function AssistDrawer({ open, onOpenChange, sessionId, surface, surfaceLa
       },
     );
   };
+
+  // send each outside request exactly once; re-renders and re-opens do not repeat it
+  const sentSeq = useRef<number | null>(null);
+  useEffect(() => {
+    if (!request || sentSeq.current === request.seq) return;
+    sentSeq.current = request.seq;
+    setPrompt(request.text);
+    setChangeSet(null);
+    setEditing(true);
+    submit(request.text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the request, not on submit's identity
+  }, [request?.seq]);
 
   const run = (action: typeof apply, verb: string) => {
     if (!changeSet) return;
@@ -141,7 +155,7 @@ export function AssistDrawer({ open, onOpenChange, sessionId, surface, surfaceLa
               <div className="mt-2 flex items-center justify-between gap-2">
                 <p className="text-caption-m text-black-300">{editing ? "⌘↩ to send" : "Read the plan below before applying."}</p>
                 {editing ? (
-                  <Button size="sm" loading={propose.isPending} disabled={prompt.trim().length < 3} onClick={submit}>
+                  <Button size="sm" loading={propose.isPending} disabled={prompt.trim().length < 3} onClick={() => submit()}>
                     Preview changes
                   </Button>
                 ) : changeSet?.status === "proposed" ? (
