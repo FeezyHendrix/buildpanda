@@ -11,7 +11,8 @@ import {
   type CreateDocumentInput,
   type EditDocumentInput,
 } from "./service.ts";
-import { projectIdParams, documentParams, versionViewParams, createDocumentBody, editDocumentBody, addVersionBody } from "./route-schemas.ts";
+import { projectIdParams, documentParams, versionViewParams, createDocumentBody, editDocumentBody, addVersionBody, createCategoryBody, categoryResponse } from "./route-schemas.ts";
+import type { CreateCategoryInput } from "./types.ts";
 
 const documentRoutes: FastifyPluginAsync = async (fastify) => {
   const service = documentsService(
@@ -35,6 +36,17 @@ const documentRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "documents", "view");
       return service.categoriesForProject(project.id);
+    },
+  );
+
+  fastify.post<{ Params: { id: string }; Body: CreateCategoryInput }>(
+    "/projects/:id/documents/categories",
+    { schema: { params: projectIdParams, body: createCategoryBody, response: { 201: categoryResponse } } },
+    async (request, reply) => {
+      const project = await request.requireProjectPermission(request.params.id, "documents", "upload");
+      const user = request.requireAuth();
+      const category = await service.createCategory(project.id, request.body, user.id);
+      return reply.status(201).send(category);
     },
   );
 
