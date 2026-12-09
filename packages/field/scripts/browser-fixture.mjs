@@ -19,9 +19,9 @@ export async function fixture(browser,base){
    body = signedIn ? {user:{...user,emailVerified:true,createdAt:new Date(),updatedAt:new Date()},session:{id:'s1',userId:user.id,activeOrganizationId:scope.organizationId,expiresAt:new Date(Date.now()+86400000)}} : null;
   }
   if (path === '/api/auth/sign-in/email') { signedIn = true; body = { user }; }
-  if(path==='/projects/p1/access'){if(accessFailure){await route.abort();return;}body={...scope,relationship:'member',permissions:grants,workspacePermissions:{messages:['view','send']},capabilities:{canViewInternalRfis:true}};}
-  if(path==='/projects/p1')body={id:'p1',name:'Field fixture',organizationId:'o1',status:'Active'};
-  if(path.endsWith('/buildings'))body=[{id:'b1',name:'Block A'}];
+  if(path==='/projects/p1/access'){if(accessFailure){await route.abort();return;}body={...scope,relationship:'member',permissions:grants,workspacePermissions:{messages:['view','send']},capabilities:{canViewInternalRfis:true,canAccessTaskBoard:grants.tasks?.includes('view')===true}};}
+  if(path==='/projects/p1')body={id:'p1',name:'Field fixture',organizationId:'o1',status:'Active',progressPercent:38};
+  if(path.endsWith('/buildings'))body=[{id:'b1',name:'Block A',kind:'real'}];
   if (path === '/projects') {
    if (projectRejection === 'expired') signedIn = false;
    if (projectRejection === 'unavailable') sessionUnavailable = true;

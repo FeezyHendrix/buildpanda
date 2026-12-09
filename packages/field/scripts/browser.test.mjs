@@ -7,6 +7,36 @@ before(async()=>{browser=await chromium.launch();});after(async()=>{await browse
 async function ready(page){await page.getByRole('heading',{name:'RFIs',exact:true}).waitFor();}
 async function refresh(page){await page.evaluate(async()=>{await(await import('/scripts/browser-entry.ts')).refreshProjectAccess();});}
 
+test('Overview links to permitted records and hides forbidden tools and creation actions', async () => {
+ const f = await fixture(browser, base);
+ try {
+  f.setGrants({ ...allGrants, dailyLog: ['view'], tasks: [] });
+  await f.page.goto(base + '/overview');
+  await f.page.getByRole('heading', { name: 'Today on site' }).waitFor();
+  const dailyLog = f.page.getByRole('link', { name: "Open Today's daily log" });
+  await dailyLog.waitFor();
+  assert.equal(await f.page.getByText('My tasks', { exact: true }).count(), 0);
+  assert.equal(await f.page.getByText("Start today's log", { exact: true }).count(), 0);
+  await f.page.setViewportSize({ width: 320, height: 730 });
+  const project = f.page.getByRole('button', { name: /Project: Field fixture/ }).getByText('Field fixture');
+  await f.page.evaluate(() => document.fonts.ready);
+  assert.equal(await project.evaluate((label) => label.scrollWidth > label.clientWidth), false);
+  await dailyLog.click();
+  await f.page.waitForURL('**/tools/daily-log');
+
+  await f.page.goto(base + '/tools/daily-log/new');
+  await f.page.getByText('You do not have permission to open this view.').waitFor();
+  await f.page.goto(base + '/overview');
+  await dailyLog.waitFor();
+  f.setGrants({ ...allGrants, dailyLog: [], tasks: [] });
+  await refresh(f.page);
+  await dailyLog.waitFor({ state: 'hidden' });
+  await f.page.getByRole('link', { name: 'All tools' }).click();
+  await f.page.waitForURL('**/tools');
+  assert.deepEqual(f.errors, []);
+ } finally { await f.context.close(); }
+});
+
 test('a saved identity cannot open the project picker after the server ends the session', async () => {
  const f = await fixture(browser, base);
  try {
