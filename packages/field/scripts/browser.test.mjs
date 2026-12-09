@@ -6,6 +6,53 @@ const base=process.env.FIELD_TEST_URL??'http://localhost:5183';let browser;
 before(async()=>{browser=await chromium.launch();});after(async()=>{await browser?.close();});
 async function ready(page){await page.getByRole('heading',{name:'RFIs',exact:true}).waitFor();}
 async function refresh(page){await page.evaluate(async()=>{await(await import('/scripts/browser-entry.ts')).refreshProjectAccess();});}
+
+test('a saved identity cannot open the project picker after the server ends the session', async () => {
+ const f = await fixture(browser, base);
+ try {
+  f.endSession();
+  await f.page.goto(base + '/select-project');
+  await f.page.waitForURL('**/sign-in');
+  assert.equal(f.requests.filter(({ path }) => path === '/projects').length, 0);
+  await f.page.waitForFunction(() => !localStorage.getItem('buildpanda_session_user'));
+
+  await f.page.getByLabel('Email address').fill('crew@example.com');
+  await f.page.getByLabel('Password', { exact: true }).fill('fixture-password');
+  await f.page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await f.page.waitForURL('**/overview');
+  await f.page.goto(base + '/select-project');
+  await f.page.getByText('Field fixture', { exact: true }).waitFor();
+  assert.deepEqual(f.errors, []);
+ } finally { await f.context.close(); }
+});
+
+test('a project list 401 retries once after the session refresh succeeds', async () => {
+ const f = await fixture(browser, base);
+ try {
+  f.rejectProjectList('once');
+  await f.page.goto(base + '/select-project');
+  await f.page.getByText('Field fixture', { exact: true }).waitFor();
+  assert.equal(f.requests.filter(({ path }) => path === '/projects').length, 2);
+  const refreshes = f.requests.filter(({ path }) => path === '/api/auth/get-session');
+  assert.ok(refreshes.length >= 2);
+  assert.deepEqual(f.errors, []);
+ } finally { await f.context.close(); }
+});
+
+test('a failed session refresh or a second 401 sends Field back to sign-in', async () => {
+ for (const [mode, attempts] of [['expired', 1], ['unavailable', 1], ['always', 2]]) {
+  const f = await fixture(browser, base);
+  try {
+   f.rejectProjectList(mode);
+   await f.page.goto(base + '/select-project');
+   await f.page.waitForURL('**/sign-in');
+   assert.equal(f.requests.filter(({ path }) => path === '/projects').length, attempts, mode);
+   await f.page.waitForFunction(() => !localStorage.getItem('buildpanda_session_user'));
+   assert.deepEqual(f.errors, []);
+  } finally { await f.context.close(); }
+ }
+});
+
 test('Field UI queues a rich RFI offline and reconnects without duplicate writes',async()=>{
  const f=await fixture(browser,base);try{
   await f.page.goto(base+'/tools/rfis');await ready(f.page);await f.page.evaluate(()=>import('/scripts/browser-entry.ts'));await f.page.getByRole('button',{name:'New RFI',exact:true}).click();

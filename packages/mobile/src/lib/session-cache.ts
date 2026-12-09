@@ -8,9 +8,7 @@ import { storage } from "@/lib/storage";
  * signal, is most of the time. Gating on that alone would sign a crew member
  * out mid-shift and lose whatever they hadn't synced.
  *
- * So this cache is the source of truth for "is someone signed in", and it is
- * cleared on exactly two events: an explicit sign-out, or a server response
- * that actually says the session is gone (401). Never on a transport error.
+ * Clear the identity on explicit sign-out or when the server denies the session.
  */
 const KEY = "buildpanda_session_user";
 const listeners = new Set<(user: CachedUser | null) => void>();

@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { ApiError } from "@/api/error";
 import { queryStorage } from "@/lib/query-storage";
 import type { AccessRequirement } from "./access-requirement";
 import { useProjectAccess } from "@/lib/project-access-provider";
-import { projectAccess, requireAccess, requireCurrentAccess } from "./project-access-store";
+import { AccessDeniedError, projectAccess, requireAccess, requireCurrentAccess } from "./project-access-store";
 import { useFieldSession } from "./field-session";
 
 /**
@@ -61,8 +62,10 @@ export function usePersistentQuery<T>({
   projectId,
 }: PersistentQueryOptions<T>): PersistentQueryResult<T> {
   const access = useProjectAccess();
-  const { organizationId } = useFieldSession();
-  const permitted = !permission || (projectId === access.scope?.projectId && access.allows(permission));
+  const { organizationId, hasLiveSession } = useFieldSession();
+  const permitted = permission
+    ? projectId === access.scope?.projectId && access.allows(permission)
+    : hasLiveSession;
   const active = enabled && Boolean(ownerId) && permitted;
   const scopedKey = [...queryKey, { organizationId: organizationId ?? null }];
   const key = cacheKey(ownerId, scopedKey);
@@ -73,6 +76,7 @@ export function usePersistentQuery<T>({
     queryKey: [...scopedKey, { ownerId: ownerId ?? null, access: permission ? access.generation : null }],
     queryFn: async () => {
       if (permission) requireAccess(projectId!, permission);
+      else if (!active) throw new AccessDeniedError("Sign in to load workspaces and projects.");
       const ticket = projectAccess.getState();
       const data = await queryFn();
       if (permission) requireCurrentAccess(ticket);
@@ -83,7 +87,7 @@ export function usePersistentQuery<T>({
     initialData: seeded,
     initialDataUpdatedAt: 0,
     networkMode: "always",
-    retry: 1,
+    retry: (failureCount, error) => failureCount < 1 && !(error instanceof ApiError && error.status === 401),
     refetchInterval,
     refetchIntervalInBackground: false,
   });

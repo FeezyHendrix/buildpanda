@@ -1,13 +1,15 @@
 import { goBack } from "@/lib/navigation";
-import { router } from "@/navigation";
+import { Redirect, router } from "@/navigation";
 import { buildingsApi, realBuildings } from "@/api/buildings";
-import { Text } from "@/components/atoms";
+import { Spinner, Text } from "@/components/atoms";
 import { PickerScreen, type PickerItem } from "@/components/molecules/picker-screen";
 import { useProjects } from "@/hooks/use-projects";
 import { useFieldSession } from "@/lib/field-session";
 export default function SelectProject() {
-    const { projectId, selectProject, selectBuilding } = useFieldSession();
+    const { isReady, userId, projectId, selectProject, selectBuilding } = useFieldSession();
     const { data, isPending, error, isStale, refetch } = useProjects();
+    if (!isReady) return <Spinner />;
+    if (!userId) return <Redirect href="/sign-in" />;
     const items: PickerItem[] = (data ?? []).map((project) => ({
         id: project.id,
         label: project.name,

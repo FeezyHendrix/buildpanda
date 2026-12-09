@@ -5,8 +5,7 @@ import { Image } from "expo-image";
 import { Page } from "@/components/molecules/page";
 import { Button, Field, Text } from "@/components/atoms";
 import { PasswordField } from "@/components/atoms/password-field";
-import { authClient } from "@/lib/auth-client";
-import { writeCachedUser } from "@/lib/session-cache";
+import { signInToField } from "@/api/session";
 import logo from "@/assets/images/buildpanda-logo.png";
 
 export default function SignIn() {
@@ -25,13 +24,11 @@ export default function SignIn() {
     setError(null);
     setLoading(true);
     try {
-      const result = await authClient.signIn.email({ email: email.trim(), password });
-      if (result.error || !result.data) {
-        setError(result.error?.message ?? "Invalid email or password.");
+      const message = await signInToField(email.trim(), password);
+      if (message) {
+        setError(message);
         return;
       }
-      const user = result.data.user;
-      writeCachedUser({ id: user.id, name: user.name, email: user.email });
       router.replace("/");
     } catch {
       setError("Could not connect. Check your connection and try again.");
