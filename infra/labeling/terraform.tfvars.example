@@ -1,0 +1,17 @@
+# Copy to terraform.tfvars and edit. terraform.tfvars is git-ignored.
+
+# People who can pass the login gate. Each gets an email with a temporary password.
+login_emails = [
+  # "you@buildpanda.io",
+]
+
+# Optional. Only static addresses belong here. Leave empty if your team is on
+# mobile data, Starlink or home broadband, because those addresses change and
+# are shared. With any entry here, every other address is blocked.
+allowed_cidrs = [
+  # "203.0.113.10/32",
+]
+
+# Flip to true after the two DNS records from `terraform output dns_records_to_add`
+# exist at your DNS host.
+enable_https = false
