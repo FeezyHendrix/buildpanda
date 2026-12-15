@@ -1,6 +1,5 @@
 import { drizzle } from "@/db/driver";
 import { deleteDatabaseAsync, openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
-import { Platform } from "react-native";
 import * as schema from "./schema";
 import { setDbOwner } from "./ownership";
 export { getDbOwner } from "./ownership";
@@ -33,7 +32,8 @@ export function openDb(ownerId: string): Promise<Db> {
       const db = createDatabase(raw);
       databases.set(ownerId, db);
       handles.set(ownerId, raw);
-      if (Platform.OS === "web") reloadIfWorkerStalls(raw);
+      // Only a browser has a document. The Field web app shares this file and cannot load react-native.
+      if (typeof document !== "undefined") reloadIfWorkerStalls(raw);
       setDbOwner(db, ownerId);
       return db;
     } catch (error) {

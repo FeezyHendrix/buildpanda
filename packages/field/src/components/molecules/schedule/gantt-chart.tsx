@@ -74,7 +74,7 @@ export function GanttChart({ activities }: {
                 </div>
                 <div className="field-stack relative justify-center" style={{ width: timelineWidth }}>
                   {ticks.map((tick) => (<div key={`${activity.id}-${tick}`} className="field-stack absolute h-full border-l border-hairline" style={{ left: Math.round((tick - min) / DAY_MS) * DAY_WIDTH }}/>))}
-                  <div className={"field-stack " + (cn("h-8 justify-center rounded-full px-3", activity.isDelayed ? "bg-error-500" : "bg-primary-500"))} style={{ marginLeft: left, width }}>
+                  <div className={"field-stack " + (cn("h-8 justify-center px-3", activity.isDelayed ? "bg-error-500" : "bg-primary-500"))} style={{ marginLeft: left, width }}>
                     <Text weight="semibold" tone="inverse" className="text-xs" numberOfLines={1}>
                       {activity.status}
                     </Text>

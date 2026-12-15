@@ -23,7 +23,7 @@ export function UpdateCard({ update, onPress, expanded = false }: {
       <Badge tone="info">{update.category}</Badge>
       {update.isDraft ? <Badge>Draft</Badge> : null}
     </div>
-    {onPress ? <button onClick={onPress} role="button" aria-label={update.title} className="min-h-11 justify-center" type="button">
+    {onPress ? <button onClick={onPress} role="button" aria-label={update.title} className="min-h-11 justify-start text-left" type="button">
       <Text weight="bold" className="text-base">{update.title}</Text>
     </button> : <Text weight="bold" className="text-base">{update.title}</Text>}
     <RichContent html={update.descriptionHtml} text={update.description}/>

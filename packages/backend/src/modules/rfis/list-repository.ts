@@ -75,7 +75,7 @@ export function rfiListRepository(db: Knex, rfis: RfisRepository) {
       ]);
       const of = (...statuses: string[]) => byStatus.filter((r) => statuses.includes(r.status)).reduce((n, r) => n + Number(r.count), 0);
       return {
-        all: of("Draft", "Open", "InReview", "Answered", "Closed"),
+        all: of("Draft", "Open", "InReview", "Answered", "Closed", "Void"),
         open: of("Draft", "Open", "InReview"),
         answered: of("Answered"),
         closed: of("Closed"),

@@ -127,7 +127,7 @@ export function CommentComposer({ assignees, busy, onCancel, onSubmit, }: {
 
       <SegmentedTabs tabs={MODES} active={mode} onChange={switchMode}/>
 
-      <ImageTextInput value={text} onChangeText={setText} autoFocus={mode === COMMENT_MODE.TEXT} placeholder={mode === COMMENT_MODE.TEXT ? "What needs attention here?" : "Add a caption (optional)"} placeholderTextColor={ICON_SUBTLE} multiline className="mt-2 max-h-24 min-h-11 border-[0.5px] border-border bg-surface px-3 py-2.5 text-base outline-none focus:border-black-500 text-black-500" style={{ fontFamily: "Inter_400Regular" }}/>
+      <ImageTextInput value={text} onChangeText={setText} autoFocus={mode === COMMENT_MODE.TEXT} placeholder={mode === COMMENT_MODE.TEXT ? "What needs attention here?" : "Add a caption (optional)"} placeholderTextColor={ICON_SUBTLE} multiline className="mt-2 max-h-24 min-h-11 border-[0.5px] border-border bg-surface px-3 py-2.5 font-inter text-base outline-none focus:border-black-500 text-black-500"/>
 
       {mode === COMMENT_MODE.AUDIO ? (<div className="field-stack mt-2">
           <VoiceNote recorder={recorder} captured={captured?.kind === MEDIA_KIND.AUDIO ? { uri: captured.uri, durationSeconds: captured.durationSeconds } : null} onCaptured={(audio) => setCaptured({ kind: MEDIA_KIND.AUDIO, ...audio })} onDiscard={() => setCaptured(null)}/>

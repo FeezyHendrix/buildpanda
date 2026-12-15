@@ -21,7 +21,7 @@ const Row = ({ title, subtitle, right }: {
     title: string;
     subtitle: string;
     right: React.ReactNode;
-}) => (<div className="field-stack min-h-16 flex-row items-center gap-3 border-b border-hairline px-4 py-3">
+}) => (<div className="field-stack min-h-16 w-full flex-row text-left items-center gap-3 border-b border-hairline px-4 py-3">
     <div className="field-stack min-w-0 flex-1">
       <Text weight="semibold" className="text-sm" numberOfLines={1}>
         {title}

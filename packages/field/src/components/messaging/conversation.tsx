@@ -141,7 +141,7 @@ export function Conversation({ channelId, threadId }: {
         {send.error ? <Text role="alert" tone="danger" className="text-sm">Message not confirmed. Your draft is saved. Check the conversation before trying again.</Text> : null}
         {draftError ? <Text role="alert" tone="danger" className="text-xs">{draftError}</Text> : null}
         <div className="field-stack flex-row items-end gap-2">
-          <TextInput aria-label={threadId ? "Write a reply" : "Write a message"} placeholder={threadId ? "Write a reply…" : "Write a message…"} placeholderTextColor={ICON_MUTED} multiline maxLength={MESSAGE_LIMIT} editable={!send.isPending} value={body} onChangeText={changeBody} className="max-h-36 min-h-12 flex-1 border border-line bg-surface px-4 py-3 text-base text-ink" style={{ fontFamily: "Inter_400Regular" }}/>
+          <TextInput aria-label={threadId ? "Write a reply" : "Write a message"} placeholder={threadId ? "Write a reply…" : "Write a message…"} placeholderTextColor={ICON_MUTED} multiline maxLength={MESSAGE_LIMIT} editable={!send.isPending} value={body} onChangeText={changeBody} className="max-h-36 min-h-12 flex-1 border border-line bg-surface px-4 py-3 text-base text-ink"/>
           <button role="button" aria-label={threadId ? "Send reply" : "Send message"} aria-disabled={!isOnline || !isSendableMessage(body) || send.isPending} aria-busy={send.isPending} disabled={!isOnline || !isSendableMessage(body) || send.isPending} onClick={() => { void submit(); }} className="h-12 w-12 items-center justify-center bg-primary-500 disabled:opacity-40" type="button">
             {send.isPending ? <Spinner tone="current"/> : <Ionicons name="arrow-up" size={24} color={ICON_INVERSE}/>}
           </button>
