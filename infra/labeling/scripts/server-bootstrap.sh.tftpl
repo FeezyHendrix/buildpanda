@@ -1,0 +1,241 @@
+#!/bin/bash
+# BuildPanda labeling server bootstrap. Rendered by Terraform, run once by
+# cloud-init at first boot. Safe to run again by hand:
+#   sudo bash /var/lib/cloud/instance/scripts/part-001
+# Log: /var/log/bp-bootstrap.log
+#
+# Template note: Terraform fills in the dollar-brace values. Every shell
+# variable in this file is written without braces on purpose.
+set -euo pipefail
+exec > >(tee -a /var/log/bp-bootstrap.log) 2>&1
+echo "bootstrap start: $(date -Is)"
+
+export DEBIAN_FRONTEND=noninteractive
+
+retry() {
+  local n=0
+  until "$@"; do
+    n=$((n + 1))
+    if [ "$n" -ge 8 ]; then
+      echo "gave up after $n tries: $*"
+      return 1
+    fi
+    echo "retry $n: $*"
+    sleep $((n * 10))
+  done
+}
+
+# ---------------------------------------------------------------- packages
+
+retry apt-get update -y
+retry apt-get install -y ca-certificates curl git jq unzip openssl
+
+install -m 0755 -d /etc/apt/keyrings
+retry curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+. /etc/os-release
+echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $VERSION_CODENAME stable" \
+  > /etc/apt/sources.list.d/docker.list
+
+install -m 0755 -d /etc/docker
+cat > /etc/docker/daemon.json <<'EOF'
+{
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "50m", "max-file": "5" }
+}
+EOF
+
+retry apt-get update -y
+retry apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+systemctl enable --now docker
+
+if ! command -v aws >/dev/null 2>&1; then
+  retry curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscliv2.zip
+  unzip -q -o /tmp/awscliv2.zip -d /tmp
+  /tmp/aws/install --update
+fi
+
+# -------------------------------------------------------------------- CVAT
+
+if [ ! -d /opt/cvat/.git ]; then
+  retry git clone --depth 1 --branch "${cvat_version}" https://github.com/cvat-ai/cvat /opt/cvat
+fi
+
+install -d -m 0755 /srv/cvat/share/tiles
+install -d -m 0700 /etc/cvat
+
+# Local changes on top of CVAT's own compose files:
+#   - a health route that does not check the Host header (for the load balancer)
+#   - the file share, read-only, fed from S3
+#   - trust the load balancer's X-Forwarded-* headers so CVAT knows it is on HTTPS
+cat > /opt/cvat/docker-compose.buildpanda.yml <<'EOF'
+# Managed by Terraform (infra/labeling). Do not edit on the server.
+services:
+  cvat_server:
+    labels:
+      traefik.http.routers.cvat-health.rule: Path(`/api/server/about`)
+      traefik.http.routers.cvat-health.entrypoints: web
+      traefik.http.routers.cvat-health.service: cvat
+    volumes:
+      - cvat_share:/home/django/share:ro
+  cvat_worker_import:
+    volumes:
+      - cvat_share:/home/django/share:ro
+  cvat_worker_export:
+    volumes:
+      - cvat_share:/home/django/share:ro
+  cvat_worker_annotation:
+    volumes:
+      - cvat_share:/home/django/share:ro
+  cvat_worker_chunks:
+    volumes:
+      - cvat_share:/home/django/share:ro
+  traefik:
+    environment:
+      TRAEFIK_ENTRYPOINTS_web_FORWARDEDHEADERS_TRUSTEDIPS: "${vpc_cidr}"
+
+volumes:
+  cvat_share:
+    driver_opts:
+      type: none
+      device: /srv/cvat/share
+      o: bind
+EOF
+
+# Starts or updates CVAT. Reads the database password from Secrets Manager each
+# time, so the password is never baked into the image or the user data.
+cat > /usr/local/bin/bp-cvat-up <<'EOF'
+#!/bin/bash
+set -euo pipefail
+umask 077
+secret=$(aws secretsmanager get-secret-value --region "${region}" \
+  --secret-id "${db_secret_arn}" --query SecretString --output text)
+db_password=$(printf '%s' "$secret" | jq -r .password)
+
+cat > /etc/cvat/cvat.env <<ENV
+CVAT_HOST=${domain_name}
+CVAT_BASE_URL=https://${domain_name}
+CVAT_VERSION=${cvat_version}
+CVAT_NUM_PROXIES=2
+CVAT_POSTGRES_HOST=${db_host}
+CVAT_POSTGRES_PORT=5432
+CVAT_POSTGRES_DBNAME=${db_name}
+CVAT_POSTGRES_USER=${db_user}
+CVAT_POSTGRES_PASSWORD=$db_password
+ENV
+
+set -a
+. /etc/cvat/cvat.env
+set +a
+
+cd /opt/cvat
+exec docker compose \
+  -f docker-compose.yml \
+  -f docker-compose.external_db.yml \
+  -f docker-compose.buildpanda.yml \
+  up -d --remove-orphans
+EOF
+chmod 0755 /usr/local/bin/bp-cvat-up
+
+# Creates the first CVAT admin once. The password goes to Secrets Manager
+# before the account is created, so it cannot be lost.
+cat > /usr/local/bin/bp-cvat-admin <<'EOF'
+#!/bin/bash
+set -euo pipefail
+exists=$(docker exec cvat_server bash -c "python3 ~/manage.py shell -c \"from django.contrib.auth import get_user_model; print(get_user_model().objects.filter(username='admin').exists())\"" | tail -n 1)
+if [ "$exists" = "True" ]; then
+  echo "CVAT admin already exists"
+  exit 0
+fi
+
+DJANGO_SUPERUSER_PASSWORD=$(openssl rand -hex 16)
+export DJANGO_SUPERUSER_PASSWORD
+
+aws secretsmanager put-secret-value --region "${region}" \
+  --secret-id "${admin_secret_arn}" \
+  --secret-string "$(jq -n --arg p "$DJANGO_SUPERUSER_PASSWORD" '{username: "admin", password: $p}')" \
+  >/dev/null
+
+docker exec -e DJANGO_SUPERUSER_PASSWORD cvat_server \
+  bash -c "python3 ~/manage.py createsuperuser --noinput --username admin --email '${admin_email}'"
+echo "CVAT admin created. Login is in Secrets Manager."
+EOF
+chmod 0755 /usr/local/bin/bp-cvat-admin
+
+# Copies new tiles from S3 into the file share. Additive: it never deletes local
+# files, so an emptied S3 prefix cannot break existing CVAT tasks.
+cat > /usr/local/bin/bp-sync-share <<'EOF'
+#!/bin/bash
+set -euo pipefail
+umask 022
+exec flock -n -E 0 /run/bp-sync-share.lock \
+  aws s3 sync "s3://${derived_bucket}/tiles/" /srv/cvat/share/tiles/ \
+  --region "${region}" --only-show-errors
+EOF
+chmod 0755 /usr/local/bin/bp-sync-share
+
+cat > /etc/systemd/system/cvat.service <<'EOF'
+[Unit]
+Description=CVAT labeling stack (Docker Compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/bp-cvat-up
+ExecStop=/usr/bin/docker compose -p cvat stop
+TimeoutStartSec=1800
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+cat > /etc/systemd/system/bp-sync-share.service <<'EOF'
+[Unit]
+Description=Copy labeling tiles from S3 into the CVAT file share
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bp-sync-share
+EOF
+
+cat > /etc/systemd/system/bp-sync-share.timer <<'EOF'
+[Unit]
+Description=Copy labeling tiles from S3 every ${sync_minutes} minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=${sync_minutes}min
+
+[Install]
+WantedBy=timers.target
+EOF
+
+systemctl daemon-reload
+systemctl enable cvat.service bp-sync-share.timer
+systemctl start cvat.service
+systemctl start bp-sync-share.timer
+
+# ------------------------------------------------------------- first admin
+
+echo "waiting for CVAT to answer (first start pulls images and runs migrations)"
+ready=no
+for _ in $(seq 1 120); do
+  if curl -fsS -o /dev/null http://127.0.0.1:8080/api/server/about; then
+    ready=yes
+    break
+  fi
+  sleep 10
+done
+
+if [ "$ready" != "yes" ]; then
+  echo "CVAT did not come up in 20 minutes. Check: docker ps, docker logs cvat_server"
+  exit 1
+fi
+
+/usr/local/bin/bp-cvat-admin
+echo "bootstrap done: $(date -Is)"
