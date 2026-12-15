@@ -41,4 +41,18 @@ use_lockfile = true
 EOF
 
 echo "wrote $HERE/backend.hcl"
+
+# terraform.tfvars is not in git (it holds people's emails), so the live copy is
+# kept next to the state. A fresh clone gets the deployed settings from there.
+# Without it, an apply would fall back to the defaults and switch HTTPS off.
+SETTINGS="s3://$BUCKET/labeling/terraform.tfvars"
+if [ -f "$HERE/terraform.tfvars" ]; then
+  echo "keeping your local terraform.tfvars"
+elif aws s3 cp "$SETTINGS" "$HERE/terraform.tfvars" --only-show-errors 2>/dev/null; then
+  echo "restored terraform.tfvars from $SETTINGS"
+else
+  echo "no saved terraform.tfvars yet (fine for a first setup)"
+fi
+
 echo "next: terraform init -backend-config=backend.hcl"
+echo "after you change terraform.tfvars, save it: aws s3 cp terraform.tfvars $SETTINGS"
