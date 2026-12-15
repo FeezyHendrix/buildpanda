@@ -1,0 +1,12 @@
+# Local Terraform working files
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
+
+# Per-person or per-account settings. Never commit these.
+terraform.tfvars
+*.auto.tfvars
+backend.hcl
