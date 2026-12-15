@@ -68,6 +68,17 @@ terraform apply    # waits for the certificate, then opens HTTPS behind the logi
 The server installs Docker and CVAT by itself on first boot. Give it about 10
 minutes after step 3.
 
+`terraform.tfvars` is not in git because it holds people's emails. Keep the live
+copy next to the state, so the next person applies the same settings:
+
+```bash
+aws s3 cp terraform.tfvars "s3://$(awk -F'"' '/^bucket/ {print $2}' backend.hcl)/labeling/terraform.tfvars"
+```
+
+`scripts/bootstrap-state.sh` downloads that copy when there is no local
+`terraform.tfvars`. Applying without it falls back to the defaults, which would
+switch HTTPS off again.
+
 ## First login
 
 1. Open `https://label.buildpanda.io`.
