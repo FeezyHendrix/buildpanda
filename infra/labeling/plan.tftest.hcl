@@ -114,6 +114,16 @@ run "first_apply_has_no_https_listener" {
     condition     = aws_db_instance.this.publicly_accessible == false
     error_message = "The database must not be public."
   }
+
+  # AWS rejects WAF descriptions that contain brackets or other punctuation.
+  # A plan against the mock cannot see that, so check the allowed pattern here.
+  assert {
+    condition = alltrue([
+      for d in [aws_wafv2_ip_set.allowed.description, aws_wafv2_web_acl.this.description] :
+      can(regex("^[\\w+=:#@/\\-,.][\\w+=:#@/\\-,.\\s]+[\\w+=:#@/\\-,.]$", d))
+    ])
+    error_message = "WAF descriptions may only use letters, digits, spaces and + = : # @ / - , ."
+  }
 }
 
 run "second_apply_opens_https_behind_login" {
