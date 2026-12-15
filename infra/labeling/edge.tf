@@ -192,7 +192,7 @@ resource "aws_lb_listener" "https" {
 
 resource "aws_wafv2_ip_set" "allowed" {
   name               = "${var.name}-allowed"
-  description        = "Addresses allowed to reach the labeling tool (var.allowed_cidrs)"
+  description        = "Addresses allowed to reach the labeling tool, from var.allowed_cidrs"
   scope              = "REGIONAL"
   ip_address_version = "IPV4"
   addresses          = var.allowed_cidrs
