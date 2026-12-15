@@ -3,7 +3,7 @@ import { adminRepository, type ListParams } from "./repository.ts";
 import { adminAuditRepository } from "./audit-repository.ts";
 import adminMetricsRoutes from "./metrics-routes.ts";
 import { adminProductDiscoveryRoutes } from "../product-discovery/routes.ts";
-import { NotFoundError } from "../../lib/errors.ts";
+import { BadRequestError, NotFoundError } from "../../lib/errors.ts";
 import { idParams, paginationProperties } from "../../lib/schemas.ts";
 
 const listQuery = {
@@ -113,6 +113,11 @@ const adminRoutes: FastifyPluginAsync = async (fastify) => {
     "/admin/users/:id",
     { schema: { params: idParams, body: updateUserBody } },
     async (request) => {
+      const admin = request.requireAdmin();
+      const { role, banned } = request.body;
+      if (admin.id === request.params.id && (banned || (role !== undefined && role !== "admin"))) {
+        throw new BadRequestError("You cannot ban yourself or remove your own admin role.");
+      }
       const user = await repo.updateUser(request.params.id, request.body);
       if (!user) throw new NotFoundError("User");
       return user;

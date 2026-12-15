@@ -15,7 +15,7 @@ import {
 import { Upload } from "@aws-sdk/lib-storage";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { config } from "../config/index.ts";
-import { NotFoundError, ServiceUnavailableError } from "./errors.ts";
+import { NotFoundError, PayloadTooLargeError, ServiceUnavailableError } from "./errors.ts";
 import { generateId } from "./ids.ts";
 
 /**
@@ -154,6 +154,13 @@ export async function saveStream(
     },
   });
   await upload.done();
+
+  // At the size limit the multipart parser ends the stream early and only sets this flag,
+  // so without the check a cut-off file is saved and reported as a success.
+  if ((data as { truncated?: boolean }).truncated) {
+    await deleteStoredFile(key);
+    throw new PayloadTooLargeError(`The file is larger than the ${Math.round(config.uploads.maxFileBytes / 1024 / 1024)} MB limit.`);
+  }
 
   return { storagePath: key, sizeBytes: counter.bytes };
 }

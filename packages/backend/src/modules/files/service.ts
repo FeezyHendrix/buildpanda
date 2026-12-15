@@ -1,6 +1,7 @@
-import { ForbiddenError, NotFoundError, ServiceUnavailableError } from "../../lib/errors.ts";
+import { BadRequestError, ForbiddenError, NotFoundError, ServiceUnavailableError } from "../../lib/errors.ts";
 import { generateId } from "../../lib/ids.ts";
 import {
+  deleteStoredFile,
   getDownloadUrl,
   openStoredFile,
   saveStream,
@@ -86,6 +87,10 @@ export function filesService(repository: FilesRepository) {
     describe: toFile,
     async upload(ownerId: string, incoming: IncomingFile): Promise<UploadedFile> {
       const stored: StoredFile = await throughStorage(() => saveStream(ownerId, incoming.data));
+      if (stored.sizeBytes === 0) {
+        await deleteStoredFile(stored.storagePath);
+        throw new BadRequestError("The file is empty.");
+      }
       const row = await repository.create({
         id: generateId("file"),
         owner_id: ownerId,

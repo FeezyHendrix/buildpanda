@@ -9,6 +9,7 @@ import {
 import { baselineOnFirstMove, plannedDatesMove, recordProgrammeEdit } from "./programme-edits.ts";
 import { programmeToMspdiXml } from "./programme-export.ts";
 import { buildDelay } from "./delay-mapper.ts";
+import { createsDependencyLoop } from "./cascade.ts";
 import type {
   Activity,
   ActivityDelay,
@@ -315,7 +316,12 @@ export function activitiesService(
         patch.worker_count_planned = input.workerCountPlanned;
       if (input.notes !== undefined) patch.notes = input.notes;
       if (input.assigneeId !== undefined) patch.assignee_id = input.assigneeId;
-      if (input.predecessors !== undefined) patch.predecessors = JSON.stringify(input.predecessors);
+      if (input.predecessors !== undefined) {
+        if (input.predecessors.length > 0 && createsDependencyLoop(await repository.listByProject(projectId), activityId, input.predecessors)) {
+          throw new BadRequestError("These links would make the activity wait on itself. Remove one of the predecessors.");
+        }
+        patch.predecessors = JSON.stringify(input.predecessors);
+      }
       if (input.percentComplete !== undefined) patch.percent_complete = input.percentComplete;
       if (input.isMilestone !== undefined) patch.is_milestone = input.isMilestone;
 

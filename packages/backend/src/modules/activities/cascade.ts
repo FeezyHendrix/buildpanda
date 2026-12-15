@@ -32,6 +32,26 @@ function predecessorsOf(row: ActivityRow): ActivityDependency[] {
   }
 }
 
+/** True when making `activityId` follow `predecessors` would have it wait on itself. */
+export function createsDependencyLoop(
+  rows: ActivityRow[],
+  activityId: string,
+  predecessors: ActivityDependency[],
+): boolean {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const seen = new Set<string>();
+  const queue = predecessors.map((dep) => dep.activityId);
+  while (queue.length > 0) {
+    const id = queue.pop()!;
+    if (id === activityId) return true;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const row = byId.get(id);
+    if (row) queue.push(...predecessorsOf(row).map((dep) => dep.activityId));
+  }
+  return false;
+}
+
 /** predecessor id -> the activities that follow it. */
 function successorIndex(rows: ActivityRow[]): Map<string, string[]> {
   const index = new Map<string, string[]>();

@@ -63,7 +63,8 @@ const messagingRoutes: FastifyPluginAsync = async (fastify) => {
         if (!body.projectId) throw new BadRequestError("projectId is required for a project channel");
         await request.requireProjectWrite(body.projectId);
       } else {
-        request.requireOrgPermission("project", "create");
+        const activeOrgId = request.requireOrgPermission("project", "create");
+        body.organizationId ??= activeOrgId;
       }
       await requireConversationPermission(request, { projectId: body.projectId ?? null, organizationId: body.organizationId ?? null }, "send");
       const channel = await service.createChannel(body, user.id);
