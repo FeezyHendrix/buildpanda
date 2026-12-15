@@ -45,7 +45,7 @@ export function CrewTrendChart({ points, isLoading }: CrewTrendChartProps) {
       isLoading={isLoading}
       isEmpty={isEmpty}
       emptyLabel="No crew numbers logged in the last 14 days"
-      className="border-none bg-transparent p-0 shadow-none"
+      plain
       contentClassName="h-[160px]"
     >
       <ResponsiveContainer width="100%" height="100%">

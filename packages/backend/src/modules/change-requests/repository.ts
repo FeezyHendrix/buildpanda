@@ -1,6 +1,7 @@
 import type { Knex } from "knex";
 import { generateId } from "../../lib/ids.ts";
 import type {
+  ChangeRequestListQuery,
   ChangeCommentRow,
   ChangeDelayRow,
   ChangeRequestRow,
@@ -11,6 +12,7 @@ import type {
 } from "./types.ts";
 
 export interface NewChangeRequestRecord {
+  attachment_file_ids?: string;
   id: string;
   project_id: string;
   title: string;
@@ -30,6 +32,7 @@ export interface NewChangeRequestRecord {
 }
 
 export interface ChangeRequestUpdatePatch {
+  attachment_file_ids?: string;
   title?: string;
   description?: string | null;
   description_html?: string | null;
@@ -55,7 +58,7 @@ export interface ChangeRequestUpdatePatch {
 }
 
 const SELECT = [
-  "c.id",
+  "c.id", "c.attachment_file_ids",
   "c.project_id",
   "c.title",
   "c.description",
@@ -74,6 +77,7 @@ const SELECT = [
   "c.time_impact_days",
   "c.currency",
   "c.submitted_by_id",
+  "sb.name as submitted_by_name",
   "c.decided_by_id",
   "u.name as decided_by_name",
   "c.decided_at",
@@ -92,6 +96,7 @@ export function changeRequestsRepository(db: Knex) {
   function base() {
     return db("change_requests as c")
       .leftJoin("user as u", "u.id", "c.decided_by_id")
+      .leftJoin("user as sb", "sb.id", "c.submitted_by_id")
       .leftJoin("user as asg", "asg.id", "c.assignee_id");
   }
 
@@ -101,10 +106,25 @@ export function changeRequestsRepository(db: Knex) {
       const row = await db("projects").where({ id: projectId }).select("estimate_id").first();
       return (row?.estimate_id as string | null | undefined) ?? null;
     },
-    listByProject(projectId: string, status?: ChangeStatus): Promise<ChangeRequestRow[]> {
-      const q = base().where("c.project_id", projectId);
-      if (status) q.andWhere("c.status", status);
-      return q.select(...SELECT).orderBy("c.created_at", "desc");
+    async listByProject(projectId: string, query: ChangeRequestListQuery, page: number, pageSize: number): Promise<{ rows: ChangeRequestRow[]; total: number }> {
+      const filtered = () => {
+        const q = base().where("c.project_id", projectId);
+        if (query.status) q.andWhere("c.status", query.status);
+        if (query.type?.length) q.whereIn("c.type", query.type);
+        if (query.q) {
+          const like = `%${query.q.replace(/[%_]/g, (c) => `\\${c}`)}%`;
+          q.andWhere((b) => b.whereILike("c.title", like).orWhereILike("c.description", like).orWhereILike("c.reason", like));
+        }
+        if (query.costFrom !== undefined || query.costTo !== undefined) {
+          q.andWhere("c.currency", query.currency ?? "NGN");
+          if (query.costFrom !== undefined) q.andWhere("c.cost_impact", ">=", String(query.costFrom));
+          if (query.costTo !== undefined) q.andWhere("c.cost_impact", "<=", String(query.costTo));
+        }
+        return q;
+      };
+      const counted = (await filtered().count("c.id as count")) as { count: string }[];
+      const rows = await filtered().select(...SELECT).orderBy("c.created_at", "desc").limit(pageSize).offset((page - 1) * pageSize);
+      return { rows, total: Number(counted[0]?.count ?? 0) };
     },
 
     findById(id: string): Promise<ChangeRequestRow | undefined> {
@@ -212,6 +232,7 @@ export function changeRequestsRepository(db: Knex) {
       });
     },
 
+    findComment(changeRequestId: string, id: string) { return db("change_request_comments").where({ change_request_id: changeRequestId, id }).first("id"); },
     listComments(changeRequestId: string): Promise<ChangeCommentRow[]> {
       return db<ChangeCommentRow>("change_request_comments")
         .where({ change_request_id: changeRequestId })
@@ -219,7 +240,7 @@ export function changeRequestsRepository(db: Knex) {
     },
 
     async addComment(record: ChangeCommentRow): Promise<ChangeCommentRow> {
-      const [row] = await db("change_request_comments").insert(record).returning("*");
+      const [row] = await db("change_request_comments").insert({ ...record, attachment_file_ids: JSON.stringify(record.attachment_file_ids ?? []) }).returning("*");
       if (!row) throw new Error("Failed to insert comment");
       return row as ChangeCommentRow;
     },

@@ -1,4 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useProtectedProjectQuery } from "./use-project-action";
+import { useProtectedProjectMutation } from "./use-project-mutation";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   financesApi,
   type StageCostsResponse,
@@ -22,7 +24,7 @@ import type { UpdateContractTermsInput } from "@/lib/project-types";
 import { financeKeys } from "./query-keys";
 
 export function useProjectFinances(projectId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey: projectId
       ? financeKeys.summary(projectId)
       : financeKeys.summary("__none__"),
@@ -37,7 +39,7 @@ export function useProjectFinances(projectId: string | undefined) {
  * none of them.
  */
 export function useFinancePosition(projectId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey: financeKeys.position(projectId ?? "__none__"),
     queryFn: () => financesApi.position(projectId!),
     enabled: Boolean(projectId),
@@ -54,7 +56,7 @@ function toStageCostMap(response: StageCostsResponse): StageCostMap {
 
 /** Cost-to-stage keyed by stage id; a stage with nothing attributed is absent. */
 export function useStageCosts(projectId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "costRead", {
     queryKey: financeKeys.stageCosts(projectId ?? "__none__"),
     queryFn: () => financesApi.stageCosts(projectId!),
     select: toStageCostMap,
@@ -63,7 +65,7 @@ export function useStageCosts(projectId: string | undefined) {
 }
 
 export function useFinanceEvents(projectId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey: financeKeys.events(projectId ?? "__none__"),
     queryFn: () => financesApi.events(projectId!),
     enabled: Boolean(projectId),
@@ -74,7 +76,7 @@ export function useMilestoneDisputes(
   projectId: string | undefined,
   milestoneId: string | undefined,
 ) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey:
       projectId && milestoneId
         ? financeKeys.milestoneDisputes(projectId, milestoneId)
@@ -85,7 +87,7 @@ export function useMilestoneDisputes(
 }
 
 export function useCashFlowEntries(projectId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey: projectId
       ? [...financeKeys.all(projectId), "cash-flow"]
       : ["__none__"],
@@ -97,7 +99,7 @@ export function useCashFlowEntries(projectId: string | undefined) {
 export function useAddCashFlowEntry() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, ...body }: AddCashFlowVariables) =>
       financesApi.cashFlow.create(projectId, body),
     onSuccess: (_data, { projectId }) => {
@@ -112,9 +114,9 @@ export function useAddCashFlowEntry() {
 export function useFundProject() {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: ({ projectId, amount, description }: DepositVariables) => 
-      financesApi.deposit(projectId, { amount, ...(description ? { description } : {}) }),
+  return useProtectedProjectMutation("financeManage", {
+    mutationFn: ({ projectId, amount, description, proofFileId }: DepositVariables) => 
+      financesApi.deposit(projectId, { amount, proofFileId, ...(description ? { description } : {}) }),
     onSuccess: (_data, { projectId }) => {
       queryClient.invalidateQueries({ queryKey: financeKeys.all(projectId) });
     },
@@ -124,7 +126,7 @@ export function useFundProject() {
 export function useUpsertMilestone() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({
       projectId,
       milestoneId,
@@ -140,7 +142,7 @@ export function useUpsertMilestone() {
 export function useDeleteMilestone() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, milestoneId }: DeleteMilestoneInput) => 
       financesApi.deleteMilestone(projectId, milestoneId),
     onSuccess: (_data, { projectId }) => {
@@ -152,7 +154,7 @@ export function useDeleteMilestone() {
 export function useReleaseMilestone() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeApprove", {
     mutationFn: ({ projectId, milestoneId }: ReleaseVariables) => 
       financesApi.releaseMilestone(projectId, milestoneId),
     onSuccess: (_data, { projectId }) => {
@@ -164,7 +166,7 @@ export function useReleaseMilestone() {
 export function useRaiseDispute() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeDispute", {
     mutationFn: ({
       projectId,
       milestoneId,
@@ -183,7 +185,7 @@ export function useRaiseDispute() {
 export function useUpdateContractSum() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, contractSum }: UpdateContractSumVariables) =>
       financesApi.updateContractSum(projectId, contractSum),
     onSuccess: (_data, { projectId }) => {
@@ -195,7 +197,7 @@ export function useUpdateContractSum() {
 export function useRecordVariation() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, amount, description }: RecordVariationVariables) =>
       financesApi.recordVariation(projectId, amount, description),
     onSuccess: (_data, { projectId }) => {
@@ -211,7 +213,7 @@ export interface UpdateContractTermsVariables extends UpdateContractTermsInput {
 export function useUpdateContractTerms() {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, ...body }: UpdateContractTermsVariables) =>
       financesApi.updateContractTerms(projectId, body),
     onSuccess: (_data, { projectId }) => {

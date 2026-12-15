@@ -258,10 +258,11 @@ export const createRowBody = {
 
 export const fromPlanBody = {
   type: "object",
-  required: ["proposalId", "planId"],
+  required: ["planId"],
   additionalProperties: false,
   properties: {
     proposalId: { type: "string", minLength: 1 },
+    takeoffId: { type: "string", minLength: 1 },
     planId: { type: "string", minLength: 1 },
     mode: { type: "string", enum: TAKEOFF_MODES },
     scope: {

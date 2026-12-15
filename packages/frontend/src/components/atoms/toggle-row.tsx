@@ -26,7 +26,7 @@ function ToggleRow({
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-4 rounded-xl border-2 border-line-hair p-4 transition-colors hover:bg-gray-50",
+        "flex items-center justify-between gap-4 border-2 border-line-hair p-4 transition-colors hover:bg-gray-50",
         disabled && "opacity-60",
         className,
       )}
@@ -39,7 +39,7 @@ function ToggleRow({
               {title}
             </span>
             {badge && (
-              <span className="rounded-md bg-[#E8FCF4] px-2 py-0.5 text-xs font-semibold text-[#12A368]">
+              <span className="bg-[#E8FCF4] px-2 py-0.5 text-xs font-semibold text-[#12A368]">
                 {badge}
               </span>
             )}

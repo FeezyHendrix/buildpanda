@@ -4,6 +4,7 @@ import websocket from "@fastify/websocket";
 import { config } from "../config/index.ts";
 import { auth } from "../lib/auth.ts";
 import { RealtimeHub } from "../lib/realtime/index.ts";
+import { parseCursor } from "../lib/realtime/presence.ts";
 import { messagingAccessRepository } from "../modules/messaging/access-repository.ts";
 import { conversationAccess } from "../modules/messaging/realtime-access.ts";
 import { accessContextRepository } from "../modules/access-context/repository.ts";
@@ -69,9 +70,9 @@ const realtimePlugin: FastifyPluginAsync = async (fastify) => {
         pending.push(text);
         return;
       }
-      let msg: { action?: string; channelId?: string };
+      let msg: { action?: string; channelId?: string; sheetId?: unknown; point?: unknown; draft?: unknown };
       try {
-        msg = JSON.parse(text) as { action?: string; channelId?: string };
+        msg = JSON.parse(text) as typeof msg;
       } catch {
         return;
       }
@@ -96,6 +97,10 @@ const realtimePlugin: FastifyPluginAsync = async (fastify) => {
         const wasOn = conn.channels.has(msg.channelId);
         hub.unsubscribeChannel(conn, msg.channelId);
         if (wasOn && isPreconChannel(msg.channelId)) leavePresence(msg.channelId, userId);
+      } else if (msg.action === "cursor" && msg.channelId && conn.channels.has(msg.channelId) && isPreconChannel(msg.channelId)) {
+        // only someone already admitted to the take-off's channel can show a pointer on it
+        const cursor = parseCursor(msg);
+        if (cursor) hub.publish({ event: "precon.cursor", channelId: msg.channelId, data: { userId, name: userName, ...cursor } });
       }
     };
 

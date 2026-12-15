@@ -1,20 +1,24 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { useLookAheadPrefill } from "./look-aheads/use-look-ahead-prefill";
 import { Badge } from "@/components/atoms/badge";
-import { CreateButton } from "@/components/molecules/create-button";
-import { Card } from "@/components/atoms/card";
+import { Button } from "@/components/atoms/button";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
-import { CalendarIcon } from "@/components/atoms/project-nav-icons";
 import { Spinner } from "@/components/atoms/spinner";
+import { MoreVertical } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/atoms/dropdown-menu";
 import { EmptyState } from "@/components/molecules/empty-state";
-import { PageHeader } from "@/components/molecules/page-header";
 import {
   UpsertLookAheadDialog,
   type LookAheadFormValues,
 } from "@/components/molecules/upsert-look-ahead-dialog";
 import { useProjectContext } from "@/layouts/project-layout";
 import { useBuildingScope } from "@/contexts/building-scope-context";
-import { useStageScope } from "@/contexts/stage-scope-context";
-import { stageActivityIds } from "@/lib/stage-filter";
+import { useSetPageTitle } from "@/contexts/page-title-context";
 import {
   useAutoWindow,
   useCreateLookAhead,
@@ -22,20 +26,27 @@ import {
   useLookAheads,
   useUpdateLookAhead,
 } from "@/hooks/use-look-aheads";
-import { useMaterialStock } from "@/hooks/use-materials-ledger";
-import { STATUS_META as ORDER_STATUS_META } from "./materials/shared";
 import { canResourceAction } from "@/lib/project-types";
-import type { AutoWindowActivity, LookAhead } from "@/lib/project-types";
+import type { LookAhead, LookAheadStatus } from "@/lib/project-types";
 import { toast } from "@/lib/toast";
-import { errorMessage } from "@/lib/api-error";
-import { useProjectActivities } from "@/hooks/use-activities";
-import { useProjectInspections } from "@/hooks/use-inspections";
-import { openHoldPointsByActivity } from "@/lib/hold-points";
-import { ApproveLookAheadDialog } from "./look-aheads/approve-look-ahead-dialog";
-import { RevokeLookAheadDialog } from "./look-aheads/revoke-look-ahead-dialog";
-import { delayedActivityIds } from "./look-aheads/look-ahead-helpers";
-import { LookAheadDetailDrawer } from "./look-aheads/look-ahead-detail-drawer";
-import { LookAheadsTable } from "./look-aheads/look-aheads-table";
+import { ReactSVG } from "react-svg";
+import { icons2 } from "@/assets/icons2/icon2";
+
+const LOOK_AHEAD_STATUS_META: Record<
+  LookAheadStatus,
+  { label: string; tone: "neutral" | "info" | "success" }
+> = {
+  Draft: { label: "Draft", tone: "neutral" },
+  UnderReview: { label: "Under Review", tone: "info" },
+  Approved: { label: "Approved", tone: "success" },
+};
+
+const STATUS_FILTERS: Array<LookAheadStatus | "all"> = [
+  "all",
+  "Draft",
+  "UnderReview",
+  "Approved",
+];
 
 function formatDate(iso: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, {
@@ -45,59 +56,45 @@ function formatDate(iso: string): string {
   });
 }
 
+function formatRange(from: string, to: string): string {
+  return `${formatDate(from)} - ${formatDate(to)}`;
+}
+
 export default function ProjectLookAheads() {
+  useSetPageTitle(
+    "Look Ahead",
+    "Plan rolling look-ahead periods by picking activities from the programme of work or imported programme, and preview what's coming up next.",
+  );
+
   const { project, access } = useProjectContext();
   const { selectedBuildingId } = useBuildingScope();
-  const { selectedStageId } = useStageScope();
   const canManage = canResourceAction(access, "schedule", "manage");
 
-  const { data: allLookAheads = [], isLoading } = useLookAheads(
-    project.id,
-    {
-      ...(selectedBuildingId ? { buildingId: selectedBuildingId } : {}),
-    },
-  );
-  const { data: allAutoWindow, isLoading: autoWindowLoading } = useAutoWindow(project.id, 4);
-  const { data: stock = [] } = useMaterialStock(project.id);
-  const { data: activities = [] } = useProjectActivities(project.id);
-  const stageActivities = stageActivityIds(activities, selectedStageId);
-  const lookAheads = allLookAheads.filter((plan) => !selectedStageId || plan.activities.some((activity) => stageActivities.has(activity.activityId)));
-  const autoWindow = allAutoWindow && {
-    ...allAutoWindow,
-    activities: allAutoWindow.activities.filter((activity) => !selectedStageId || stageActivities.has(activity.activityId)),
-  };
-  const lowStock = stock.filter((s) => s.lowStock);
+  const [filter, setFilter] = useState<LookAheadStatus | "all">("all");
+  const { data: lookAheads = [], isLoading } = useLookAheads(project.id, {
+    ...(filter === "all" ? {} : { status: filter }),
+    ...(selectedBuildingId ? { buildingId: selectedBuildingId } : {}),
+  });
+  const { data: autoWindow, isLoading: autoWindowLoading } = useAutoWindow(project.id, 4);
 
   const [formOpen, setFormOpen] = useState(false);
+  const suggested = useLookAheadPrefill(canManage, () => setFormOpen(true));
   const [editTarget, setEditTarget] = useState<LookAhead | null>(null);
-  const [viewTarget, setViewTarget] = useState<LookAhead | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<LookAhead | null>(null);
-  const [approveTarget, setApproveTarget] = useState<LookAhead | null>(null);
-  const [revokeTarget, setRevokeTarget] = useState<LookAhead | null>(null);
 
   const createLookAhead = useCreateLookAhead();
   const updateLookAhead = useUpdateLookAhead();
   const deleteLookAhead = useDeleteLookAhead();
 
-  // A look-ahead is exactly where a site agent wants "this one is already
-  // 7 days late" (finding F31), so the delay flag travels with the plan.
-  const delayedIds = useMemo(() => delayedActivityIds(activities), [activities]);
-
-  // Same reason as the delay flag: a week's plan must show which of its
-  // activities is still gated by a hold point that has not passed.
-  const { data: inspections = [] } = useProjectInspections(project.id);
-  const holdPoints = useMemo(() => openHoldPointsByActivity(inspections), [inspections]);
-
-  const activityCoverage = useMemo(
-    () => new Map((autoWindow?.activities ?? []).map((activity) => [activity.activityId, activity.hasMaterialCoverage])),
-    [autoWindow?.activities],
-  );
-
   function handleSubmit(values: LookAheadFormValues): void {
     if (editTarget) {
-      const initialIds = new Set(editTarget.activities.map((a) => a.activityId));
+      const initialIds = new Set(
+        editTarget.activities.map((a) => a.activityId),
+      );
       const nextIds = new Set(values.activityIds);
-      const assignActivityIds = values.activityIds.filter((id) => !initialIds.has(id));
+      const assignActivityIds = values.activityIds.filter(
+        (id) => !initialIds.has(id),
+      );
       const unassignActivityIds = editTarget.activities
         .map((a) => a.activityId)
         .filter((id) => !nextIds.has(id));
@@ -108,6 +105,7 @@ export default function ProjectLookAheads() {
           lookAheadId: editTarget.id,
           name: values.name,
           description: values.description,
+          status: values.status,
           startDate: values.startDate,
           endDate: values.endDate,
           totalWorkers: values.totalWorkers,
@@ -138,95 +136,136 @@ export default function ProjectLookAheads() {
   }
 
   return (
-    <div className="w-full px-4 lg:px-6 pt-4 pb-8 sm:px-10">
-      <PageHeader
-        title="Look aheads"
-        actions={
-          canManage ? (
-            <CreateButton
-       onClick={() => {
-        setEditTarget(null);
-        setFormOpen(true);
-       }}
-      >
-              Add look ahead
-      </CreateButton>
-          ) : undefined
-        }
-      />
+    <div className="w-full px-4 lg:px-8 py-6">
+      {/* Coming Up */}
+      <section>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-caption-l font-semibold text-black-500">
+            Coming Up
+            {autoWindow
+              ? ` (${formatRange(autoWindow.from, autoWindow.to)})`
+              : " (—)"}
+          </h2>
+          {canManage && (
+            <Button
+              variant="primary"
+              size="lg"
+              onClick={() => {
+                setEditTarget(null);
+                setFormOpen(true);
+              }}
+            >
+              <ReactSVG src={icons2.plus} className="[&_path]:fill-white" />
+              Add Look Ahead
+            </Button>
+          )}
+        </div>
 
-      {lowStock.length > 0 && (
-        <section className="mt-6 flex flex-wrap items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 p-4">
-          <p className="mr-2 text-sm font-semibold text-warning-700">
-            {lowStock.length} material{lowStock.length === 1 ? "" : "s"} running low
-          </p>
-          {lowStock.slice(0, 6).map((s) => (
-            <Badge key={s.materialId} tone="warning" size="sm">
-              {s.materialName}: {s.onHandQty} {s.unit}
-            </Badge>
-          ))}
-          {lowStock.length > 6 && <Badge tone="warning" size="sm">+{lowStock.length - 6} more</Badge>}
-        </section>
-      )}
-
-      <section className="mt-6">
-        <h2 className="mb-4 text-base font-semibold text-gray-900">
-          Coming up{autoWindow ? ` (${formatDate(autoWindow.from)} – ${formatDate(autoWindow.to)})` : ""}
-        </h2>
-        {autoWindowLoading ? (
-          <div className="flex justify-center py-10">
-            <Spinner size="md" />
-          </div>
-        ) : !autoWindow || autoWindow.activities.length === 0 ? (
-          <EmptyState
-            variant="inline"
-            icon={<CalendarIcon />}
-            title="Nothing scheduled in the next 4 weeks"
-            description="Activities on the project chart inside the window appear here."
-          />
-        ) : (
-          <div className="grid gap-4 xl:grid-cols-2">
-            {autoWindow.activities.slice(0, 4).map((activity) => (
-              <AutoWindowCard
-                key={activity.activityId}
-                activity={activity}
-                delayed={delayedIds.has(activity.activityId)}
-              />
-            ))}
-            {autoWindow.activities.length > 4 ? (
-              <Card padding="md" className="flex items-center justify-center border-dashed text-sm text-gray-500">
-                +{autoWindow.activities.length - 4} more scheduled activities
-              </Card>
-            ) : null}
-          </div>
-        )}
+        <div className="mt-4">
+          {autoWindowLoading ? (
+            <div className="flex justify-center border border-dashed border-[#E5E5E5] bg-white py-10">
+              <Spinner size="md" />
+            </div>
+          ) : !autoWindow || autoWindow.activities.length === 0 ? (
+            <div className="border-[0.5px] border-dashed border-[#B9B9B9] bg-[#FAFAFA] px-4 py-6 min-h-[110px]">
+              <p className="text-[13px] text-[#9CA3AF]">
+                Nothing scheduled in the next 4 weeks on the project chart.
+              </p>
+            </div>
+          ) : (
+            <div className="border border-[#EBEBEB] bg-white divide-y divide-[#F0F0F0]">
+              {autoWindow.activities.map((activity) => (
+                <div key={activity.activityId} className="px-4 py-3.5">
+                  <p className="text-[13px] font-medium text-[#1E1E1E]">
+                    {activity.activityName}
+                  </p>
+                  <p className="mt-1 text-xs text-[#9CA3AF]">
+                    {formatRange(
+                      activity.plannedStartAt,
+                      activity.plannedEndAt,
+                    )}
+                    {" · "}
+                    {activity.workerCountPlanned} Crew
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
-      <section>
+      {/* Your look aheads */}
+      <section className="mt-8">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-body-s font-semibold text-black-500">
+            Your look aheads
+          </h2>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {STATUS_FILTERS.map((s) => {
+              const isActive = filter === s;
+              const label =
+                s === "all" ? "All" : LOOK_AHEAD_STATUS_META[s].label;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setFilter(s)}
+                  className={
+                    isActive
+                      ? "rounded-full bg-primary px-3 py-1 text-caption-m font-medium text-white"
+                      : "rounded-full border-[0.5px] border-border bg-white px-3 py-1 text-caption-m font-medium text-black-500 hover:bg-[#F6F6F6]"
+                  }
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {isLoading ? (
-          <div className="mt-6 flex justify-center py-16">
+          <div className="mt-3 flex justify-center py-16">
             <Spinner size="md" />
           </div>
+        ) : lookAheads.length === 0 ? (
+          <div className="mt-12 flex min-h-[380px] flex-col items-center justify-center py-12">
+            <EmptyState
+              title="No look aheads yet"
+              description="Create a look-ahead period and pick the activities it covers from the programme."
+              action={
+                canManage && (
+                  <Button
+                    size="lg"
+                    onClick={() => {
+                      setEditTarget(null);
+                      setFormOpen(true);
+                    }}
+                  >
+                    <ReactSVG
+                      src={icons2.plus}
+                      className="[&_path]:fill-white"
+                    />
+                    Add Look Ahead
+                  </Button>
+                )
+              }
+            />
+          </div>
         ) : (
-          <LookAheadsTable
-            lookAheads={lookAheads}
-            canManage={canManage}
-            activityCoverage={activityCoverage}
-            delayedActivityIds={delayedIds}
-            onApprove={setApproveTarget}
-            onRevoke={setRevokeTarget}
-            onCreate={() => {
-              setEditTarget(null);
-              setFormOpen(true);
-            }}
-            onView={setViewTarget}
-            onEdit={(lookAhead) => {
-              setViewTarget(null);
-              setEditTarget(lookAhead);
-              setFormOpen(true);
-            }}
-            onDelete={setDeleteTarget}
-          />
+          <div className="mt-3 flex flex-col">
+            {lookAheads.map((lookAhead) => (
+              <LookAheadRow
+                key={lookAhead.id}
+                lookAhead={lookAhead}
+                canManage={canManage}
+                onEdit={() => {
+                  setEditTarget(lookAhead);
+                  setFormOpen(true);
+                }}
+                onDelete={() => setDeleteTarget(lookAhead)}
+              />
+            ))}
+          </div>
         )}
       </section>
 
@@ -234,55 +273,20 @@ export default function ProjectLookAheads() {
         open={formOpen}
         onOpenChange={(next) => {
           setFormOpen(next);
-          if (!next) setEditTarget(null);
+          if (!next) (setEditTarget(null), suggested.clear());
         }}
         projectId={project.id}
         initial={editTarget}
+        prefill={editTarget ? undefined : suggested.values}
         isSubmitting={createLookAhead.isPending || updateLookAhead.isPending}
-        error={errorMessage(createLookAhead.error ?? updateLookAhead.error, "") || null}
+        error={
+          createLookAhead.error
+            ? (createLookAhead.error as Error).message
+            : updateLookAhead.error
+              ? (updateLookAhead.error as Error).message
+              : null
+        }
         onSubmit={handleSubmit}
-      />
-
-      <LookAheadDetailDrawer
-        open={viewTarget !== null}
-        lookAhead={viewTarget}
-        canManage={canManage}
-        delayedActivityIds={delayedIds}
-        holdPoints={holdPoints}
-        onApprove={(lookAhead) => {
-          setViewTarget(null);
-          setApproveTarget(lookAhead);
-        }}
-        onRevoke={(lookAhead) => {
-          setViewTarget(null);
-          setRevokeTarget(lookAhead);
-        }}
-        onOpenChange={(next) => {
-          if (!next) setViewTarget(null);
-        }}
-        onEdit={(lookAhead) => {
-          setViewTarget(null);
-          setEditTarget(lookAhead);
-          setFormOpen(true);
-        }}
-      />
-
-      <ApproveLookAheadDialog
-        open={approveTarget !== null}
-        onOpenChange={(next) => {
-          if (!next) setApproveTarget(null);
-        }}
-        projectId={project.id}
-        lookAhead={approveTarget}
-      />
-
-      <RevokeLookAheadDialog
-        open={revokeTarget !== null}
-        onOpenChange={(next) => {
-          if (!next) setRevokeTarget(null);
-        }}
-        projectId={project.id}
-        lookAhead={revokeTarget}
       />
 
       <ConfirmDialog
@@ -291,7 +295,7 @@ export default function ProjectLookAheads() {
           if (!next) setDeleteTarget(null);
         }}
         title={`Delete ${deleteTarget?.name ?? "this look ahead"}?`}
-        description="This removes the look-ahead period. The activities it referenced stay on the project chart."
+        description="This removes the look-ahead period. The activities it referenced stay on the programme."
         variant="danger"
         confirmLabel="Delete"
         loading={deleteLookAhead.isPending}
@@ -313,48 +317,82 @@ export default function ProjectLookAheads() {
   );
 }
 
-function AutoWindowCard({ activity, delayed }: { activity: AutoWindowActivity; delayed: boolean }) {
+function LookAheadRow({
+  lookAhead,
+  canManage,
+  onEdit,
+  onDelete,
+}: {
+  lookAhead: LookAhead;
+  canManage: boolean;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const meta = LOOK_AHEAD_STATUS_META[lookAhead.status];
   return (
-    <Card padding="md">
-      <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-base font-semibold text-black-500">{activity.activityName}</p>
-            {activity.phaseName && <Badge tone="neutral" size="sm">{activity.phaseName}</Badge>}
-            {activity.fromProgramme && <Badge tone="info" size="sm">From programme</Badge>}
-          </div>
-          <p className="text-xs text-black-300">
-            {formatDate(activity.plannedStartAt)} – {formatDate(activity.plannedEndAt)} · Crew{" "}
-            {activity.workerCountPlanned}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {delayed ? <Badge tone="danger" size="sm">⚠ Delayed</Badge> : null}
-          {!activity.hasMaterialCoverage && (
-            <Badge tone="danger" size="sm">No materials ordered</Badge>
-          )}
-        </div>
-      </header>
+    <div className="flex items-start justify-between gap-4 border border-[#EBEBEB] bg-white px-4 py-4 -mt-px first:mt-0 hover:bg-[#FAFAFA]/60">
+      <div className="min-w-0 flex-1">
+        <Badge
+          tone={meta.tone}
+          size="sm"
+          className="h-5 px-2 !text-caption-m font-medium"
+        >
+          {meta.label}
+        </Badge>
 
-      {activity.materialOrders.length > 0 && (
-        <div className="mt-3 flex flex-col divide-y divide-line-hair border-t border-line-hair">
-          {activity.materialOrders.map((order) => (
-            <div key={order.id} className="flex items-center justify-between gap-3 py-3">
-              <div className="flex flex-col gap-0.5">
-                <p className="text-sm font-medium text-black-500">
-                  {order.quantity} {order.unit} · {order.materialName}
-                </p>
-                <p className="text-xs text-black-300">
-                  {order.supplier ?? "No supplier set"} · Needed by {formatDate(order.neededBy)}
-                </p>
-              </div>
-              <Badge tone={ORDER_STATUS_META[order.status].tone} size="sm">
-                {ORDER_STATUS_META[order.status].label}
-              </Badge>
-            </div>
-          ))}
-        </div>
+        <p className="mt-2 text-caption-l font-semibold !text-black-500">
+          {lookAhead.name}
+        </p>
+
+        {lookAhead.description && (
+          <p className="mt-1.5 line-clamp-2 text-caption-l text-[#404040]">
+            {lookAhead.description}
+          </p>
+        )}
+
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 text-caption-m font-semibold text-grey-450">
+          <span>{formatRange(lookAhead.startDate, lookAhead.endDate)}</span>
+          <span className="h-3 w-px bg-[#E5E5E5]" aria-hidden />
+          <span>
+            {lookAhead.totalWorkers != null
+              ? `${lookAhead.totalWorkers} Crew`
+              : "— Crew"}
+          </span>
+          <span className="h-3 w-px bg-[#E5E5E5]" aria-hidden />
+          <span>
+            {lookAhead.activities.length}{" "}
+            {lookAhead.activities.length === 1 ? "Activity" : "Activities"}
+          </span>
+        </p>
+      </div>
+
+      {canManage && (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <button
+                type="button"
+                aria-label="More actions"
+                className="flex size-7 shrink-0 items-center justify-center text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#1E1E1E]"
+              >
+                <MoreVertical className="size-4" />
+              </button>
+            }
+          />
+          <DropdownMenuContent align="end" className="w-40 p-1">
+            <DropdownMenuItem onSelect={onEdit} className="text-[13px]">
+              Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              tone="danger"
+              onSelect={onDelete}
+              className="text-[13px]"
+            >
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       )}
-    </Card>
+    </div>
   );
 }

@@ -105,7 +105,7 @@ export function TemplateWizard({ projectId, initial, onClose }: TemplateWizardPr
               <Dialog.Title className="min-w-0 flex-1 truncate text-base font-semibold text-gray-900">
                 {isEdit ? `Edit ${initial.name}` : "New daily log form"}
               </Dialog.Title>
-              <button type="button" onClick={exit.close} aria-label="Close" className="inline-flex size-10 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100">
+              <button type="button" onClick={exit.close} aria-label="Close" className="inline-flex size-10 items-center justify-center text-gray-500 hover:bg-gray-100">
                 <X className="size-5" />
               </button>
             </header>
@@ -122,7 +122,7 @@ export function TemplateWizard({ projectId, initial, onClose }: TemplateWizardPr
                         disabled={!reachable(index)}
                         onClick={() => setStep(index)}
                         aria-current={current ? "step" : undefined}
-                        className="flex items-center gap-2 rounded-lg px-1 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 disabled:cursor-not-allowed"
+                        className="flex items-center gap-2 px-1 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 disabled:cursor-not-allowed"
                       >
                         <span className={cn(
                           "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",

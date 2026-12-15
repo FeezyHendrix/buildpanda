@@ -11,6 +11,7 @@ export interface UpsertLineItem {
 
 export interface UpsertInvoiceValues {
   vendorName: string;
+  vendorPhone: string;
   trade: string;
   number: string;
   /**
@@ -74,6 +75,7 @@ export function emptyLine(): UpsertLineItem {
 
 export const EMPTY_INVOICE: UpsertInvoiceValues = {
   vendorName: "",
+  vendorPhone: "",
   trade: "",
   number: "",
   direction: "payable",
@@ -149,6 +151,7 @@ export function sanitizeInvoice(
   return {
     ...values,
     vendorName: values.vendorName.trim(),
+    vendorPhone: values.vendorPhone.trim(),
     trade: values.trade.trim(),
     number: values.number.trim(),
     lineItems: values.lineItems.filter(

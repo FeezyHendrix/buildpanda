@@ -95,7 +95,7 @@ function InspectionCategoryPicker({
       ) : null}
 
       {canAddCategory && adding ? (
-        <div className="flex flex-col gap-1.5 rounded-lg border border-line-hair p-3">
+        <div className="flex flex-col gap-1.5 border border-line-hair p-3">
           <Label htmlFor={`${id}-new`}>New category</Label>
           <div className="flex items-center gap-2">
             <input

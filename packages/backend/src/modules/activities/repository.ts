@@ -54,6 +54,8 @@ export interface ActivityUpdatePatch {
   is_milestone?: boolean;
   baseline_start_at?: string | null;
   baseline_end_at?: string | null;
+  parent_activity_id?: string | null;
+  outline_level?: number | null;
 }
 
 export interface NewActivityEventRecord {
@@ -112,6 +114,10 @@ export function activitiesRepository(db: Knex) {
         .where(where)
         .orderBy("planned_start_at", "asc")
         .select("activities.*", "asg.name as assignee_name");
+    },
+
+    async recordExport(record: { id: string; project_id: string; building_id: string | null; format: string; activity_count: number; exported_by_id: string }): Promise<void> {
+      await db("programme_exports").insert(record);
     },
 
     findById(id: string): Promise<ActivityRow | undefined> {

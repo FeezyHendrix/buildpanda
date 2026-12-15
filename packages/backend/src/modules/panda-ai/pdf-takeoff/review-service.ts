@@ -53,9 +53,10 @@ export function reviewService({ repo, audit, toSession, toSheet }: Deps) {
     async createDwgSessionShell(
       orgId: string,
       userId: string,
-      proposalId: string,
+      proposalId: string | null,
       planId: string | null,
       file: { fileName: string; storagePath: string },
+      takeoffId: string | null = null,
     ): Promise<PreconSession> {
       const lineage = await nextRevision(repo, planId, FULL_TAKEOFF_SCOPE, "ai");
       const session = await repo.insertSession({
@@ -63,6 +64,7 @@ export function reviewService({ repo, audit, toSession, toSheet }: Deps) {
         org_id: orgId,
         project_id: null,
         proposal_id: proposalId,
+        takeoff_id: takeoffId,
         status: "generating",
         title: file.fileName,
         error: null,

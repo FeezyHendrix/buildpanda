@@ -1,13 +1,9 @@
-import { ImageTextarea } from "@/components/molecules/image-textarea";
 import { useEffect, useState } from "react";
-import { Label } from "@/components/atoms/label";
-import { Switcher } from "@/components/atoms/switcher";
 import { FormDrawer } from "./form-drawer";
+import { Select, type SelectOption } from "@/components/atoms/select";
+import { TextArea } from "@/components/atoms/text-area";
+import { TextInput } from "@/components/atoms/text-input";
 import type { KeyDateStatus } from "@/lib/project-types";
-import { INPUT_CLASS } from "@/components/atoms/input";
-import { CONTRACTUAL_LOCK_HINT, KEY_DATE_LINK_HINT } from "@/lib/key-date-meta";
-import { formatShortDate } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
 
 export interface UpsertKeyDateValues {
   label: string;
@@ -15,14 +11,6 @@ export interface UpsertKeyDateValues {
   actualDate: string | null;
   status: KeyDateStatus;
   notes: string | null;
-  /** The activity that delivers this date; the cascade then carries it. */
-  linkedActivityId: string | null;
-  isContractual: boolean;
-}
-
-export interface KeyDateActivityChoice {
-  id: string;
-  name: string;
 }
 
 interface Props {
@@ -30,36 +18,23 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   mode: "create" | "edit";
   initial?: Partial<UpsertKeyDateValues>;
-  /** Set when the date has already been moved, to explain what it was. */
-  revisedFrom?: string | null;
-  activityOptions?: KeyDateActivityChoice[];
   onSubmit: (values: UpsertKeyDateValues) => void;
   isSubmitting?: boolean;
   error?: string | null;
 }
 
-const STATUS: KeyDateStatus[] = ["Upcoming", "Met", "Missed"];
+const STATUS_OPTIONS: SelectOption[] = [
+  { value: "Upcoming", label: "Upcoming" },
+  { value: "Met", label: "Met" },
+  { value: "Missed", label: "Missed" },
+];
 
-const field = INPUT_CLASS;
-
-function UpsertKeyDateDialog({
-  open,
-  onOpenChange,
-  mode,
-  initial,
-  revisedFrom,
-  activityOptions = [],
-  onSubmit,
-  isSubmitting = false,
-  error,
-}: Props) {
+function UpsertKeyDateDialog({ open, onOpenChange, mode, initial, onSubmit, isSubmitting = false, error }: Props) {
   const [label, setLabel] = useState("");
   const [targetDate, setTargetDate] = useState("");
   const [actualDate, setActualDate] = useState("");
   const [status, setStatus] = useState<KeyDateStatus>("Upcoming");
   const [notes, setNotes] = useState("");
-  const [linkedActivityId, setLinkedActivityId] = useState("");
-  const [isContractual, setIsContractual] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -68,8 +43,6 @@ function UpsertKeyDateDialog({
       setActualDate(initial?.actualDate ?? "");
       setStatus(initial?.status ?? "Upcoming");
       setNotes(initial?.notes ?? "");
-      setLinkedActivityId(initial?.linkedActivityId ?? "");
-      setIsContractual(initial?.isContractual ?? false);
     }
   }, [open, initial]);
 
@@ -81,8 +54,6 @@ function UpsertKeyDateDialog({
       actualDate: actualDate || null,
       status,
       notes: notes.trim() || null,
-      linkedActivityId: linkedActivityId || null,
-      isContractual,
     });
   }
 
@@ -90,74 +61,63 @@ function UpsertKeyDateDialog({
     <FormDrawer
       open={open}
       onOpenChange={onOpenChange}
-      title={mode === "create" ? "Add key date" : "Edit key date"}
-      description="A milestone date to track (e.g. Roof on, Move-in target)."
-      submitLabel={mode === "create" ? "Add" : "Save changes"}
+      title={mode === "create" ? "Add Key Date" : "Edit Key Date"}
+      description="Record an important project date, such as a milestone, inspection, payment due date, or handover, so your team stays on schedule."
+      submitLabel={mode === "create" ? "Create Stage" : "Save Changes"}
       submitDisabled={!label.trim()}
       submitting={isSubmitting}
       error={error ?? null}
       onSubmit={handleSubmit}
+      footerVariant="stacked"
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="kd-label">Label</Label>
-        <input id="kd-label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Roof on (weathertight)" className={field} />
-      </div>
+      <TextInput label="Label" value={label} onChange={setLabel} placeholder="" />
+
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="kd-target">Target date</Label>
-          <input id="kd-target" type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} className={field} />
-          {revisedFrom ? (
-            <p className="text-xs text-ink-muted">Revised from {formatShortDate(revisedFrom)}.</p>
-          ) : null}
+          <label htmlFor="kd-target" className="text-[13px] font-medium leading-none text-[#1E1E1E]">
+            Start date
+          </label>
+          <input
+            id="kd-target"
+            type="date"
+            value={targetDate}
+            onChange={(e) => setTargetDate(e.target.value)}
+            placeholder="DD/MM/YY"
+            className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-sm text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
+          />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="kd-actual">Actual date</Label>
-          <input id="kd-actual" type="date" value={actualDate} onChange={(e) => setActualDate(e.target.value)} className={field} />
-        </div>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="kd-status">Status</Label>
-        <select id="kd-status" value={status} onChange={(e) => setStatus(e.target.value as KeyDateStatus)} className={field}>
-          {STATUS.map((s) => (<option key={s} value={s}>{s}</option>))}
-        </select>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="kd-activity">Delivered by (optional)</Label>
-        <select
-          id="kd-activity"
-          value={linkedActivityId}
-          onChange={(e) => setLinkedActivityId(e.target.value)}
-          className={field}
-        >
-          <option value="">Not linked to an activity</option>
-          {activityOptions.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
-        </select>
-        <p className="text-xs text-ink-muted">{KEY_DATE_LINK_HINT}</p>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="kd-contractual">Contractual date</Label>
-        <div className="flex items-center gap-3">
-          <Switcher
-            value={isContractual ? "yes" : "no"}
-            onChange={(next) => setIsContractual(next === "yes")}
+          <label htmlFor="kd-actual" className="text-[13px] font-medium leading-none text-[#1E1E1E]">
+            Target end date
+          </label>
+          <input
+            id="kd-actual"
+            type="date"
+            value={actualDate}
+            onChange={(e) => setActualDate(e.target.value)}
+            placeholder="DD/MM/YY"
+            className="h-11 w-full border border-[#EBEBEB] bg-white px-3.5 text-sm text-[#1E1E1E] placeholder:text-[#B0B0B0] outline-none focus:border-[#004DE7] focus:ring-1 focus:ring-[#004DE7]/10"
           />
-          <span id="kd-contractual" className="text-xs text-ink-muted">
-            {isContractual
-              ? CONTRACTUAL_LOCK_HINT
-              : "Practical completion and the defects-liability end are contract dates."}
-          </span>
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="kd-notes">Notes</Label>
-        <ImageTextarea id="kd-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={cn(INPUT_CLASS, "h-auto min-h-24 py-3 lg:text-sm")} />
+        <label className="text-[13px] font-medium leading-none text-[#1E1E1E]">Status</label>
+        <Select
+          options={STATUS_OPTIONS}
+          value={status}
+          onChange={(v) => v && setStatus(v as KeyDateStatus)}
+          placeholder="Select Phase"
+        />
       </div>
+
+      <TextArea
+        label="Notes"
+        placeholder="Describe what happened on site."
+        value={notes}
+        onChange={setNotes}
+        rows={8}
+      />
     </FormDrawer>
   );
 }

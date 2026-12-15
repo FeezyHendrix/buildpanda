@@ -82,7 +82,7 @@ function DeleteActivityDialog({ open, onOpenChange, projectId, activity }: Delet
       ) : (
         <div className="flex flex-col gap-3 text-sm">
           {openDelays > 0 ? (
-            <p className="rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700">
+            <p className="bg-warning-50 px-3 py-2 text-xs text-warning-700">
               ⚠ {openDelays} open delay{openDelays === 1 ? "" : "s"} logged against this activity will be
               deleted with it.
             </p>
@@ -107,7 +107,7 @@ function DeleteActivityDialog({ open, onOpenChange, projectId, activity }: Delet
           {approved.length > 0 ? (
             <label
               className={cn(
-                "flex cursor-pointer items-start gap-2 rounded-lg border p-3 text-xs",
+                "flex cursor-pointer items-start gap-2 border p-3 text-xs",
                 acceptDraft ? "border-primary-500 bg-primary-50" : "border-line-hair bg-white",
               )}
             >

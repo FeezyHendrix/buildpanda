@@ -1,4 +1,5 @@
 import type { Knex } from "knex";
+import { runQueries } from "../../lib/run-queries.ts";
 import { taskVisibilityRepository } from "../tasks/visibility-repository.ts";
 import { applyExpenseVisibility } from "../transactions/visibility-repository.ts";
 import type { MessagingReviewTargetScope } from "./review-access-types.ts";
@@ -13,6 +14,11 @@ export function messagingReviewAccessRepository(db: Knex) {
         rfiId: () => db("rfis").where({ project_id: projectId }).whereIn("id", targets.rfiId ?? []).modify((query) => { if (!scope.internalRfis) query.where("visibility", "shared"); }).select("id"),
         expenseId: () => db("project_transactions").where({ project_id: projectId }).whereIn("id", targets.expenseId ?? []).modify((query) => applyExpenseVisibility(query, scope.fullExpenses ? undefined : userId)).select("id"),
       };
+      rules.purchaseOrderId = () => db("purchase_orders").where({ project_id: projectId }).whereIn("id", targets.purchaseOrderId ?? []).modify((query) => { if (!scope.financialCosts) query.whereRaw("false"); }).select("id");
+      rules.invoiceId = () => db("project_invoices").where({ project_id: projectId }).whereIn("id", targets.invoiceId ?? []).modify((query) => {
+        if (!scope.financialView) query.whereRaw("false");
+        if (!scope.financialCosts) query.where("direction", "receivable");
+      }).select("id");
       const tables: Record<string, string> = { orderId: "material_orders", approvalId: "approvals", changeRequestId: "change_requests", lookAheadId: "look_aheads", activityId: "activities", stageId: "project_phases", documentId: "project_documents", buildingId: "buildings", dailyEntryId: "daily_log_entries", ledgerEntryId: "material_ledger_entries" };
       for (const [key, table] of Object.entries(tables)) rules[key] = () => db(table).where({ project_id: projectId }).whereIn("id", targets[key] ?? []).modify((query) => {
         if (key === "approvalId") query.where("kind", "material");
@@ -30,7 +36,7 @@ export function messagingReviewAccessRepository(db: Knex) {
       rules.messageId = () => db("messages as message").whereNull("message.deleted_at").whereIn("message.id", targets.messageId ?? [])
         .whereIn("message.channel_id", channels().select("c.id")).select("message.id");
       rules.updateId = () => db("project_updates").where({ project_id: projectId, is_draft: false }).whereIn("id", targets.updateId ?? []).select("id");
-      const entries = await Promise.all(Object.entries(targets).filter(([key, ids]) => ids.length && rules[key]).map(async ([key]) => [key, new Set((await rules[key]!()).map((row) => row.id))] as const));
+      const entries = await runQueries(db, Object.entries(targets).filter(([key, ids]) => ids.length && rules[key]).map(([key]) => async () => [key, new Set((await rules[key]!()).map((row) => row.id))] as const));
       return Object.fromEntries(entries);
     },
   };

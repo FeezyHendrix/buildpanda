@@ -30,7 +30,7 @@ export function ReferencePicker({
   };
 
   return (
-    <div className="absolute bottom-full left-0 mb-2 w-72 rounded-lg border border-line bg-white shadow-card overflow-hidden flex flex-col z-10">
+    <div className="absolute bottom-full left-0 mb-2 w-72 border border-line bg-white shadow-card overflow-hidden flex flex-col z-10">
       <div className="p-2 border-b border-line-hair">
         <input
           autoFocus
@@ -58,7 +58,7 @@ export function ReferencePicker({
                 onSelect({ type: r.type, id: r.id, label: r.label });
                 onClose();
               }}
-              className="w-full flex items-center justify-between rounded-md px-3 py-2 text-left hover:bg-surface-alt"
+              className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-surface-alt"
             >
               <span className="truncate text-sm font-medium text-ink">{r.label}</span>
               <span className="ml-2 shrink-0 text-xs font-medium uppercase text-ink-muted">{typeLabels[r.type] || r.type}</span>

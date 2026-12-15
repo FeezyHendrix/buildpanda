@@ -26,7 +26,7 @@ function TimelinePicker({
           type="button"
           onClick={() => onChange(opt.id)}
           className={cn(
-            "rounded-lg px-3 py-3 text-center text-sm font-medium transition-colors",
+            "px-3 py-3 text-center text-sm font-medium transition-colors",
             "outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10",
             value === opt.id
               ? "bg-[#F0F4FF] text-primary border border-primary"

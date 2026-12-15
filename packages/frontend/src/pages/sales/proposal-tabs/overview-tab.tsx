@@ -6,9 +6,9 @@ import { useConvertProposal, useProposalWorkspace } from "@/hooks/use-proposals"
 import { useAbility } from "@/contexts/ability-context";
 import type { ConvertInclude } from "@/api/proposals";
 import { getApiErrorMessage } from "@/lib/api-error";
-import { ActivityTab } from "./activity-tab";
-import { MessagesTab } from "./messages-tab";
-import { OverviewDetails } from "./overview-details";
+import { SaveTemplateDialog } from "@/components/molecules/save-template-dialog";
+import { formatShortDate } from "@/lib/formatters";
+import { OverviewHistory } from "./overview-history";
 
 interface Props {
   proposalId: string;
@@ -24,18 +24,30 @@ function rememberConstructionSuite() {
   }
 }
 
-// One page to read the proposal: who it is for, the brief, where it stands
-// with the client, and the notes the team left. Drawings, take-offs, the
-// estimate and the pack each have their own tab.
+// One page to read the proposal: the facts the header does not already show,
+// the brief when there is one, and one history of what the client did and what
+// the team wrote. Drawings, take-offs and the estimate each have their own tab.
 export function OverviewTab({ proposalId }: Props) {
   const { data } = useProposalWorkspace(proposalId);
   const convert = useConvertProposal(proposalId);
   const navigate = useNavigate();
   const ability = useAbility();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [templateOpen, setTemplateOpen] = useState(false);
   if (!data) return null;
   const { proposal, estimate } = data;
   const canConvert = ability.can("convert", "proposals");
+  // Only a proposal with an estimate has anything worth keeping as a template.
+  const canSaveTemplate = Boolean(estimate) && ability.can("update", "proposals");
+  // The client and the number are in the page header; they are not repeated here.
+  const facts = [
+    { label: "Email", value: proposal.clientEmail },
+    { label: "Phone", value: proposal.clientPhone },
+    { label: "Location", value: proposal.location },
+    { label: "Currency", value: proposal.currency },
+    { label: "Valid until", value: proposal.validUntil ? formatShortDate(proposal.validUntil) : null },
+    { label: "Created", value: formatShortDate(proposal.createdAt) },
+  ].filter((fact) => fact.value);
 
   function handleConvert(include: ConvertInclude) {
     convert.mutate(include, {
@@ -50,10 +62,10 @@ export function OverviewTab({ proposalId }: Props) {
   return (
     <div className="flex flex-col gap-6">
       {proposal.projectId ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-white px-4 py-3">
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Project created</h3>
-            <p className="mt-0.5 text-xs text-gray-500">This proposal has been converted to a construction project.</p>
+            <h3 className="text-caption-l font-semibold text-ink">Project created</h3>
+            <p className="mt-0.5 text-caption-m text-ink-muted">This proposal has been converted to a construction project.</p>
           </div>
           <Link to={`/project/${proposal.projectId}/overview`} onClick={rememberConstructionSuite}>
             <Button variant="secondary" size="sm">
@@ -62,10 +74,10 @@ export function OverviewTab({ proposalId }: Props) {
           </Link>
         </div>
       ) : proposal.status === "Accepted" ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary-500/20 bg-primary-500/5 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-primary-500/20 bg-primary-500/5 px-4 py-3">
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Ready to build</h3>
-            <p className="mt-0.5 text-xs text-gray-500">
+            <h3 className="text-caption-l font-semibold text-ink">Ready to build</h3>
+            <p className="mt-0.5 text-caption-m text-ink-muted">
               {canConvert
                 ? "The client has accepted. Convert it into a construction project to start tracking phases, milestones and finances."
                 : "The client has accepted. An owner or admin can convert it into a construction project."}
@@ -89,27 +101,33 @@ export function OverviewTab({ proposalId }: Props) {
         />
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <OverviewDetails proposalId={proposalId} proposal={proposal} canSaveTemplate={Boolean(estimate) && ability.can("update", "proposals")} />
-        <div className="rounded-lg border border-line bg-white p-5">
-          <h3 className="mb-2 text-xs font-medium uppercase text-ink-muted">Brief</h3>
-          {proposal.brief ? (
-            <p className="whitespace-pre-line text-sm text-gray-700">{proposal.brief}</p>
-          ) : (
-            <p className="text-sm text-gray-400">No brief was written for this proposal.</p>
-          )}
-        </div>
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
+        <dl className="flex flex-wrap gap-x-8 gap-y-3">
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <dt className="text-caption-m text-ink-muted">{fact.label}</dt>
+              <dd className="text-caption-l font-medium text-ink">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {canSaveTemplate ? (
+          <Button variant="secondary" size="sm" onClick={() => setTemplateOpen(true)}>
+            Save as template
+          </Button>
+        ) : null}
       </div>
+      {canSaveTemplate ? (
+        <SaveTemplateDialog open={templateOpen} onOpenChange={setTemplateOpen} proposalId={proposalId} suggestedName={proposal.title} />
+      ) : null}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xs font-medium uppercase text-ink-muted">Activity</h2>
-        <ActivityTab proposalId={proposalId} />
-      </section>
+      {proposal.brief ? (
+        <section className="max-w-3xl">
+          <h2 className="text-caption-l font-semibold text-ink">Brief</h2>
+          <p className="mt-1 whitespace-pre-line text-caption-l text-ink-subtle">{proposal.brief}</p>
+        </section>
+      ) : null}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xs font-medium uppercase text-ink-muted">Internal notes</h2>
-        <MessagesTab proposalId={proposalId} />
-      </section>
+      <OverviewHistory proposalId={proposalId} />
     </div>
   );
 }

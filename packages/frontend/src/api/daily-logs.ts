@@ -16,6 +16,17 @@ export interface NewDailyLogEntry {
   responses?: TemplateResponses;
 }
 
+export type FollowUpKind = "crew" | "delivery" | "materialRequest" | "expense" | "invoice" | "inspection" | "rfi" | "risk" | "lookAhead" | "task";
+
+/** Something a saved entry mentions that the project has no record of yet. */
+export interface FollowUpSuggestion {
+  kind: FollowUpKind;
+  title: string;
+  evidence: string;
+  /** Details the server read from the entry, for the form that records it. */
+  fields: Record<string, string | number>;
+}
+
 export interface AddDailyLogEntryInput extends NewDailyLogEntry {
   projectId: string;
   logDate: string;
@@ -91,6 +102,12 @@ export const dailyLogsApi = {
 
   addEntry: (projectId: string, logDate: string, body: NewDailyLogEntry) =>
     api.post<DailyLogEntry>(`/projects/${projectId}/daily-logs/${logDate}/entries`, body).then((r) => r.data),
+
+  /** Reads the saved entry on the server; only kinds the caller may record come back. */
+  followUps: (projectId: string, logDate: string, entryId: string) =>
+    api
+      .post<{ suggestions: FollowUpSuggestion[] }>(`/projects/${projectId}/daily-logs/${logDate}/entries/${entryId}/follow-ups`)
+      .then((r) => r.data.suggestions),
 
   voidEntry: (projectId: string, logDate: string, entryId: string, body: { reason: string }) =>
     api.post<DailyLogEntry>(`/projects/${projectId}/daily-logs/${logDate}/entries/${entryId}/void`, body).then((r) => r.data),

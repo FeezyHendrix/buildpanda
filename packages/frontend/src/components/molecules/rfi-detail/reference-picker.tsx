@@ -56,7 +56,7 @@ export function ReferencePicker({
   }
 
   return (
-    <div className="rounded-lg border border-line-hair bg-white p-2">
+    <div className="border border-line-hair bg-white p-2">
       <div className="mb-1 flex items-center justify-between">
         <span className="text-xs font-semibold text-gray-500">Reference an item</span>
         <button type="button" className="text-xs text-gray-400" onClick={() => setOpen(false)}>

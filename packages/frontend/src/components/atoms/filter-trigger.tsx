@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  * says what is applied, so the trigger never changes colour to say so.
  */
 export const FILTER_TRIGGER_CLASS =
-  "inline-flex h-9 items-center gap-2 rounded-lg border border-[#F0F0F0] bg-white px-3 text-[13px] font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex h-9 items-center gap-2 border border-[#F0F0F0] bg-white px-3 text-[13px] font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function FilterChevron() {
   return (

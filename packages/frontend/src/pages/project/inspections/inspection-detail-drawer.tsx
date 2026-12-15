@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_TITLE, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { ContentText } from "@/components/molecules/rich-content";
 import { Dialog } from "@base-ui/react/dialog";
 import { Badge } from "@/components/atoms/badge";
@@ -64,19 +65,18 @@ export function InspectionDetailDrawer({
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-black/30 backdrop-blur-sm transition-opacity duration-300",
-            "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+            DIALOG_BACKDROP,
+            "z-50",
           )}
         />
         <Dialog.Popup
           className={cn(
             "fixed inset-y-visible right-0 z-50 flex w-[min(560px,100vw)] flex-col border-l border-line-hair bg-white shadow-drawer outline-none",
-            "transition-transform duration-300 ease-out",
-            "data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
+            DRAWER_POPUP_MOTION,
           )}
         >
           <header className="border-b border-line-hair px-6 py-5">
-            <Dialog.Title className="text-lg font-semibold text-gray-900">
+            <Dialog.Title className={DIALOG_TITLE}>
               {report.title}
             </Dialog.Title>
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -99,7 +99,7 @@ export function InspectionDetailDrawer({
 
           <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
             {activityNotStarted ? (
-              <p className="rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700">
+              <p className="bg-warning-50 px-3 py-2 text-xs text-warning-700">
                 ⚠ {activityName} has not started. There may be nothing to inspect on this date.
               </p>
             ) : null}
@@ -152,7 +152,7 @@ export function InspectionDetailDrawer({
             </section>
 
             {report.findings ? (
-              <section className="rounded-lg bg-surface-alt p-3">
+              <section className="bg-surface-alt p-3">
                 <p className="text-xs font-medium uppercase text-ink-muted">Findings</p>
                 <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700">{report.findings}</p>
                 {report.inspectedByName ? (
@@ -222,7 +222,7 @@ function InspectorControls({
 }) {
   if (report.serviceStatus === "Cancelled") {
     return (
-      <p className="rounded-lg bg-surface-alt px-3 py-2 text-xs text-gray-600">
+      <p className="bg-surface-alt px-3 py-2 text-xs text-gray-600">
         This inspection was cancelled. Nothing further is recorded against it.
       </p>
     );
@@ -230,7 +230,7 @@ function InspectorControls({
 
   if (!isInspector) {
     return (
-      <p className="rounded-lg bg-surface-alt px-3 py-2 text-xs leading-5 text-gray-600">
+      <p className="bg-surface-alt px-3 py-2 text-xs leading-5 text-gray-600">
         A BuildPanda inspector records the result. An inspection is independent of whoever is
         building: the contractor is its subject, never its author, so the outcome and findings
         can only be entered by the inspector assigned to this visit
@@ -243,14 +243,14 @@ function InspectorControls({
 
   if (report.serviceStatus === "Reported") {
     return (
-      <p className="rounded-lg bg-surface-alt px-3 py-2 text-xs text-gray-600">
+      <p className="bg-surface-alt px-3 py-2 text-xs text-gray-600">
         You issued this report. It is an independent record and stands as issued.
       </p>
     );
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-line-hair p-3">
+    <div className="flex flex-col gap-2 border border-line-hair p-3">
       <p className="text-xs font-medium uppercase text-ink-muted">Your inspection</p>
       <div className="flex flex-wrap gap-2">
         {report.serviceStatus === "Attended" ? null : (

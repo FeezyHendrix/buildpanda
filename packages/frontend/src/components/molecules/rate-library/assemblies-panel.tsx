@@ -85,7 +85,7 @@ export function AssembliesPanel({ cards, canManage }: Props) {
       ) : assemblies.length === 0 ? (
         <EmptyState variant="inline" title="No assemblies yet" description="Create one above, then pick it from the composer in the sheet viewer so one drawn shape makes all of its lines." />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-line bg-white">
+        <div className="overflow-hidden border border-line bg-white">
           <Table>
             <TableHead>
               <tr>

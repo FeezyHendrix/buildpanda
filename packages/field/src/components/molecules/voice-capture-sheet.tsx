@@ -20,7 +20,7 @@ function clock(totalSeconds: number): string {
 function Waveform({ level, active }: {
     level: number;
     active: boolean;
-}) { return <div aria-hidden="true" className="my-3 h-1.5 w-full overflow-hidden bg-surface-alt"><div className="h-full origin-left bg-primary-500 transition-transform duration-100" style={{ transform: `scaleX(${active ? Math.min(1, Math.max(0, level)) : 0})` }}/></div>; }
+}) { return <div role="meter" aria-label="Microphone level" aria-valuemin={0} aria-valuemax={1} aria-valuenow={active ? level : 0} className="my-3 h-1.5 w-full overflow-hidden bg-surface-alt"><div className="h-full origin-left bg-primary-500 transition-transform duration-100" style={{ transform: `scaleX(${active ? Math.min(1, Math.max(0, level)) : 0})` }}/></div>; }
 function RecordButton({ live, onPress }: {
     level: number;
     live: boolean;

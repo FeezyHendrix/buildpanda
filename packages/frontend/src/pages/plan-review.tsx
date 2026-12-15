@@ -5,7 +5,7 @@ import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
 import { useProjectDocuments } from "@/hooks/use-documents";
 import { useParticipants } from "@/hooks/use-participants";
-import { MOCK_SHEETS, adaptPlanDocuments, type Sheet } from "./plan-review/plan-review-data";
+import { adaptPlanDocuments, type Sheet } from "./plan-review/plan-review-data";
 import { PARTICIPANT_ACTIVE } from "./plan-review/plan-review-types";
 import { MarkupToolbar } from "./plan-review/plan-review-toolbar";
 import { WorkspaceHeader } from "./plan-review/plan-review-header";
@@ -22,7 +22,7 @@ export default function DrawingReviewWorkspace() {
   const requestedSheetId = searchParams.get("sheet");
   const docsQuery = useProjectDocuments(projectId);
   const sheets = useMemo<Sheet[]>(
-    () => (projectId ? adaptPlanDocuments(docsQuery.data ?? [], projectId) : MOCK_SHEETS),
+    () => (projectId ? adaptPlanDocuments(docsQuery.data ?? [], projectId) : []),
     [projectId, docsQuery.data],
   );
   const tools = useReviewTools();

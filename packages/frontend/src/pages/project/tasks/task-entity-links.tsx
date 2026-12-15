@@ -100,7 +100,7 @@ export function TaskEntityLinks({
                 <span className="text-xs text-gray-400">{group.links.length}</span>
               </div>
               {group.links.map((link) => (
-                <div key={link.id} className="group flex items-center gap-2 rounded-lg px-1 py-1 hover:bg-gray-50">
+                <div key={link.id} className="group flex items-center gap-2 px-1 py-1 hover:bg-gray-50">
                   <button
                     type="button"
                     onClick={() => navigate(`/project/${projectId}/${ENTITY_META[link.entityType].route}`)}
@@ -132,7 +132,7 @@ export function TaskEntityLinks({
       )}
 
       {canManageTasks && (
-        <div className="flex flex-col gap-2 rounded-lg bg-surface-alt p-2">
+        <div className="flex flex-col gap-2 bg-surface-alt p-2">
           <div className="flex gap-2">
             <select
               value={entityType}

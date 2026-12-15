@@ -44,7 +44,7 @@ export function BuildingFilterDropdown({
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-1.5 w-56 rounded-lg border border-line bg-white p-1.5 shadow-card">
+        <div className="absolute right-0 top-full z-50 mt-1.5 w-56 border border-line bg-white p-1.5 shadow-card">
           <div className="max-h-60 overflow-y-auto space-y-0.5">
             <button
               type="button"
@@ -53,7 +53,7 @@ export function BuildingFilterDropdown({
                 setOpen(false);
               }}
               className={cn(
-                "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors text-left",
+                "flex w-full items-center gap-2.5 px-2.5 py-2 text-sm font-medium transition-colors text-left",
                 selectedBuildingId === undefined ? "bg-primary-50 text-primary-500" : "text-ink hover:bg-black/5"
               )}
             >
@@ -75,7 +75,7 @@ export function BuildingFilterDropdown({
                     setOpen(false);
                   }}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors text-left",
+                    "flex w-full items-center gap-2.5 px-2.5 py-2 text-sm font-medium transition-colors text-left",
                     isActive ? "bg-primary-50 text-primary-500" : "text-ink hover:bg-black/5"
                   )}
                 >

@@ -11,6 +11,8 @@ interface FileUploadProps {
   multiple?: boolean;
   onChange?: (files: FileList | null) => void;
   className?: string;
+  /** One short row with no illustration, for a list that already has files in it. */
+  compact?: boolean;
 }
 
 function FileUpload({
@@ -22,6 +24,7 @@ function FileUpload({
   multiple = false,
   onChange,
   className,
+  compact = false,
 }: FileUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -65,7 +68,8 @@ function FileUpload({
         onDrop={handleDrop}
         style={{ height }}
         className={cn(
-          "flex w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[#C8C8C8]",
+          "flex w-full items-center justify-center border border-dashed border-[#C8C8C8]",
+          compact ? "flex-row gap-2 px-4" : "flex-col gap-3",
           "outline-none transition-colors",
           "focus-visible:ring-2 focus-visible:ring-gray-900/10",
           isDragging
@@ -73,14 +77,16 @@ function FileUpload({
             : "hover:border-gray-400 hover:bg-gray-50",
         )}
       >
+        {compact ? null : (
         <img
           src={uploaderIcon}
           alt=""
           aria-hidden="true"
           className="size-[100px]"
         />
+        )}
 
-        <div className="flex flex-col items-center gap-1">
+        <div className={cn("flex items-center", compact ? "flex-row flex-wrap justify-center gap-x-2" : "flex-col gap-1")}>
           <p className="text-sm text-gray-700">
             <span className="font-semibold text-[#004DE7]">
               Click to upload

@@ -136,7 +136,7 @@ function InvoiceForm({ form, money, projectId }: InvoiceFormProps) {
         </div>
       </Section>
 
-      <details className="group rounded-lg border border-line-hair bg-white">
+      <details className="group border border-line-hair bg-white">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 sm:px-6 [&::-webkit-details-marker]:hidden">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-gray-900">More options</h2>
@@ -167,7 +167,7 @@ function InvoiceForm({ form, money, projectId }: InvoiceFormProps) {
           </div>
 
           {values.invoiceType === "material" && (
-            <div className="flex items-start gap-3 rounded-lg border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs text-blue-900">
+            <div className="flex items-start gap-3 border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs text-blue-900">
               <span aria-hidden="true" className="text-base leading-none">📦</span>
               <div>
                 <p className="font-semibold">Materials will sync to stock</p>

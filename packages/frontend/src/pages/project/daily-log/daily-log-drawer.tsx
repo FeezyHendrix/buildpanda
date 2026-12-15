@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_TITLE, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { type ReactNode } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
@@ -53,8 +54,8 @@ function DailyLogDrawer({
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-black/30 backdrop-blur-sm transition-opacity duration-300",
-            "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+            DIALOG_BACKDROP,
+            "z-50",
           )}
         />
         <Dialog.Popup
@@ -63,13 +64,12 @@ function DailyLogDrawer({
           initialFocus={focusComposer ? false : true}
           className={cn(
             "fixed inset-y-visible right-0 z-50 flex w-full flex-col border-l border-line-hair bg-white shadow-drawer outline-none md:w-[min(750px,100vw)]",
-            "transition-transform duration-300 ease-out",
-            "data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
+            DRAWER_POPUP_MOTION,
           )}
         >
           <header className="flex items-start justify-between gap-4 border-b border-line-hair px-6 py-5">
             <div className="min-w-0">
-              <Dialog.Title className="text-lg font-semibold text-gray-900">
+              <Dialog.Title className={DIALOG_TITLE}>
                 Daily log · {logDate ? formatDayDate(logDate) : ""}
               </Dialog.Title>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500">
@@ -83,7 +83,7 @@ function DailyLogDrawer({
               ) : null}
             <Dialog.Close
               aria-label="Close"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-ink-muted outline-none hover:bg-black/5 hover:text-ink focus-visible:shadow-focus"
+              className="inline-flex size-9 shrink-0 items-center justify-center text-ink-muted outline-none hover:bg-black/5 hover:text-ink focus-visible:shadow-focus"
             >
               <X className="size-5" />
             </Dialog.Close>
@@ -143,7 +143,7 @@ function EditLink({ label, onClick }: { label: string; onClick: () => void }) {
 
 function Metric({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-lg border border-line-hair bg-white p-3">
+    <div className="border border-line-hair bg-white p-3">
       <p className="text-xs font-medium text-gray-500">{label}</p>
       <div className="mt-1 text-lg font-semibold tabular-nums text-gray-900">{value}</div>
     </div>
@@ -171,7 +171,7 @@ function ConditionsSection({ day, canEdit, onEdit }: { day: DailyLogDay; canEdit
           <Metric label="Total hours" value={formatHours(day.totalHours)} />
         </div>
       ) : (
-        <p className="rounded-lg bg-surface-alt p-4 text-sm text-gray-500">No site conditions recorded for this day.</p>
+        <p className="bg-surface-alt p-4 text-sm text-gray-500">No site conditions recorded for this day.</p>
       )}
     </Section>
   );
@@ -195,9 +195,9 @@ function ActivitiesSection({
   return (
     <Section title="Programme hours">
       {day.activities.length === 0 ? (
-        <p className="rounded-lg bg-surface-alt p-4 text-sm text-gray-500">No programme hours recorded for this day.</p>
+        <p className="bg-surface-alt p-4 text-sm text-gray-500">No programme hours recorded for this day.</p>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-line-hair">
+        <div className="overflow-hidden border border-line-hair">
           <Table>
             <TableHead>
               <tr>
@@ -221,7 +221,7 @@ function ActivitiesSection({
         </div>
       )}
       {mismatch ? (
-        <p className="mt-2 rounded-lg bg-warning-50 px-3 py-2 text-xs text-warning-700">
+        <p className="mt-2 bg-warning-50 px-3 py-2 text-xs text-warning-700">
           ⚠ The day records {formatHours(dayHours)} but {formatHours(total)} are logged against
           activities — one of the two is incomplete.
         </p>
@@ -246,7 +246,7 @@ function EntriesSection({ day, projectId, userId, canCreateEntry, canVoidEntry, 
   return (
     <Section title={`Site notes (${day.entries.length})`}>
       {day.entries.length === 0 ? (
-        <p className="rounded-lg bg-surface-alt p-4 text-sm text-gray-500">No site notes for this day yet.</p>
+        <p className="bg-surface-alt p-4 text-sm text-gray-500">No site notes for this day yet.</p>
       ) : (
         <div className="flex flex-col divide-y divide-line-hair">
           {day.entries.map((entry) => (

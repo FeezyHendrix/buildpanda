@@ -146,11 +146,29 @@ async function sheetsOnly(db: Knex, precon: ReturnType<typeof preconService>, se
   }
 }
 
+// A take-off with no proposal has no job row (that table wants a project or a
+// proposal), so the session is the whole record of the run.
+async function measureSession(db: Knex, precon: ReturnType<typeof preconService>, sessionId: string): Promise<void> {
+  const context = await precon.dwgRerunContext(sessionId);
+  if (!context) return;
+  try {
+    const result = await withTempDwg(context.storagePath, async (file) => {
+      await recordExtraction(db, sessionId, file);
+      return runDwgTakeoff(file);
+    });
+    await precon.fillDwgSession(sessionId, { fileName: context.fileName }, toHandover(result));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Take-off failed";
+    await precon.failDwgSession(sessionId, message).catch(() => undefined);
+    throw error;
+  }
+}
+
 export async function runTakeoff(db: Knex, data: TakeoffJobData): Promise<void> {
   const precon = preconService(preconRepository(db));
   if (data.sheetsOnly && data.sessionId) return sheetsOnly(db, precon, data.sessionId);
   if (data.rerun && data.sessionId) return rerun(precon, data.sessionId, data.rerunGeneration);
-  if (!data.jobId) return;
+  if (!data.jobId) return data.sessionId ? measureSession(db, precon, data.sessionId) : undefined;
   const repo = takeoffJobsRepository(db);
   const job = await repo.rawById(data.jobId);
   if (!job) return;

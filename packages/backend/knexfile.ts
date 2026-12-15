@@ -18,6 +18,12 @@ const hosted: Knex.Config = {
   migrations: {
     directory: "./src/db/migrations",
     extension: "ts",
+    // A rolled-back deploy leaves knex_migrations ahead of the files on disk,
+    // which knex reports as "the migration directory is corrupt" — and since the
+    // container boots with `db:migrate && node dist/cluster.js`, that throw takes
+    // the whole API down. Pending migrations still run and recorded ones still
+    // never re-run; only the completeness check is relaxed.
+    disableMigrationsListValidation: true,
   },
   // Without this a deployed environment cannot be seeded at all: knex falls
   // back to its default "./seeds" and every seed fails on a missing directory.
@@ -40,6 +46,11 @@ const config: Record<string, Knex.Config> = {
     migrations: {
       directory: "./src/db/migrations",
       extension: "ts",
+      // Same relaxation as `hosted`, for the same reason: switching between
+      // branches leaves one dev database recording migrations that only exist on
+      // the other branch, and knex calls that "corrupt" and refuses to run at
+      // all. Pending migrations still run and recorded ones still never re-run.
+      disableMigrationsListValidation: true,
     },
     seeds: {
       directory: "./src/db/seeds",

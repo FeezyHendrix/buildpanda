@@ -181,6 +181,7 @@ export interface FinanceSummary {
   /** Payments recorded against those receivable invoices. */
   amountPaidToDate: number;
   retentionHeld: number;
+  retentionPercent?: number;
   advanceRecovered: number;
   /** Still to certify: adjusted contract − certified. */
   outstanding: number;

@@ -73,7 +73,7 @@ function DailyLogEntryRow({ projectId, logDate, entry, userId, canVoidEntry }: D
           <RichContent
             ref={contentRef}
             className={cn(
-              "prose prose-sm max-w-none text-sm text-black-400 [&_img]:max-h-56 [&_img]:rounded-lg [&_p]:my-1",
+              "prose prose-sm max-w-none text-sm text-black-400 [&_img]:max-h-56 [&_p]:my-1",
               !expanded && "line-clamp-4",
             )}
             html={entry.bodyHtml!}
@@ -91,7 +91,7 @@ function DailyLogEntryRow({ projectId, logDate, entry, userId, canVoidEntry }: D
       ) : null}
 
       {entry.voided && lastVoid ? (
-        <div className="mt-2 rounded-lg border border-error-100 bg-error-50/60 px-3 py-2">
+        <div className="mt-2 border border-error-100 bg-error-50/60 px-3 py-2">
           <p className="text-xs font-semibold text-error-700">
             Voided by {lastVoid.voidedByName} · {formatTime(lastVoid.voidedAt)}
           </p>

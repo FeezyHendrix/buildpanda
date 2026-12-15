@@ -135,10 +135,11 @@ export function manualService({ repo, audit, publish, toSession, toRow, toGeomet
     async createManualSession(
       orgId: string,
       userId: string,
-      proposalId: string,
+      proposalId: string | null,
       planId: string,
       file: { fileName: string; storagePath: string },
       scope: TakeoffScope,
+      takeoffId: string | null = null,
     ): Promise<PreconSession> {
       const isDwg = /\.dwg$/i.test(file.fileName);
       // a picture needs no rendering job: it is the sheet, ready now, unscaled
@@ -149,6 +150,7 @@ export function manualService({ repo, audit, publish, toSession, toRow, toGeomet
         org_id: orgId,
         project_id: null,
         proposal_id: proposalId,
+        takeoff_id: takeoffId,
         status: isPicture ? "reviewing" : "generating",
         title: file.fileName,
         error: null,

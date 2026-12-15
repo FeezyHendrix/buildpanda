@@ -5,6 +5,7 @@ import { proposalsService } from "./service.ts";
 import { PLAN_DISCIPLINES } from "./types.ts";
 import { NotFoundError } from "../../lib/errors.ts";
 import { idParams } from "../../lib/schemas.ts";
+import { composeTakeoffs } from "../takeoffs/compose.ts";
 import type { CreateProposalPlanInput, UpdateProposalPlanInput } from "./types.ts";
 
 const proposalPlanParams = {
@@ -71,6 +72,9 @@ const planRoutes: FastifyPluginAsync = async (fastify) => {
         .first();
       if (!file) throw new NotFoundError("File");
       const plans = await service.addPlan(request.params.id, orgId, user.id, request.body);
+      // the proposal's drawings also appear as a take-off folder in Measure
+      const proposal = await repo.getById(request.params.id, orgId);
+      if (proposal) await composeTakeoffs(fastify.db).ensureForProposal(orgId, proposal.id, proposal.title, user.id);
       return reply.status(201).send(plans);
     },
   );

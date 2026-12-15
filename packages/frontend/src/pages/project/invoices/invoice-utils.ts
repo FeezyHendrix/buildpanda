@@ -4,6 +4,7 @@ import { type UpsertInvoiceValues } from "@/components/molecules/upsert-invoice-
 export function toInput(values: UpsertInvoiceValues): InvoiceInput {
   return {
     vendorName: values.vendorName,
+    vendorPhone: values.vendorPhone.trim() || null,
     trade: values.trade,
     number: values.number || undefined,
     direction: values.direction,
@@ -34,6 +35,7 @@ export function toInput(values: UpsertInvoiceValues): InvoiceInput {
 export function toValues(invoice: Invoice): UpsertInvoiceValues {
   return {
     vendorName: invoice.counterparty ?? invoice.vendorName,
+    vendorPhone: invoice.vendorPhone ?? "",
     trade: invoice.trade,
     number: invoice.number ?? "",
     direction: invoice.direction ?? "payable",

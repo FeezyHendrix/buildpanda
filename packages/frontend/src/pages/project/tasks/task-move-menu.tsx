@@ -2,7 +2,7 @@ import { Menu } from "@base-ui/react/menu";
 import type { TaskColumn } from "@/lib/project-types";
 
 const MENU_ITEM =
-  "flex w-full cursor-default select-none items-center rounded-lg px-3 py-2 text-left text-sm text-gray-700 outline-none data-[highlighted]:bg-surface-alt data-[highlighted]:text-gray-900";
+  "flex w-full cursor-default select-none items-center px-3 py-2 text-left text-sm text-gray-700 outline-none data-[highlighted]:bg-surface-alt data-[highlighted]:text-gray-900";
 
 interface TaskMoveMenuProps {
   taskTitle: string;
@@ -27,13 +27,13 @@ function TaskMoveMenu({ taskTitle, columns, currentColumnId, onMove }: TaskMoveM
         // The card is a drag source; a pointerdown here must not start a drag.
         onPointerDown={(event) => event.stopPropagation()}
         onMouseDown={(event) => event.preventBaseUIHandler()}
-        className="inline-flex h-6 shrink-0 items-center rounded-md px-1.5 text-[11px] font-medium text-gray-400 outline-none transition-colors hover:bg-gray-100 hover:text-gray-700 focus-visible:shadow-focus"
+        className="inline-flex h-6 shrink-0 items-center px-1.5 text-[11px] font-medium text-gray-400 outline-none transition-colors hover:bg-gray-100 hover:text-gray-700 focus-visible:shadow-focus"
       >
         Move ▸
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner side="bottom" align="end" sideOffset={4} className="z-[60]">
-          <Menu.Popup className="min-w-[180px] rounded-lg border border-line bg-white p-1.5 shadow-card outline-none">
+          <Menu.Popup className="min-w-[180px] border border-line bg-white p-1.5 shadow-card outline-none">
             {targets.map((column) => (
               <Menu.Item key={column.id} className={MENU_ITEM} onClick={() => onMove(column.id)}>
                 {column.name}

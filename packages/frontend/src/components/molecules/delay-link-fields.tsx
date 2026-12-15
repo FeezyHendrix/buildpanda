@@ -73,7 +73,7 @@ function DelayLinkFields({
   if (rfis.length === 0 && changeRequests.length === 0 && materialOrders.length === 0) return null;
 
   return (
-    <fieldset className="flex flex-col gap-3 rounded-lg border border-line-hair p-3">
+    <fieldset className="flex flex-col gap-3 border border-line-hair p-3">
       <legend className="px-1 text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">
         Caused by (optional)
       </legend>

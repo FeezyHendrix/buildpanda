@@ -50,13 +50,13 @@ export function PlanReviewStage({ sheet, nav, markup, scale, drawingRef, onCalib
             onPointerMove={markup.handlePointerMove}
             onPointerUp={markup.handlePointerUp}
             className={cn(
-              "relative w-full touch-none rounded-lg border border-line bg-white shadow-sm",
+              "relative w-full touch-none border border-line bg-white shadow-sm",
               markup.isPanning ? "cursor-grabbing" : TOOL_CURSORS[markup.activeTool],
             )}
           >
             <SheetImage
               sheet={sheet}
-              className="block w-full rounded-lg"
+              className="block w-full"
               pageNumber={nav.pdfPage}
               onRender={(state) => scale.applyRender(sheetPageKey(sheet, nav.pdfPage), state)}
             />
@@ -110,7 +110,7 @@ export function PlanReviewStage({ sheet, nav, markup, scale, drawingRef, onCalib
         </div>
       </div>
       {selection && (measurementSelected || localSelection) ? (
-        <div className="absolute left-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-line bg-white p-1 shadow-sm">
+        <div className="absolute left-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-2 border border-line bg-white p-1 shadow-sm">
           {measurementSelected ? (
             <div className="relative">
               <Button variant="ghost" size="sm" onClick={() => scale.setCalibrateOpen(!scale.calibrateOpen)}>
@@ -119,7 +119,7 @@ export function PlanReviewStage({ sheet, nav, markup, scale, drawingRef, onCalib
               {scale.calibrateOpen ? (
                 <div
                   data-popover-root
-                  className="absolute left-1/2 top-full mt-2 w-64 -translate-x-1/2 rounded-lg border border-line bg-white p-3 shadow-lg"
+                  className="absolute left-1/2 top-full mt-2 w-64 -translate-x-1/2 border border-line bg-white p-3 shadow-lg"
                 >
                   <label htmlFor={calibrationId} className="text-xs font-semibold text-gray-900">
                     Actual distance (feet)

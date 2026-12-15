@@ -41,14 +41,14 @@ function SimpleDropdown<T extends string>({
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={4} className="z-[70]">
-          <Menu.Popup className="min-w-[160px] rounded-lg bg-white p-1.5 shadow-lg ring-1 ring-black/5 outline-none">
+          <Menu.Popup className="min-w-[160px] bg-white p-1.5 shadow-lg ring-1 ring-black/5 outline-none">
             <Menu.RadioGroup value={value} onValueChange={(next) => onChange(next as T)}>
               {options.map((opt) => (
                 <Menu.RadioItem
                   key={opt.value}
                   value={opt.value}
                   className={cn(
-                    "flex w-full cursor-default select-none items-center rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-gray-100",
+                    "flex w-full cursor-default select-none items-center px-3 py-2 text-sm outline-none data-[highlighted]:bg-gray-100",
                     opt.value === value ? "font-semibold text-gray-900" : "text-gray-700",
                   )}
                 >

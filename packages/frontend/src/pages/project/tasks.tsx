@@ -1,8 +1,6 @@
-import { TaskBoardHeader, type TaskBoardScope } from "./tasks/task-board-header";
-import { QueryError } from "@/components/molecules/query-error";
-import { useMemo, useState } from "react";
-import { useTaskDestination } from "./tasks/use-task-destination";
-import { useUrlState } from "@/hooks/use-url-state";
+import { useEffect, useMemo, useState } from "react";
+import { prefillText, useFollowUpPrefill } from "@/hooks/use-follow-ups";
+import { useSearchParams } from "react-router-dom";
 import {
   DndContext,
   MouseSensor,
@@ -19,12 +17,11 @@ import {
 // Workaround for React 19 type issue with dnd-kit
 const SortableContext = BaseSortableContext as any;
 
-import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
-import { PlusIcon } from "@/components/atoms/project-nav-icons";
+import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
+import { useSetPageTitle } from "@/contexts/page-title-context";
 import { useProjectContext } from "@/layouts/project-layout";
 import { useBuildingScope } from "@/contexts/building-scope-context";
-import { useStageScope } from "@/contexts/stage-scope-context";
 import {
   useTaskBoard,
   useAssignableUsers,
@@ -32,45 +29,77 @@ import {
   useUpdateTask,
   useMoveTask,
   useDeleteTask,
-  useAddColumn,
   useRenameColumn,
   useDeleteColumn,
   useReorderColumns,
 } from "@/hooks/use-tasks";
 import { toast } from "@/lib/toast";
 import { canResourceAction, type Task, type TaskPriority } from "@/lib/project-types";
-import { type AssigneeOption, FIELD } from "./tasks/task-ui";
+import { type AssigneeOption } from "./tasks/task-ui";
 import { BoardColumn } from "./tasks/task-board-column";
+import { TaskDetailSheet } from "./tasks/task-detail-sheet";
 import { UpsertTaskDialog } from "./tasks/upsert-task-dialog";
+import { TaskScopeTabs, type TaskBoardScope } from "./tasks/task-scope-tabs";
+import { TaskColumnAdder } from "./tasks/task-column-adder";
+import { findDoneColumn, findReopenColumn, isDoneColumn } from "./tasks/task-completion";
 
 export default function ProjectTasks() {
+  useSetPageTitle(
+    "Tasks",
+    "Plan and track work across the team. Drag cards between columns.",
+  );
   const { project, access } = useProjectContext();
   const { selectedBuildingId } = useBuildingScope();
-  const { selectedStageId } = useStageScope();
   const canAddTasks = Boolean(access && canResourceAction(access, "tasks", "add"));
   const canRemoveTasks = Boolean(access && canResourceAction(access, "tasks", "remove"));
   const canManage = canAddTasks;
-  const canSeeAllTasks = canResourceAction(access, "tasks", "viewAll");
-  const [boardScope, setBoardScope] = useUrlState<TaskBoardScope>("scope", "all", ["all", "assigned"]);
+  const canSeeAllTasks = canRemoveTasks;
+  const [boardScope, setBoardScope] = useState<TaskBoardScope>("all");
   const requestedScope: TaskBoardScope = canSeeAllTasks ? boardScope : "assigned";
-  const { data: board, isLoading, error, refetch } = useTaskBoard(project.id, requestedScope, Boolean(access), selectedBuildingId, selectedStageId);
+  const { data: board, isLoading } = useTaskBoard(project.id, requestedScope, Boolean(access), selectedBuildingId);
   const { data: assignable = [] } = useAssignableUsers(project.id);
 
   const createTask = useCreateTask(project.id);
   const updateTask = useUpdateTask(project.id);
   const moveTask = useMoveTask(project.id);
   const deleteTask = useDeleteTask(project.id);
-  const addColumn = useAddColumn(project.id);
   const renameColumn = useRenameColumn(project.id);
   const deleteColumn = useDeleteColumn(project.id);
   const reorderColumns = useReorderColumns(project.id);
 
-  const destination = useTaskDestination(project.id);
-  const editing = destination.task;
-  const dialogOpen = destination.creating || Boolean(editing);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const focusedTaskId = searchParams.get("task");
 
-  const [addingColumn, setAddingColumn] = useState(false);
-  const [newColumnName, setNewColumnName] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const { prefill, clear: clearPrefill } = useFollowUpPrefill("task", canAddTasks);
+  const taskPrefill = useMemo(() => (prefill ? { title: prefillText(prefill, "title") || prefill.title, description: prefillText(prefill, "description") } : undefined), [prefill]);
+  const [editing, setEditing] = useState<Task | null>(null);
+  const [createColumnId, setCreateColumnId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<Task | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!focusedTaskId || !board) return;
+    const target = board.tasks.find((t) => t.id === focusedTaskId);
+    if (target) {
+      setEditing(target);
+      setCreateColumnId(null);
+      setDialogOpen(true);
+    }
+  }, [focusedTaskId, board]);
+
+  function setFocusedTask(taskId: string | null): void {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (taskId) next.set("task", taskId);
+        else next.delete("task");
+        return next;
+      },
+      { replace: true },
+    );
+  }
 
   const userOptions: AssigneeOption[] = useMemo(
     () =>
@@ -95,6 +124,15 @@ export default function ProjectTasks() {
     [assignable],
   );
 
+  // a task suggested from a daily log opens in the first column, once the board is in
+  const firstColumnId = board?.columns[0]?.id;
+  useEffect(() => {
+    if (!prefill || !firstColumnId) return;
+    setEditing(null);
+    setCreateColumnId(firstColumnId);
+    setDialogOpen(true);
+  }, [prefill, firstColumnId]);
+
   // MouseSensor + TouchSensor (not PointerSensor): on touch devices a
   // long-press starts a drag while a plain swipe keeps scrolling the board.
   const sensors = useSensors(
@@ -104,7 +142,6 @@ export default function ProjectTasks() {
     }),
   );
 
-  if (error && !board) return <QueryError error={error} retry={refetch} noun="tasks" />;
   if (isLoading || !board) {
     return (
       <div className="flex flex-1 items-center justify-center py-32">
@@ -125,28 +162,51 @@ export default function ProjectTasks() {
       (a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || a.position - b.position,
     );
 
+  const doneColumn = findDoneColumn(board.columns);
+  const reopenColumn = findReopenColumn(board.columns);
+
+  function nextPositionIn(columnId: string): number {
+    const existing = tasksByColumn.get(columnId) ?? [];
+    return (existing.length ? existing[existing.length - 1]!.position : 0) + 1000;
+  }
+
+  function handleToggleComplete(task: Task): void {
+    const current = board!.columns.find((c) => c.id === task.columnId);
+    const target = current && isDoneColumn(current) ? reopenColumn : doneColumn;
+    if (!target) {
+      toast("This board has no Done column");
+      return;
+    }
+    moveTask.mutate({
+      taskId: task.id,
+      columnId: target.id,
+      position: nextPositionIn(target.id),
+    });
+  }
+
   function openCreate(columnId: string): void {
-    destination.open("new", columnId);
+    setEditing(null);
+    setCreateColumnId(columnId);
+    setDialogOpen(true);
   }
 
   function openEdit(task: Task): void {
-    destination.open(task.id);
+    setEditing(task);
+    setCreateColumnId(null);
+    setDialogOpen(true);
+    setFocusedTask(task.id);
   }
+
+  function openDetail(task: Task): void {
+    setDetailTaskId(task.id);
+    setDetailOpen(true);
+  }
+
+  const detailTask = detailTaskId ? board?.tasks.find((t) => t.id === detailTaskId) ?? null : null;
 
   function handleDialogOpenChange(open: boolean): void {
-    if (!open) destination.close();
-  }
-
-  function handleAddColumn(): void {
-    const name = newColumnName.trim();
-    if (!name) return;
-    addColumn.mutate(name, {
-      onSuccess: () => {
-        setNewColumnName("");
-        setAddingColumn(false);
-      },
-      onError: () => toast("Could not add column"),
-    });
+    setDialogOpen(open);
+    if (!open) (setFocusedTask(null), clearPrefill());
   }
 
   function handleRenameColumn(columnId: string, name: string): void {
@@ -164,14 +224,6 @@ export default function ProjectTasks() {
         toast(message ?? "Could not delete column");
       },
     });
-  }
-
-  /** Same move the drag performs, reachable from the card's menu and the keyboard. */
-  function moveTaskToColumn(task: Task, targetColumnId: string): void {
-    if (task.columnId === targetColumnId) return;
-    const targetTasks = tasksByColumn.get(targetColumnId) ?? [];
-    const lastPosition = targetTasks.length ? targetTasks[targetTasks.length - 1]!.position : 0;
-    moveTask.mutate({ taskId: task.id, columnId: targetColumnId, position: lastPosition + 1000 });
   }
 
   function handleDragEnd(event: DragEndEvent): void {
@@ -195,18 +247,14 @@ export default function ProjectTasks() {
     const task = board!.tasks.find((t) => t.id === taskId);
     if (!task || task.columnId === targetColumnId) return;
 
-    const targetTasks = tasksByColumn.get(targetColumnId) ?? [];
-    const lastPosition = targetTasks.length
-      ? targetTasks[targetTasks.length - 1]!.position
-      : 0;
     moveTask.mutate({
       taskId,
       columnId: targetColumnId,
-      position: lastPosition + 1000,
+      position: nextPositionIn(targetColumnId),
     });
   }
 
-  async function handleSubmit(values: {
+  function handleSubmit(values: {
     title: string;
     description: string;
     descriptionHtml: string;
@@ -214,26 +262,51 @@ export default function ProjectTasks() {
     dueDate: string | null;
     priority: TaskPriority;
     labels: string[];
-  }): Promise<void> {
-    const input = { ...values, assignees: values.assignees.map(({ kind, id }) => ({ kind, id })) };
-    if (editing) await updateTask.mutateAsync({ taskId: editing.id, input });
-    else await createTask.mutateAsync({ ...input, columnId: destination.columnId });
+  }): void {
+    const assigneeFields = { assignees: values.assignees.map(({ kind, id }) => ({ kind, id })) };
+    if (editing) {
+      updateTask.mutate(
+        {
+          taskId: editing.id,
+          input: {
+            title: values.title,
+            description: values.description,
+            descriptionHtml: values.descriptionHtml,
+            dueDate: values.dueDate,
+            priority: values.priority,
+            labels: values.labels,
+            ...assigneeFields,
+          },
+        },
+        {
+          onSuccess: () => handleDialogOpenChange(false),
+          onError: () => toast("Could not update task"),
+        },
+      );
+    } else {
+      createTask.mutate(
+        {
+          title: values.title,
+          description: values.description,
+          descriptionHtml: values.descriptionHtml,
+          dueDate: values.dueDate,
+          priority: values.priority,
+          labels: values.labels,
+          columnId: createColumnId,
+          ...assigneeFields,
+        },
+        {
+          onSuccess: () => handleDialogOpenChange(false),
+          onError: () => toast("Could not create task"),
+        },
+      );
+    }
   }
 
   return (
-    <div className="w-full px-4 lg:px-6 pt-4 pb-8 sm:px-10">
-      <TaskBoardHeader
-        onCreate={canAddTasks && board.columns[0] ? () => openCreate(board.columns[0]!.id) : undefined}
-        scope={requestedScope}
-        onScopeChange={canSeeAllTasks ? setBoardScope : undefined}
-      />
-
-      {destination.pending ? <Spinner size="sm" /> : null}
-      {destination.error ? (
-        <div className="my-4">
-          <QueryError error={destination.error} retry={destination.retry} noun="task" />
-          <Button variant="secondary" onClick={destination.close}>Return to task board</Button>
-        </div>
+    <div className="w-full px-4 lg:px-8 py-6">
+      {canSeeAllTasks ? (
+        <TaskScopeTabs value={requestedScope} onChange={setBoardScope} />
       ) : null}
 
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
@@ -246,85 +319,79 @@ export default function ProjectTasks() {
               <BoardColumn
                 key={column.id}
                 column={column}
-                columns={board.columns}
                 tasks={tasksByColumn.get(column.id) ?? []}
                 canManage={canManage}
                 canAddCard={canAddTasks}
                 onAddCard={() => openCreate(column.id)}
-                onOpenTask={openEdit}
-                onMoveTask={moveTaskToColumn}
+                onOpenTask={openDetail}
+                onToggleComplete={handleToggleComplete}
                 onRename={(name) => handleRenameColumn(column.id, name)}
                 onDelete={() => handleDeleteColumn(column.id)}
               />
             ))}
           </SortableContext>
 
-          {canManage && (
-            <div className="w-[85vw] shrink-0 snap-start sm:w-72">
-              {addingColumn ? (
-                <div className="flex flex-col gap-2 rounded-lg bg-surface-alt p-3">
-                  <input
-                    autoFocus
-                    value={newColumnName}
-                    onChange={(e) => setNewColumnName(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") handleAddColumn();
-                      if (e.key === "Escape") {
-                        setAddingColumn(false);
-                        setNewColumnName("");
-                      }
-                    }}
-                    placeholder="Column name"
-                    className={FIELD}
-                  />
-                  <div className="flex gap-2">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={handleAddColumn}
-                      disabled={!newColumnName.trim()}
-                    >
-                      Add
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setAddingColumn(false);
-                        setNewColumnName("");
-                      }}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setAddingColumn(true)}
-                  className="flex w-full items-center gap-1.5 rounded-lg border border-dashed border-gray-300 px-3 py-3 text-sm font-medium text-gray-500 transition-colors hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900"
-                >
-                  <PlusIcon className="size-4" />
-                  Add column
-                </button>
-              )}
-            </div>
-          )}
+          {canManage && <TaskColumnAdder projectId={project.id} />}
         </div>
       </DndContext>
+
+      <TaskDetailSheet
+        open={detailOpen}
+        onOpenChange={(open) => {
+          setDetailOpen(open);
+          if (!open) setDetailTaskId(null);
+        }}
+        projectId={project.id}
+        taskId={detailTaskId}
+        task={detailTask}
+        isDone={Boolean(doneColumn && detailTask?.columnId === doneColumn.id)}
+        onToggleComplete={canManage ? handleToggleComplete : undefined}
+      />
 
       <UpsertTaskDialog
         open={dialogOpen}
         onOpenChange={handleDialogOpenChange}
         projectId={project.id}
         task={editing}
+        prefill={taskPrefill}
         allTasks={board.tasks}
         userOptions={userOptions}
         teamOptions={teamOptions}
         selfId={selfId}
+        submitting={createTask.isPending || updateTask.isPending}
         onSubmit={handleSubmit}
-        onDelete={editing && canRemoveTasks ? async () => { await deleteTask.mutateAsync(editing.id); } : undefined}
-        onOpenTask={destination.open}
+        onRequestDelete={
+          editing && canRemoveTasks
+            ? () => {
+                setDeleting(editing);
+                setDialogOpen(false);
+              }
+            : undefined
+        }
+        onOpenTask={(taskId) => {
+          const target = board.tasks.find((t) => t.id === taskId);
+          if (target) openEdit(target);
+        }}
+      />
+
+      <ConfirmDialog
+        open={!!deleting}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null);
+        }}
+        onConfirm={() => {
+          if (deleting) {
+            deleteTask.mutate(deleting.id, {
+              onError: () => toast("Could not delete task"),
+            });
+          }
+        }}
+        title="Delete task"
+        description={
+          deleting ? `Delete "${deleting.title}"? This cannot be undone.` : ""
+        }
+        confirmLabel="Delete"
+        variant="danger"
       />
     </div>
   );

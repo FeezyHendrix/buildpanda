@@ -27,7 +27,8 @@
     "version:minor": "node scripts/version.mjs minor",
     "version:major": "node scripts/version.mjs major",
     "dev:field": "pnpm --filter @buildpanda/field dev",
-    "build:field": "pnpm --filter @buildpanda/field build"
+    "build:field": "pnpm --filter @buildpanda/field build",
+    "test:error-sink": "pnpm --filter @buildpanda/backend test:error-sink"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"

@@ -103,6 +103,8 @@ export interface PreconSessionRow {
   org_id: string;
   project_id: string | null;
   proposal_id: string | null;
+  // the folder this session sits in; absent on rows older than take-off folders
+  takeoff_id?: string | null;
   status: SessionStatus;
   title: string;
   error: string | null;
@@ -246,6 +248,7 @@ export interface PreconComplianceDocRow {
 // ---------- DTOs (camelCase, API) ----------
 
 export interface PreconSession {
+  takeoffId: string | null;
   id: string;
   orgId: string;
   projectId: string | null;

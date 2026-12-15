@@ -77,7 +77,7 @@ function InviteHomeownerDialog({ open, onOpenChange, onSubmit, isSubmitting = fa
           <button
             type="button"
             onClick={() => setCustomRoleOpen((current) => !current)}
-            className="rounded-md p-1.5 text-sm font-semibold leading-none text-ink-muted hover:bg-black/5 hover:text-ink"
+            className="p-1.5 text-sm font-semibold leading-none text-ink-muted hover:bg-black/5 hover:text-ink"
             aria-label={customRoleOpen ? "Use preset roles" : "Add custom role"}
             title={customRoleOpen ? "Use preset roles" : "Add custom role"}
           >

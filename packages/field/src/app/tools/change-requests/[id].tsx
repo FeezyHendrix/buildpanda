@@ -25,6 +25,7 @@ const STATUS_TONE: Record<ChangeStatus, BadgeTone> = {
     Draft: "neutral",
     Submitted: "info",
     Approved: "success",
+    Executed: "success",
     Rejected: "danger",
 };
 function CommentThread({ db, projectId, changeId }: {

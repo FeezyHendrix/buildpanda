@@ -1,4 +1,5 @@
 import { requireToolFileReferences } from "../../files/tool-access.ts";
+import { canonicalFinanceReader } from "./finance-design-tools.ts";
 import {
   assertProjectPermission,
   canProjectPermission,
@@ -42,6 +43,7 @@ export const TOOL_PERMISSIONS: Record<string, ToolPermission | null> = {
   get_buildings: { resource: "buildings", action: "view" },
   get_key_dates: { resource: "key-dates", action: "view" },
   get_schedule_of_values: { resource: "stages", action: "view" },
+  get_progress: { resource: "stages", action: "view" },
 
   // Money the employer sees: the certified contract position.
   get_finances: { resource: "finances", action: "view" },
@@ -92,6 +94,7 @@ export const TOOL_PERMISSIONS: Record<string, ToolPermission | null> = {
   get_estimate: { resource: "estimates", action: "view" },
   get_boq_items: { resource: "proposals", action: "view" },
   get_precon_boq: { resource: "takeoffs", action: "view" },
+  get_takeoff_documents: { resource: "takeoffs", action: "view" },
 
   // Writes — the same checks POST /tasks and POST /rfis run.
   create_task: { resource: "tasks", action: "add" },
@@ -150,7 +153,8 @@ export function toolsForCaller(tools: AgentTool[], ctx: ToolContext): AgentTool[
           permission.action,
         );
         await requireToolFileReferences(runCtx.db, runCtx.projectId, callerAccessContext(runCtx), args);
-        return entry.run(runCtx, args);
+        // v2 finance design: these five readers answer from the same services the finance screens use
+        return (canonicalFinanceReader(name) ?? entry.run)(runCtx, args);
       },
     });
   }

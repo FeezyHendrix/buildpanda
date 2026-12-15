@@ -1,15 +1,18 @@
 import { buildChangeServices } from "./wiring.ts";
+import { FINANCE_IMAGE_TYPES, requireFileAttachments } from "../files/access.ts";
+import { fileAccessRepository } from "../files/access-repository.ts";
+import { filesRepository } from "../files/repository.ts";
+import { projectIdParams, crParams, listQuery, createBody, budgetLinksBody, updateBody, actionParams, actionBody, commentBody, summaryResponse } from "./route-schemas.ts";
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import { canProjectPermission } from "../../lib/authorization.ts";
 import {
+  type AddChangeCommentInput,
   type ChangeAction,
   type ChangeActionInput,
-  type ChangeStatus,
+  type ChangeRequestListQuery,
   type CreateChangeRequestInput,
   type UpdateChangeRequestInput,
 } from "./types.ts";
-import { projectIdParams, crParams, listQuery, createBody, budgetLinksBody, updateBody, actionParams, actionBody, commentBody, summaryResponse } from "./route-schemas.ts";
-
 /**
  * Does this caller hold the separate approval grant? Being able to raise and
  * price a change is not the same as being able to decide one.
@@ -46,23 +49,37 @@ const changeRequestRoutes: FastifyPluginAsync = async (fastify) => {
     },
   );
 
-  fastify.get<{ Params: { id: string }; Querystring: { status?: ChangeStatus } }>(
+  fastify.get<{ Params: { id: string }; Querystring: ChangeRequestListQuery }>(
     "/projects/:id/change-requests",
     { schema: { params: projectIdParams, querystring: listQuery } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "change-requests", "view");
-      return service.list(project.id, request.query.status);
+      const { status: _status, ...rest } = request.query;
+      const result = await service.list(project.id, request.query);
+      return Object.values(rest).some((v) => v !== undefined) ? result : result.items;
     },
   );
 
-  fastify.post<{ Params: { id: string }; Body: CreateChangeRequestInput }>(
+  // "Send for approval" creates and submits in one request. shortcut: two
+  // writes with a compensating delete rather than one transaction; fold the
+  // submit into the create transaction if a half-sent draft ever survives.
+  fastify.post<{ Params: { id: string }; Body: CreateChangeRequestInput & { submit?: boolean } }>(
     "/projects/:id/change-requests",
     { schema: { params: projectIdParams, body: createBody } },
     async (request, reply) => {
       const project = await request.requireProjectPermission(request.params.id, "change-requests", "manage");
       const user = request.requireAuth();
-      const created = await service.create(project.id, request.body, user.id);
-      return reply.status(201).send(created);
+      const { submit, ...input } = request.body;
+      await requireFileAttachments(request, project.id, request.body.attachmentFileIds ?? [], filesRepository(fastify.db), fileAccessRepository(fastify.db), FINANCE_IMAGE_TYPES);
+      const created = await service.create(project.id, input, user.id);
+      if (!submit) return reply.status(201).send(created);
+      try {
+        await actions.run(project.id, created.id, "submit", {}, { id: user.id, name: user.name, holdsApproval: holdsApproval(request, project) });
+      } catch (error) {
+        await service.remove(project.id, created.id).catch(() => undefined);
+        throw error;
+      }
+      return reply.status(201).send(await service.get(project.id, created.id));
     },
   );
 
@@ -81,6 +98,7 @@ const changeRequestRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "change-requests", "manage");
       const user = request.requireAuth();
+      await requireFileAttachments(request, project.id, request.body.attachmentFileIds ?? [], filesRepository(fastify.db), fileAccessRepository(fastify.db), FINANCE_IMAGE_TYPES);
       return service.update(project.id, request.params.changeId, request.body, user.id);
     },
   );
@@ -126,16 +144,18 @@ const changeRequestRoutes: FastifyPluginAsync = async (fastify) => {
     },
   );
 
-  fastify.post<{ Params: { id: string; changeId: string }; Body: { body: string } }>(
+  fastify.post<{ Params: { id: string; changeId: string }; Body: AddChangeCommentInput }>(
     "/projects/:id/change-requests/:changeId/comments",
     { schema: { params: crParams, body: commentBody } },
     async (request, reply) => {
       const project = await request.requireProjectPermission(request.params.id, "comments", "post");
       const user = request.requireAuth();
+      await request.requireProjectPermission(project.id, "change-requests", "view");
+      await requireFileAttachments(request, project.id, request.body.attachmentFileIds ?? [], filesRepository(fastify.db), fileAccessRepository(fastify.db), FINANCE_IMAGE_TYPES);
       const comment = await service.addComment(project.id, request.params.changeId, request.body.body, {
         id: user.id,
         name: user.name,
-      });
+      }, request.body);
       return reply.status(201).send(comment);
     },
   );

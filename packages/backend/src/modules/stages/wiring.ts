@@ -12,6 +12,8 @@ import { transactionsRepository } from "../transactions/repository.ts";
 import { phaseRollup } from "./phase-rollup.ts";
 import { stagesRepository } from "./repository.ts";
 import { stagesService } from "./service.ts";
+import { buildingPhasesRepository } from "../building-phases/repository.ts";
+import { buildingPhasesService } from "../building-phases/service.ts";
 
 function composeStagesService(db: Knex, readerId?: string, readOnly = false) {
   const buildings = buildingsRepository(db);
@@ -42,6 +44,7 @@ function composeStagesService(db: Knex, readerId?: string, readOnly = false) {
       contractBelongsToProject: (projectId, contractId) => contracts.belongsToProject(projectId, contractId),
     },
     (stageId) => activitiesRepository(db).countByPhase(stageId),
+    buildingPhasesService(buildingPhasesRepository(db), { buildingBelongs: async (projectId, buildingId) => (await buildings.findById(buildingId))?.project_id === projectId }),
   );
 
 }

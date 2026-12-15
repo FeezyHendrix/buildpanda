@@ -1,3 +1,5 @@
+import { templateProgramme } from "./programme.ts";
+import type { ProjectPhaseInput } from "./types.ts";
 /**
  * Static project templates for fast residential project setup.
  * Each template lists ordered stages with typical relative durations (weeks)
@@ -206,12 +208,18 @@ export interface ProjectTemplateSummary {
   stageCount: number;
   taskCount: number;
   totalWeeks: number;
+  minWeeks: number; maxWeeks: number; phaseCount: number;
+  phases: (ProjectPhaseInput & { durationWeeks: number })[];
   stages: Array<{ name: string; durationWeeks: number; dateRange: string }>;
 }
 
 export function toTemplateSummary(template: ProjectTemplate): ProjectTemplateSummary {
   const ranges = stageDateRanges(template.stages);
   return {
+    minWeeks: template.stages.reduce((sum, stage) => sum + stage.durationWeeks, 0),
+    maxWeeks: template.stages.reduce((sum, stage) => sum + stage.durationWeeks, 0),
+    phaseCount: templateProgramme(template).length,
+    phases: templateProgramme(template).map((phase) => ({ ...phase, durationWeeks: phase.stages.reduce((sum, stage) => sum + (stage.durationWeeks ?? 0), 0) })),
     id: template.id,
     projectType: template.projectType,
     name: template.name,

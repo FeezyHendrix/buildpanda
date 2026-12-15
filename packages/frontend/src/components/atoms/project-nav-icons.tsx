@@ -18,7 +18,7 @@ function Base({
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className={cn("size-[18px]", className)}
+      className={cn("size-4.5", className)}
       {...props}
     >
       {children}

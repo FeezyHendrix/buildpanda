@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_TITLE, DRAWER_POPUP_MOTION } from "@/components/atoms/dialog-motion";
 import { Dialog } from "@base-ui/react/dialog";
 import { type ReactNode } from "react";
 import { Button } from "@/components/atoms/button";
@@ -50,22 +51,21 @@ function DetailDrawer({
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-black/30 backdrop-blur-sm transition-opacity duration-300",
-            "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+            DIALOG_BACKDROP,
+            "z-50",
           )}
         />
         <Dialog.Popup
           className={cn(
             "fixed inset-y-visible right-0 z-50 flex flex-col bg-white shadow-xl outline-none",
-            "transition-transform duration-300 ease-out",
-            "data-[starting-style]:translate-x-full data-[ending-style]:translate-x-full",
+            DRAWER_POPUP_MOTION,
             WIDTH_CLASS[width],
             className,
           )}
         >
           <header className="flex items-start justify-between gap-4 border-b border-[#F0F0F0] px-6 py-5">
             <div className="min-w-0 flex-1">
-              <Dialog.Title className="truncate text-lg font-semibold text-gray-900">{title}</Dialog.Title>
+              <Dialog.Title className={cn(DIALOG_TITLE, "truncate")}>{title}</Dialog.Title>
               {headerMeta ? <div className="mt-2 flex flex-wrap items-center gap-2">{headerMeta}</div> : null}
             </div>
             {headerActions ? <div className="flex shrink-0 items-center gap-2">{headerActions}</div> : null}
@@ -104,7 +104,7 @@ DrawerSectionTitle.displayName = "DrawerSectionTitle";
 /** A label/value tile for a drawer's Details grid. */
 function DrawerMetric({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-xl border border-[#EDEDED] bg-white p-3">
+    <div className="border border-[#EDEDED] bg-white p-3">
       <p className="text-[11px] font-medium text-gray-500">{label}</p>
       <p className="mt-1 text-sm font-semibold tabular-nums text-gray-900 [overflow-wrap:anywhere]">{value}</p>
     </div>

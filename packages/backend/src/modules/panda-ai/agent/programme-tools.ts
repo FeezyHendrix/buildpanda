@@ -1,3 +1,4 @@
+import { buildProgressService } from "../../progress/wiring.ts";
 import { agentRepository } from "./repository.ts";
 import { fn, round2, tool, type AgentTool } from "./tool-helpers.ts";
 import { optionalString, safeLen } from "./tool-input.ts";
@@ -59,6 +60,10 @@ export function programmeTools(): AgentTool[] {
           notes: d.description,
         })),
       };
+    }),
+
+    tool(fn("get_progress", "Get the project's overall construction progress as one percentage, weighted across the Build Stages. `basis` says how the stages were weighted: 'value' (each stage's contract value, as a valuation would), 'duration' (planned days, when stages have no values) or 'count' (every stage equal, when there is neither). Also returns plannedPercent (where the stage dates say the job should be today), varianceFromPlan (negative means behind plan) and the change since the last reading of the previous month. Use for 'how far along are we', 'what percent complete is the job', 'are we ahead or behind plan', or 'how much progress did we make this month'. A null field means there is no data for it: say so."), async (ctx) => {
+      return { output: await buildProgressService(ctx.db).get(ctx.projectId) };
     }),
 
     tool(fn("get_schedule_position", "Get the project's contractual schedule position: the contract completion date, the revised completion date after awarded extensions of time, EOT days approved and still pending (time claims are change requests of type eot_only), how far the projected finish has shifted from the baseline programme, and every delay with its days lost, culpability (contractor / client / neutral) and whether it is claimable as an EOT. Use for 'are we late', 'when do we finish now', 'what is our EOT position', 'what are liquidated damages exposure', 'who is at fault for the delays', or any question about completion, time risk or extensions of time. Liquidated-damages exposure is only reported once the contract carries an LD rate."), async (ctx) => {

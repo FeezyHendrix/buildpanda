@@ -20,7 +20,7 @@ export function DuplicateSupplierNotice({
   onDismiss,
 }: DuplicateSupplierNoticeProps) {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-warning-500/40 bg-warning-50 p-3">
+    <div className="flex flex-col gap-2 border border-warning-500/40 bg-warning-50 p-3">
       <p className="text-sm font-semibold text-warning-500">This supplier already exists</p>
       <p className="text-sm text-ink text-pretty">{message}</p>
       <div className="flex flex-wrap gap-2">

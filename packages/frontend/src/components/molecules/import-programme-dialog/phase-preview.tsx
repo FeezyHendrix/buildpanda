@@ -26,7 +26,7 @@ export function PhasePreview({
 function ActivityPreview({ activity }: { activity: ProgrammeActivity }) {
   const indent = Math.max(0, activity.outlineLevel - 1) * 12;
   return (
-    <div className="flex items-center justify-between rounded-lg bg-surface-alt px-3 py-2 text-sm" style={{ paddingLeft: 12 + indent }}>
+    <div className="flex items-center justify-between bg-surface-alt px-3 py-2 text-sm" style={{ paddingLeft: 12 + indent }}>
       <span className={activity.isSummary ? "truncate font-semibold text-ink" : "truncate text-ink"}>
         {activity.wbsCode ? `${activity.wbsCode} ` : ""}{activity.name}
       </span>

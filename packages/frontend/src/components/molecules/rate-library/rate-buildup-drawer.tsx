@@ -113,7 +113,7 @@ export function RateBuildupDrawer({ open, onOpenChange, cardId, currency, rate }
               type="button"
               aria-label="Remove line"
               onClick={() => setLines((prev) => prev.filter((_, j) => j !== i))}
-              className="flex h-9 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-negative-50 hover:text-negative-500"
+              className="flex h-9 w-8 items-center justify-center text-gray-400 hover:bg-negative-50 hover:text-negative-500"
             >
               ×
             </button>

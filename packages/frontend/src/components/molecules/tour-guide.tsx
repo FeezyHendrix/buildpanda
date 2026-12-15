@@ -217,7 +217,7 @@ export function TourGuide({
             onClick={onSkip}
           />
           <div
-            className="pointer-events-none absolute rounded-lg ring-2 ring-primary-500 ring-offset-2 ring-offset-transparent transition-[top,left,width,height] duration-150 ease-out"
+            className="pointer-events-none absolute ring-2 ring-primary-500 ring-offset-2 ring-offset-transparent transition-[top,left,width,height] duration-150 ease-out"
             style={{
               top: hole.top,
               left: hole.left,
@@ -231,7 +231,7 @@ export function TourGuide({
       )}
 
       <div
-        className="absolute w-[320px] rounded-lg border border-line bg-white p-5 shadow-card"
+        className="absolute w-[320px] border border-line bg-white p-5 shadow-card"
         style={{ top: tip.top, left: tip.left }}
       >
         <div className="flex items-center justify-between">

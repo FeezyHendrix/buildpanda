@@ -142,7 +142,7 @@ export function EstimateLineItems({ proposalId, estimate, isDraft, canUpdate, sy
   );
 
   return (
-    <div className="rounded-lg border border-line bg-white overflow-hidden">
+    <div className="border border-line bg-white overflow-hidden">
       <div className="border-b border-line-hair bg-gray-50 px-4 py-3">
         <h3 className="text-xs font-medium uppercase text-ink-muted">
           Line items
@@ -206,7 +206,7 @@ export function EstimateLineItems({ proposalId, estimate, isDraft, canUpdate, sy
                 <button
                   type="button"
                   onClick={() => removeItem(i)}
-                  className="flex h-9 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-negative-50 hover:text-negative-500"
+                  className="flex h-9 w-8 items-center justify-center text-gray-400 hover:bg-negative-50 hover:text-negative-500"
                   aria-label="Remove item"
                 >
                   ×

@@ -1,3 +1,4 @@
+import { DIALOG_BACKDROP, DIALOG_POPUP_MOTION, DIALOG_TITLE } from "@/components/atoms/dialog-motion";
 import { Dialog } from "@base-ui/react/dialog";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -49,20 +50,19 @@ function ImportProgrammeDialog({ open, onOpenChange, projectId }: ImportProgramm
       <Dialog.Portal>
         <Dialog.Backdrop
           className={cn(
-            "fixed inset-0 z-50 bg-black/30 backdrop-blur-sm transition-opacity duration-300",
-            "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
+            DIALOG_BACKDROP,
+            "z-50",
           )}
         />
         <Dialog.Popup
           className={cn(
-            "fixed left-1/2 top-visible-center z-50 flex max-h-[min(90vh,calc(var(--vv-height,100dvh)-2rem))] w-[min(720px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-line-hair bg-white shadow-lg outline-none",
-            "transition-all duration-300 ease-out",
-            "data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
+            "fixed left-1/2 top-visible-center z-50 flex max-h-[min(90vh,calc(var(--vv-height,100dvh)-2rem))] w-[min(720px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden border border-line-hair bg-white shadow-lg outline-none",
+            DIALOG_POPUP_MOTION,
           )}
         >
           <header className="flex items-start justify-between border-b border-line-hair px-6 py-5">
             <div>
-              <Dialog.Title className="text-lg font-semibold text-ink">
+              <Dialog.Title className={DIALOG_TITLE}>
                 Import programme
               </Dialog.Title>
               <Dialog.Description className="mt-1 text-sm text-ink-muted">
@@ -74,7 +74,7 @@ function ImportProgrammeDialog({ open, onOpenChange, projectId }: ImportProgramm
                 <button
                   type="button"
                   aria-label="Close"
-                  className="rounded-md p-1.5 text-ink-muted transition-colors hover:bg-black/5 hover:text-ink"
+                  className="p-1.5 text-ink-muted transition-colors hover:bg-black/5 hover:text-ink"
                 >
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path

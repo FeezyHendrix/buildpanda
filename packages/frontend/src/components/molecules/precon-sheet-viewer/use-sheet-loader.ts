@@ -241,7 +241,9 @@ export function useSheetLoader({ canvasRef, activeSheet, sheets, userZoom, onLoa
       if (cancelled) return;
       setRendering(false);
       const reason = (error instanceof Error ? error.message : String(error)).slice(0, 160);
-      setLoadError(`Could not render this ${isDwg ? "drawing" : "sheet"}: ${reason}`);
+      // the reason is a library or network message; the person needs what to do next
+      console.error("Sheet load failed", reason);
+      setLoadError("This drawing's file could not be loaded. Reload the page. If it still does not open, upload the drawing again as a new revision.");
     });
     return () => {
       cancelled = true;

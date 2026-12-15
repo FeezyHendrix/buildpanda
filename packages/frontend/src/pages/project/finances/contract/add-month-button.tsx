@@ -45,14 +45,14 @@ export function AddMonthButton({ periods, onAdd }: AddMonthButtonProps) {
     >
       <Popover.Trigger
         render={
-          <CreateButton type="button" variant="secondary">
+          <CreateButton type="button" className="h-9 gap-2 px-4 text-sm font-semibold">
             Add month
-     </CreateButton>
+          </CreateButton>
         }
       />
       <Popover.Portal>
         <Popover.Positioner align="end" sideOffset={8} className="z-[70]">
-          <Popover.Popup className="flex w-72 flex-col gap-3 rounded-lg border border-line-hair bg-white p-4 shadow-lg outline-none">
+          <Popover.Popup className="flex w-72 flex-col gap-3 border border-line-hair bg-white p-4 shadow-lg outline-none">
             <label className="flex flex-col gap-1.5 text-xs font-medium uppercase text-ink-muted">
               Billing month
               <input

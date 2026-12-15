@@ -13,6 +13,7 @@ export const rfiParams = {
   },
 } as const;
 
+// The field-action read tool's filter; the HTTP list has its own schema in list-routes.ts.
 export const listQuery = {
   type: "object",
   additionalProperties: false,

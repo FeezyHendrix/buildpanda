@@ -85,7 +85,7 @@ function DateRangeFilter({ from, to, label, onApply, onClear, className }: DateR
       </FilterTrigger>
 
       {open ? (
-        <div role="dialog" aria-label="Date range" className="absolute right-0 top-full z-50 mt-1 w-72 rounded-lg border border-line bg-white p-4 shadow-card">
+        <div role="dialog" aria-label="Date range" className="absolute right-0 top-full z-50 mt-1 w-72 border border-line bg-white p-4 shadow-card">
           <p className="mb-3 text-xs font-medium uppercase text-ink-muted">Date range</p>
           <div className="flex flex-col gap-3">
             <label className="block">

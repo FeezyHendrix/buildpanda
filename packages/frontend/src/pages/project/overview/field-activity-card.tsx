@@ -1,5 +1,4 @@
-import { Link } from "react-router-dom";
-import { Card } from "@/components/atoms/card";
+import { CardHeaderLink, OverviewCard } from "./overview-card";
 import { Spinner } from "@/components/atoms/spinner";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { CrewTrendChart, type CrewTrendPoint } from "@/components/organisms/charts/crew-trend-chart";
@@ -70,8 +69,8 @@ function Figure({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <p className="text-[12px] text-black-300">{label}</p>
-      <p className={cn("text-[22px] font-bold leading-tight tabular-nums", danger ? "text-error-600" : "text-black-500")}>
+      <p className="text-xs font-medium text-grey-450">{label}</p>
+      <p className={cn("text-h6 font-semibold tabular-nums", danger ? "text-error-600" : "text-black-500")}>
         {value}
       </p>
       {helper ? <p className="text-[11px] leading-tight text-black-300">{helper}</p> : null}
@@ -89,19 +88,12 @@ export function FieldActivityCard({ projectId, className }: { projectId: string;
   const workingWeek = describeWorkingWeek(coverage?.calendar.workingDays);
 
   return (
-    <Card className={className}>
-      <div className="flex items-center justify-between py-3 px-5">
-        <div className="flex gap-2 items-center">
-          <h3 className="text-[13px] font-semibold text-black-300">Field activity</h3>
-        </div>
-        <Link
-          to={`/project/${projectId}/schedules/daily-log`}
-          className="text-xs font-semibold text-[#004DE7] hover:underline"
-        >
-          Daily log
-        </Link>
-      </div>
-      <div className="h-full px-5 pb-5">
+    <OverviewCard
+      title="Field Activity"
+      className={className}
+      action={<CardHeaderLink to={`/project/${projectId}/schedules/daily-log`}>Daily log</CardHeaderLink>}
+    >
+      <div className="p-3.5">
         {logs.isPending ? (
           <div className="flex h-full min-h-[200px] items-center justify-center">
             <Spinner size="md" />
@@ -128,7 +120,7 @@ export function FieldActivityCard({ projectId, className }: { projectId: string;
           </div>
         )}
       </div>
-    </Card>
+    </OverviewCard>
   );
 }
 

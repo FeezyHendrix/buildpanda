@@ -3,7 +3,7 @@ import { goBack } from "@/lib/navigation";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { CHANGE_STATUSES, type ChangeStatus } from "@/api/change-requests";
+import type { ChangeStatus } from "@/api/change-requests";
 import { Button, Field, FieldLabel, OptionRow, Spinner, Text } from "@/components/atoms";
 import { Page } from "@/components/molecules/page";
 import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
@@ -99,7 +99,10 @@ function EditorForm({
           <FieldLabel>Description</FieldLabel>
           <RichTextEditor value={descriptionHtml} onChange={setDescriptionHtml} projectId={projectId} />
         </View>
-        <OptionRow label="Status" options={CHANGE_STATUSES} value={status} onChange={setStatus} />
+        {/* The server moves a request only by sending it for approval, so that is the one change offered. */}
+        {initial.status === "Draft" || initial.status === "Rejected" ? (
+          <OptionRow label="Status" options={[initial.status, "Submitted"] as const} value={status} onChange={setStatus} />
+        ) : null}
         <View className="flex-row gap-3">
           <Field label="Cost impact" value={cost} onChangeText={setCost} keyboardType="numeric" className="flex-1" />
           <Field label="Days" value={days} onChangeText={setDays} keyboardType="number-pad" className="flex-1" />
