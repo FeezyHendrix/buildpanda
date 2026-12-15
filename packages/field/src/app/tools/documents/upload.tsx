@@ -65,14 +65,14 @@ function UploadDocument() {
     return (<Page title="Add file" onBack={() => goBack()} footer={<Button onPress={handleQueue} disabled={!canSubmit} loading={saving}>
           {isOnline ? "Upload" : "Queue upload"}
         </Button>}>
-      {!isOnline ? (<div className="field-stack mb-4 rounded-xl bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-[13px]">
+      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
+          <Text tone="secondary" className="text-sm">
             No signal. The file is kept on this device and uploads on its own once you are back
             online.
           </Text>
         </div>) : null}
 
-      {error ? (<div className="field-stack mb-4 rounded-xl bg-error-50 px-4 py-3">
+      {error ? (<div className="field-stack mb-4 border border-error-100 bg-error-50 px-4 py-3">
           <Text tone="danger" className="text-sm">
             {error}
           </Text>
@@ -81,24 +81,24 @@ function UploadDocument() {
       <div className="field-stack gap-5">
         <div className="field-stack gap-2">
           <FieldLabel>File</FieldLabel>
-          {file ? (<div className="field-stack flex-row items-center gap-3 rounded-xl bg-surface-alt px-4 py-3">
+          {file ? (<div className="field-stack flex-row items-center gap-3 bg-surface-alt px-4 py-3">
               <Ionicons name="document-outline" size={20} color={ICON_BRAND}/>
               <div className="field-stack min-w-0 flex-1">
-                <Text weight="semibold" className="text-[15px]" numberOfLines={1}>
+                <Text weight="semibold" className="text-sm" numberOfLines={1}>
                   {file.name}
                 </Text>
                 <Text tone="secondary" className="text-xs">
                   {Math.round(file.size / 1024)} KB
                 </Text>
               </div>
-              <button onClick={pickFile} role="button" aria-label="Choose a different file" className="min-h-11 min-w-11 items-center justify-center rounded-lg px-3 active:bg-hairline" type="button">
-                <Text tone="brand" weight="semibold" className="text-[13px]">
+              <button onClick={pickFile} role="button" aria-label="Choose a different file" className="min-h-11 min-w-11 items-center justify-center px-3 active:bg-hairline" type="button">
+                <Text tone="brand" weight="semibold" className="text-sm">
                   Change
                 </Text>
               </button>
-            </div>) : (<button onClick={pickFile} role="button" className="min-h-24 items-center justify-center gap-2 rounded-xl border border-dashed border-grey-200 active:bg-surface-alt" type="button">
+            </div>) : (<button onClick={pickFile} role="button" className="min-h-24 items-center justify-center gap-2 border border-dashed border-grey-200 active:bg-surface-alt" type="button">
               <Ionicons name="cloud-upload-outline" size={28} color={ICON_SUBTLE}/>
-              <Text tone="secondary" className="text-[13px]">
+              <Text tone="secondary" className="text-sm">
                 Tap to pick a file
               </Text>
             </button>)}

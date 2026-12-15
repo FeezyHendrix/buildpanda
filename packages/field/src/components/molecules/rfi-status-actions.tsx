@@ -17,7 +17,7 @@ export function RfiStatusActions({ status, notYetOnServer, busy, onTransition }:
     const isLive = status !== "Closed" && status !== "Void";
     const canReopen = RFI_REOPENABLE_STATUSES.includes(status);
     if (notYetOnServer) {
-        return (<Text tone="secondary" className="text-[13px]">
+        return (<Text tone="secondary" className="text-sm">
         Close or void this RFI once it has synced to the server.
       </Text>);
     }

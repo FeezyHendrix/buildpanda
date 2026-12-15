@@ -8,7 +8,7 @@ import Ionicons from "@/components/atoms/icon";
 import { useLocalSearchParams } from "@/navigation";
 import { useState } from "react";
 import type { Activity } from "@/api/activities";
-import { Button, Card, Field, OptionRow, Spinner, Text } from "@/components/atoms";
+import { Badge, Button, Card, EmptyState, Field, OptionRow, Spinner, Text } from "@/components/atoms";
 import { ICON_BRAND, ICON_FAINT, ICON_SUBTLE } from "@/constants/colors";
 import { Page } from "@/components/molecules/page";
 import { dailyLogsRepository } from "@/db/daily-logs-repository";
@@ -16,7 +16,6 @@ import { flushOutbox } from "@/db/outbox";
 import { useLocalDb } from "@/db/provider";
 import { useActivities, useDelayReasons } from "@/hooks/use-activities";
 import { useFieldSession } from "@/lib/field-session";
-import { cn } from "@/lib/utils";
 // Logging an activity against a day is authoring a record, so it is a page.
 // It used to be a bottom sheet, which this package's rule reserves for
 // switching context or a short confirmation.
@@ -76,8 +75,8 @@ function LogActivityForm() {
       {!ready || activities.isPending ? (<div className="field-stack items-center py-12">
           <Spinner size="md"/>
         </div>) : !selected ? (<ActivityPicker list={list} onPick={setSelected}/>) : (<Scroller contentContainerClassName="gap-4 pb-4" keyboardShouldPersistTaps="handled">
-          <div className="field-stack rounded-xl bg-surface-alt px-4 py-3">
-            <Text weight="semibold" className="text-[15px]">
+          <div className="field-stack bg-surface-alt px-4 py-3">
+            <Text weight="semibold" className="text-sm">
               {selected.name}
             </Text>
             {selected.phaseName ? (<Text tone="secondary" className="pt-0.5 text-xs">
@@ -89,7 +88,7 @@ function LogActivityForm() {
 
           <button onClick={() => setDelayed((v) => !v)} role="checkbox" aria-checked={delayed} className="min-h-11 flex-row items-center gap-3" type="button">
             <Ionicons name={delayed ? "checkbox" : "square-outline"} size={22} color={delayed ? ICON_BRAND : ICON_SUBTLE}/>
-            <Text weight="semibold" className="text-[15px]">
+            <Text weight="semibold" className="text-sm">
               Work was delayed
             </Text>
           </button>
@@ -106,31 +105,20 @@ function ActivityPicker({ list, onPick }: {
     onPick: (activity: Activity) => void;
 }) {
     if (list.length === 0) {
-        return (<div className="field-stack items-center py-12">
-        <Text weight="semibold" className="text-center text-base">
-          No activities yet
-        </Text>
-        <Text tone="secondary" className="px-6 pt-2 text-center text-[13px]">
-          Activities come from this project&apos;s programme. Ask your project manager to add one.
-        </Text>
-      </div>);
+        return (<EmptyState title="No activities yet" description="Activities come from this project&apos;s programme. Ask your project manager to add one."/>);
     }
     return (<Scroller contentContainerClassName="pb-4">
       <Card>
         {list.map((activity) => (<button key={activity.id} onClick={() => onPick(activity)} role="button" className="min-h-14 flex-row items-center gap-3 border-b border-hairline px-4 py-3 active:bg-surface-alt" type="button">
             <div className="field-stack min-w-0 flex-1">
-              <Text weight="semibold" className="text-[15px]" numberOfLines={1}>
+              <Text weight="semibold" className="text-sm" numberOfLines={1}>
                 {activity.name}
               </Text>
               {activity.phaseName ? (<Text tone="secondary" className="text-xs" numberOfLines={1}>
                   {activity.phaseName}
                 </Text>) : null}
             </div>
-            <div className={"field-stack " + (cn("rounded-full px-2 py-0.5", activity.isDelayed ? "bg-error-50" : "bg-surface-alt"))}>
-              <Text weight="semibold" tone={activity.isDelayed ? "danger" : "secondary"} className="text-[10px] uppercase">
-                {activity.isDelayed ? "Delayed" : activity.status}
-              </Text>
-            </div>
+            <Badge tone={activity.isDelayed ? "danger" : "neutral"}>{activity.isDelayed ? "Delayed" : activity.status}</Badge>
             <Ionicons name="chevron-forward" size={18} color={ICON_FAINT}/>
           </button>))}
       </Card>

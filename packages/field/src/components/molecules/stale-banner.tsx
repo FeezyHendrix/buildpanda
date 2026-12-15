@@ -7,9 +7,9 @@ import { Text } from "@/components/atoms";
 export function StaleBanner({ what = "data" }: {
     what?: string;
 }) {
-    return (<div className="field-stack mb-3 rounded-xl bg-surface-alt px-4 py-3">
-      <Text tone="secondary" className="text-[13px]">
-        Showing your last synced {what} — you&apos;re offline.
+    return (<div className="field-stack mb-3 border border-line bg-surface-alt px-4 py-3">
+      <Text tone="secondary" className="text-sm">
+        Showing your last synced {what} because you are offline.
       </Text>
     </div>);
 }

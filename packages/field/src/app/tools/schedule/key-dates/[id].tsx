@@ -2,7 +2,7 @@ import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { goBack } from "@/lib/navigation";
 import { useLocalSearchParams } from "@/navigation";
 import { useMemo } from "react";
-import { Spinner, Text } from "@/components/atoms";
+import { EmptyState, Spinner, Text } from "@/components/atoms";
 import { DetailFields } from "@/components/molecules/schedule/detail-fields";
 import { BuildingLabel } from "@/components/molecules/building-label";
 import { Page } from "@/components/molecules/page";
@@ -30,11 +30,7 @@ function KeyDateDetail() {
                 { label: "Actual date", value: formatDate(record.actualDate) },
                 { label: "Notes", value: record.notes },
             ]}/>
-        </div>) : (<div className="field-stack items-center py-12">
-          <Text tone="secondary" className="text-[13px]">
-            This record is no longer available.
-          </Text>
-        </div>)}
+        </div>) : (<EmptyState title="This record is no longer available."/>)}
     </Page>);
 }
 export default withProjectPermission(KeyDateDetail, "/tools/schedule/key-dates/[id]");

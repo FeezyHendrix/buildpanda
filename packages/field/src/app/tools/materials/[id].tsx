@@ -5,7 +5,7 @@ import Ionicons from "@/components/atoms/icon";
 import { router, useLocalSearchParams } from "@/navigation";
 import { Alert } from "@/platform/browser";
 import { canRecordDelivery, materialOrderStatusLabel } from "@/api/materials";
-import { Button, Card, PendingBadge, Spinner, Text } from "@/components/atoms";
+import { Badge, Button, Card, EmptyState, PendingBadge, Spinner, Text } from "@/components/atoms";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { MaterialApprovalStatusBadge } from "@/components/molecules/material-approval-status";
 import { Page } from "@/components/molecules/page";
@@ -26,14 +26,14 @@ function ApprovalLink({ approvalId, title, status }: {
     status: string | null;
 }) {
     if (!approvalId) {
-        return (<div className="field-stack rounded-xl bg-surface-alt px-4 py-3">
-        <Text tone="secondary" className="text-[13px]">No material approval covers this material.</Text>
+        return (<div className="field-stack bg-surface-alt px-4 py-3">
+        <Text tone="secondary" className="text-sm">No material approval covers this material.</Text>
       </div>);
     }
-    return (<button role="button" onClick={() => router.push(`/tools/material-approvals/${approvalId}` as never)} className="min-h-14 flex-row items-center gap-3 rounded-xl border border-hairline bg-white px-4 py-3 active:bg-surface-alt" type="button">
+    return (<button role="button" onClick={() => router.push(`/tools/material-approvals/${approvalId}` as never)} className="min-h-14 flex-row items-center gap-3 border border-hairline bg-white px-4 py-3 active:bg-surface-alt" type="button">
       <div className="field-stack min-w-0 flex-1">
-        <Text weight="semibold" tone="muted" className="text-[10px] uppercase tracking-wide">Material approval</Text>
-        <Text weight="semibold" className="pt-0.5 text-[15px]" numberOfLines={1}>{title ?? "View approval"}</Text>
+        <Text weight="semibold" tone="muted" className="text-xs">Material approval</Text>
+        <Text weight="semibold" className="pt-0.5 text-sm" numberOfLines={1}>{title ?? "View approval"}</Text>
       </div>
       {status && isApprovalStatus(status) ? <MaterialApprovalStatusBadge status={status}/> : null}
       <Ionicons name="chevron-forward" size={18} color={ICON_FAINT}/>
@@ -46,9 +46,7 @@ function MaterialDetail({ db, orderId }: {
     const { data: order } = useLocalMaterialOrder(db, orderId);
     const { allows } = useProjectAccess();
     if (!order) {
-        return (<div className="field-stack items-center py-12">
-        <Text tone="secondary" className="text-[13px]">This order may not have synced yet.</Text>
-      </div>);
+        return (<EmptyState title="This order may not have synced yet."/>);
     }
     const receivable = canRecordDelivery(order.status) && !order.id.startsWith("local_");
     // Signing for goods books stock and cost, so it is the approver's act; the
@@ -56,9 +54,7 @@ function MaterialDetail({ db, orderId }: {
     const canSign = allows(features.materialOrders.actions.receive);
     return (<div className="field-stack gap-5">
       <div className="field-stack flex-row flex-wrap items-center gap-2">
-        <div className="field-stack rounded-full bg-surface-alt px-2.5 py-1">
-          <Text weight="semibold" tone="secondary" className="text-[11px] uppercase">{materialOrderStatusLabel(order.status)}</Text>
-        </div>
+        <Badge>{materialOrderStatusLabel(order.status)}</Badge>
         {order.isPendingSync ? <PendingBadge /> : null}
       </div>
 
@@ -68,28 +64,28 @@ function MaterialDetail({ db, orderId }: {
 
       <Card>
         <div className="field-stack border-b border-hairline px-4 py-3">
-          <Text weight="semibold" tone="muted" className="text-[10px] uppercase tracking-wide">Material</Text>
-          <Text className="pt-0.5 text-[15px]">{order.materialName}</Text>
+          <Text weight="semibold" tone="muted" className="text-xs">Material</Text>
+          <Text className="pt-0.5 text-sm">{order.materialName}</Text>
         </div>
         <div className="field-stack flex-row border-b border-hairline">
           <div className="field-stack flex-1 border-r border-hairline px-4 py-3">
-            <Text weight="semibold" tone="muted" className="text-[10px] uppercase tracking-wide">Ordered</Text>
-            <Text className="pt-0.5 text-[15px]">{qty(order.quantity)} {order.unit}</Text>
+            <Text weight="semibold" tone="muted" className="text-xs">Ordered</Text>
+            <Text className="pt-0.5 text-sm">{qty(order.quantity)} {order.unit}</Text>
           </div>
           <div className="field-stack flex-1 px-4 py-3">
-            <Text weight="semibold" tone="muted" className="text-[10px] uppercase tracking-wide">Delivered</Text>
-            <Text className="pt-0.5 text-[15px]">{qty(order.deliveredQuantity)} of {qty(order.quantity)}</Text>
+            <Text weight="semibold" tone="muted" className="text-xs">Delivered</Text>
+            <Text className="pt-0.5 text-sm">{qty(order.deliveredQuantity)} of {qty(order.quantity)}</Text>
             {order.pendingDeliveryQty > 0 ? (<Text tone="secondary" className="text-xs">{qty(order.pendingDeliveryQty)} waiting to upload</Text>) : null}
           </div>
         </div>
         <div className="field-stack flex-row">
           <div className="field-stack flex-1 border-r border-hairline px-4 py-3">
-            <Text weight="semibold" tone="muted" className="text-[10px] uppercase tracking-wide">Supplier</Text>
-            <Text className="pt-0.5 text-[15px]">{order.supplier || ABSENT_VALUE}</Text>
+            <Text weight="semibold" tone="muted" className="text-xs">Supplier</Text>
+            <Text className="pt-0.5 text-sm">{order.supplier || ABSENT_VALUE}</Text>
           </div>
           <div className="field-stack flex-1 px-4 py-3">
-            <Text weight="semibold" tone="muted" className="text-[10px] uppercase tracking-wide">Needed by</Text>
-            <Text className="pt-0.5 text-[15px]">{formatDate(order.neededBy) || ABSENT_VALUE}</Text>
+            <Text weight="semibold" tone="muted" className="text-xs">Needed by</Text>
+            <Text className="pt-0.5 text-sm">{formatDate(order.neededBy) || ABSENT_VALUE}</Text>
           </div>
         </div>
       </Card>

@@ -62,14 +62,14 @@ function NewRfi() {
     return (<Page title="New RFI" onBack={() => goBack()} footer={<Button onPress={handleSubmit} disabled={!canSubmit} loading={saving}>
           Raise RFI
         </Button>}>
-      {error ? (<div className="field-stack mb-4 rounded-xl bg-error-50 px-4 py-3">
+      {error ? (<div className="field-stack mb-4 border border-error-100 bg-error-50 px-4 py-3">
           <Text tone="danger" className="text-sm">
             {error}
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 rounded-xl bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-[13px]">
+      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
+          <Text tone="secondary" className="text-sm">
             You&apos;re offline. This RFI is saved on your device and uploads when you get signal.
           </Text>
         </div>) : null}

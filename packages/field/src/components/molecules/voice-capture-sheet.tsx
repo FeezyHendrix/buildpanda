@@ -20,7 +20,7 @@ function clock(totalSeconds: number): string {
 function Waveform({ level, active }: {
     level: number;
     active: boolean;
-}) { return <meter min={0} max={1} value={active ? level : 0} aria-label="Microphone level" className="h-12 w-full"/>; }
+}) { return <div aria-hidden="true" className="my-3 h-1.5 w-full overflow-hidden bg-surface-alt"><div className="h-full origin-left bg-primary-500 transition-transform duration-100" style={{ transform: `scaleX(${active ? Math.min(1, Math.max(0, level)) : 0})` }}/></div>; }
 function RecordButton({ live, onPress }: {
     level: number;
     live: boolean;
@@ -68,21 +68,17 @@ export function VoiceCaptureSheet({ visible, onClose, onRecorded, }: {
     }
     return (<Modal visible={visible} transparent animationType="slide" onRequestClose={cancel}>
       <button onClick={cancel} aria-label="Dismiss" className="flex-1 bg-black-900/40" type="button"/>
-      <div className="field-stack rounded-t-3xl bg-surface px-5 pt-3" style={{ paddingBottom: insets.bottom + 20 }}>
-        <div className="field-stack items-center">
-          <div className="field-stack h-1 w-10 rounded-full bg-grey-100"/>
-        </div>
-
+      <div className="field-stack bg-surface px-5 pt-3" style={{ paddingBottom: insets.bottom + 20 }}>
         <div className="field-stack flex-row items-center pt-3">
           <Text weight="bold" className="flex-1 text-lg">
             {recorder.isPaused ? "Paused" : live ? "Listening…" : "Voice note"}
           </Text>
-          <button onClick={cancel} role="button" aria-label="Cancel recording" className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-alt" type="button">
+          <button onClick={cancel} role="button" aria-label="Cancel recording" className="h-11 w-11 items-center justify-center active:bg-surface-alt" type="button">
             <Ionicons name="close" size={22} color={ICON_STRONG}/>
           </button>
         </div>
 
-        <Text tone="secondary" className="pb-2 text-[13px]">
+        <Text tone="secondary" className="pb-2 text-sm">
           Describe what happened on site. Panda AI drafts the records for you to review.
         </Text>
 

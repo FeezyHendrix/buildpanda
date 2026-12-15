@@ -23,10 +23,10 @@ const spinnerTone: Record<ButtonVariant, SpinnerTone> = {
     danger: "brand",
 };
 const variantStyles: Record<ButtonVariant, string> = {
-    primary: "bg-primary-500 active:bg-primary-600",
-    secondary: "border border-line bg-surface active:bg-surface-alt",
-    ghost: "bg-transparent active:bg-grey-50",
-    danger: "bg-white border border-grey-50 active:bg-error-50",
+    primary: "bg-primary-500 enabled:hover:bg-primary-800 enabled:active:bg-primary-900",
+    secondary: "border-[0.5px] border-border bg-surface enabled:hover:bg-grey-50 enabled:active:bg-grey-100",
+    ghost: "bg-transparent enabled:hover:bg-grey-50 enabled:active:bg-grey-100",
+    danger: "border border-error-200 bg-surface enabled:hover:bg-error-50 enabled:active:bg-error-100",
 };
 const labelTone: Record<ButtonVariant, TextTone> = {
     primary: "inverse",
@@ -34,10 +34,10 @@ const labelTone: Record<ButtonVariant, TextTone> = {
     ghost: "secondary",
     danger: "danger",
 };
-// 56px is the floor for a gloved hand on site, so there is no `sm`.
+// 48px is the phone height of the v2 web button, so there is no `sm`.
 const sizeStyles: Record<ButtonSize, string> = {
-    md: "min-h-14 px-5 py-3",
-    lg: "min-h-16 px-6 py-4",
+    md: "min-h-12 px-5 py-2.5",
+    lg: "min-h-14 px-6 py-3",
 };
 export function Button({ children, variant = "primary", size = "md", loading = false, disabled, className, permission, onPress, ...props }: ButtonProps) {
     const { allows } = useProjectAccess();
@@ -45,11 +45,11 @@ export function Button({ children, variant = "primary", size = "md", loading = f
     if (permission && !allows(permission))
         return null;
     const isDisabled = disabled === true || loading || addingImage;
-    return (<button role="button" aria-disabled={isDisabled} aria-busy={loading} disabled={isDisabled} className={cn("flex-row items-center justify-center rounded-xl", variantStyles[variant], sizeStyles[size], isDisabled && "opacity-50", className)} {...props} onClick={(event) => {
+    return (<button role="button" aria-disabled={isDisabled} aria-busy={loading} disabled={isDisabled} className={cn("flex-row items-center justify-center transition-transform duration-150 ease-out enabled:active:scale-[0.98] motion-reduce:transition-none motion-reduce:enabled:active:scale-100", variantStyles[variant], sizeStyles[size], isDisabled && "cursor-not-allowed opacity-50", className)} {...props} onClick={(event) => {
             if (!isDisabled && (!permission || allows(permission)))
                 onPress?.(event);
         }} type="button">
-      {loading ? (<Spinner size="sm" tone={spinnerTone[variant]}/>) : (<Text weight="semibold" tone={labelTone[variant]} className="shrink text-center text-base">
+      {loading ? (<Spinner size="sm" tone={spinnerTone[variant]}/>) : (<Text weight="semibold" tone={labelTone[variant]} className="shrink text-center text-sm">
           {children}
         </Text>)}
       <div className="field-stack w-0"/>

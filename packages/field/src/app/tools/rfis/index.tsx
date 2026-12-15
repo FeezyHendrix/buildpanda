@@ -3,9 +3,9 @@ import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { goBack } from "@/lib/navigation";
 import Ionicons from "@/components/atoms/icon";
 import { router } from "@/navigation";
-import { RFI_STATUS_LABELS, type RfiPriority } from "@/api/rfis";
+import { RFI_STATUS_LABELS } from "@/api/rfis";
 import type { LocalRfi } from "@/db/rfis-repository";
-import { PendingBadge, Spinner, Text } from "@/components/atoms";
+import { Badge, PendingBadge, Spinner, Text } from "@/components/atoms";
 import { ICON_FAINT } from "@/constants/colors";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { Page } from "@/components/molecules/page";
@@ -14,18 +14,12 @@ import type { Db } from "@/db/client";
 import { useLocalDb } from "@/db/provider";
 import { useLocalRfis } from "@/hooks/use-local-rfis";
 import { useFieldSession } from "@/lib/field-session";
-import { cn } from "@/lib/utils";
-const PRIORITY_TONE: Record<RfiPriority, string> = {
-    High: "bg-error-50",
-    Normal: "bg-surface-alt",
-    Low: "bg-surface-alt",
-};
 function RfiRow({ rfi }: {
     rfi: LocalRfi;
 }) {
     return (<button onClick={() => router.push(`/tools/rfis/${rfi.id}`)} role="button" className="min-h-16 flex-row items-center gap-3 border-b border-hairline px-4 py-3 active:bg-surface-alt" type="button">
       <div className="field-stack min-w-0 flex-1">
-        <Text weight="semibold" className="text-[15px]" numberOfLines={1}>
+        <Text weight="semibold" className="text-sm" numberOfLines={1}>
           {rfi.number > 0 ? `#${rfi.number} · ` : ""}
           {rfi.subject}
         </Text>
@@ -35,11 +29,7 @@ function RfiRow({ rfi }: {
         </Text>
       </div>
 
-      {rfi.isPendingSync ? (<PendingBadge />) : (<div className={"field-stack " + (cn("rounded-full px-2 py-1", PRIORITY_TONE[rfi.priority]))}>
-          <Text weight="semibold" tone={rfi.priority === "High" ? "danger" : "secondary"} className="text-[10px] uppercase">
-            {rfi.priority}
-          </Text>
-        </div>)}
+      {rfi.isPendingSync ? (<PendingBadge />) : (<Badge tone={rfi.priority === "High" ? "danger" : "neutral"}>{rfi.priority}</Badge>)}
       <Ionicons name="chevron-forward" size={18} color={ICON_FAINT}/>
     </button>);
 }

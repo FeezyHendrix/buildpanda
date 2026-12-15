@@ -95,7 +95,7 @@ export function AttachmentButtons({ projectId, onUploaded, onError, imagesOnly =
     }
     if (scope?.projectId !== projectId || !allows(uploadAccess))
         return null;
-    return (<div className="field-stack flex-row flex-wrap gap-2 border-t border-hairline bg-surface px-3 py-2">
+    return (<div className="field-stack flex-row flex-wrap gap-2 pt-2">
       <AttachmentButton disabled={busy !== null} icon="camera-outline" label="Camera" busy={busy === "camera"} onPress={() => handlePick("camera")}/>
       <AttachmentButton disabled={busy !== null} icon="images-outline" label="Library" busy={busy === "library"} onPress={() => handlePick("library")}/>
       {!imagesOnly ? <AttachmentButton disabled={busy !== null} icon="document-attach-outline" label="File" busy={busy === "file"} onPress={() => handlePick("file")}/> : null}
@@ -108,7 +108,7 @@ function AttachmentButton({ icon, label, busy, disabled, onPress }: {
     readonly busy: boolean;
     readonly onPress: () => void;
 }) {
-    return (<button onClick={onPress} disabled={disabled} role="button" aria-label={`Attach from ${label}`} className="min-h-11 flex-row items-center gap-1.5 rounded-full bg-primary-50 px-3 active:bg-primary-100" type="button">
+    return (<button onClick={onPress} disabled={disabled} role="button" aria-label={`Attach from ${label}`} className="min-h-11 flex-row items-center gap-1.5 border-[0.5px] border-border bg-surface px-3 active:bg-grey-50" type="button">
       {busy ? <Spinner size="xs"/> : <Ionicons name={icon} size={15} color={ICON_BRAND}/>}
       <Text weight="semibold" tone="brand" className="text-xs">
         {label}

@@ -1,9 +1,8 @@
-import { PendingBadge, Text } from "@/components/atoms";
+import { Badge, PendingBadge, Text, type BadgeTone } from "@/components/atoms";
 import type { Activity } from "@/api/activities";
 import type { KeyDate } from "@/api/key-dates";
 import type { Stage } from "@/api/stages";
 import { formatDateRange, formatShortDate } from "@/lib/dates";
-import { cn } from "@/lib/utils";
 interface LookAheadListItem {
     name: string;
     startDate: string;
@@ -14,13 +13,9 @@ interface LookAheadListItem {
 }
 function Chip({ label, tone }: {
     label: string;
-    tone: "neutral" | "danger" | "brand";
+    tone: BadgeTone;
 }) {
-    return (<div className={"field-stack " + (cn("rounded-full px-2 py-1", tone === "danger" ? "bg-error-50" : tone === "brand" ? "bg-primary-50" : "bg-surface-alt"))}>
-      <Text weight="semibold" tone={tone === "danger" ? "danger" : tone === "brand" ? "brand" : "secondary"} className="text-[10px] uppercase">
-        {label}
-      </Text>
-    </div>);
+    return (<Badge tone={tone}>{label}</Badge>);
 }
 const Row = ({ title, subtitle, right }: {
     title: string;
@@ -28,7 +23,7 @@ const Row = ({ title, subtitle, right }: {
     right: React.ReactNode;
 }) => (<div className="field-stack min-h-16 flex-row items-center gap-3 border-b border-hairline px-4 py-3">
     <div className="field-stack min-w-0 flex-1">
-      <Text weight="semibold" className="text-[15px]" numberOfLines={1}>
+      <Text weight="semibold" className="text-sm" numberOfLines={1}>
         {title}
       </Text>
       <Text tone="secondary" className="pt-0.5 text-xs" numberOfLines={1}>
@@ -46,14 +41,14 @@ export function ActivityRow({ activity }: {
 export function StageRow({ stage }: {
     stage: Stage;
 }) {
-    return (<Row title={stage.name} subtitle={stage.dateRange ?? formatDateRange(stage.startDate, stage.endDate)} right={<Chip label={`${stage.progressPercent}%`} tone="brand"/>}/>);
+    return (<Row title={stage.name} subtitle={stage.dateRange ?? formatDateRange(stage.startDate, stage.endDate)} right={<Chip label={`${stage.progressPercent}%`} tone="info"/>}/>);
 }
 export function KeyDateRow({ keyDate }: {
     keyDate: KeyDate;
 }) {
     return (<Row title={keyDate.label} subtitle={keyDate.actualDate
-            ? `Actual ${formatShortDate(keyDate.actualDate) || "—"}`
-            : `Target ${formatShortDate(keyDate.targetDate) || "—"}`} right={<Chip label={keyDate.status} tone="neutral"/>}/>);
+            ? `Actual ${formatShortDate(keyDate.actualDate) || "not set"}`
+            : `Target ${formatShortDate(keyDate.targetDate) || "not set"}`} right={<Chip label={keyDate.status} tone="neutral"/>}/>);
 }
 export function LookAheadRow({ lookAhead, onPress, }: {
     lookAhead: LookAheadListItem;

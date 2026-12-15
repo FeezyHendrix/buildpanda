@@ -21,7 +21,7 @@ export function BuildingSelector() {
     if (!hasChoice && !needsReload)
         return null;
     return (<div className="field-stack border-b border-hairline bg-surface px-4 py-2">
-      <button onClick={() => setOpen(true)} role="button" aria-label={`Building: ${label}. Tap to switch building.`} className="min-h-11 flex-row items-center gap-3 rounded-lg bg-surface-alt px-3" type="button">
+      <button onClick={() => setOpen(true)} role="button" aria-label={`Building: ${label}. Tap to switch building.`} className="min-h-11 flex-row items-center gap-3 border-[0.5px] border-border bg-surface px-3" type="button">
         <Ionicons name="business-outline" size={18} color={ICON_BRAND}/>
         <div className="field-stack min-w-0 flex-1">
           <Text tone="secondary" className="text-xs">Building</Text>

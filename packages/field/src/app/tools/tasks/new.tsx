@@ -2,7 +2,7 @@ import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { useState } from "react";
 import { DateField } from "@/components/molecules/date-field";
 import { TASK_PRIORITIES, type TaskAssignee, type TaskPriority } from "@/api/tasks";
-import { Button, Field, FieldLabel, OptionRow, Text } from "@/components/atoms";
+import { Button, Field, FieldLabel, OptionRow, SelectButton, Text } from "@/components/atoms";
 import { Page } from "@/components/molecules/page";
 import { WorkspaceSheet } from "@/components/molecules/workspace-sheet";
 import { useLocalDb } from "@/db/provider";
@@ -53,16 +53,14 @@ function NewTask() {
     }
     return (<Page buildingScope title="New task" onBack={() => goBack()} footer={<Button onPress={submit} disabled={!canSubmit} loading={saving}>Add task</Button>}>
       <div className="field-stack gap-5">
-        {error ? (<div className="field-stack rounded-xl bg-error-50 px-4 py-3"><Text tone="danger" className="text-sm">{error}</Text></div>) : null}
-        {!isOnline ? (<div className="field-stack rounded-xl bg-surface-alt px-4 py-3">
-            <Text tone="secondary" className="text-[13px]">You&apos;re offline. This is saved on your device and uploads when you get signal.</Text>
+        {error ? (<div className="field-stack border border-error-100 bg-error-50 px-4 py-3"><Text tone="danger" className="text-sm">{error}</Text></div>) : null}
+        {!isOnline ? (<div className="field-stack bg-surface-alt px-4 py-3">
+            <Text tone="secondary" className="text-sm">You&apos;re offline. This is saved on your device and uploads when you get signal.</Text>
           </div>) : null}
         <Field label="Task" value={title} onChangeText={setTitle} placeholder="What needs doing?" autoFocus/>
         <div className="field-stack gap-2">
           <FieldLabel>Assign to</FieldLabel>
-          <button role="button" aria-label={`Assign to: ${assignee?.name ?? "nobody"}`} onClick={() => setPicking(true)} className="min-h-14 justify-center rounded-xl border border-line bg-surface px-4" type="button">
-            <Text className="text-sm">{assignee?.name ?? "Unassigned"}</Text>
-          </button>
+          <SelectButton label={`Assign to: ${assignee?.name ?? "nobody"}`} onPress={() => setPicking(true)}>{assignee?.name ?? "Unassigned"}</SelectButton>
         </div>
         <OptionRow label="Priority" options={TASK_PRIORITIES} value={priority} onChange={setPriority}/>
         <DateField label="Due date" value={dueDate} onChange={setDueDate} optional placeholder="No due date"/>

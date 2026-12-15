@@ -38,20 +38,20 @@ export default function SignIn() {
             setLoading(false);
         }
     }
-    return (<Page title="Sign in" showSync={false} className="px-6">
-        <div className="field-stack w-full max-w-[520px] self-center py-8">
+    return (<Page showSync={false} showAccount={false} className="px-6">
+        <div className="field-stack w-full max-w-lg flex-1 justify-center self-center py-8">
           <Image source={logo} aria-label="BuildPanda" contentFit="contain" style={{ height: 40, width: 118 }}/>
 
           <div className="field-stack pt-8">
-            <Text variant="heading" weight="bold" className="text-3xl">
+            <Text variant="heading" weight="bold" className="text-3xl text-black-500">
               Welcome back
             </Text>
-            <Text tone="secondary" className="pt-1 text-[15px]">
+            <Text tone="secondary" className="pt-1 text-sm">
               Your project, from plans to progress.
             </Text>
           </div>
 
-          {error ? (<div className="field-stack mt-6 rounded-xl bg-error-50 px-4 py-3" aria-live="polite">
+          {error ? (<div className="field-stack mt-6 border border-error-100 bg-error-50 px-4 py-3" aria-live="polite">
               <Text tone="danger" className="text-sm">
                 {error}
               </Text>

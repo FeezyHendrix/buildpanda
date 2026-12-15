@@ -5,7 +5,7 @@ import Ionicons from "@/components/atoms/icon";
 import { actionDefinition } from "@buildpanda/voice-actions";
 import type { ComponentProps } from "react";
 import type { ProposedAction } from "@/api/voice-report-types";
-import { Card, Text } from "@/components/atoms";
+import { Badge, Card, Text } from "@/components/atoms";
 import { ICON_BRAND, ICON_DANGER, ICON_FAINT } from "@/constants/colors";
 import { actionFields, reviewErrors, reviewValues, outstandingFields, type MissingFieldValues, type ReviewValue } from "@/lib/voice-missing-fields";
 import { cn } from "@/lib/utils";
@@ -14,12 +14,10 @@ import { VoiceReviewForm } from "./voice-review-form";
 function NeedsBadge({ count }: {
     count: number;
 }) {
-    return (<div className="field-stack flex-row items-center gap-1 rounded-full bg-error-50 px-2 py-0.5">
-      <Ionicons name="alert-circle" size={11} color={ICON_DANGER}/>
-      <Text tone="danger" weight="semibold" className="text-[10px] uppercase">
-        Needs {count} {count === 1 ? "detail" : "details"}
-      </Text>
-    </div>);
+    return (<Badge tone="danger">
+      <Ionicons name="alert-circle" size={11} color={ICON_DANGER} style={{ marginRight: 4 }}/>
+      Needs {count} {count === 1 ? "detail" : "details"}
+    </Badge>);
 }
 /**
  * The list of records Panda AI drafted from a voice note. Each row is a toggle:
@@ -50,24 +48,24 @@ export function VoiceActionsReview({ actions, includedIndexes, appliedIndexes, v
             const outstanding = showFields ? outstandingFields(action, answers).length : 0;
             return (<Card key={index} className={cn("p-4", !included && "opacity-50")}>
             <button disabled={applied} onClick={() => onToggle(index)} role="checkbox" aria-checked={included || applied} aria-disabled={applied} className="min-h-11 flex-row items-start gap-3" type="button">
-              <div className={"field-stack " + (cn("h-10 w-10 items-center justify-center rounded-xl", meta.destructive ? "bg-error-50" : "bg-primary-50"))}>
+              <div className={"field-stack " + (cn("h-10 w-10 items-center justify-center ", meta.destructive ? "bg-error-50" : "bg-primary-50"))}>
                 <Ionicons name={meta.icon as ComponentProps<typeof Ionicons>["name"]} size={20} color={meta.destructive ? ICON_DANGER : ICON_BRAND}/>
               </div>
               <div className="field-stack min-w-0 flex-1">
                 <div className="field-stack flex-row flex-wrap items-center gap-2">
-                  <Text tone={meta.destructive ? "danger" : "brand"} weight="semibold" className="text-[11px] uppercase">
+                  <Text tone={meta.destructive ? "danger" : "brand"} weight="semibold" className="text-xs">
                     {applied ? "Applied" : meta.label}
                   </Text>
                   {outstanding > 0 ? <NeedsBadge count={outstanding}/> : null}
                 </div>
-                <Text weight="semibold" className="pt-0.5 text-[15px]" numberOfLines={2}>
+                <Text weight="semibold" className="pt-0.5 text-sm" numberOfLines={2}>
                   {action.title}
                 </Text>
-                <ContentText tone="secondary" className="pt-1 text-[13px]" value={action.summary}/>
+                <ContentText tone="secondary" className="pt-1 text-sm" value={action.summary}/>
                 {/* a filled form is a record: show every answer, not a teaser */}
-                {action.kind === "daily_log" && action.payload.formText ? (<div className="field-stack mt-2 rounded-lg bg-surface-alt px-3 py-2">
-                    <Text weight="semibold" className="pb-1 text-[12px]">{action.payload.templateName ?? "Daily log form"}</Text>
-                    <Text className="text-[13px]">{action.payload.formText}</Text>
+                {action.kind === "daily_log" && action.payload.formText ? (<div className="field-stack mt-2 bg-surface-alt px-3 py-2">
+                    <Text weight="semibold" className="pb-1 text-xs">{action.payload.templateName ?? "Daily log form"}</Text>
+                    <Text className="text-sm">{action.payload.formText}</Text>
                   </div>) : null}
                 {meta.online ? <Text tone="secondary" className="pt-1 text-xs">Connection required</Text> : null}
               </div>

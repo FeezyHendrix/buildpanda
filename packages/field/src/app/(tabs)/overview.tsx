@@ -25,7 +25,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
 
 function OverviewLoading() {
     return (
-        <div className="h-52 rounded-2xl bg-primary-50 motion-safe:animate-pulse" role="status">
+        <div className="h-52 bg-surface-alt motion-safe:animate-pulse" role="status">
             <span className="sr-only">Loading overview</span>
         </div>
     );
@@ -90,7 +90,7 @@ function Dashboard({ db, projectId, buildingId }: {
             </div>
             {visibleCards.length > 0 ? (
                 <section aria-labelledby="overview-activity">
-                    <h2 id="overview-activity" className="mb-3 font-heading-bold text-xl text-ink">Project activity</h2>
+                    <h2 id="overview-activity" className="mb-3 font-heading-semibold text-base text-ink">Project activity</h2>
                     <div className="grid items-start gap-4 md:grid-cols-2">
                         {visibleCards.map((key) => <div className="min-w-0" key={key}>{cards[key]}</div>)}
                     </div>
@@ -122,7 +122,7 @@ function Overview() {
         >
             <div className="mx-auto grid w-full max-w-6xl gap-6">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h1 className="font-heading-bold text-3xl leading-tight tracking-tight text-ink sm:text-4xl">Overview</h1>
+                    <h1 className="font-heading-semibold text-xl text-ink">Overview</h1>
                     <time className="text-sm font-medium text-ink-muted" dateTime={localIsoDate(today)}>
                         {dateFormat.format(today)}
                     </time>

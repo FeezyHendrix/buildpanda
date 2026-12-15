@@ -77,21 +77,21 @@ function NewMaterialOrder() {
     return (<Page title="New material order" onBack={() => goBack()} footer={<Button onPress={submit} disabled={!canSubmit} loading={saving}>
           Raise order
         </Button>}>
-      {error ? (<div className="field-stack mb-4 rounded-xl bg-error-50 px-4 py-3">
+      {error ? (<div className="field-stack mb-4 border border-error-100 bg-error-50 px-4 py-3">
           <Text tone="danger" className="text-sm">
             {error}
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 rounded-xl bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-[13px]">
+      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
+          <Text tone="secondary" className="text-sm">
             You&apos;re offline. This is saved on your device and uploads when you get signal.
           </Text>
         </div>) : null}
 
       <div className="field-stack gap-5">
-        {from.approvalTitle ? (<div className="field-stack rounded-xl bg-surface-alt px-4 py-3">
-            <Text tone="secondary" className="text-[13px]">Placed against the approved request “{from.approvalTitle}”.</Text>
+        {from.approvalTitle ? (<div className="field-stack bg-surface-alt px-4 py-3">
+            <Text tone="secondary" className="text-sm">Placed against the approved request “{from.approvalTitle}”.</Text>
           </div>) : null}
         <StageField value={stageId} onChange={setStageId}/>
         <Field label="Title" value={title} onChangeText={setTitle} placeholder="What is this for?" autoFocus/>

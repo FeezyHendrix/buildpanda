@@ -1,6 +1,4 @@
-import Ionicons from "@/components/atoms/icon";
-import { ICON_MUTED } from "@/constants/colors";
-import { Text } from "./text";
+import { Badge } from "./badge";
 /**
  * A record written on site that has not reached the server yet.
  *
@@ -9,11 +7,6 @@ import { Text } from "./text";
  * this in five places.
  */
 export function PendingBadge() {
-    return (<div aria-label="Waiting to upload" className="field-stack flex-row items-center gap-1 rounded-full bg-surface-alt px-2 py-1">
-      <Ionicons name="cloud-upload-outline" size={12} color={ICON_MUTED}/>
-      <Text weight="semibold" tone="secondary" className="text-[10px] uppercase">
-        Pending
-      </Text>
-    </div>);
+    return (<Badge tone="warning" aria-label="Waiting to upload">Pending</Badge>);
 }
 PendingBadge.displayName = "PendingBadge";

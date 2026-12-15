@@ -1,40 +1,28 @@
 import { RichContent } from "@/components/rich-text/rich-content";
 import Ionicons from "@/components/atoms/icon";
 import { RFI_STATUS_LABELS, type RfiPriority, type RfiStatus } from "@/api/rfis";
-import { PendingBadge, Text } from "@/components/atoms";
+import { Badge, PendingBadge, Text, type BadgeTone } from "@/components/atoms";
 import { ICON_MUTED } from "@/constants/colors";
 import { formatDate, formatDateTime } from "@/lib/dates";
-import { cn } from "@/lib/utils";
-const STATUS_TONE: Record<RfiStatus, {
-    bg: string;
-    text: string;
-}> = {
-    Draft: { bg: "bg-grey-50", text: "text-grey-500" },
-    Open: { bg: "bg-primary-50", text: "text-primary-700" },
-    InReview: { bg: "bg-amber-50", text: "text-amber-700" },
-    Answered: { bg: "bg-success-50", text: "text-success-700" },
-    Closed: { bg: "bg-grey-50", text: "text-grey-500" },
-    Void: { bg: "bg-error-50", text: "text-error-600" },
+const STATUS_TONE: Record<RfiStatus, BadgeTone> = {
+    Draft: "neutral",
+    Open: "info",
+    InReview: "warning",
+    Answered: "success",
+    Closed: "neutral",
+    Void: "danger",
 };
 export function RfiStatusBadge({ status }: {
     status: RfiStatus;
 }) {
     const tone = STATUS_TONE[status] ?? STATUS_TONE.Draft;
-    return (<div className={"field-stack " + (cn("rounded-full px-2.5 py-1", tone.bg))}>
-      <Text weight="semibold" className={cn("text-[11px] uppercase", tone.text)}>
-        {RFI_STATUS_LABELS[status] ?? status}
-      </Text>
-    </div>);
+    return (<Badge tone={tone}>{RFI_STATUS_LABELS[status] ?? status}</Badge>);
 }
 function Chip({ children, tone }: {
     children: string;
     tone: "danger" | "neutral";
 }) {
-    return (<div className={"field-stack " + (cn("rounded-full px-2.5 py-1", tone === "danger" ? "bg-error-50" : "bg-surface-alt"))}>
-      <Text weight="semibold" tone={tone === "danger" ? "danger" : "secondary"} className="text-[11px] uppercase">
-        {children}
-      </Text>
-    </div>);
+    return (<Badge tone={tone === "danger" ? "danger" : "neutral"}>{children}</Badge>);
 }
 function MetaLine({ icon, children }: {
     icon: "person-outline" | "calendar-outline";
@@ -87,9 +75,9 @@ export function RfiDetailHeader({ number, subject, question, questionHtml, statu
       </MetaLine>
       {dueDate ? <MetaLine icon="calendar-outline">{`Due ${formatDate(dueDate) || dueDate}`}</MetaLine> : null}
 
-      {officialResponse || officialResponseHtml ? (<div className="field-stack rounded-xl bg-primary-50 p-3">
+      {officialResponse || officialResponseHtml ? (<div className="field-stack bg-primary-50 p-3">
           <div className="field-stack flex-row items-center gap-2">
-            <Text weight="semibold" tone="muted" className="flex-1 text-[10px] uppercase tracking-wide">
+            <Text weight="semibold" tone="muted" className="flex-1 text-xs">
               Official response
             </Text>
             {officialResponsePending ? <PendingBadge /> : null}

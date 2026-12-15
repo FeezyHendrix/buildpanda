@@ -44,13 +44,13 @@ function DeliveryForm({ db, projectId, order }: {
       <div className="field-stack gap-5">
         <div className="field-stack gap-1">
           <Text weight="bold" className="text-lg">{order.title || order.materialName}</Text>
-          <Text tone="secondary" className="text-[13px]">
+          <Text tone="secondary" className="text-sm">
             {order.deliveredQuantity} of {order.quantity} {order.unit} delivered so far
           </Text>
         </div>
-        {error ? (<div className="field-stack rounded-xl bg-error-50 px-4 py-3"><Text tone="danger" className="text-sm">{error}</Text></div>) : null}
-        {!isOnline ? (<div className="field-stack rounded-xl bg-surface-alt px-4 py-3">
-            <Text tone="secondary" className="text-[13px]">You&apos;re offline. This is saved on your device and uploads when you get signal.</Text>
+        {error ? (<div className="field-stack border border-error-100 bg-error-50 px-4 py-3"><Text tone="danger" className="text-sm">{error}</Text></div>) : null}
+        {!isOnline ? (<div className="field-stack bg-surface-alt px-4 py-3">
+            <Text tone="secondary" className="text-sm">You&apos;re offline. This is saved on your device and uploads when you get signal.</Text>
           </div>) : null}
         <Field label={`Quantity received (${order.unit})`} value={quantity} onChangeText={setQuantity} keyboardType="decimal-pad" autoFocus error={over ? `More than the ${order.outstandingQuantity} ${order.unit} still to come. It is recorded as an over-delivery.` : undefined}/>
         <Field label="Delivery note number (optional)" value={note} onChangeText={setNote} placeholder="e.g. DN-4471" autoCapitalize="characters"/>

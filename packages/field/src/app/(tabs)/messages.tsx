@@ -4,7 +4,7 @@ import { router } from "@/navigation";
 import { useCallback } from "react";
 import { FlatList, type ListRenderItemInfo } from "@/platform/browser";
 import type { Channel } from "@/api/messaging";
-import { Button, Spinner, Text } from "@/components/atoms";
+import { Button, EmptyState, Spinner, Text } from "@/components/atoms";
 import { ChannelRow } from "@/components/messaging/channel-row";
 import { Page } from "@/components/molecules/page";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
@@ -23,7 +23,7 @@ function Messages() {
       <Text tone="secondary" className="pb-4 text-sm">Project channels and direct messages</Text>
       {!isOnline ? <Text tone="secondary" className="pb-3 text-xs">Offline · Showing saved conversations</Text> : null}
       {inbox.error || inbox.accessDenied ? <div className="field-stack gap-2 pb-3"><Text tone="danger" className="text-sm">{inbox.accessDenied ? "Some conversations are no longer available to this account." : "Couldn’t refresh conversations. Your saved messages are available."}</Text><Button variant="secondary" onPress={() => { void inbox.refetch(); }}>Try again</Button></div> : null}
-      <FlatList data={inbox.channels} keyExtractor={channelKey} renderItem={renderChannel} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }} refreshing={false} onRefresh={() => { void inbox.refetch(); }} ListEmptyComponent={inbox.isPending ? <div className="field-stack py-12"><Spinner /></div> : <div className="field-stack items-center gap-2 px-6 py-12"><Text variant="heading" weight="semibold" className="text-lg">No conversations yet</Text><Text tone="secondary" className="text-center text-sm">{!isOnline ? "Connect to load your conversations." : "Open a project conversation or start a direct message with your team."}</Text></div>}/>
+      <FlatList data={inbox.channels} keyExtractor={channelKey} renderItem={renderChannel} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }} refreshing={false} onRefresh={() => { void inbox.refetch(); }} ListEmptyComponent={inbox.isPending ? <div className="field-stack py-12"><Spinner /></div> : <EmptyState icon="chatbubbles-outline" title="No conversations yet" description={!isOnline ? "Connect to load your conversations." : "Open a project conversation or start a direct message with your team."}/>}/>
     </Page>);
 }
 export default withProjectPermission(Messages, "/(tabs)/messages");

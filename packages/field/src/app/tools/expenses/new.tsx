@@ -103,9 +103,9 @@ function NewExpense() {
     }
     return (<Page title="Log expense" onBack={() => goBack()} footer={<Button onPress={submit} disabled={!canSubmit} loading={saving}>Log expense</Button>}>
       <div className="field-stack gap-5">
-        {error ? (<div className="field-stack rounded-xl bg-error-50 px-4 py-3"><Text tone="danger" className="text-sm">{error}</Text></div>) : null}
-        {!isOnline ? (<div className="field-stack rounded-xl bg-surface-alt px-4 py-3">
-            <Text tone="secondary" className="text-[13px]">You&apos;re offline. This and its receipt are saved on your device and upload when you get signal.</Text>
+        {error ? (<div className="field-stack border border-error-100 bg-error-50 px-4 py-3"><Text tone="danger" className="text-sm">{error}</Text></div>) : null}
+        {!isOnline ? (<div className="field-stack bg-surface-alt px-4 py-3">
+            <Text tone="secondary" className="text-sm">You&apos;re offline. This and its receipt are saved on your device and upload when you get signal.</Text>
           </div>) : null}
         <OptionRow label="Type" options={KINDS} value={kind} onChange={setKind}/>
         <Field label="Amount" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0.00" autoFocus/>
@@ -117,7 +117,7 @@ function NewExpense() {
               <Image source={{ uri: receipt.uri }} style={{ width: 72, height: 96, borderRadius: 8 }} contentFit="cover" aria-label="Receipt photo"/>
               <Button variant="secondary" onPress={() => setReceipt(null)}>Remove</Button>
             </div>) : (<div className="field-stack flex-row gap-2">
-              {(["camera", "library"] as const).map((source) => (<button key={source} role="button" onClick={() => void attach(source)} className="min-h-14 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-line bg-surface px-3" type="button">
+              {(["camera", "library"] as const).map((source) => (<button key={source} role="button" onClick={() => void attach(source)} className="min-h-14 flex-1 flex-row items-center justify-center gap-2 border border-line bg-surface px-3" type="button">
                   <Ionicons name={source === "camera" ? "camera-outline" : "images-outline"} size={20} color={ICON_BRAND}/>
                   <Text weight="semibold" className="text-sm">{source === "camera" ? "Take photo" : "From library"}</Text>
                 </button>))}

@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import type { Activity } from "@/api/activities";
 import type { KeyDate } from "@/api/key-dates";
 import type { Stage } from "@/api/stages";
-import { Card, Spinner, Text } from "@/components/atoms";
+import { Badge, Card, Spinner, Text } from "@/components/atoms";
 import { Page } from "@/components/molecules/page";
 import { StaleBanner } from "@/components/molecules/stale-banner";
 import { ActivityRow, KeyDateRow, LookAheadRow } from "@/components/molecules/schedule/rows";
@@ -59,8 +59,8 @@ function SectionHeader({ title, onSeeAll }: {
       <Text weight="bold" className="text-base">
         {title}
       </Text>
-      {onSeeAll ? (<button onClick={onSeeAll} role="button" className="h-11 flex-row items-center gap-0.5 rounded-full px-2 active:bg-surface-alt" type="button">
-          <Text weight="semibold" tone="brand" className="text-[13px]">
+      {onSeeAll ? (<button onClick={onSeeAll} role="button" className="h-11 flex-row items-center gap-0.5 px-2 active:bg-surface-alt" type="button">
+          <Text weight="semibold" tone="brand" className="text-sm">
             See all
           </Text>
           <Ionicons name="chevron-forward" size={14} color={ICON_BRAND}/>
@@ -70,15 +70,15 @@ function SectionHeader({ title, onSeeAll }: {
 function ProgressBar({ percent }: {
     percent: number;
 }) {
-    return (<div className="field-stack h-2 flex-1 overflow-hidden rounded-full bg-surface-alt">
-      <div className="field-stack h-2 rounded-full bg-primary-500" style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}/>
+    return (<div className="field-stack h-2 flex-1 overflow-hidden bg-surface-alt">
+      <div className="field-stack h-2 bg-primary-500" style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}/>
     </div>);
 }
 function EmptyNote({ text }: {
     text: string;
 }) {
-    return (<div className="field-stack items-center py-6">
-      <Text tone="secondary" className="text-[13px]">
+    return (<div className="field-stack items-center px-4 py-6">
+      <Text tone="secondary" className="text-center text-sm">
         {text}
       </Text>
     </div>);
@@ -94,7 +94,7 @@ function HeroCard({ stages, keyDates }: {
         return null;
     return (<Card className="px-4 py-4">
       {stage ? (<>
-          <Text tone="secondary" className="text-[11px] uppercase">
+          <Text tone="secondary" className="text-xs">
             Current stage · {stageIndex} of {stages.length}
           </Text>
           <Text weight="bold" className="pt-1 text-lg" numberOfLines={1}>
@@ -102,7 +102,7 @@ function HeroCard({ stages, keyDates }: {
           </Text>
           <div className="field-stack flex-row items-center gap-3 pt-2.5">
             <ProgressBar percent={stage.progressPercent}/>
-            <Text weight="semibold" tone="brand" className="text-[13px]">
+            <Text weight="semibold" tone="brand" className="text-sm">
               {stage.progressPercent}%
             </Text>
           </div>
@@ -113,30 +113,26 @@ function HeroCard({ stages, keyDates }: {
 
       {upcoming?.targetDate ? (<div className={"field-stack " + (`flex-row items-center gap-2 ${stage ? "mt-3 border-t border-hairline pt-3" : ""}`)}>
           <Ionicons name="flag-outline" size={16} color={ICON_BRAND}/>
-          <Text weight="semibold" className="min-w-0 flex-1 text-[13px]" numberOfLines={1}>
+          <Text weight="semibold" className="min-w-0 flex-1 text-sm" numberOfLines={1}>
             {upcoming.label}
           </Text>
           {(() => {
                 const days = daysFromToday(upcoming.targetDate);
                 const late = days < 0;
-                return (<div className={"field-stack " + (`rounded-full px-2 py-1 ${late ? "bg-error-50" : "bg-primary-50"}`)}>
-                <Text weight="semibold" tone={late ? "danger" : "brand"} className="text-[10px] uppercase">
-                  {late ? `${-days}d late` : days === 0 ? "Today" : `In ${days}d`}
-                </Text>
-              </div>);
+                return (<Badge tone={late ? "danger" : "info"}>{late ? `${-days}d late` : days === 0 ? "Today" : `In ${days}d`}</Badge>);
             })()}
         </div>) : null}
 
       <div className="field-stack mt-3 flex-row gap-2">
-        <PermissionGate permission={features.stages.read}><button onClick={() => router.push("/tools/schedule/stages" as never)} role="button" className="h-11 flex-1 flex-row items-center justify-center gap-1 rounded-xl bg-surface-alt active:bg-hairline" type="button">
-          <Text weight="semibold" tone="secondary" className="text-[13px]">
+        <PermissionGate permission={features.stages.read}><button onClick={() => router.push("/tools/schedule/stages" as never)} role="button" className="h-11 flex-1 flex-row items-center justify-center gap-1 bg-surface-alt active:bg-hairline" type="button">
+          <Text weight="semibold" tone="secondary" className="text-sm">
             All build stages
           </Text>
           <Ionicons name="chevron-forward" size={14} color={ICON_MUTED}/>
         </button></PermissionGate>
-        <PermissionGate permission={features.schedule.read}><button onClick={() => router.push("/tools/schedule/chart" as never)} role="button" className="h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary-50 active:bg-primary-100" type="button">
+        <PermissionGate permission={features.schedule.read}><button onClick={() => router.push("/tools/schedule/chart" as never)} role="button" className="h-11 flex-1 flex-row items-center justify-center gap-1.5 bg-primary-50 active:bg-primary-100" type="button">
           <Ionicons name="stats-chart-outline" size={15} color={ICON_BRAND}/>
-          <Text weight="semibold" tone="brand" className="text-[13px]">
+          <Text weight="semibold" tone="brand" className="text-sm">
             Project chart
           </Text>
         </button></PermissionGate>
@@ -157,9 +153,9 @@ function LookAheadsSection({ db, projectId }: {
         </Card>) : (<Card>
           {data.slice(0, PREVIEW_COUNT).map((lookAhead) => (<LookAheadRow key={lookAhead.id} lookAhead={lookAhead} onPress={() => router.push(`/tools/look-aheads/${lookAhead.id}` as never)}/>))}
         </Card>)}
-      <PermissionGate permission={features.schedule.actions.create}><button onClick={() => router.push("/tools/look-aheads/new")} role="button" className="mt-2 min-h-14 flex-row items-center justify-center gap-1.5 self-start rounded-full bg-primary-50 px-5 active:bg-primary-100" type="button">
+      <PermissionGate permission={features.schedule.actions.create}><button onClick={() => router.push("/tools/look-aheads/new")} role="button" className="mt-2 min-h-12 flex-row items-center justify-center gap-1.5 border-[0.5px] border-border bg-surface px-5 active:bg-grey-50" type="button">
         <Ionicons name="add" size={18} color={ICON_BRAND}/>
-        <Text weight="semibold" tone="brand" className="text-[13px]">
+        <Text weight="semibold" tone="brand" className="text-sm">
           New look ahead
         </Text>
       </button></PermissionGate>

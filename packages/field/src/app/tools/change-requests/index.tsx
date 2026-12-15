@@ -20,7 +20,7 @@ function List({ db, projectId }: {
     const { data, isPending } = useLocalChangeRequests(db, projectId);
     return (<SearchableList data={data} loading={isPending} fields={(row) => [row.title, CHANGE_STATUS_LABELS[row.status]]} placeholder="Search change requests" emptyTitle="No change requests yet" emptyBody="Raise one when scope changes on site." renderItem={(row) => (<button key={row.id} onClick={() => router.push(`/tools/change-requests/${row.id}`)} role="button" className="min-h-16 flex-row items-center gap-3 border-b border-hairline px-4 py-3 active:bg-surface-alt" type="button">
           <div className="field-stack min-w-0 flex-1">
-            <Text weight="semibold" className="text-[15px]" numberOfLines={1}>
+            <Text weight="semibold" className="text-sm" numberOfLines={1}>
               {row.title}
             </Text>
             <Text tone="secondary" className="pt-0.5 text-xs" numberOfLines={1}>

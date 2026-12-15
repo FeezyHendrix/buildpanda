@@ -86,14 +86,14 @@ function Editor({ db, projectId, rfiId }: {
     return (<Page title="Edit RFI" onBack={() => goBack()} footer={<Button onPress={submit} disabled={!canSubmit} loading={saving}>
           Save changes
         </Button>}>
-      {error ? (<div className="field-stack mb-4 rounded-xl bg-error-50 px-4 py-3">
+      {error ? (<div className="field-stack mb-4 border border-error-100 bg-error-50 px-4 py-3">
           <Text tone="danger" className="text-sm">
             {error}
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 rounded-xl bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-[13px]">
+      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
+          <Text tone="secondary" className="text-sm">
             You&apos;re offline. Your changes are saved on your device and upload when you get signal.
           </Text>
         </div>) : null}

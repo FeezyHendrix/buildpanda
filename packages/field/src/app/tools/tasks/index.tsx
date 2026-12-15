@@ -3,7 +3,7 @@ import { withProjectPermission } from "@/components/molecules/permission-gate";
 import Ionicons from "@/components/atoms/icon";
 import { router } from "@/navigation";
 import { useState } from "react";
-import { Card, PendingBadge, Spinner, Text } from "@/components/atoms";
+import { Card, EmptyState, PendingBadge, Spinner, Text } from "@/components/atoms";
 import { BuildingUnavailable } from "@/components/molecules/building-unavailable";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { Page } from "@/components/molecules/page";
@@ -47,12 +47,7 @@ function TaskList({ db, projectId, buildingId, full, tab }: {
         return <div className="field-stack items-center py-12"><Spinner size="md"/></div>;
     const visible = tab === "all" ? board.tasks : board.tasks.filter((t) => isMyTask(t, userId));
     if (visible.length === 0) {
-        return (<div className="field-stack items-center py-12">
-        <Text weight="semibold" className="text-center text-base">{tab === "all" ? "No tasks on this board" : "No tasks for you yet"}</Text>
-        <Text tone="secondary" className="px-6 pt-2 text-center text-[13px]">
-          {tab === "all" ? "Tasks added to this board appear here." : "Tasks you create or are assigned to appear here, ready to work offline."}
-        </Text>
-      </div>);
+        return (<EmptyState title={tab === "all" ? "No tasks on this board" : "No tasks for you yet"} description={tab === "all" ? "Tasks added to this board appear here." : "Tasks you create or are assigned to appear here, ready to work offline."}/>);
     }
     return (<div className="field-stack gap-6">
       {board.columns.map((column) => {
@@ -64,7 +59,7 @@ function TaskList({ db, projectId, buildingId, full, tab }: {
             <Card>
               {inColumn.map((task, index) => (<button key={task.id} role="button" onClick={() => router.push(`/tools/tasks/${encodeURIComponent(task.id)}`)} className={`min-h-16 flex-row items-center gap-3 px-4 py-3 active:bg-surface-alt ${index ? "border-t border-hairline" : ""}`} type="button">
                   <div className="field-stack min-w-0 flex-1">
-                    <Text weight="semibold" className="text-[15px]" numberOfLines={2}>{task.title}</Text>
+                    <Text weight="semibold" className="text-sm" numberOfLines={2}>{task.title}</Text>
                     <Text tone="secondary" className="pt-0.5 text-xs" numberOfLines={1}>{taskMeta(task)}</Text>
                   </div>
                   {task.isPendingSync ? <PendingBadge /> : null}

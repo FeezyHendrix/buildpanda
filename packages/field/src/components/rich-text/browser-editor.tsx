@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FieldLabel } from '@/components/atoms/input';
 import { RichTextEditorCore } from '@buildpanda/rich-text-editor';
 import '@buildpanda/rich-text-editor/styles.css';
 import { useContentImageResolver } from '@/hooks/use-content-image';
@@ -14,7 +15,7 @@ export default function BrowserEditor({ value, onChange, label, placeholder, pro
     const [error, setError] = useState('');
     if (!scope.ready || !scope.projectId)
         return null;
-    return <div className="field-stack flex flex-col gap-2">{label ? <label className="text-sm font-semibold">{label}</label> : null}<RichTextEditorCore key={scope.version} value={value} onChange={html => {
+    return <div className="field-stack flex flex-col gap-2">{label ? <FieldLabel>{label}</FieldLabel> : null}<RichTextEditorCore key={scope.version} value={value} onChange={html => {
             if (editable)
                 onChange(html);
         }} disabled={!editable} placeholder={placeholder} ariaLabel={label ?? placeholder} onUploadError={setError} resolveFile={scope.resolve} upload={{ ready: scope.ready, canUpload: editable && access.allows(uploadAccess), pending, error, key: scope.version, upload: async (file) => {

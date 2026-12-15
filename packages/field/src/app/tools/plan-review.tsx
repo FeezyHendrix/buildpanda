@@ -4,7 +4,7 @@ import { goBack } from "@/lib/navigation";
 import { useLocalSearchParams } from "@/navigation";
 import { useMemo, useState } from "react";
 import { useWindowDimensions } from "@/platform/browser";
-import { Button, Spinner, Text } from "@/components/atoms";
+import { Button, EmptyState, Spinner, Text } from "@/components/atoms";
 import { Page } from "@/components/molecules/page";
 import { DEFAULT_ASPECT } from "@/components/plan-review/canvas-support";
 import { CommentComposer } from "@/components/plan-review/comment-composer";
@@ -192,16 +192,7 @@ function ReviewScreen({ db, projectId, userId }: {
     const scaleLabel = metresPerPct ? "scale set" : null;
     if (sheets.length === 0) {
         return (<Page title="Plan review" onBack={() => goBack()} scroll={false}>
-        <div className="field-stack items-center py-12">
-          {plans.isPending ? (<Spinner size="md"/>) : (<>
-              <Text weight="semibold" className="text-center text-base">
-                No plans to review
-              </Text>
-              <Text tone="secondary" className="px-6 pt-2 text-center text-[13px]">
-                Drawings uploaded to this project will appear here.
-              </Text>
-            </>)}
-        </div>
+        {plans.isPending ? (<div className="field-stack items-center py-12"><Spinner size="md"/></div>) : (<EmptyState icon="document-outline" title="No plans to review" description="Drawings uploaded to this project will appear here."/>)}
       </Page>);
     }
     const sidebar = calibrating ? (<ScalePrompt stage={calibrating} onCancel={() => setCalibrating(null)} onSave={saveScale}/>) : pendingAnchor ? (<CommentComposer assignees={assignees} busy={actions.busy} onCancel={() => setPendingAnchor(null)} onSubmit={(draft) => {
@@ -234,7 +225,7 @@ function ReviewScreen({ db, projectId, userId }: {
                 <Button onPress={retrySource}>Try again</Button>
               </div>) : (<div className="field-stack flex-1 items-center justify-center">
                 <Spinner size="md"/>
-                <Text tone="secondary" className="pt-3 text-[13px]">
+                <Text tone="secondary" className="pt-3 text-sm">
                   Preparing sheet…
                 </Text>
               </div>)}

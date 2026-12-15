@@ -1,7 +1,7 @@
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { goBack } from "@/lib/navigation";
 import { useLocalSearchParams } from "@/navigation";
-import { Spinner, Text } from "@/components/atoms";
+import { EmptyState, Spinner, Text } from "@/components/atoms";
 import { Page } from "@/components/molecules/page";
 import { UpdateCard } from "@/components/molecules/update-card";
 import { CommentThread } from "@/components/updates/comment-thread";
@@ -21,11 +21,7 @@ function UpdateBody({ db, projectId, id }: {
       </div>);
     }
     if (!update) {
-        return (<div className="field-stack items-center py-12">
-        <Text tone="secondary" className="text-[13px]">
-          This update is no longer available.
-        </Text>
-      </div>);
+        return (<EmptyState title="This update is no longer available."/>);
     }
     return <div className="field-stack gap-5"><UpdateCard update={update} expanded/>
     <CommentThread db={db} projectId={projectId} updateId={update.id}/>

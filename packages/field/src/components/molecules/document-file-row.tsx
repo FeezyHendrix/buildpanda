@@ -1,11 +1,10 @@
 import Ionicons from "@/components/atoms/icon";
 import { router } from "@/navigation";
 import { useState } from "react";
-import { PendingBadge, Spinner, Text } from "@/components/atoms";
+import { Badge, PendingBadge, Spinner, Text } from "@/components/atoms";
 import { ICON_BRAND, ICON_FAINT, ICON_SUCCESS } from "@/constants/colors";
 import type { LocalDocument } from "@/db/documents-repository";
 import { isReviewableFile } from "@/lib/reviewable-file";
-import { cn } from "@/lib/utils";
 function iconFor(fileName: string): React.ComponentProps<typeof Ionicons>["name"] {
     if (/\.pdf$/i.test(fileName))
         return "document-outline";
@@ -56,30 +55,18 @@ export function DocumentFileRow({ doc, onOpen, }: {
         }
     }
     return (<button onClick={handlePress} disabled={busy || missingFile} role="button" className="min-h-16 flex-row items-center gap-3 border-b border-hairline px-4 py-3 active:bg-surface-alt" type="button">
-      <div className="field-stack h-10 w-10 items-center justify-center rounded-xl bg-primary-50">
+      <div className="field-stack h-10 w-10 items-center justify-center bg-primary-50">
         <Ionicons name={iconFor(doc.fileName)} size={18} color={ICON_BRAND}/>
       </div>
       <div className="field-stack min-w-0 flex-1">
-        <Text weight="semibold" className="text-[15px]" numberOfLines={1}>
+        <Text weight="semibold" className="text-sm" numberOfLines={1}>
           {doc.fileName}
         </Text>
         <div className="field-stack flex-row items-center gap-2 pt-0.5">
           <Text tone="secondary" className="text-xs">
             {[doc.size, doc.versionNo > 0 ? `v${doc.versionNo}` : null].filter(Boolean).join(" · ")}
           </Text>
-          {doc.status ? (<div className={"field-stack " + (cn("rounded-full px-1.5 py-0.5", doc.status === "Verified"
-            ? "bg-success-50"
-            : doc.status === "Expired"
-                ? "bg-error-50"
-                : "bg-surface-alt"))}>
-              <Text weight="semibold" tone={doc.status === "Verified"
-                ? "brand"
-                : doc.status === "Expired"
-                    ? "danger"
-                    : "secondary"} className="text-[9px] uppercase">
-                {doc.status}
-              </Text>
-            </div>) : null}
+          {doc.status ? (<Badge tone={doc.status === "Verified" ? "success" : doc.status === "Expired" ? "danger" : "neutral"}>{doc.status}</Badge>) : null}
         </div>
         <Text tone="secondary" className="pt-1 text-xs">
           {missingFile

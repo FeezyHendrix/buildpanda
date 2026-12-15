@@ -12,12 +12,12 @@ export function StageSelector() {
     const label = scope.stage?.name ?? (scope.stageId ? "Selected build stage" : "All build stages");
     return (<div className="field-stack border-b border-line bg-surface px-4 py-2">
       <div className="field-stack flex-row items-center gap-2">
-        <button role="button" aria-label={`Build stage: ${label}`} aria-expanded={open} onClick={() => setOpen(true)} className="min-h-11 flex-1 flex-row items-center gap-2 rounded-lg border border-line px-3 active:bg-surface-alt" type="button">
+        <button role="button" aria-label={`Build stage: ${label}`} aria-expanded={open} onClick={() => setOpen(true)} className="min-h-11 flex-1 flex-row items-center gap-2 border-[0.5px] border-border px-3 active:bg-surface-alt" type="button">
           <Ionicons name="layers-outline" size={18} color={scope.stageId ? ICON_BRAND : ICON_MUTED}/>
           <Text className="min-w-0 flex-1 text-sm" weight="medium" numberOfLines={1}>{label}</Text>
           <Ionicons name="chevron-down" size={16} color={ICON_MUTED}/>
         </button>
-        {scope.stageId ? (<button role="button" aria-label="Clear build stage filter" onClick={() => scope.selectStage(undefined)} className="h-11 w-11 items-center justify-center rounded-lg bg-primary-50" type="button">
+        {scope.stageId ? (<button role="button" aria-label="Clear build stage filter" onClick={() => scope.selectStage(undefined)} className="h-11 w-11 items-center justify-center bg-primary-50" type="button">
             <Ionicons name="close" size={20} color={ICON_BRAND}/>
           </button>) : null}
       </div>

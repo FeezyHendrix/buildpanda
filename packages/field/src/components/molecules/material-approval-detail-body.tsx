@@ -1,5 +1,5 @@
 import { ContentText, RichContent } from "@/components/rich-text/rich-content";
-import { Card, PendingBadge, Spinner, Text } from "@/components/atoms";
+import { Badge, Card, PendingBadge, Spinner, Text } from "@/components/atoms";
 import type { LocalMaterialApprovalComment } from "@/db/material-approval-comments-repository";
 import type { LocalMaterialApproval } from "@/db/material-approvals-repository";
 import { formatDateTime, formatShortDate } from "@/lib/dates";
@@ -9,10 +9,10 @@ function Fact({ label, value }: {
     value: string;
 }) {
     return (<div className="field-stack min-w-[45%] flex-1">
-      <Text weight="semibold" tone="muted" className="text-[10px] uppercase tracking-wide">
+      <Text weight="semibold" tone="muted" className="text-xs">
         {label}
       </Text>
-      <Text weight="medium" className="pt-0.5 text-[15px]">
+      <Text weight="medium" className="pt-0.5 text-sm">
         {value}
       </Text>
     </div>);
@@ -25,7 +25,7 @@ function Section({ title, body }: {
       <Text weight="bold" className="pb-1.5 text-base">
         {title}
       </Text>
-      <ContentText tone="secondary" className="text-[15px]" value={body}/>
+      <ContentText tone="secondary" className="text-sm" value={body}/>
     </div>);
 }
 function CommentThread({ comments, isPending, }: {
@@ -38,21 +38,21 @@ function CommentThread({ comments, isPending, }: {
       </div>);
     }
     if (comments.length === 0) {
-        return (<Text tone="secondary" className="px-6 py-4 text-center text-[13px]">
-        No comments yet. Add one below — it is saved on your device and uploads when you have signal.
+        return (<Text tone="secondary" className="px-6 py-4 text-center text-sm">
+        No comments yet. Add one below. It is saved on your device and uploads when you have signal.
       </Text>);
     }
     return (<Card>
       {comments.map((comment) => (<div key={comment.id} className="field-stack border-b border-hairline px-4 py-3">
           <div className="field-stack flex-row items-center gap-2">
-            <Text weight="semibold" className="flex-1 text-[13px]" numberOfLines={1}>
+            <Text weight="semibold" className="flex-1 text-sm" numberOfLines={1}>
               {comment.authorName || "You"}
             </Text>
-            {comment.isPendingSync ? (<PendingBadge />) : (<Text tone="muted" className="text-[11px]">
+            {comment.isPendingSync ? (<PendingBadge />) : (<Text tone="muted" className="text-xs">
                 {formatDateTime(comment.createdAt)}
               </Text>)}
           </div>
-          <ContentText className="pt-1 text-[15px]" value={comment.body}/>
+          <ContentText className="pt-1 text-sm" value={comment.body}/>
         </div>))}
     </Card>);
 }
@@ -67,11 +67,7 @@ export function MaterialApprovalDetailBody({ approval, comments, commentsPending
         <div className="field-stack flex-row flex-wrap items-center gap-2">
           <MaterialApprovalStatusBadge status={approval.status}/>
           {approval.isPendingSync ? <PendingBadge /> : null}
-          {approval.requestedReviewerName ? (<div className="field-stack rounded-full bg-primary-50 px-2.5 py-1">
-              <Text weight="semibold" className="text-[11px] uppercase text-primary-700">
-                For {approval.requestedReviewerName}
-              </Text>
-            </div>) : null}
+          {approval.requestedReviewerName ? (<Badge tone="info">For {approval.requestedReviewerName}</Badge>) : null}
         </div>
 
         <Text weight="bold" className="text-lg">
@@ -91,8 +87,8 @@ export function MaterialApprovalDetailBody({ approval, comments, commentsPending
       {approval.specification ? (<Section title="Specification" body={approval.specification}/>) : null}
       {approval.description || approval.descriptionHtml ? <div className="field-stack gap-2"><Text weight="bold">Notes</Text><RichContent html={approval.descriptionHtml} text={approval.description}/></div> : null}
 
-      {approval.response || approval.reviewedByName ? (<div className="field-stack rounded-xl bg-surface-alt p-3">
-          <Text weight="semibold" tone="muted" className="text-[10px] uppercase tracking-wide">
+      {approval.response || approval.reviewedByName ? (<div className="field-stack bg-surface-alt p-3">
+          <Text weight="semibold" tone="muted" className="text-xs">
             Decision · {approval.status}
           </Text>
           {approval.response ? (<RichContent html={approval.responseHtml} text={approval.response}/>) : null}

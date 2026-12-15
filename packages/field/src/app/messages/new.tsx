@@ -2,7 +2,7 @@ import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { router } from "@/navigation";
 import { useMemo, useState } from "react";
 import { FlatList } from "@/platform/browser";
-import { Button, Spinner, Text } from "@/components/atoms";
+import { Button, EmptyState, Spinner, Text } from "@/components/atoms";
 import { Page } from "@/components/molecules/page";
 import { SearchField } from "@/components/molecules/search-field";
 import { useChannelMembers, useMessagingActions, useMessagingChannels } from "@/hooks/use-messaging";
@@ -28,7 +28,7 @@ function NewMessage() {
           <div className="field-stack h-11 w-11 items-center justify-center rounded-full bg-primary-50"><Text tone="brand" weight="bold">{(item.name || item.email).slice(0, 2).toUpperCase()}</Text></div>
           <div className="field-stack min-w-0 flex-1"><Text weight="semibold" className="text-base">{item.name || item.email}</Text><Text tone="secondary" className="pt-1 text-xs" numberOfLines={1}>{item.email}</Text></div>
           {openDm.isPending && openDm.variables === item.id ? <Spinner /> : null}
-        </button>} ListEmptyComponent={inbox.isPending || (general && members.isPending) ? <div className="field-stack py-12"><Spinner /></div> : <Text tone="secondary" className="py-12 text-center">{members.accessDenied || inbox.accessDenied ? "Your account cannot view this project’s teammates." : query ? "No teammates match your search." : "No teammates available in this project yet."}</Text>}/>
+        </button>} ListEmptyComponent={inbox.isPending || (general && members.isPending) ? <div className="field-stack py-12"><Spinner /></div> : <EmptyState icon="people-outline" title={members.accessDenied || inbox.accessDenied ? "Your account cannot view this project’s teammates." : query ? "No teammates match your search." : "No teammates available in this project yet."}/>}/>
     </Page>);
 }
 export default withProjectPermission(NewMessage, "/messages/new");

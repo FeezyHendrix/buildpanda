@@ -27,9 +27,9 @@ export function ScheduleCard({ projectId }: {
         .slice(0, 3);
     return (<HomeCard title={scope.stageId ? "Stage progress" : "Project progress"} subtitle={scope.stage?.name ?? project.data?.name} href="/(tabs)/schedule">
       <div className="field-stack flex-row items-end gap-3">
-        <Text variant="heading" weight="bold" className="text-4xl">{percent === undefined ? "—" : `${Math.round(percent)}%`}</Text>
-        <div className="field-stack mb-2 h-2 flex-1 overflow-hidden rounded-full bg-surface-alt" role="progressbar" aria-valuemin={(percent === undefined ? undefined : { min: 0, max: 100, now: percent })?.min} aria-valuemax={(percent === undefined ? undefined : { min: 0, max: 100, now: percent })?.max} aria-valuenow={(percent === undefined ? undefined : { min: 0, max: 100, now: percent })?.now}>
-          <div className="field-stack h-2 rounded-full bg-primary-500" style={{ width: `${percent ?? 0}%` }}/>
+        <Text variant="heading" weight="bold" className="text-2xl tabular-nums">{percent === undefined ? "No figure" : `${Math.round(percent)}%`}</Text>
+        <div className="field-stack mb-2 h-2 flex-1 overflow-hidden bg-surface-alt" role="progressbar" aria-valuemin={(percent === undefined ? undefined : { min: 0, max: 100, now: percent })?.min} aria-valuemax={(percent === undefined ? undefined : { min: 0, max: 100, now: percent })?.max} aria-valuenow={(percent === undefined ? undefined : { min: 0, max: 100, now: percent })?.now}>
+          <div className="field-stack h-2 bg-primary-500" style={{ width: `${percent ?? 0}%` }}/>
         </div>
       </div>
       <div className="field-stack pt-3">

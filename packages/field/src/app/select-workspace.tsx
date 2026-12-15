@@ -40,7 +40,7 @@ export default function SelectWorkspace() {
             setBusyId(undefined);
         }
     }
-    return (<PickerScreen title="Choose a workspace" onBack={projectId ? goBack : undefined} description="Field Tools shows the projects in the workspace you pick here." items={items} activeId={activeOrgId} loading={isPending} busyId={busyId} errorMessage={error ?? (loadError && !data ? loadError.message : undefined)} isStale={isStale} onRetry={() => { void refetch(); }} searchPlaceholder="Search workspaces" otherLabel="OTHER WORKSPACES" emptyTitle="No workspaces yet" emptyDescription="You're not a member of any workspace. Ask an admin to invite you, then sign in again." onSelect={handleSelect} footer={!isPending && !items.length ? (<Button variant="secondary" loading={signingOut} onPress={async () => {
+    return (<PickerScreen title="Choose a workspace" onBack={projectId ? goBack : undefined} description="Field Tools shows the projects in the workspace you pick here." items={items} activeId={activeOrgId} loading={isPending} busyId={busyId} errorMessage={error ?? (loadError && !data ? loadError.message : undefined)} isStale={isStale} onRetry={() => { void refetch(); }} searchPlaceholder="Search workspaces" otherLabel="Other workspaces" emptyTitle="No workspaces yet" emptyDescription="You're not a member of any workspace. Ask an admin to invite you, then sign in again." onSelect={handleSelect} footer={!isPending && !items.length ? (<Button variant="secondary" loading={signingOut} onPress={async () => {
                 setSigningOut(true);
                 try {
                     await signOutAndClearScope();

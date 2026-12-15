@@ -7,7 +7,7 @@ import Ionicons from "@/components/atoms/icon";
 import { router } from "@/navigation";
 import { useState } from "react";
 import { Alert } from "@/platform/browser";
-import { Button, Card, Spinner, Text } from "@/components/atoms";
+import { Badge, Button, Card, Spinner, Text } from "@/components/atoms";
 import { Page } from "@/components/molecules/page";
 import { ICON_BRAND } from "@/constants/colors";
 import type { Db } from "@/db/client";
@@ -82,7 +82,7 @@ function QueueList({ db, ready }: {
       </div>);
     }
     if (rows.length === 0) {
-        return (<Text tone="secondary" className="rounded-xl bg-surface-alt px-4 py-3 text-[13px]">
+        return (<Text tone="secondary" className="border border-line bg-surface px-4 py-3 text-sm">
         Nothing is waiting to sync on this device.
       </Text>);
     }
@@ -90,14 +90,10 @@ function QueueList({ db, ready }: {
       {error ? <Text tone="danger" className="p-4">{error}</Text> : null}
       {[...failed, ...pending].map((item) => (<div key={item.id} className="field-stack border-b border-hairline px-4 py-3">
           <div className="field-stack flex-row items-center gap-2">
-            <Text weight="semibold" className="flex-1 text-[15px]">
+            <Text weight="semibold" className="flex-1 text-sm">
               {item.title}
             </Text>
-            <div className={"field-stack " + (item.status === "failed" ? "rounded-full bg-error-50 px-2 py-1" : "rounded-full bg-primary-50 px-2 py-1")}>
-              <Text weight="semibold" tone={item.status === "failed" ? "danger" : "brand"} className="text-[10px] uppercase">
-                {item.status}
-              </Text>
-            </div>
+            <Badge tone={item.status === "failed" ? "danger" : "info"}>{item.status}</Badge>
           </div>
           <Text tone="secondary" className="pt-1 text-xs">
             {projects.find(project => project.id === item.projectId)?.name ?? item.projectId} · {labelFor(item.resource)}
@@ -145,7 +141,7 @@ function SyncPage() {
     return (<Page title="Sync" onBack={() => goBack()} showSync={false} footer={<Button onPress={retryNow} loading={flushing} disabled={!ready || !db || !sync.isOnline}>
           Sync now
         </Button>}>
-      {sync.needsSignIn ? (<div className="field-stack mb-4 gap-3 rounded-xl bg-warning-50 p-4">
+      {sync.needsSignIn ? (<div className="field-stack mb-4 gap-3 bg-warning-50 p-4">
           <Text>Your session has expired. Sign in again to sync. Your saved changes remain on this device.</Text>
           <Button onPress={() => router.push("/sign-in")}>Sign in again</Button>
         </div>) : null}
@@ -159,7 +155,7 @@ function SyncPage() {
             <Text weight="bold" className="text-base">
               {sync.isOnline ? "Ready to sync" : "Offline"}
             </Text>
-            <Text tone="secondary" className="pt-0.5 text-[13px]">
+            <Text tone="secondary" className="pt-0.5 text-sm">
               {sync.pendingCount} pending · {sync.failedCount} failed
             </Text>
           </div>
@@ -170,7 +166,7 @@ function SyncPage() {
         <Text weight="bold" className="pb-2 text-base">
           Queue
         </Text>
-        {db ? (<QueueList db={db} ready={ready}/>) : (<Text tone="secondary" className="rounded-xl bg-surface-alt px-4 py-3 text-[13px]">
+        {db ? (<QueueList db={db} ready={ready}/>) : (<Text tone="secondary" className="border border-line bg-surface px-4 py-3 text-sm">
             Nothing is waiting to sync on this device.
           </Text>)}
       </div>

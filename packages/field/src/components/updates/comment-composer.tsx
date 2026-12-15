@@ -77,7 +77,7 @@ export function CommentComposer({ projectId, updateId, onPost }: {
             setSaving(false);
         }
     }
-    return <div className="field-stack gap-3 rounded-2xl border border-hairline bg-surface p-4">
+    return <div className="field-stack gap-3 border border-hairline bg-surface p-4">
     <Text weight="semibold">Add a comment</Text>
     <RichTextEditor label="Comment" value={html} onChange={setHtml} projectId={projectId} placeholder="Write a comment or add photos…" editable={!saving} compact/>
     <div className="field-stack">

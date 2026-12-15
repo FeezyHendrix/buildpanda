@@ -4,7 +4,7 @@ export interface DetailField {
     value: string | null | undefined;
 }
 /** What a label/value pair shows when nothing is recorded — the web's dash. */
-export const ABSENT_VALUE = "—";
+export const ABSENT_VALUE = "Not set";
 /**
  * Label/value pairs for a record. Every field stays in place and an empty one
  * shows a dash, as the web's key-date and stage cards do, so the crew can see
@@ -15,10 +15,10 @@ export function DetailFields({ fields }: {
 }) {
     return (<Card className="gap-3 p-4">
       {fields.map((field) => (<div key={field.label} className="field-stack gap-0.5">
-          <Text tone="muted" weight="semibold" className="text-[11px] uppercase">
+          <Text tone="muted" weight="semibold" className="text-xs">
             {field.label}
           </Text>
-          <Text className="text-[15px]">{field.value || ABSENT_VALUE}</Text>
+          <Text className="text-sm">{field.value || ABSENT_VALUE}</Text>
         </div>))}
     </Card>);
 }

@@ -2,7 +2,7 @@ import { RichContent } from "@/components/rich-text/rich-content";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { useLocalSearchParams } from "@/navigation";
 import { useState } from "react";
-import { OptionRow, PendingBadge, Spinner, Text } from "@/components/atoms";
+import { EmptyState, OptionRow, PendingBadge, Spinner, Text } from "@/components/atoms";
 import { Page } from "@/components/molecules/page";
 import { DetailFields } from "@/components/molecules/schedule/detail-fields";
 import type { Db } from "@/db/client";
@@ -28,10 +28,7 @@ function TaskDetail({ db, projectId, taskId }: {
     if (isPending)
         return <div className="field-stack items-center py-12"><Spinner size="md"/></div>;
     if (!task) {
-        return (<div className="field-stack items-center py-12">
-        <Text weight="semibold" className="text-center text-base">Task not found</Text>
-        <Text tone="secondary" className="px-6 pt-2 text-center text-[13px]">It may have been deleted or reassigned.</Text>
-      </div>);
+        return (<EmptyState title="Task not found" description="It may have been deleted or reassigned."/>);
     }
     async function move(columnId: string) {
         if (!task || columnId === task.columnId)
@@ -50,7 +47,7 @@ function TaskDetail({ db, projectId, taskId }: {
         <Text weight="bold" className="flex-1 text-lg">{task.title}</Text>
         {task.isPendingSync ? <PendingBadge /> : null}
       </div>
-      {error ? (<div className="field-stack rounded-xl bg-error-50 px-4 py-3"><Text tone="danger" className="text-sm">{error}</Text></div>) : null}
+      {error ? (<div className="field-stack border border-error-100 bg-error-50 px-4 py-3"><Text tone="danger" className="text-sm">{error}</Text></div>) : null}
       {board.columns.length > 0 ? (<OptionRow label="Status" options={board.columns.map((c) => ({ value: c.id, label: c.name }))} value={task.columnId} onChange={(next) => void move(next)}/>) : null}
       <DetailFields fields={[
             { label: "Due", value: task.dueDate ? formatDate(task.dueDate) : null },
@@ -60,7 +57,7 @@ function TaskDetail({ db, projectId, taskId }: {
             { label: "Created by", value: task.createdByName },
         ]}/>
       {task.description || task.descriptionHtml ? (<div className="field-stack gap-2">
-          <Text weight="semibold" tone="secondary" className="text-xs uppercase tracking-wide">Description</Text>
+          <Text weight="semibold" tone="secondary" className="text-xs">Description</Text>
           <RichContent html={task.descriptionHtml} text={task.description}/>
         </div>) : null}
     </div>);

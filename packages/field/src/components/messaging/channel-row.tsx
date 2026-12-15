@@ -14,7 +14,7 @@ export const ChannelRow = memo(function ChannelRow({ channel, ownerId }: {
     const members = useChannelMembers(channel.id, direct);
     const name = conversationName(channel, members.data ?? [], ownerId);
     return (<button role="button" aria-label={`Open ${name}${channel.unreadCount ? `, ${channel.unreadCount} unread` : ""}`} onClick={() => router.push({ pathname: "/messages/[id]", params: { id: channel.id } })} className="min-h-20 flex-row items-center gap-3 border-b border-line bg-surface px-4 py-4 active:bg-surface-alt" type="button">
-      <div className="field-stack h-11 w-11 items-center justify-center rounded-xl bg-primary-50">
+      <div className="field-stack h-11 w-11 items-center justify-center bg-primary-50">
         {direct ? <Text tone="brand" weight="bold">{name.slice(0, 2).toUpperCase()}</Text> : <Ionicons name={channel.isPrivate ? "lock-closed-outline" : "chatbubbles-outline"} size={22} color={ICON_BRAND}/>}
       </div>
       <div className="field-stack min-w-0 flex-1">

@@ -4,7 +4,7 @@ import { withProjectPermission } from "@/components/molecules/permission-gate";
 import Ionicons from "@/components/atoms/icon";
 import { router } from "@/navigation";
 import { useState } from "react";
-import { Card, PendingBadge, Spinner, Text } from "@/components/atoms";
+import { Card, EmptyState, PendingBadge, Spinner, Text } from "@/components/atoms";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { Page } from "@/components/molecules/page";
 import { SegmentedTabs } from "@/components/molecules/segmented-tabs";
@@ -39,11 +39,11 @@ function EntryRow({ row, first }: {
     const received = row.entryType === "IN";
     const voided = row.status === "Voided" || row.entryType === "VOID";
     return (<div className={"field-stack " + (`min-h-16 flex-row items-center gap-3 px-4 py-3 ${first ? "" : "border-t border-hairline"}`)}>
-      <div className="field-stack h-10 w-10 items-center justify-center rounded-lg bg-surface-alt">
+      <div className="field-stack h-10 w-10 items-center justify-center bg-surface-alt">
         <Ionicons name={received ? "arrow-down-circle-outline" : row.entryType === "VOID" ? "close-circle-outline" : "arrow-up-circle-outline"} size={20} color={received ? ICON_BRAND : ICON_MUTED}/>
       </div>
       <div className="field-stack min-w-0 flex-1">
-        <Text weight="semibold" className={`text-[15px] ${voided ? "line-through" : ""}`} numberOfLines={1}>
+        <Text weight="semibold" className={`text-sm ${voided ? "line-through" : ""}`} numberOfLines={1}>
           {received ? "Received" : row.entryType === "VOID" ? "Void" : "Used"} {qty(row.quantity)} {row.unit} {row.materialName}
         </Text>
         <Text tone="secondary" className="pt-0.5 text-xs" numberOfLines={1}>
@@ -64,10 +64,10 @@ function StockRow({ row, first }: {
     const short = row.onHandQty < 0 || row.lowStock;
     return (<div className={"field-stack " + (`min-h-14 flex-row items-center gap-3 px-4 py-3 ${first ? "" : "border-t border-hairline"}`)}>
       <div className="field-stack min-w-0 flex-1">
-        <Text weight="semibold" className="text-[15px]" numberOfLines={1}>{row.materialName}</Text>
+        <Text weight="semibold" className="text-sm" numberOfLines={1}>{row.materialName}</Text>
         {row.locationKey !== "default" ? <Text tone="secondary" className="pt-0.5 text-xs">{row.locationKey}</Text> : null}
       </div>
-      <Text weight="semibold" tone={short ? "danger" : undefined} className="text-[15px]">
+      <Text weight="semibold" tone={short ? "danger" : undefined} className="text-sm">
         {qty(row.onHandQty)} {row.unit}
       </Text>
     </div>);
@@ -76,10 +76,7 @@ function Empty({ title, body }: {
     title: string;
     body: string;
 }) {
-    return (<div className="field-stack items-center py-12">
-      <Text weight="semibold" className="text-center text-base">{title}</Text>
-      <Text tone="secondary" className="px-6 pt-2 text-center text-[13px]">{body}</Text>
-    </div>);
+    return (<EmptyState title={title} description={body}/>);
 }
 function Ledger({ db, projectId, tab }: {
     db: Db;

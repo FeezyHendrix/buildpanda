@@ -13,8 +13,8 @@ interface ScopeSelectorProps {
 export const ScopeSelector = memo(function ScopeSelector({ projectName, projectPending = false, onPressProject, compact = false, }: ScopeSelectorProps) {
     return (<div className="field-stack min-w-0 flex-row items-stretch gap-2">
       <button onClick={onPressProject} disabled={!onPressProject} role={onPressProject ? "button" : undefined} aria-label={projectName ? `Project: ${projectName}. Tap to switch project.` : undefined} className={compact
-            ? "min-h-11 shrink flex-row items-center gap-1.5 rounded-lg bg-surface-alt px-2 active:bg-grey-100"
-            : "min-h-11 flex-1 flex-row items-center gap-2 rounded-lg bg-surface-alt px-3 active:bg-grey-100"} type="button">
+            ? "min-h-11 shrink flex-row items-center gap-1.5 border-[0.5px] border-border bg-surface px-3 active:bg-grey-50"
+            : "min-h-11 flex-1 flex-row items-center gap-2 border-[0.5px] border-border bg-surface px-3 active:bg-grey-50"} type="button">
         <Ionicons name="business-outline" size={16} color={ICON_BRAND}/>
         <div className="field-stack min-w-0 flex-1">
           {!compact ? <Text tone="secondary" className="text-xs">Current project</Text> : null}

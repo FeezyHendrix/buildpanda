@@ -128,7 +128,7 @@ test('conversation files require online membership even with a cached project sn
 test('Field Tools detects backend recovery while the browser stays connected to Wi-Fi',async()=>{
  const f=await fixture(browser,base);try{
   await f.page.goto(base+'/tools/rfis');await ready(f.page);f.failHealth(true);await f.page.evaluate(async()=>{await(await import('/scripts/browser-entry.ts')).netInfo.refresh();});
-  await f.page.goto(base+'/tools');await f.page.getByText('Offline — saved on this device',{exact:true}).waitFor();f.failHealth(false);await f.page.getByText('Back online',{exact:true}).waitFor({timeout:12000});assert.deepEqual(f.errors,[]);
+  await f.page.goto(base+'/tools');await f.page.getByText('Offline. Saved on this device',{exact:true}).waitFor();f.failHealth(false);await f.page.getByText('Back online',{exact:true}).waitFor({timeout:12000});assert.deepEqual(f.errors,[]);
  }finally{await f.context.close();}
 });
 

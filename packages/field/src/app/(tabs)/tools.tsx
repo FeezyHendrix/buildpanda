@@ -43,10 +43,10 @@ function Tools() {
     const project = useProject(projectId);
     const allowed = new Map(useAllowedTools().map((tool) => [tool.key, tool]));
     return (<Page stageScope title="Tools" projectName={project.data?.name} projectPending={project.isPending} onPressProject={() => router.push("/select-project")}>
-      <PermissionGate permission={features.project.read}><button role="button" onClick={() => router.push("/tools/panda-ai")} className="min-h-20 flex-row items-center gap-3 rounded-xl bg-primary-50 px-4 py-4" type="button">
+      <PermissionGate permission={features.project.read}><button role="button" onClick={() => router.push("/tools/panda-ai")} className="min-h-20 flex-row items-center gap-3 border border-primary-100 bg-primary-50 px-4 py-4 text-left" type="button">
         <Ionicons name="sparkles-outline" size={24} color={ICON_BRAND}/>
         <div className="field-stack flex-1">
-          <Text variant="heading" weight="semibold" className="text-lg">Panda AI</Text>
+          <Text variant="heading" weight="semibold" className="text-base">Panda AI</Text>
           <Text tone="secondary" className="pt-1 text-xs">Ask about your project</Text>
         </div>
         <Ionicons name="arrow-forward" size={20} color={ICON_BRAND}/>
@@ -59,9 +59,9 @@ function Tools() {
             if (tools.length === 0)
                 return null;
             return (<div key={group.title} className="field-stack pt-6">
-            <Text variant="heading" weight="semibold" className="pb-3 text-lg">{group.title}</Text>
+            <Text variant="heading" weight="semibold" className="pb-3 text-base">{group.title}</Text>
             <Card>{tools.map((tool, index) => (<button key={tool.key} role="button" onClick={() => router.push(tool.href as never)} className={`min-h-20 flex-row items-center gap-3 px-4 py-3 active:bg-surface-alt ${index ? "border-t border-line" : ""}`} type="button">
-                <div className="field-stack h-10 w-10 items-center justify-center rounded-lg bg-surface-alt"><Ionicons name={tool.icon} size={20} color={ICON_BRAND}/></div>
+                <div className="field-stack h-10 w-10 items-center justify-center bg-surface-alt"><Ionicons name={tool.icon} size={20} color={ICON_BRAND}/></div>
                 <div className="field-stack min-w-0 flex-1">
                   <Text weight="medium" className="text-sm">{tool.label}</Text>
                   <Text tone="secondary" className="pt-1 text-xs">{tool.helper}</Text>

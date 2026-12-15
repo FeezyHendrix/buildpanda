@@ -9,7 +9,7 @@ import { router, useLocalSearchParams } from "@/navigation";
 import { useState } from "react";
 import { Alert } from "@/platform/browser";
 import { CHANGE_STATUS_LABELS, type ChangeStatus } from "@/api/change-requests";
-import { Card, PendingBadge, Spinner, Text } from "@/components/atoms";
+import { Badge, Card, EmptyState, PendingBadge, Spinner, Text, type BadgeTone } from "@/components/atoms";
 import { ICON_INVERSE, ICON_SUBTLE } from "@/constants/colors";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { Page } from "@/components/molecules/page";
@@ -21,14 +21,11 @@ import { formatDateTime } from "@/lib/dates";
 import { useFieldSession } from "@/lib/field-session";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
-const STATUS_TONE: Record<ChangeStatus, {
-    bg: string;
-    text: string;
-}> = {
-    Draft: { bg: "bg-grey-50", text: "text-grey-500" },
-    Submitted: { bg: "bg-primary-50", text: "text-primary-700" },
-    Approved: { bg: "bg-success-50", text: "text-success-700" },
-    Rejected: { bg: "bg-error-50", text: "text-error-600" },
+const STATUS_TONE: Record<ChangeStatus, BadgeTone> = {
+    Draft: "neutral",
+    Submitted: "info",
+    Approved: "success",
+    Rejected: "danger",
 };
 function CommentThread({ db, projectId, changeId }: {
     db: Db;
@@ -42,21 +39,21 @@ function CommentThread({ db, projectId, changeId }: {
       </div>);
     }
     if (data.length === 0) {
-        return (<Text tone="secondary" className="px-6 py-4 text-center text-[13px]">
-        No comments yet. Add one below — it is saved on your device and uploads when you have signal.
+        return (<Text tone="secondary" className="px-6 py-4 text-center text-sm">
+        No comments yet. Add one below. It is saved on your device and uploads when you have signal.
       </Text>);
     }
     return (<Card>
       {data.map((c) => (<div key={c.id} className="field-stack border-b border-hairline px-4 py-3">
           <div className="field-stack flex-row items-center gap-2">
-            <Text weight="semibold" className="flex-1 text-[13px]" numberOfLines={1}>
+            <Text weight="semibold" className="flex-1 text-sm" numberOfLines={1}>
               {c.authorName || "You"}
             </Text>
-            {c.isPendingSync ? (<PendingBadge />) : (<Text tone="muted" className="text-[11px]">
+            {c.isPendingSync ? (<PendingBadge />) : (<Text tone="muted" className="text-xs">
                 {formatDateTime(c.createdAt)}
               </Text>)}
           </div>
-          <ContentText className="pt-1 text-[15px]" value={c.body}/>
+          <ContentText className="pt-1 text-sm" value={c.body}/>
         </div>))}
     </Card>);
 }
@@ -67,18 +64,12 @@ function CRDetailContent({ db, projectId, changeId }: {
 }) {
     const { data: cr } = useLocalChangeRequest(db, changeId);
     if (!cr) {
-        return (<div className="field-stack items-center py-12">
-        <Text tone="secondary" className="text-[13px]">This change request may not have synced yet.</Text>
-      </div>);
+        return (<EmptyState title="This change request may not have synced yet."/>);
     }
     const tone = STATUS_TONE[cr.status] ?? STATUS_TONE.Draft;
     return (<div className="field-stack gap-5">
       <div className="field-stack flex-row flex-wrap items-center gap-2">
-        <div className={"field-stack " + (cn("rounded-full px-2.5 py-1", tone.bg))}>
-          <Text weight="semibold" className={cn("text-[11px] uppercase", tone.text)}>
-            {CHANGE_STATUS_LABELS[cr.status]}
-          </Text>
-        </div>
+        <Badge tone={tone}>{CHANGE_STATUS_LABELS[cr.status]}</Badge>
         {cr.isPendingSync ? <PendingBadge /> : null}
       </div>
 
@@ -87,11 +78,11 @@ function CRDetailContent({ db, projectId, changeId }: {
 
       <div className="field-stack flex-row gap-4">
         {cr.costImpact ? (<div className="field-stack">
-            <Text weight="semibold" tone="muted" className="text-[10px] uppercase tracking-wide">Cost impact</Text>
+            <Text weight="semibold" tone="muted" className="text-xs">Cost impact</Text>
             <Text weight="bold" className="text-base">{cr.currency} {cr.costImpact.toLocaleString()}</Text>
           </div>) : null}
         {cr.timeImpactDays ? (<div className="field-stack">
-            <Text weight="semibold" tone="muted" className="text-[10px] uppercase tracking-wide">Time impact</Text>
+            <Text weight="semibold" tone="muted" className="text-xs">Time impact</Text>
             <Text weight="bold" className="text-base">{cr.timeImpactDays} days</Text>
           </div>) : null}
       </div>
@@ -160,8 +151,8 @@ function ChangeRequestDetail() {
                 {sendError}
               </Text>) : null}
             <div className="field-stack flex-row items-end gap-2">
-              <ImageTextInput value={body} onChangeText={setBody} placeholder="Add a comment" placeholderTextColor={ICON_SUBTLE} multiline className="max-h-28 min-h-14 flex-1 rounded-xl bg-surface-alt px-4 py-3 font-inter text-base text-black-500"/>
-              <button onClick={handleSend} disabled={!canSend} role="button" aria-label="Send comment" aria-disabled={!canSend} aria-busy={sending} className={cn("h-14 w-14 items-center justify-center rounded-xl bg-primary-500", !canSend && "opacity-50")} type="button">
+              <ImageTextInput value={body} onChangeText={setBody} placeholder="Add a comment" placeholderTextColor={ICON_SUBTLE} multiline className="max-h-28 min-h-14 flex-1 border-[0.5px] border-border bg-surface px-4 py-3 outline-none focus:border-black-500 font-inter text-base text-black-500"/>
+              <button onClick={handleSend} disabled={!canSend} role="button" aria-label="Send comment" aria-disabled={!canSend} aria-busy={sending} className={cn("h-14 w-14 items-center justify-center bg-primary-500", !canSend && "opacity-50")} type="button">
                 {sending ? <Spinner size="xs" tone="current"/> : <Ionicons name="arrow-up" size={20} color={ICON_INVERSE}/>}
               </button>
             </div>

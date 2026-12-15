@@ -77,14 +77,14 @@ function NewMaterialApproval() {
     return (<Page title="New approval request" onBack={() => goBack()} footer={<Button onPress={handleSubmit} disabled={!canSubmit} loading={saving}>
           Send request
         </Button>}>
-      {error ? (<div className="field-stack mb-4 rounded-xl bg-error-50 px-4 py-3">
+      {error ? (<div className="field-stack mb-4 border border-error-100 bg-error-50 px-4 py-3">
           <Text tone="danger" className="text-sm">
             {error}
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 rounded-xl bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-[13px]">
+      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
+          <Text tone="secondary" className="text-sm">
             You&apos;re offline. This request is saved on your device and is sent for approval when
             you get signal.
           </Text>

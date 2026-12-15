@@ -18,7 +18,7 @@ function FieldInput({ field, value, onChange }: {
         case "section":
             return (<div className="field-stack gap-1 border-b border-hairline pb-2 pt-3">
           <Text weight="bold" className="text-base">{field.label}</Text>
-          {field.helpText ? <Text tone="secondary" className="text-[13px]">{field.helpText}</Text> : null}
+          {field.helpText ? <Text tone="secondary" className="text-sm">{field.helpText}</Text> : null}
         </div>);
         case "yes_no":
             return (<OptionRow label={labelFor(field)} options={["Yes", "No"]} value={value === true ? "Yes" : value === false ? "No" : ""}

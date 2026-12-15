@@ -45,7 +45,7 @@ function MediaPreview({ media, position, total, }: {
     if (!permitted)
         return null;
     if (media.type === "video")
-        return <div className="field-stack min-h-56 items-center justify-center gap-2 rounded-xl bg-surface-alt p-4">
+        return <div className="field-stack min-h-56 items-center justify-center gap-2 bg-surface-alt p-4">
     <Text weight="semibold">Video attachment</Text>
     {fileId ? <Button variant="secondary" onPress={() => void file.open(fileId)}>Open video</Button> : <Text tone="secondary">Video saved on this device. Playback is available after upload.</Text>}
     {file.error ? <Text tone="danger">{file.error}</Text> : null}
@@ -54,10 +54,10 @@ function MediaPreview({ media, position, total, }: {
     const error = media.staged ? local.key === key ? local.error : "" : image.error;
     const name = media.fileName || "Update photo";
     if (!uri)
-        return <div style={{ aspectRatio: 4 / 3 }} className="field-stack items-center justify-center rounded-xl bg-surface-alt p-4">
+        return <div style={{ aspectRatio: 4 / 3 }} className="field-stack items-center justify-center bg-surface-alt p-4">
     {error ? <Text tone="secondary">{error}</Text> : <Spinner />}
   </div>;
-    return <div style={{ aspectRatio: 4 / 3 }} className="field-stack overflow-hidden rounded-xl bg-surface-alt">
+    return <div style={{ aspectRatio: 4 / 3 }} className="field-stack overflow-hidden bg-surface-alt">
     <button className="flex-1" role="button" aria-label={`Open ${name}`} onClick={() => setExpanded(true)} type="button">
       <Image source={{ uri }} contentFit="cover" aria-label={name} style={{ height: "100%", width: "100%" }}/>
     </button>
@@ -88,7 +88,7 @@ export function MediaGallery({ media }: {
     return <div className="field-stack gap-2" ref={viewport}>
     {width ? <FlatList data={media} horizontal pagingEnabled decelerationRate="fast" showsHorizontalScrollIndicator={false} onMomentumScrollEnd={updatePosition} initialNumToRender={2} maxToRenderPerBatch={2} windowSize={3} getItemLayout={(_, itemIndex) => ({ length: width, offset: width * itemIndex, index: itemIndex })} keyExtractor={(item) => item.id} renderItem={({ item, index: itemIndex }) => <div className="field-stack" style={{ width }}>
         <MediaPreview media={item} position={itemIndex} total={media.length}/>
-      </div>} aria-label={`${media.length} update attachments. Swipe to browse.`}/> : <div style={{ aspectRatio: 4 / 3 }} className="field-stack rounded-xl bg-surface-alt"/>}
+      </div>} aria-label={`${media.length} update attachments. Swipe to browse.`}/> : <div style={{ aspectRatio: 4 / 3 }} className="field-stack bg-surface-alt"/>}
     <div role="summary" aria-label={`Attachment ${position + 1} of ${media.length}`} className="field-stack flex-row justify-center gap-1.5">
       {media.map((item, itemIndex) => <div key={item.id} className={"field-stack " + (`h-1.5 rounded-full ${itemIndex === position ? "w-4 bg-primary-500" : "w-1.5 bg-grey-200"}`)}/>)}
     </div>

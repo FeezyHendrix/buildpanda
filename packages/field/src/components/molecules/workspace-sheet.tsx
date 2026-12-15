@@ -29,34 +29,23 @@ export function WorkspaceSheet({ visible, title = "Switch workspace", workspaces
     return (<Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <div className="field-stack flex-1 justify-end bg-black-900/40">
         <button onClick={onClose} role="button" aria-label="Dismiss" className="absolute inset-0" type="button"/>
-        <div className="field-stack rounded-t-3xl bg-surface" style={{ paddingBottom: insets.bottom + 12 }}>
-          <div className="field-stack items-center pt-3">
-            <div className="field-stack h-1 w-10 rounded-full bg-grey-100"/>
-          </div>
-
-          <div className="field-stack flex-row items-center px-5 pb-2 pt-4">
-            <Text variant="heading" weight="bold" className="flex-1 text-lg">
+        <div className="field-stack bg-surface" style={{ paddingBottom: insets.bottom + 12 }}>
+          <div className="field-stack flex-row items-center border-b border-line py-2 pl-4 pr-1">
+            <Text variant="heading" weight="semibold" className="flex-1 text-base">
               {title}
             </Text>
-            <button onClick={onClose} role="button" aria-label="Close" className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-alt" type="button">
+            <button onClick={onClose} role="button" aria-label="Close" className="h-11 w-11 active:bg-surface-alt" type="button">
               <Ionicons name="close" size={20} color={ICON_MUTED}/>
             </button>
           </div>
 
           {loading ? (<div className="field-stack items-center py-10">
               <Spinner size="md"/>
-            </div>) : (<Scroller className="max-h-96" contentContainerClassName="px-4 pb-2">
+            </div>) : (<Scroller className="max-h-96" contentContainerClassName="divide-y divide-hairline">
               {workspaces.map((workspace) => {
                 const isActive = workspace.id === activeId;
-                return (<button key={workspace.id} onClick={() => onSelect(workspace.id)} disabled={busyId === workspace.id} role="button" aria-label={workspace.name} aria-pressed={isActive} className={cn("mb-2 min-h-16 flex-row items-center gap-3 rounded-2xl border px-4 py-3", isActive
-                        ? "border-primary-200 bg-primary-50"
-                        : "border-hairline bg-surface active:bg-surface-alt")} type="button">
-                    <div className="field-stack h-10 w-10 items-center justify-center rounded-full bg-primary-500">
-                      <Text weight="bold" tone="inverse" className="text-xs">
-                        {workspace.name.slice(0, 2).toUpperCase()}
-                      </Text>
-                    </div>
-                    <Text weight="semibold" className="flex-1 text-base" numberOfLines={1}>
+                return (<button key={workspace.id} onClick={() => onSelect(workspace.id)} disabled={busyId === workspace.id} role="button" aria-label={workspace.name} aria-pressed={isActive} className={cn("min-h-14 gap-3 px-4 py-3 text-left", isActive ? "bg-primary-50" : "active:bg-surface-alt")} type="button">
+                    <Text weight="medium" className="flex-1 text-sm" numberOfLines={1}>
                       {workspace.name}
                     </Text>
                     {busyId === workspace.id ? (<Spinner size="sm"/>) : isActive ? (<Ionicons name="checkmark" size={20} color={ICON_BRAND}/>) : null}
