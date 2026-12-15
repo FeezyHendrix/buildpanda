@@ -18,7 +18,8 @@ const url = process.env.MESSAGING_AGENT_TEST_DATABASE_URL;
 
 test("the messaging read allowlist explicitly covers 46 project reads plus 15 full-record reads and excludes every write/navigation tool", () => {
   assert.equal(MESSAGING_READ_TOOLS.size, 61);
-  const expected = buildTools().map((entry) => entry.spec.function.name).filter((name) => !["create_task", "create_rfi", "navigate"].includes(name));
+  // get_progress stays out: it recomputes progress and saves a snapshot, so it is not a pure read.
+  const expected = buildTools().map((entry) => entry.spec.function.name).filter((name) => !["create_task", "create_rfi", "navigate", "get_progress"].includes(name));
   assert.deepEqual([...MESSAGING_READ_TOOLS].sort(), expected.sort());
 });
 

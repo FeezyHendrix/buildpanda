@@ -9,6 +9,7 @@ import { customCategoriesRepository, transactionsRepository } from "../../transa
 import { transactionsService } from "../../transactions/service.ts";
 import { changeRequestsRepository } from "../../change-requests/repository.ts";
 import { changeRequestsService } from "../../change-requests/service.ts";
+import { expenseScopeLabel } from "./record-scope.ts";
 import { canRead } from "./tool-permissions.ts";
 import type { AgentTool } from "./tool-helpers.ts";
 import type { ToolContext } from "./tools.ts";
@@ -26,11 +27,11 @@ export function canonicalFinanceReader(name: string): AgentTool["run"] | undefin
     const filters = { category: text(args.category), from: text(args.from), to: text(args.to) };
     const service = expenses(ctx), limit = typeof args.limit === "number" ? Math.max(1, Math.min(500, Math.trunc(args.limit))) : 200;
     const [rows, totals] = await Promise.all([service.list(ctx.projectId, org(ctx), filters), service.analytics(ctx.projectId, org(ctx), filters)]);
-    return { output: { transactions: rows.slice(0, limit), totals, visibility: canRead(ctx, "finances", "viewAllExpenses") ? "all permitted expenses" : "expenses logged by the caller" } };
+    return { output: { transactions: rows.slice(0, limit), totals, visibility: expenseScopeLabel(ctx) } };
   };
   if (name === "get_transaction_summary") return async (ctx) => {
     const service = expenses(ctx), [totals, rows] = await Promise.all([service.analytics(ctx.projectId, org(ctx)), service.list(ctx.projectId, org(ctx))]);
-    return { output: { ...totals, recentTransactions: rows.slice(0, 15), visibility: canRead(ctx, "finances", "viewAllExpenses") ? "all permitted expenses" : "expenses logged by the caller" } };
+    return { output: { ...totals, recentTransactions: rows.slice(0, 15), visibility: expenseScopeLabel(ctx) } };
   };
   if (name === "get_purchase_orders") return async (ctx) => ({ output: await purchaseOrdersService(purchaseOrdersRepository(ctx.db), { files: filesService(filesRepository(ctx.db)) }).listByProject(ctx.projectId) });
   if (name === "get_finances") return async (ctx) => {

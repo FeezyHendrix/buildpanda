@@ -8,7 +8,7 @@ import { routePermission } from '../../src/lib/mobile-routes.ts';
 import { apiRequirement } from '../../src/lib/api-access.ts';
 import { outboxRequirement } from '../../src/db/outbox-access.ts';
 import { scope, snapshot } from './fixtures.mjs';
-import { canViewSection, canViewResource, canResourceAction } from '../../../frontend/src/lib/project-types/project-access.ts';
+import { canViewSection, canViewResource, canResourceAction } from '../../../frontend/src/lib/project-types/project.ts';
 const can = (policy, grants = {}, workspace = {}, capabilities = {}) => permits(policy, (r, a) => grants[r]?.includes(a) === true, capabilities, (r, a) => workspace[r]?.includes(a) === true);
 
 test('offline access expires at exactly 24 hours and rejects wrong scope, future dates and malformed maps', () => {

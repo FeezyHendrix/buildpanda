@@ -1,6 +1,6 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useSession } from "@/stores/auth";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { notifyManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   participantsApi,
   type InviteParticipantInput,
@@ -39,7 +39,13 @@ export function useProjectAccess(projectId: string | undefined) {
   const queryClient = useQueryClient();
   const key = [...participantKeys.access(projectId ?? "__none__"), identity];
   const query = useQuery({ queryKey: key, queryFn: () => participantsApi.getAccess(projectId!), enabled: Boolean(projectId && session?.user.id), staleTime: 5 * 60_000, gcTime: 60 * 60_000 });
-  useSyncExternalStore((notify) => queryClient.getQueryCache().subscribe(notify), () => { const state = queryClient.getQueryState(key); return `${state?.isInvalidated}:${state?.status}:${state?.dataUpdatedAt}`; });
+  // Only "updated" means data changed. Every useQuery also reports its options while it
+  // renders; answering those restarted this layout's render without end and crashed the page.
+  const subscribe = useCallback((notify: () => void) => {
+    const changed = notifyManager.batchCalls(notify);
+    return queryClient.getQueryCache().subscribe((event) => { if (event.type === "updated") changed(); });
+  }, [queryClient]);
+  useSyncExternalStore(subscribe, () => { const state = queryClient.getQueryState(key); return `${state?.isInvalidated}:${state?.status}:${state?.dataUpdatedAt}`; });
   useEffect(() => {
     if (!query.dataUpdatedAt) return;
     const timer = setTimeout(() => { void queryClient.invalidateQueries({ queryKey: key, refetchType: "none" }); }, Math.max(1, query.dataUpdatedAt + 24 * 60 * 60_000 - Date.now()));

@@ -283,6 +283,11 @@ export const auth = betterAuth({
     window: 60,
     max: 100,
     customRules: {
+      // Every page load makes these reads, and a whole site office shares one IP.
+      // A 429 on the session signs people out; the reads need a session and change nothing.
+      "/get-session": false,
+      "/organization/list": false,
+      "/organization/list-members": false,
       "/sign-in/email": { window: 60, max: 10 },
       "/sign-up/email": { window: 60, max: 5 },
       "/forget-password": { window: 60, max: 5 },
