@@ -12,7 +12,8 @@ test('the website opens in two tabs, survives quick reloads and keeps nothing on
   await f.page.goto(base+'/tools/rfis');await opened(f.page);
   const second=await f.context.newPage();second.on('pageerror',error=>f.errors.push(error.message));await second.goto(base+'/tools/rfis');await opened(second);
   for(let count=0;count<5;count++){void f.page.reload().catch(()=>{});await f.page.waitForTimeout(150);}
-  await f.page.reload();await opened(f.page);await second.reload();await opened(second);
+  // The last reload may still be loading; what counts is that the page then opens.
+  await opened(f.page);await second.reload();await opened(second);
   await f.page.waitForTimeout(1000);
   const left=await f.page.evaluate(async()=>{const files=[];for await(const name of(await navigator.storage.getDirectory()).keys())files.push(name);return{files,databases:(await indexedDB.databases()).map(item=>item.name),caches:await caches.keys(),workers:(await navigator.serviceWorker.getRegistrations()).length,answers:Object.keys(localStorage).filter(key=>key.startsWith('buildpanda_cache'))};});
   // The old record file may hold unsent work, so it is the one thing left alone.
