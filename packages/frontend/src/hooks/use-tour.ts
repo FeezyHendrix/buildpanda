@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/stores/auth";
+import { useDataCommitmentState } from "@/hooks/use-data-commitment";
 
 export interface TourStep {
   target: string;
@@ -33,12 +34,17 @@ export function useTour({ tourKey, steps, enabled }: UseTourOptions) {
   const [active, setActive] = useState(false);
   const [index, setIndex] = useState(0);
 
+  // A tour never starts under the data commitment dialog; it waits until the
+  // owner has answered it.
+  const commitment = useDataCommitmentState();
+  const ready = enabled && commitment.settled && !commitment.open;
+
   useEffect(() => {
-    if (!enabled || !userId) return;
+    if (!ready || !userId) return;
     if (hasSeenTour(tourKey, userId)) return;
     setIndex(0);
     setActive(true);
-  }, [enabled, userId, tourKey]);
+  }, [ready, userId, tourKey]);
 
   const markSeen = useCallback(() => {
     if (!userId) return;

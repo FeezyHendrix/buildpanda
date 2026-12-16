@@ -16,12 +16,12 @@ function ScopeRow({ label, value, onPress, }: {
 }) {
     return (<button onClick={onPress} role="button" className="min-h-16 flex-row items-center border-b border-hairline px-4 active:bg-surface-alt" type="button">
       <div className="field-stack min-w-0 flex-1">
-        <Text weight="semibold" tone="muted" className="text-[11px] uppercase tracking-wide">
+        <Text weight="semibold" tone="muted" className="text-xs">
           {label}
         </Text>
         {value === undefined ? (<div className="field-stack self-start pt-1">
             <Spinner size="xs"/>
-          </div>) : (<Text weight="medium" className="pt-0.5 text-[15px]" numberOfLines={1}>
+          </div>) : (<Text weight="medium" className="pt-0.5 text-sm" numberOfLines={1}>
             {value}
           </Text>)}
       </div>
@@ -45,7 +45,7 @@ export default function Account() {
           <Text weight="semibold" className="text-base">
             {user?.name ?? "Signed in"}
           </Text>
-          <Text tone="secondary" className="pt-0.5 text-[13px]" numberOfLines={1}>
+          <Text tone="secondary" className="pt-0.5 text-sm" numberOfLines={1}>
             {user?.email}
           </Text>
         </div>

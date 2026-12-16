@@ -120,7 +120,7 @@ function MaterialApprovalCard({
           </div>
 
           {approval.response ? (
-            <p className="rounded-lg bg-surface-alt px-3 py-2 text-sm text-gray-600">
+            <p className="bg-surface-alt px-3 py-2 text-sm text-gray-600">
               <span className="font-medium text-gray-900">
                 {approval.reviewedByName ?? "Reviewer"}:
               </span>{" "}

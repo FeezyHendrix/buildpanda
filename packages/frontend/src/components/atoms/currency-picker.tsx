@@ -21,7 +21,7 @@ function CurrencyPicker({
           type="button"
           onClick={() => onChange(curr)}
           className={cn(
-            "rounded-lg px-4 py-2 text-sm font-medium transition-colors",
+            "px-4 py-2 text-sm font-medium transition-colors",
             "outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10",
             value === curr
               ? "bg-[#F0F4FF] text-[#004DE7]"

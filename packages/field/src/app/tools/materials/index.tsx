@@ -25,7 +25,7 @@ function List({ db, projectId }: {
             materialOrderStatusLabel(row.status),
         ]} placeholder="Search materials or suppliers" emptyTitle="No material orders yet" emptyBody="Raise a request when site needs materials." renderItem={(row) => (<button key={row.id} onClick={() => router.push(`/tools/materials/${row.id}`)} role="button" className="min-h-16 flex-row items-center gap-3 border-b border-hairline px-4 py-3 active:bg-surface-alt" type="button">
           <div className="field-stack min-w-0 flex-1">
-            <Text weight="semibold" className="text-[15px]" numberOfLines={1}>
+            <Text weight="semibold" className="text-sm" numberOfLines={1}>
               {row.title || row.materialName}
             </Text>
             <Text tone="secondary" className="pt-0.5 text-xs" numberOfLines={1}>

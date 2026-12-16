@@ -1,6 +1,21 @@
 import { ENCRYPTED_CONTENT_TYPE, fitsSealLimit, isEnvelope, KEY_HEADER, open, seal } from "./payload-crypto";
 import { isStaleKeyError, payloadSession, randomBytes, resetPayloadSession } from "./payload-session";
 
+export async function authPayloadFetch(input: RequestInfo | URL, init: RequestInit = {}) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  if (init.signal?.aborted) abort();
+  else init.signal?.addEventListener("abort", abort, { once: true });
+  // Better Auth supplies its own signal during session refresh, which bypasses its fetch timeout.
+  const timeout = setTimeout(abort, 15_000);
+  try {
+    return await payloadFetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+    init.signal?.removeEventListener("abort", abort);
+  }
+}
+
 /**
  * fetch for Better Auth's client, which does not go through api/client.ts.
  * Same rules as the axios interceptors: where encryption is on, a JSON body

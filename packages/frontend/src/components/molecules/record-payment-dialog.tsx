@@ -97,7 +97,7 @@ function RecordPaymentDialog({
       error={error ?? null}
       onSubmit={handleSubmit}
     >
-      <div className="rounded-lg bg-surface-alt px-3 py-2.5 text-sm text-gray-600">
+      <div className="bg-surface-alt px-3 py-2.5 text-sm text-gray-600">
         Balance due
         <span className="ml-2 font-semibold text-gray-900 tabular-nums">
           {formatCurrency(balanceDue, currency)}

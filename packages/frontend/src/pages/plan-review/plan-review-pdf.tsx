@@ -118,7 +118,7 @@ export function PdfSheetCanvas({
 
   return (
     <div className={cn("relative", className)}>
-      <canvas ref={canvasRef} className="block w-full rounded-lg" aria-label={title} />
+      <canvas ref={canvasRef} className="block w-full" aria-label={title} />
 
       {loading && (
         <div className="absolute inset-0 flex items-center justify-center bg-white/80">

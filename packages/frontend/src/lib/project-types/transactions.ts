@@ -1,5 +1,3 @@
-
-
 export type TransactionCategoryType = "preset" | "custom";
 
 export interface Transaction {
@@ -16,6 +14,7 @@ export interface Transaction {
   vendor: string | null;
   reference: string | null;
   receiptFileId: string | null;
+  receiptFileName?: string | null; proofFileId?: string | null; proofFileName?: string | null;
   stageId: string | null;
   stageName: string | null;
   /** A refund or credit note against this category, not an outlay. */
@@ -76,6 +75,7 @@ export interface CreateTransactionInput {
   vendor?: string | null;
   reference?: string | null;
   receiptFileId?: string | null;
+  proofFileId?: string | null;
   stageId?: string | null;
   credit?: boolean;
   recoverable?: boolean;
@@ -90,6 +90,7 @@ export interface UpdateTransactionInput {
   vendor?: string | null;
   reference?: string | null;
   receiptFileId?: string | null;
+  proofFileId?: string | null;
   stageId?: string | null;
   credit?: boolean;
   recoverable?: boolean;

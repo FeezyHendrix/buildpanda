@@ -12,7 +12,7 @@ import {
 } from "react";
 import { storage } from "@/lib/storage";
 import { authClient, useSession } from "@/lib/auth-client";
-import { writeCachedUser } from "./session-cache";
+import { readCachedUser, writeCachedUser } from "./session-cache";
 import { useAuthGate } from "./use-auth-gate";
 
 /**
@@ -44,6 +44,7 @@ interface FieldSession {
   /** Owner of any locally cached rows. Offline storage partitions on this alone. */
   storageOwnerId: string | undefined;
   isReady: boolean;
+  hasLiveSession: boolean;
   selectProject: (projectId: string) => void;
   selectBuilding: (buildingId: string | undefined) => void;
   clearProject: () => void;
@@ -56,6 +57,7 @@ const FieldSessionContext = createContext<FieldSession>({
   buildingId: undefined,
   storageOwnerId: undefined,
   isReady: false,
+  hasLiveSession: false,
   selectProject: () => undefined,
   selectBuilding: () => undefined,
   clearProject: () => undefined,
@@ -93,10 +95,17 @@ function writeScope(scope: PersistedScope | null): void {
 }
 
 export function FieldSessionProvider({ children }: { children: ReactNode }) {
-  const { user, isResolving } = useAuthGate();
+  const { user, isResolving, sessionEnded, hasLiveSession } = useAuthGate();
   const { data: liveSession } = useSession();
 
   const [scope, setScope] = useState<PersistedScope | null>(readScope);
+
+  useEffect(() => {
+    if (!sessionEnded || !readCachedUser()) return;
+    writeCachedUser(null);
+    clearSavedProjectAccess();
+    void clearDocumentCache().catch(() => undefined);
+  }, [sessionEnded]);
 
   const liveOrganizationId = liveSession?.session.activeOrganizationId ?? undefined;
 
@@ -165,11 +174,12 @@ export function FieldSessionProvider({ children }: { children: ReactNode }) {
       buildingId,
       storageOwnerId: user?.id,
       isReady: !isResolving,
+      hasLiveSession,
       selectProject,
       selectBuilding,
       clearProject,
     }),
-    [user, organizationId, projectId, buildingId, isResolving, selectProject, selectBuilding, clearProject],
+    [user, organizationId, projectId, buildingId, isResolving, hasLiveSession, selectProject, selectBuilding, clearProject],
   );
 
   return <FieldSessionContext.Provider value={value}>{children}</FieldSessionContext.Provider>;
@@ -179,7 +189,7 @@ export function useFieldSession(): FieldSession {
   return useContext(FieldSessionContext);
 }
 
-/** The only path that ends a session — everything else keeps the user signed in. */
+/** Sign out and remove the remembered project from this device. */
 export async function signOutAndClearScope(): Promise<void> {
   clearSavedProjectAccess();
   projectAccess.setScope(null);

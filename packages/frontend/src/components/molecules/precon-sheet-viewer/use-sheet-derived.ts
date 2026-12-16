@@ -1,3 +1,4 @@
+import { useMeasureProfile } from "@/lib/measure-profile";
 import { useMemo, useState } from "react";
 import type { PreconBoqRow, PreconGeometry } from "@/api/precon";
 import { MARKUP_KIND } from "@/api/drawing-markup";
@@ -32,7 +33,8 @@ export function useSheetDerived({ geometries, rows, markups, activeSheetId, flas
     }),
     [sheetGeometries, sheetMarkups],
   );
-  const legendEntries = useMemo(() => buildLegendEntries(sheetGeometries, rowById), [sheetGeometries, rowById]);
+  const { lengthUnit } = useMeasureProfile();
+  const legendEntries = useMemo(() => buildLegendEntries(sheetGeometries, rowById, lengthUnit), [lengthUnit, sheetGeometries, rowById]);
   const elementGroups = useMemo(() => [...new Set(rows.flatMap((r) => (r.elementGroup ? [r.elementGroup] : [])))], [rows]);
   // What reads at full strength: a line just created, a legend group, or the
   // line being reviewed. Everything else fades so the selection carries.

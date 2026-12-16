@@ -1,3 +1,4 @@
+import { DIALOG_TITLE } from "@/components/atoms/dialog-motion";
 import { useDraftState } from "@/hooks/use-draft-state";
 import { useDraftFiles } from "@/hooks/use-draft-files";
 import { useRef, useState, useEffect } from "react";
@@ -75,7 +76,7 @@ function PhotoPreview({ file, onRemove }: { file: File; onRemove: () => void }) 
   }, [file]);
 
   return (
-    <div className="relative aspect-square overflow-hidden rounded-lg bg-gray-100">
+    <div className="relative aspect-square overflow-hidden bg-gray-100">
       <img src={url} alt="" className="h-full w-full object-cover" />
       <button
         type="button"
@@ -161,12 +162,12 @@ function QuickCaptureSheet({ open, onOpenChange, projectId }: QuickCaptureSheetP
         <Dialog.Popup
           className={cn(
             "fixed inset-x-0 bottom-visible z-50 flex max-h-[min(85dvh,calc(var(--vv-height,100dvh)-1rem))] flex-col",
-            "rounded-t-2xl bg-white shadow-xl outline-none lg:hidden",
+            "bg-white shadow-xl outline-none lg:hidden",
           )}
         >
           <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-gray-200" />
           <header className="shrink-0 px-5 pt-3">
-            <Dialog.Title className="text-lg font-semibold text-gray-900">
+            <Dialog.Title className={DIALOG_TITLE}>
               Capture from site
             </Dialog.Title>
             <Dialog.Description className="mt-1 text-sm text-gray-500 text-pretty">
@@ -180,7 +181,7 @@ function QuickCaptureSheet({ open, onOpenChange, projectId }: QuickCaptureSheetP
                 type="button"
                 onClick={() => cameraInputRef.current?.click()}
                 className={cn(
-                  "flex h-20 flex-1 flex-col items-center justify-center gap-1.5 rounded-lg",
+                  "flex h-20 flex-1 flex-col items-center justify-center gap-1.5",
                   "border border-dashed border-gray-300 text-gray-600 transition-colors",
                   "outline-none active:bg-gray-50 focus-visible:shadow-focus",
                 )}
@@ -192,7 +193,7 @@ function QuickCaptureSheet({ open, onOpenChange, projectId }: QuickCaptureSheetP
                 type="button"
                 onClick={() => libraryInputRef.current?.click()}
                 className={cn(
-                  "flex h-20 flex-1 flex-col items-center justify-center gap-1.5 rounded-lg",
+                  "flex h-20 flex-1 flex-col items-center justify-center gap-1.5",
                   "border border-dashed border-gray-300 text-gray-600 transition-colors",
                   "outline-none active:bg-gray-50 focus-visible:shadow-focus",
                 )}

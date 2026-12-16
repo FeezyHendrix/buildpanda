@@ -33,6 +33,8 @@ export interface TransactionRow {
   vendor: string | null;
   reference: string | null;
   receipt_file_id: string | null;
+  proof_file_id?: string | null;
+  receipt_file_name?: string | null; proof_file_name?: string | null;
   stage_id: string | null;
   credit: boolean;
   recoverable: boolean;
@@ -69,6 +71,7 @@ export interface Transaction {
   vendor: string | null;
   reference: string | null;
   receiptFileId: string | null;
+  proofFileId?: string | null; receiptFileName?: string | null; proofFileName?: string | null;
   stageId: string | null;
   stageName: string | null;
   /** A refund or credit note against this category, not an outlay. */
@@ -121,6 +124,7 @@ export interface TransactionAnalytics {
 }
 
 export interface TransactionListFilters {
+  page?: number; pageSize?: number;
   category?: string;
   stageId?: string;
   from?: string;
@@ -137,6 +141,7 @@ export interface CreateTransactionInput {
   vendor?: string | null;
   reference?: string | null;
   receiptFileId?: string | null;
+  proofFileId?: string | null;
   stageId?: string | null;
   credit?: boolean;
   recoverable?: boolean;
@@ -151,6 +156,7 @@ export interface EditTransactionInput {
   vendor?: string | null;
   reference?: string | null;
   receiptFileId?: string | null;
+  proofFileId?: string | null;
   stageId?: string | null;
   credit?: boolean;
   recoverable?: boolean;

@@ -29,9 +29,9 @@ const toneStyles: Record<IconBoxTone, string> = {
 };
 
 const sizeStyles: Record<IconBoxSize, string> = {
-  sm: "size-9 rounded-lg [&_svg]:size-4 [&_img]:size-4",
-  md: "size-11 rounded-xl [&_svg]:size-5 [&_img]:size-5",
-  lg: "size-14 rounded-2xl [&_svg]:size-6 [&_img]:size-6",
+  sm: "size-9 [&_svg]:size-4 [&_img]:size-4",
+  md: "size-11 [&_svg]:size-5 [&_img]:size-5",
+  lg: "size-14 [&_svg]:size-6 [&_img]:size-6",
 };
 
 const IconBox = forwardRef<HTMLDivElement, IconBoxProps>(

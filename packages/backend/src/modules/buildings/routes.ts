@@ -1,3 +1,4 @@
+import { buildProgressService } from "../progress/wiring.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { buildingsRepository } from "./repository.ts";
 import {
@@ -72,7 +73,10 @@ const cloneProgrammeBody = {
 } as const;
 
 const buildingRoutes: FastifyPluginAsync = async (fastify) => {
-  const service = buildingsService(buildingsRepository(fastify.db));
+  // the same weighted figure the Build Stages page shows for a building
+  const service = buildingsService(buildingsRepository(fastify.db), {
+    progressByBuilding: (projectId) => buildProgressService(fastify.db).byBuilding(projectId),
+  });
 
   fastify.get<{ Params: { id: string } }>(
     "/projects/:id/buildings",

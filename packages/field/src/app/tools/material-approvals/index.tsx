@@ -68,13 +68,13 @@ function ApprovalRow({ approval }: {
 }) {
     return (<button onClick={() => router.push({ pathname: '/tools/material-approvals/[id]', params: { id: approval.id } })} role="button" className="min-h-16 gap-1.5 border-b border-hairline px-4 py-3 active:bg-surface-alt" type="button">
       <div className="field-stack flex-row items-center gap-3">
-        <Text weight="semibold" className="min-w-0 flex-1 text-[15px]" numberOfLines={1}>
+        <Text weight="semibold" className="min-w-0 flex-1 text-sm" numberOfLines={1}>
           {approval.title}
         </Text>
         {approval.isPendingSync ? (<PendingBadge />) : (<MaterialApprovalStatusBadge status={approval.status}/>)}
         <Ionicons name="chevron-forward" size={18} color={ICON_FAINT}/>
       </div>
-      <Text weight="medium" tone="secondary" className="text-[13px]" numberOfLines={1}>
+      <Text weight="medium" tone="secondary" className="text-sm" numberOfLines={1}>
         {approval.materialName}
       </Text>
       <div className="field-stack flex-row items-center gap-2">

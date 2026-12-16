@@ -1,4 +1,5 @@
-import { request } from "@/api/client";
+import { ApiError, request } from "@/api/client";
+import { currentFieldSession, refreshFieldSession, requireFieldSignIn } from "@/api/session";
 
 export interface Project {
   id: string;
@@ -11,7 +12,34 @@ export interface Project {
 }
 
 export const projectsApi = {
-  list: () => request<Project[]>("/projects"),
+  async list() {
+    const initial = currentFieldSession();
+    try {
+      return await request<Project[]>("/projects");
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.status !== 401 || !initial) throw error;
+      const active = currentFieldSession()?.session;
+      if (active?.id !== initial.session.id ||
+        active.activeOrganizationId !== initial.session.activeOrganizationId) throw error;
+
+      const refreshed = await refreshFieldSession();
+      if (!refreshed) {
+        requireFieldSignIn(initial);
+        throw error;
+      }
+      if (refreshed.user.id !== initial.user.id ||
+        refreshed.session.activeOrganizationId !== initial.session.activeOrganizationId) throw error;
+
+      try {
+        return await request<Project[]>("/projects");
+      } catch (retryError) {
+        if (retryError instanceof ApiError && retryError.status === 401) {
+          requireFieldSignIn(refreshed);
+        }
+        throw retryError;
+      }
+    }
+  },
 
   detail: (id: string) => request<Project>(`/projects/${id}`),
 };

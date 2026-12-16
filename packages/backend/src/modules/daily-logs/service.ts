@@ -1,6 +1,6 @@
 import { BadRequestError, NotFoundError } from "../../lib/errors.ts";
 import type { DailyLogsRepository } from "./repository.ts";
-import { assertDate, buildEntry, buildLog, stripHtml, toDay, toLogDateString } from "./mappers.ts";
+import { assertDate, assertLoggableDate, buildEntry, buildLog, stripHtml, toDay, toLogDateString } from "./mappers.ts";
 import type { TemplateResponses } from "../daily-log-templates/types.ts";
 import type {
   CreateDailyLogEntryInput,
@@ -121,7 +121,7 @@ export function dailyLogsService(
       input: UpsertDailyLogInput,
       actorId: string,
     ): Promise<DailyLog> {
-      assertDate(logDate, "logDate");
+      assertLoggableDate(logDate);
       const buildingId = await resolveBuildingId(projectId, input.buildingId);
       const current = await repository.findOne({ projectId, buildingId, logDate });
       if (current?.voided_at) throw new BadRequestError("A voided daily log cannot be edited");
@@ -135,7 +135,7 @@ export function dailyLogsService(
       input: LinkActivityInput,
       actor?: { id: string; name: string },
     ): Promise<DailyLogActivityRow> {
-      assertDate(logDate, "logDate");
+      assertLoggableDate(logDate);
       const activity = await repository.findActivity(projectId, input.activityId);
       if (!activity) throw new BadRequestError("activityId does not belong to this project");
       const buildingId = activity.building_id;
@@ -258,7 +258,7 @@ export function dailyLogsService(
       input: CreateDailyLogEntryInput,
       author: { id: string; name: string; role: string },
     ): Promise<DailyLogEntry> {
-      assertDate(logDate, "logDate");
+      assertLoggableDate(logDate);
       const raw = input.bodyHtml ?? "";
       const hasText = stripHtml(raw) !== "";
       // Under a form, a photo with no caption is still worth keeping.

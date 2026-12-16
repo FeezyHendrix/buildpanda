@@ -44,10 +44,10 @@ function Thumbnail({ item, onRemove }: {
     item: PickedUpdateMedia;
     onRemove: () => void;
 }) {
-    return (<div className="field-stack w-[31.5%] overflow-hidden rounded-xl bg-surface-alt" style={{ aspectRatio: 1 }}>
+    return (<div className="field-stack w-[31.5%] overflow-hidden bg-surface-alt" style={{ aspectRatio: 1 }}>
       {item.type === "video" ? (<div className="field-stack flex-1 items-center justify-center gap-1">
           <Ionicons name="videocam-outline" size={22} color={ICON_MUTED}/>
-          <Text tone="secondary" className="text-[10px] uppercase">
+          <Text tone="secondary" className="text-xs">
             Video
           </Text>
         </div>) : (<Image source={{ uri: item.uri }} contentFit="cover" style={{ flex: 1 }}/>)}
@@ -64,9 +64,9 @@ function PickerButton({ icon, label, busy, onPress, }: {
     busy: boolean;
     onPress: () => void;
 }) {
-    return (<button onClick={onPress} disabled={busy} role="button" aria-label={label} className="min-h-11 min-w-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-dashed border-grey-200 px-4 active:bg-surface-alt" type="button">
+    return (<button onClick={onPress} disabled={busy} role="button" aria-label={label} className="min-h-11 min-w-11 flex-1 flex-row items-center justify-center gap-2 border border-dashed border-grey-200 px-4 active:bg-surface-alt" type="button">
       {busy ? <Spinner size="xs"/> : <Ionicons name={icon} size={20} color={ICON_BRAND}/>}
-      <Text weight="semibold" tone="brand" className="text-[13px]">
+      <Text weight="semibold" tone="brand" className="text-sm">
         {label}
       </Text>
     </button>);

@@ -47,6 +47,7 @@ export interface InvoiceParty {
 }
 
 export interface InvoicePayment {
+  sourceFileId?: string | null;
   id: string;
   amount: number;
   method: PaymentMethod;
@@ -77,6 +78,7 @@ export interface Invoice {
   id: string;
   invoiceType: InvoiceType;
   vendorName: string;
+  vendorPhone?: string | null;
   trade: string;
   number: string | null;
   status: InvoiceStatus;
@@ -146,6 +148,7 @@ export interface InvoiceRow {
   project_id: string;
   invoice_type: InvoiceType;
   vendor_name: string;
+  vendor_phone?: string | null;
   trade: string;
   number: string | null;
   status: StoredInvoiceStatus | InvoiceStatus;
@@ -210,6 +213,7 @@ export interface InvoiceLineItemRow {
 }
 
 export interface InvoicePaymentRow {
+  source_file_id?: string | null;
   id: string;
   invoice_id: string;
   amount: string;
@@ -295,6 +299,7 @@ export interface CreateInvoiceInput {
   counterparty?: string | null;
   contractId?: string | null;
   vendorName: string;
+  vendorPhone?: string | null;
   trade: string;
   number?: string;
   status?: StoredInvoiceStatus;
@@ -331,6 +336,7 @@ export interface EditInvoiceInput {
   counterparty?: string | null;
   contractId?: string | null;
   vendorName?: string;
+  vendorPhone?: string | null;
   trade?: string;
   number?: string;
   status?: StoredInvoiceStatus;
@@ -362,6 +368,7 @@ export interface EditInvoiceInput {
 }
 
 export interface AddPaymentInput {
+  sourceFileId?: string;
   amount: number;
   method?: PaymentMethod;
   paidAt?: string;
@@ -393,6 +400,7 @@ export interface InvoiceWithPayments {
   id: string;
   number: string | null;
   vendorName: string;
+  vendorPhone?: string | null;
   invoiceType: InvoiceType;
   status: InvoiceStatus;
   workflowStatus: StoredInvoiceStatus;

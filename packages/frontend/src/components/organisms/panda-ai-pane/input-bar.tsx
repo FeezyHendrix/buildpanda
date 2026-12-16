@@ -1,5 +1,8 @@
-import type { KeyboardEvent } from "react";
+import { useEffect, type KeyboardEvent, type RefObject } from "react";
 import { SendIcon, SquareIcon } from "./icons";
+
+const ACTION =
+  "flex size-8 items-center justify-center text-white outline-none transition-[background-color,scale] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-gray-900/20";
 
 export function InputBar({
   input,
@@ -7,19 +10,25 @@ export function InputBar({
   streaming,
   onSend,
   onStop,
-  onReset,
-  hasMessages,
   error,
+  inputRef,
 }: {
   input: string;
   setInput: (value: string) => void;
   streaming: boolean;
   onSend: () => void;
   onStop: () => void;
-  onReset: () => void;
-  hasMessages: boolean;
   error: string | null;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
 }) {
+  // Grow with the question, up to the max height set on the textarea.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [input, inputRef]);
+
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -28,56 +37,42 @@ export function InputBar({
   };
 
   return (
-    <div className="shrink-0 border-t border-line-hair bg-white p-4">
-      {error && (
-        <div className="mb-3 rounded-lg bg-red-50 p-2 text-xs text-red-700">
+    <div className="shrink-0 bg-white px-4 pb-4">
+      {error ? (
+        <div role="alert" className="mb-3 bg-negative-50 px-3 py-2 text-xs text-negative-600">
           {error}
         </div>
-      )}
+      ) : null}
 
-      <div className="relative flex items-end rounded-xl border border-line-hair bg-surface-alt p-1 focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500">
+      <div className="flex items-end gap-2 border border-[#EBEBEB] bg-white p-1.5 transition-colors focus-within:border-[#111827]">
         <textarea
+          ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask Panda AI..."
-          className="max-h-32 min-h-[44px] w-full resize-none bg-transparent py-3 pl-3 pr-12 text-sm text-gray-900 outline-none placeholder:text-gray-400 no-scrollbar"
+          placeholder="Ask about this project"
+          aria-label="Ask Panda AI"
+          className="max-h-32 min-h-8 w-full resize-none bg-transparent px-1.5 py-1.5 text-caption-l text-black-500 outline-none placeholder:text-grey-450 no-scrollbar"
           rows={1}
         />
-        <div className="absolute bottom-2 right-2">
-          {streaming ? (
-            <button
-              onClick={onStop}
-              className="flex size-8 items-center justify-center rounded-lg bg-gray-900 text-white transition-colors hover:bg-gray-800"
-              title="Stop generating"
-            >
-              <SquareIcon className="size-4" />
-            </button>
-          ) : (
-            <button
-              onClick={onSend}
-              disabled={!input.trim()}
-              className="flex size-8 items-center justify-center rounded-lg bg-primary-500 text-white transition-colors hover:bg-primary-600 disabled:opacity-50 disabled:hover:bg-primary-500"
-            >
-              <SendIcon className="ml-0.5 size-4" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="mt-3 flex items-center justify-between px-1">
-        <span className="text-[10px] text-gray-400">
-          AI can make mistakes. Verify important info.
-        </span>
-        {hasMessages && (
+        {streaming ? (
+          <button type="button" onClick={onStop} aria-label="Stop generating" className={`${ACTION} shrink-0 bg-[#111827] hover:bg-black`}>
+            <SquareIcon className="size-4" />
+          </button>
+        ) : (
           <button
-            onClick={onReset}
-            className="text-[11px] font-medium text-gray-500 transition-colors hover:text-gray-900"
+            type="button"
+            onClick={onSend}
+            disabled={!input.trim()}
+            aria-label="Send"
+            className={`${ACTION} shrink-0 bg-primary-500 hover:bg-primary-600 disabled:bg-[#EBEBEB] disabled:text-grey-450 disabled:active:scale-100`}
           >
-            New chat
+            <SendIcon className="ml-0.5 size-4" />
           </button>
         )}
       </div>
+
+      <p className="mt-2 text-xs text-grey-450">Panda AI can make mistakes. Check important figures against the record.</p>
     </div>
   );
 }

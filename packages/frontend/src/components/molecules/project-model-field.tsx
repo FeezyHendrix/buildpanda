@@ -23,7 +23,7 @@ export function ProjectModelField({ file, onChange }: Props) {
       <span className="text-xs text-ink-muted">Optional</span>
     </div>
     <p className="mt-2 text-sm leading-6 text-ink-muted">Add an IFC model from your architect now, or upload one after creating the project.</p>
-    <div className="mt-4 flex flex-col gap-4 rounded-lg bg-surface-alt p-4 sm:flex-row sm:items-center"
+    <div className="mt-4 flex flex-col gap-4 bg-surface-alt p-4 sm:flex-row sm:items-center"
       onDragOver={event => event.preventDefault()}
       onDrop={event => { event.preventDefault(); select(event.dataTransfer.files); }}>
       <div className="min-w-0 flex-1">

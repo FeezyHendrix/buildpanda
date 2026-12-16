@@ -8,7 +8,10 @@ import { periodReportService } from "./period-report.ts";
 import type { ReportPeriod } from "../../lib/report-period.ts";
 import { filesRepository } from "../files/repository.ts";
 import { filesService } from "../files/service.ts";
-import type { CreateDailyLogEntryInput, LinkActivityInput, UpsertDailyLogInput } from "./types.ts";
+import { FOLLOW_UP_KINDS } from "./types.ts";
+import type { CreateDailyLogEntryInput, FollowUpSources, LinkActivityInput, UpsertDailyLogInput } from "./types.ts";
+import { FOLLOW_UP_PERMISSIONS } from "./follow-ups.ts";
+import { buildFollowUpSources, buildFollowUpsService } from "./follow-ups-wiring.ts";
 import {
   projectIdParams,
   dateParams,
@@ -22,6 +25,7 @@ import {
   reportEmailBody,
   entryBody,
   entryParams,
+  followUpsResponse,
 } from "./schemas.ts";
 
 function todayIso(): string {
@@ -30,6 +34,7 @@ function todayIso(): string {
 
 const dailyLogRoutes: FastifyPluginAsync = async (fastify) => {
   const service = buildDailyLogsService(fastify.db, fastify.queue);
+  const followUps = buildFollowUpsService(fastify.db);
 
   const reports = dailyReportService(fastify.db, {
     logs: service,
@@ -92,6 +97,27 @@ const dailyLogRoutes: FastifyPluginAsync = async (fastify) => {
         role,
       });
       return reply.status(201).send(entry);
+    },
+  );
+
+  // POST, not GET: it reads the saved entry and runs a model over it.
+  fastify.post<{ Params: { id: string; date: string; entryId: string } }>(
+    "/projects/:id/daily-logs/:date/entries/:entryId/follow-ups",
+    { schema: { params: entryParams, response: { 200: followUpsResponse } } },
+    async (request) => {
+      const { id, date, entryId } = request.params;
+      const project = await request.requireProjectPermission(id, "dailyLog", "create");
+      const user = request.requireAuth();
+      const all = buildFollowUpSources(fastify.db, fastify.queue, request, project, date);
+      const sources: FollowUpSources = {};
+      for (const kind of FOLLOW_UP_KINDS) {
+        const checks = FOLLOW_UP_PERMISSIONS[kind].map(([resource, action]) =>
+          request.requireProjectPermission(id, resource, action).then(() => true, () => false),
+        );
+        // every permission must hold; anything unknown denies
+        if ((await Promise.all(checks)).every(Boolean)) sources[kind] = all[kind];
+      }
+      return { suggestions: await followUps.suggest(project.id, date, entryId, user.id, sources) };
     },
   );
 

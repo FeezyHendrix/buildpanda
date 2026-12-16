@@ -1,9 +1,9 @@
+import type { CSSProperties } from "react";
+import { MessagingConnectionCard } from "@/components/molecules/messaging-connection-card";
+import { MESSAGING_CHANNELS } from "@/lib/messaging-connection";
 import { ProjectSetupChecklist } from "@/components/molecules/project-setup-checklist";
 import { Link } from "react-router-dom";
-import { Badge } from "@/components/atoms/badge";
-import { Card } from "@/components/atoms/card";
 import { ProgressBar } from "@/components/atoms/progress-bar";
-import { PageHeader } from "@/components/molecules/page-header";
 import { TourGuide } from "@/components/molecules/tour-guide";
 import { useProjectContext } from "@/layouts/project-layout";
 import { useStageScope } from "@/contexts/stage-scope-context";
@@ -16,8 +16,7 @@ import { CONSTRUCTION_TOUR_KEY, CONSTRUCTION_TOUR_STEPS } from "@/lib/tour-steps
 import { useProjectRiskFactors } from "@/hooks/use-risks";
 import { ProjectRiskBadge } from "./overview/project-risk-badge";
 
-import { WhatsNextCard } from "@/components/organisms/whats-next-card";
-import { WeatherDashboard } from "@/components/organisms/weather-dashboard";
+import { HealthTrendChart } from "@/components/organisms/charts/health-trend-chart";
 import { CashFlowSCurve } from "@/components/organisms/charts/cash-flow-s-curve";
 import { BudgetVsActualBar } from "@/components/organisms/charts/budget-vs-actual-bar";
 import { useSession } from "@/stores/auth";
@@ -27,51 +26,39 @@ import { OverviewKpis } from "./overview/overview-kpis";
 import { NeedsAttentionCard } from "./overview/needs-attention-card";
 import { ProgrammeCard } from "./overview/programme-card";
 import { FieldActivityCard } from "./overview/field-activity-card";
+import { HealthSection } from "./overview/health-section";
+import { CardHeaderLink, OverviewCard } from "./overview/overview-card";
+import { BuildingStatusBadge } from "./buildings/building-status-badge";
+import { OverviewGreeting } from "./overview/overview-greeting";
+import { WeatherSection } from "./overview/weather-section";
 import { FeatureGate } from "@/components/atoms/feature-gate";
 import type { Building } from "@/api/buildings";
 
 const RECENT_UPDATE_LIMIT = 2;
-const PANEL_CLASS = "rounded-[16px] flex flex-col h-full py-0 px-0";
+/** Position in the page's one entrance: each row follows the last by a shorter gap. */
+const rise = (index: number) => ({ "--rise": index } as CSSProperties);
 const EMPTY_CATEGORIES: never[] = [];
 const EMPTY_POINTS: never[] = [];
 
-const BUILDING_STATUS: Record<Building["status"], { tone: "success" | "info" | "warning" | "neutral"; label: string }> = {
-  completed: { tone: "success", label: "Completed" },
-  active: { tone: "info", label: "Active" },
-  on_hold: { tone: "warning", label: "On Hold" },
-  planned: { tone: "neutral", label: "Planned" },
-};
-
-function BuildingCard({ building, projectId }: { building: Building; projectId: string }) {
-  const status = BUILDING_STATUS[building.status];
+/** One building in the overview's Buildings card: name, status, and the same weighted progress its stages page shows. */
+function BuildingRow({ building, projectId }: { building: Building; projectId: string }) {
   return (
-    <Card className="p-4 flex flex-col gap-3 rounded-xl shadow-sm border border-gray-200">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Link
-            to={`/project/${projectId}/buildings/${building.id}/stages`}
-            className="text-base font-semibold text-gray-900 hover:text-[#004DE7]"
-          >
-            {building.name}
-          </Link>
-          {building.code ? (
-            <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[11px] font-medium text-gray-600">
-              {building.code}
-            </span>
-          ) : null}
-        </div>
-        <Badge tone={status.tone} size="sm">
-          {status.label}
-        </Badge>
+    <li className="flex items-center gap-4 px-3.5 py-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <Link
+          to={`/project/${projectId}/buildings/${building.id}/stages`}
+          className="truncate text-caption-l font-semibold text-black-500 hover:text-[#004DE7] hover:underline"
+        >
+          {building.name}
+        </Link>
+        {building.code ? <span className="shrink-0 text-xs font-medium text-grey-450">{building.code}</span> : null}
       </div>
-      <div className="flex flex-col gap-1.5 mt-2">
-        <div className="flex items-center justify-between text-xs text-gray-500">
-          <span>Progress</span>
-          <span className="font-medium text-gray-900">{building.progressPercent}%</span>
-        </div>
-        <ProgressBar value={building.progressPercent} className="h-2" />
+      <BuildingStatusBadge status={building.status} />
+      <div className="flex w-40 shrink-0 items-center gap-3 max-sm:w-24">
+        <ProgressBar value={building.progressPercent} className="h-1.5 flex-1" aria-label={`${building.name} progress`} />
+        <span className="w-9 text-right text-xs font-semibold tabular-nums text-black-500">{building.progressPercent}%</span>
       </div>
-    </Card>
+    </li>
   );
 }
 
@@ -99,68 +86,78 @@ export default function ProjectOverview() {
     enabled: true,
   });
 
+  const healthPoints = snapshot.data?.health.trendOldestFirst ?? [];
+
   return (
-    <div className="w-full px-4 lg:px-6 pt-4 pb-8 sm:px-10">
-      <PageHeader
-        title={`Welcome back, ${firstName}`}
-        badges={
-          <div className="flex items-center gap-2 order-1 lg:order-2 self-end lg:self-auto">
-            <ProjectRiskBadge projectId={project.id} />
-          </div>
-        }
-      />
+    <div className="w-full px-4 py-6 lg:px-8">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <OverviewGreeting firstName={firstName} />
+        <ProjectRiskBadge projectId={project.id} />
+      </div>
+
+      {MESSAGING_CHANNELS.map((channel) => (
+        <MessagingConnectionCard key={`${project.id}:${channel.id}`} projectId={project.id} projectName={project.name} channel={channel} />
+      ))}
 
       {realBuildings.length > 1 ? (
-        <section className="mt-8 flex flex-col gap-4">
-          <h2 className="text-sm font-semibold text-gray-900">Buildings</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <OverviewCard
+          title="Buildings"
+          className="mt-8"
+          action={<CardHeaderLink to={`/project/${project.id}/buildings`}>View All</CardHeaderLink>}
+        >
+          <ul className="divide-y divide-[#EEEEEE]">
             {realBuildings.map((b) => (
-              <BuildingCard key={b.id} building={b} projectId={project.id} />
+              <BuildingRow key={b.id} building={b} projectId={project.id} />
             ))}
-          </div>
-        </section>
+          </ul>
+        </OverviewCard>
       ) : null}
 
       <ProjectSetupChecklist />
-      <div className="my-4"><WhatsNextCard projectId={project.id} /></div>
-      <OverviewKpis project={project} />
 
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <CashFlowSCurve
-            points={finance?.cashFlow.points ?? EMPTY_POINTS}
-            programmeCurve={snapshot.data?.schedule.programmeCostCurve}
-            currency={project.currency}
-            isLoading={snapshot.isPending}
-          />
-        </div>
-        <NeedsAttentionCard projectId={project.id} className={PANEL_CLASS} />
+      {/* The figures a PM opens the page for come first, then what needs a decision, then the supporting detail. */}
+      <div className="overview-rise mt-6" style={rise(0)}>
+        <OverviewKpis project={project} />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="overview-rise mt-5.75 grid grid-cols-1 gap-5.75 lg:grid-cols-[minmax(0,474fr)_minmax(0,534fr)]" style={rise(1)}>
+        <NeedsAttentionCard projectId={project.id} />
+        <ProgrammeCard project={project} />
+      </div>
+
+      <div className="overview-rise mt-5.75" style={rise(2)}>
+        <HealthSection projectId={project.id} />
+      </div>
+
+      <FeatureGate flag="projects.weather">
+        <div className="overview-rise mt-5.75" style={rise(3)}>
+          <WeatherSection projectId={project.id} />
+        </div>
+      </FeatureGate>
+
+      <div className="overview-rise mt-5.75 grid grid-cols-1 gap-5.75 lg:grid-cols-2" style={rise(3)}>
+        <CashFlowSCurve
+          points={finance?.cashFlow.points ?? EMPTY_POINTS}
+          programmeCurve={snapshot.data?.schedule.programmeCostCurve}
+          currency={project.currency}
+          isLoading={snapshot.isPending}
+        />
         <BudgetVsActualBar
           categories={finance?.budget.categories ?? EMPTY_CATEGORIES}
           currency={project.currency}
           isLoading={snapshot.isPending}
         />
-        <ProgrammeCard project={project} className={PANEL_CLASS} />
-      </div>
-
-      <FeatureGate flag="projects.weather">
-        <div className="mt-6">
-          <WeatherDashboard projectId={project.id} />
-        </div>
-      </FeatureGate>
-
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <FieldActivityCard projectId={project.id} className={PANEL_CLASS} />
-
-      </div>
-
-      <div className="mt-6 grid grid-cols-1 gap-4 pb-8 lg:grid-cols-2">
-        <RecentUpdatesPanel updates={recent} projectId={project.id} className={PANEL_CLASS} />
+        <FieldActivityCard projectId={project.id} />
+        {healthPoints.length >= 2 ? (
+          <OverviewCard title="Health Trend">
+            <div className="p-3.5">
+              <HealthTrendChart points={healthPoints} compact />
+            </div>
+          </OverviewCard>
+        ) : null}
+        <RecentUpdatesPanel updates={recent} projectId={project.id} />
         <div id="risk-factors" className="scroll-mt-24">
-          <RiskFactorsPanel projectId={project.id} risks={risks} className={PANEL_CLASS} />
+          <RiskFactorsPanel projectId={project.id} risks={risks} />
         </div>
       </div>
 

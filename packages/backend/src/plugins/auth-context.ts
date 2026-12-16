@@ -272,8 +272,8 @@ const authContextPlugin: FastifyPluginAsync = async (fastify) => {
         // no session to check: the opaque invitation id is the credential, as
         // with the project-invite link above. Reading it returns only the org
         // name, invited email and role; declining only moves pending -> rejected.
-        (method === "GET" && /^\/invitations\/[^/?]+(\?|$)/.test(url)) ||
-        (method === "POST" && /^\/invitations\/[^/?]+\/decline(\?|$)/.test(url)) ||
+        (method === "GET" && /^\/v2\/invitations\/[^/?]+(\?|$)/.test(url)) ||
+        (method === "POST" && /^\/v2\/invitations\/[^/?]+\/decline(\?|$)/.test(url)) ||
         (method === "GET" && /^\/share\/[^/?]+(\/file)?$/.test(url)) ||
         (method === "POST" && /^\/rfi-reply\/[^/?]+$/.test(url)) ||
         (method === "POST" && url === "/leads/consultation") ||

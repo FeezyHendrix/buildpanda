@@ -1,5 +1,6 @@
 import type { CommentAssignee } from "@/api/participants";
-import { Field, OptionRow } from "@/components/atoms";
+import { OptionRow } from "@/components/atoms";
+import { DateField } from "./date-field";
 import { isIsoDate } from "@/lib/dates";
 const UNASSIGNED = "unassigned";
 const IMPACT_OPTIONS = ["No", "Yes"] as const;
@@ -55,7 +56,7 @@ export function isDueDateValid(value: string): boolean {
 export function RfiFormFields({ dueDate, onDueDateChange, costImpact, onCostImpactChange, scheduleImpact, onScheduleImpactChange, ballInCourtId, ballInCourtName, onBallInCourtChange, assignees, }: RfiFormFieldsProps) {
     return (<>
       <BallInCourtPicker assignees={assignees} valueId={ballInCourtId} valueName={ballInCourtName} onChange={onBallInCourtChange}/>
-      <Field label="Due date" value={dueDate} onChangeText={onDueDateChange} placeholder="YYYY-MM-DD" autoCapitalize="none" autoCorrect={false} error={isDueDateValid(dueDate) ? undefined : "Enter a date as YYYY-MM-DD."}/>
+      <DateField label="Due date" value={dueDate} onChange={onDueDateChange} optional/>
       <ImpactRow label="Cost impact" value={costImpact} onChange={onCostImpactChange}/>
       <ImpactRow label="Schedule impact" value={scheduleImpact} onChange={onScheduleImpactChange}/>
     </>);

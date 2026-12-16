@@ -7,7 +7,7 @@ import { useAudioPlayer, useAudioPlayerStatus } from "@/platform/audio";
 import { router } from "@/navigation";
 import { useState } from "react";
 import type { DrawingMarkup, DrawingMarkupComment } from "@/api/drawing-markup";
-import { PendingBadge, Spinner, Text } from "@/components/atoms";
+import { Badge, PendingBadge, Spinner, Text } from "@/components/atoms";
 import { ICON_BRAND, ICON_DANGER, ICON_INVERSE, ICON_MUTED, ICON_STRONG, ICON_SUBTLE, ICON_SUCCESS } from "@/constants/colors";
 import type { Db } from "@/db/client";
 import { useLocalDb } from "@/db/provider";
@@ -64,9 +64,9 @@ function AudioCommentControl({ comment, onError, }: {
             setLoading(false);
         }
     }
-    return (<button onClick={() => void toggle()} role="button" aria-label={status.playing ? "Pause voice note" : "Play voice note"} className="mt-1 h-11 flex-row items-center gap-2 self-start rounded-full bg-primary-50 px-4" type="button">
+    return (<button onClick={() => void toggle()} role="button" aria-label={status.playing ? "Pause voice note" : "Play voice note"} className="mt-1 h-11 flex-row items-center gap-2 self-start bg-primary-50 px-4" type="button">
       {loading ? (<Spinner size="xs"/>) : (<Ionicons name={status.playing ? "pause" : "play"} size={16} color={ICON_BRAND}/>)}
-      <Text weight="semibold" tone="brand" className="text-[13px]">
+      <Text weight="semibold" tone="brand" className="text-sm">
         Voice note{mediaClock(comment.mediaDurationSeconds)}
       </Text>
     </button>);
@@ -92,9 +92,9 @@ function VideoCommentControl({ comment, onError, }: {
             setLoading(false);
         }
     }
-    return (<button onClick={() => void open()} role="button" aria-label="Play video note" className="mt-1 h-11 flex-row items-center gap-2 self-start rounded-full bg-primary-50 px-4" type="button">
+    return (<button onClick={() => void open()} role="button" aria-label="Play video note" className="mt-1 h-11 flex-row items-center gap-2 self-start bg-primary-50 px-4" type="button">
       {loading ? <Spinner size="xs"/> : <Ionicons name="videocam" size={16} color={ICON_BRAND}/>}
-      <Text weight="semibold" tone="brand" className="text-[13px]">
+      <Text weight="semibold" tone="brand" className="text-sm">
         Video note{mediaClock(comment.mediaDurationSeconds)}
       </Text>
     </button>);
@@ -105,9 +105,9 @@ function FollowUpChip({ label, pending, onPress, }: {
     pending: boolean;
     onPress: () => void;
 }) {
-    return (<button onClick={onPress} role="link" aria-label={`Open ${label}`} className="h-11 flex-row items-center gap-2 rounded-full bg-primary-50 px-4" type="button">
+    return (<button onClick={onPress} role="link" aria-label={`Open ${label}`} className="h-11 flex-row items-center gap-2 bg-primary-50 px-4" type="button">
       <Ionicons name="link-outline" size={14} color={ICON_BRAND}/>
-      <Text weight="semibold" tone="brand" numberOfLines={1} className="max-w-56 text-[13px]">
+      <Text weight="semibold" tone="brand" numberOfLines={1} className="max-w-56 text-sm">
         {label}
       </Text>
       {pending ? <PendingBadge /> : null}
@@ -143,15 +143,15 @@ function CommentRow({ comment, onError, }: {
 }) {
     return (<div className="field-stack pb-3">
       <div className="field-stack flex-row flex-wrap items-center gap-2">
-        <Text weight="semibold" className="text-[13px]">
+        <Text weight="semibold" className="text-sm">
           {comment.authorName ?? "You"}
         </Text>
-        {comment.isPendingSync ? (<PendingBadge />) : (<Text tone="secondary" className="text-[11px]">
+        {comment.isPendingSync ? (<PendingBadge />) : (<Text tone="secondary" className="text-xs">
             {formatDateTime(comment.createdAt)}
           </Text>)}
         {comment.assigneeName ? (<div className="field-stack flex-row items-center gap-1 rounded-full bg-surface-alt px-2 py-0.5">
             <Ionicons name="person-outline" size={10} color={ICON_MUTED}/>
-            <Text tone="secondary" className="text-[10px]">
+            <Text tone="secondary" className="text-xs">
               {comment.assigneeName}
             </Text>
           </div>) : null}
@@ -184,26 +184,22 @@ export function MarkupPanel({ markup, busy, onAddComment, onResolve, onDelete, o
     return (<div className="field-stack border-t border-hairline bg-surface">
       <div className="field-stack flex-row items-center gap-2 px-4 pt-3">
         <div className="field-stack h-3 w-3 rounded-full" style={{ backgroundColor: markup.color }}/>
-        <Text weight="semibold" className="text-[15px]">
+        <Text weight="semibold" className="text-sm">
           {KIND_LABELS[markup.kind]}
         </Text>
         {markup.revisionLabel ? (<Text tone="secondary" className="text-xs">
             {markup.revisionLabel}
           </Text>) : null}
-        {resolved ? (<div className="field-stack rounded-full bg-success-50 px-2 py-0.5">
-            <Text weight="semibold" tone="brand" className="text-[9px] uppercase">
-              Resolved
-            </Text>
-          </div>) : null}
+        {resolved ? (<Badge tone="success">Resolved</Badge>) : null}
         <div className="field-stack flex-1"/>
         {busy ? <Spinner size="xs"/> : null}
-        <PermissionGate permission={features.documents.actions.markup}><button onClick={() => onResolve(!resolved)} disabled={busy} role="button" aria-label={resolved ? "Reopen markup" : "Resolve markup"} className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-alt" type="button">
+        <PermissionGate permission={features.documents.actions.markup}><button onClick={() => onResolve(!resolved)} disabled={busy} role="button" aria-label={resolved ? "Reopen markup" : "Resolve markup"} className="h-11 w-11 items-center justify-center active:bg-surface-alt" type="button">
           <Ionicons name={resolved ? "refresh-outline" : "checkmark-circle-outline"} size={22} color={ICON_SUCCESS}/>
         </button></PermissionGate>
-        <PermissionGate permission={features.documents.actions.markup}><button onClick={onDelete} disabled={busy} role="button" aria-label="Delete markup" className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-alt" type="button">
+        <PermissionGate permission={features.documents.actions.markup}><button onClick={onDelete} disabled={busy} role="button" aria-label="Delete markup" className="h-11 w-11 items-center justify-center active:bg-surface-alt" type="button">
           <Ionicons name="trash-outline" size={20} color={ICON_DANGER}/>
         </button></PermissionGate>
-        <button onClick={onClose} role="button" aria-label="Close markup panel" className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-alt" type="button">
+        <button onClick={onClose} role="button" aria-label="Close markup panel" className="h-11 w-11 items-center justify-center active:bg-surface-alt" type="button">
           <Ionicons name="close" size={22} color={ICON_STRONG}/>
         </button>
       </div>
@@ -215,20 +211,20 @@ export function MarkupPanel({ markup, busy, onAddComment, onResolve, onDelete, o
       {db ? <FollowUpLinks db={db} markupId={markup.id}/> : null}
 
       <Scroller className="max-h-44 px-4 pt-2" keyboardShouldPersistTaps="handled">
-        {markup.comments.length === 0 && !busy ? (<Text tone="secondary" className="pb-2 text-[13px]">
+        {markup.comments.length === 0 && !busy ? (<Text tone="secondary" className="pb-2 text-sm">
             No replies yet. Reply below to start the thread on this markup.
           </Text>) : (markup.comments.map((comment) => (<CommentRow key={comment.id} comment={comment} onError={onError}/>)))}
         {busy ? (<div className="field-stack flex-row items-center gap-2 pb-2">
             <Spinner size="xs"/>
-            <Text tone="secondary" className="text-[11px]">
+            <Text tone="secondary" className="text-xs">
               Saving…
             </Text>
           </div>) : null}
       </Scroller>
 
       <PermissionGate permission={features.documents.actions.markup}><div className="field-stack flex-row items-center gap-2 px-4 pb-3 pt-1">
-        <ImageTextInput value={draft} onChangeText={setDraft} placeholder="Reply…" placeholderTextColor={ICON_SUBTLE} multiline className="max-h-24 min-h-11 flex-1 rounded-xl bg-surface-alt px-3 py-2.5 text-[15px] text-black-500" style={{ fontFamily: "Inter_400Regular" }}/>
-        <button onClick={send} disabled={busy || !draft.trim()} role="button" aria-label="Send reply" className={`h-11 w-11 items-center justify-center rounded-full ${draft.trim() && !busy ? "bg-primary-500" : "bg-surface-alt"}`} type="button">
+        <ImageTextInput value={draft} onChangeText={setDraft} placeholder="Reply…" placeholderTextColor={ICON_SUBTLE} multiline className="max-h-24 min-h-11 flex-1 border-[0.5px] border-border bg-surface px-3 py-2.5 font-inter text-base outline-none focus:border-black-500 text-black-500"/>
+        <button onClick={send} disabled={busy || !draft.trim()} role="button" aria-label="Send reply" className={`h-11 w-11 items-center justify-center ${draft.trim() && !busy ? "bg-primary-500" : "bg-surface-alt"}`} type="button">
           <Ionicons name="send" size={18} color={draft.trim() && !busy ? ICON_INVERSE : ICON_SUBTLE}/>
         </button>
       </div></PermissionGate>

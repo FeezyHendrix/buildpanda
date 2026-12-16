@@ -134,22 +134,23 @@ export function previewQuantity(
  * The status-bar figure while drawing: what has been measured so far, in the
  * tool's own unit, before any height, depth or typical factor is known.
  */
-export function runningTotal(tool: MeasureTool, vertices: number[][], mmPerPt: number): string | null {
+export function runningTotal(tool: MeasureTool, vertices: number[][], mmPerPt: number, lengthUnit: "m" | "mm" = "m"): string | null {
   if (vertices.length === 0 || !(mmPerPt > 0)) return null;
   const toM = mmPerPt / 1000;
+  // a length in the unit the take-off shows; areas stay in m²
+  const len = (pt: number): string => (lengthUnit === "mm" ? `${Math.round(pt * mmPerPt).toLocaleString("en")} mm` : `${formatQty(round2(pt * toM))} m`);
   switch (tool) {
     case "count":
       return `${vertices.length} pin${vertices.length === 1 ? "" : "s"} so far`;
     case "length":
     case "polyline":
     case "wall_area":
-      return `${formatQty(round2(pathLengthPt(vertices) * toM))} m so far`;
+      return `${len(pathLengthPt(vertices))} so far`;
     case "area":
     case "volume": {
-      if (vertices.length < 3) return `${formatQty(round2(pathLengthPt(vertices) * toM))} m so far`;
+      if (vertices.length < 3) return `${len(pathLengthPt(vertices))} so far`;
       const area = formatQty(round2(polygonAreaPt2(vertices) * toM * toM));
-      const perimeter = formatQty(round2(perimeterPt(vertices) * toM));
-      return `${area} m² so far · perimeter ${perimeter} m`;
+      return `${area} m² so far · perimeter ${len(perimeterPt(vertices))}`;
     }
   }
 }

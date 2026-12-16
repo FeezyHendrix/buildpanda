@@ -37,7 +37,7 @@ export const ConnectionBanner = memo(function ConnectionBanner() {
         : "flex-row items-center gap-2 self-center rounded-full bg-success-600 px-4 py-2")}>
         <Ionicons name={offline ? "cloud-offline-outline" : "cloud-done-outline"} size={14} color={ICON_INVERSE}/>
         <Text weight="semibold" tone="inverse" className="text-xs">
-          {offline ? "Offline — saved on this device" : "Back online"}
+          {offline ? "Offline. Saved on this device" : "Back online"}
         </Text>
       </div>
     </div>);

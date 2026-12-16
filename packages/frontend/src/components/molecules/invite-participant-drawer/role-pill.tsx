@@ -14,7 +14,7 @@ export function RolePill({
       type="button"
       onClick={onSelect}
       className={cn(
-        "flex w-full items-start gap-3 rounded-lg border p-3.5 text-left transition-all duration-150",
+        "flex w-full items-start gap-3 border p-3.5 text-left transition-all duration-150",
         selected ? "border-primary-500 bg-primary-50" : "border-line-hair hover:border-line-hover",
       )}
     >

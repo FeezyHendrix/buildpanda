@@ -71,6 +71,21 @@ export function preconSessionRepository(db: Knex) {
           if (proposalId) q.where({ proposal_id: proposalId });
         })
         .orderBy("created_at", "desc"),
+    // a folder's sessions: its own, plus the linked proposal's
+    sessionsByTakeoff: (orgId: string, takeoffId: string, proposalId: string | null) =>
+      db<PreconSessionRow>("precon_sessions")
+        .where({ org_id: orgId })
+        .where((q) => {
+          q.where({ takeoff_id: takeoffId });
+          if (proposalId) q.orWhere({ proposal_id: proposalId });
+        })
+        .orderBy("created_at", "desc"),
+    linkTakeoffSessionsToProposal: (takeoffId: string, proposalId: string) =>
+      db<PreconSessionRow>("precon_sessions").where({ takeoff_id: takeoffId }).update({ proposal_id: proposalId, updated_at: db.fn.now() }),
+    // sheets, bills, programme, markups and workbooks go with each session (ON DELETE CASCADE)
+    deleteTakeoffSessions: (takeoffId: string) => db<PreconSessionRow>("precon_sessions").where({ takeoff_id: takeoffId }).delete(),
+    unlinkTakeoffSessions: (takeoffId: string) =>
+      db<PreconSessionRow>("precon_sessions").where({ takeoff_id: takeoffId }).update({ proposal_id: null, updated_at: db.fn.now() }),
     linkSessionToProposal: (sessionId: string, proposalId: string) =>
       db<PreconSessionRow>("precon_sessions")
         .where({ id: sessionId })

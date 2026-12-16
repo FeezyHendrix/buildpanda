@@ -213,7 +213,7 @@ function InspectionEditForm({
           </p>
         </div>
 
-        <div className="flex items-start justify-between gap-3 rounded-lg border border-line-hair p-3">
+        <div className="flex items-start justify-between gap-3 border border-line-hair p-3">
           <span className="text-sm text-gray-700">
             <span className="block font-medium text-gray-900">This is a hold point</span>
             <span className="mt-0.5 block text-xs text-gray-500">

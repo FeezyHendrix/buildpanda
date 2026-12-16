@@ -9,6 +9,7 @@ export type PurchaseOrderStatus =
   | "Cancelled";
 
 export interface PurchaseOrderItem {
+  unit?: string | null; imageFileIds?: string[]; images?: { fileId: string; fileName: string }[];
   id: string;
   description: string;
   quantity: number;
@@ -21,6 +22,8 @@ export interface PurchaseOrderItem {
 }
 
 export interface PurchaseOrder {
+  attachmentFileIds?: string[]; attachments?: { fileId: string; fileName: string }[];
+  receipts?: { id: string; note: string | null; receivedAt: string; attachments: { fileId: string; fileName: string }[] }[];
   id: string;
   poNumber: string;
   vendorName: string;
@@ -47,6 +50,7 @@ export interface PurchaseOrder {
 }
 
 export interface PurchaseOrderItemInput {
+  unit?: string | null; imageFileIds?: string[];
   description: string;
   quantity: number;
   unitPrice: number;
@@ -57,6 +61,7 @@ export interface PurchaseOrderItemInput {
  * cancel / close, so the form never offers a status to type.
  */
 export interface PurchaseOrderInput {
+  attachmentFileIds?: string[];
   poNumber?: string;
   vendorName: string;
   supplierId?: string | null;
@@ -73,6 +78,7 @@ export interface ReceiveLineInput {
 }
 
 export interface ReceivePurchaseOrderInput {
+  attachmentFileIds?: string[];
   lines: ReceiveLineInput[];
   receivedAt?: string;
   note?: string;

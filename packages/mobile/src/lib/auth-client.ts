@@ -1,7 +1,7 @@
 import { createAuthClient } from "better-auth/react";
 import { expoClient } from "@better-auth/expo/client";
 import { organizationClient } from "better-auth/client/plugins";
-import { payloadFetch } from "./payload-fetch";
+import { authPayloadFetch } from "./payload-fetch";
 import { storage } from "@/lib/storage";
 
 /**
@@ -21,7 +21,7 @@ export const authClient = createAuthClient({
   baseURL: API_BASE_URL,
   // Auth replies (sessions, members, invitations) are encrypted like the
   // rest of the API on test and app.
-  fetchOptions: { timeout: 15_000, customFetchImpl: payloadFetch },
+  fetchOptions: { customFetchImpl: authPayloadFetch },
   plugins: [
     expoClient({
       scheme: "buildpanda",

@@ -54,7 +54,7 @@ export function ActivitiesTable({
   onProgressChange,
 }: ActivitiesTableProps) {
   return (
-    <div className="mt-4 overflow-hidden rounded-lg border border-line-hair bg-white">
+    <div className="mt-4 overflow-hidden border border-line-hair bg-white">
       <Table className="min-w-[960px]">
         <TableHead>
           <tr>
@@ -147,7 +147,7 @@ function ActivityRow({
   return (
     <TableRow className="hover:bg-surface-alt">
       <TableCell>
-        <span className="inline-flex size-[30px] items-center justify-center rounded-full bg-surface-alt text-xs font-medium text-ink">
+        <span className="inline-flex size-7.5 items-center justify-center rounded-full bg-surface-alt text-xs font-medium text-ink">
           {index + 1}
         </span>
       </TableCell>

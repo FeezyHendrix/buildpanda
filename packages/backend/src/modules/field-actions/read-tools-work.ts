@@ -36,7 +36,7 @@ export function workRecordReadTools() {
     }, async (context, args) => {
       const service = buildChangeServices(context.db).service;
       const id = textArg(args, "targetId");
-      return id ? service.get(context.project.id, id) : args.summary ? service.summary(context.project.id) : service.list(context.project.id, args.status as ChangeStatus | undefined);
+      return id ? service.get(context.project.id, id) : args.summary ? service.summary(context.project.id) : (await service.list(context.project.id, { status: args.status as ChangeStatus | undefined })).items;
     }),
     readTool("read_look_ahead", "Read look-ahead programmes, their linked activities, crew requirements and immutable approval details.", {
       ...targetFields, ...lookAheadQuery.properties,

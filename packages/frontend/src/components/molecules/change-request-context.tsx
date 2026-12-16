@@ -49,7 +49,7 @@ export function ChangeRequestLinks({ projectId, cr }: { projectId: string; cr: C
           <li key={link.label}>
             <Link
               to={link.to}
-              className="inline-flex items-center rounded-md bg-surface-alt px-2.5 py-1 text-xs font-medium text-primary-600 hover:underline"
+              className="inline-flex items-center bg-surface-alt px-2.5 py-1 text-xs font-medium text-primary-600 hover:underline"
             >
               {link.label} ›
             </Link>
@@ -85,7 +85,7 @@ export function ChangeClaimDelays({ cr }: { cr: ChangeRequestDetail }) {
             const meta =
               CULPABILITY_META[delay.culpability as Culpability] ?? CULPABILITY_META.neutral;
             return (
-              <li key={delay.id} className="rounded-lg bg-surface-alt p-3">
+              <li key={delay.id} className="bg-surface-alt p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-medium text-ink">{delay.activityName}</span>
                   <Badge tone={meta.tone} size="sm">
@@ -116,7 +116,7 @@ export function ChangeRequestRevisions({ cr }: { cr: ChangeRequestDetail }) {
       <p className="text-xs font-medium uppercase text-ink-muted">Revisions ({revisions.length})</p>
       <ol className="mt-2 flex flex-col gap-2">
         {revisions.map((revision) => (
-          <li key={revision.version} className="rounded-lg bg-surface-alt p-3">
+          <li key={revision.version} className="bg-surface-alt p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-medium text-ink">
                 v{revision.version} · {formatWholeCurrency(revision.costImpact, cr.currency)}

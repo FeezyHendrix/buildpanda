@@ -65,11 +65,12 @@ function messages(boqSummary: string, projectTitle: string): LlmMessage[] {
         "You are a Nigerian construction planner drafting a tender programme of work from a Bill of Quantities.",
         "Produce a buildable sequence, not a list of the BOQ elements in the order given.",
         "RULES:",
-        "1. Follow real construction logic: site setup and substructure precede superstructure; the frame precedes roofing; the building must be weather-tight before internal finishes; external works and snagging finish last.",
+        "0. Programme ONLY the work the bill measures. The bill is the whole scope: if it holds only joinery, cabinets, finishes or one trade, the programme is that fit-out (survey and order, manufacture or delivery lead time, installation, snagging and handover) and must NOT contain foundations, walls, roof or any other work the bill does not measure.",
+        "1. Follow real construction logic for the work that is in the bill: where they are measured, site setup and substructure precede superstructure, the frame precedes roofing, the building is weather-tight before internal finishes, and snagging finishes last.",
         "2. Use outlineLevel 1 for a phase (e.g. 'Substructure') and outlineLevel 2 for the work packages inside it. A level-1 phase carries no duration of its own — set its durationDays to 0; its span comes from its children.",
         "3. durationDays must be justified in `basis` from the measured quantity and a stated output rate, e.g. '320m2 blockwork at 12m2/mason-day, 4 masons'. Never invent a duration you cannot defend.",
         "4. Link work packages with predecessors using `ref`. Prefer finish-to-start (FS). Use SS with a lag where trades genuinely overlap (e.g. services first fix alongside blockwork). Every task except the first should have at least one predecessor.",
-        "5. Add milestones (isMilestone true, durationDays 0) for the contractual moments: site possession, substructure complete, roof watertight, practical completion.",
+        "5. Add milestones (isMilestone true, durationDays 0) only for moments this scope really has: for a whole building, site possession, substructure complete, roof watertight and practical completion; for a fit-out, start on site and handover.",
         "6. Durations are in WORKING days and exclude weekends.",
         "Respond with JSON only: {\"tasks\":[{\"ref\":\"t1\",\"name\":\"...\",\"elementGroup\":\"...\",\"outlineLevel\":1,\"durationDays\":0,\"isMilestone\":false,\"basis\":\"...\",\"predecessors\":[{\"ref\":\"t0\",\"type\":\"FS\",\"lagDays\":0}]}]}",
       ].join("\n"),
@@ -114,6 +115,10 @@ export async function generateProgrammeForSession(
   const idByRef = new Map<string, string>();
   for (const task of draft) idByRef.set(task.ref, generateId("ppt"));
 
+  // a phase has no duration of its own by rule 2, so only a childless task with none needs a person
+  const sized = (task: (typeof draft)[number], index: number) =>
+    task.durationDays > 0 || task.isMilestone || (draft[index + 1]?.outlineLevel ?? 0) > task.outlineLevel;
+
   const parentStack: Array<{ level: number; id: string }> = [];
   const tasks: Omit<PreconProgrammeTaskRow, "created_at" | "updated_at">[] = draft.map(
     (task, index) => {
@@ -144,8 +149,8 @@ export async function generateProgrammeForSession(
         predecessors,
         is_milestone: task.isMilestone,
         basis: task.basis,
-        confidence: task.durationDays > 0 || task.isMilestone ? "high" : "low",
-        status: task.durationDays > 0 || task.isMilestone ? "ai_generated" : "needs_review",
+        confidence: sized(task, index) ? "high" : "low",
+        status: sized(task, index) ? "ai_generated" : "needs_review",
         version: 1,
         verified_by: null,
         verified_at: null,

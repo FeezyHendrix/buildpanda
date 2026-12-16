@@ -22,7 +22,7 @@ export const HeaderIconButton = memo(function HeaderIconButton({ icon, label, on
     return (<button onClick={() => {
             if (!permission || allows(permission))
                 onPress();
-        }} disabled={blocked} role="button" aria-label={label} aria-disabled={blocked} aria-busy={busy} className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-alt" style={blocked && !busy ? { opacity: 0.5 } : undefined} type="button">
+        }} disabled={blocked} role="button" aria-label={label} aria-disabled={blocked} aria-busy={busy} className="h-11 w-11 items-center justify-center active:bg-surface-alt" style={blocked && !busy ? { opacity: 0.5 } : undefined} type="button">
       {busy ? <Spinner size="xs" tone="brand"/> : <Ionicons name={icon} size={24} color={ICON_DEFAULT}/>}
     </button>);
 });

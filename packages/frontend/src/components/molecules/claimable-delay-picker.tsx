@@ -62,7 +62,7 @@ export function ClaimableDelayPicker({ delays, selected, onToggle }: ClaimableDe
     <div className="flex flex-col gap-1.5">
       <Label htmlFor="cr-delays">Delays claimed against</Label>
       {delays.length === 0 ? (
-        <p id="cr-delays" className="rounded-lg bg-surface-alt p-3 text-sm text-ink-muted">
+        <p id="cr-delays" className="bg-surface-alt p-3 text-sm text-ink-muted">
           No claimable delays yet. A delay becomes claimable when it is the client&rsquo;s risk or a
           neutral event — a contractor-culpable delay never is.
         </p>
@@ -70,7 +70,7 @@ export function ClaimableDelayPicker({ delays, selected, onToggle }: ClaimableDe
         <>
           <ul
             id="cr-delays"
-            className="max-h-64 divide-y divide-line-hair overflow-y-auto rounded-lg border border-line-hair"
+            className="max-h-64 divide-y divide-line-hair overflow-y-auto border border-line-hair"
           >
             {delays.map((item) => (
               <DelayOption

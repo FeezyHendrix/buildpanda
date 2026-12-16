@@ -100,7 +100,7 @@ function ImageSheet({
             setFailed(false);
             setAttempt((value) => value + 1);
           }}
-          className="mt-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-primary-500 hover:bg-gray-100"
+          className="mt-1 px-3 py-1.5 text-xs font-semibold text-primary-500 hover:bg-gray-100"
         >
           Try again
         </button>

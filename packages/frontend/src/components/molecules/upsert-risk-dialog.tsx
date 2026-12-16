@@ -28,6 +28,8 @@ interface UpsertRiskDialogProps {
   mode: "create" | "edit";
   projectId?: string;
   initial?: RiskFactor | null;
+  /** Starting values for a new risk, read from a daily log entry. */
+  prefill?: Partial<UpsertRiskValues>;
   onSubmit: (values: UpsertRiskValues) => void;
   isSubmitting?: boolean;
   error?: string | null;
@@ -69,6 +71,7 @@ function UpsertRiskDialog({
   mode,
   projectId,
   initial,
+  prefill,
   onSubmit,
   isSubmitting = false,
   error,
@@ -77,8 +80,9 @@ function UpsertRiskDialog({
   const { data: activities = [] } = useProjectActivities(open ? projectId : undefined);
 
   useEffect(() => {
-    if (open) setValues(initial ? fromRisk(initial) : EMPTY);
-  }, [open, initial]);
+    if (open) setValues(initial ? fromRisk(initial) : { ...EMPTY, ...prefill });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initial, prefill]);
 
   function update<K extends keyof UpsertRiskValues>(key: K, value: UpsertRiskValues[K]): void {
     setValues((prev) => ({ ...prev, [key]: value }));

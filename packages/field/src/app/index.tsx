@@ -13,7 +13,7 @@ export default function Index() {
     const { user, isResolving } = useAuthGate();
     const { organizationId, projectId, isReady } = useFieldSession();
     if (isResolving || !isReady) {
-        return (<div className="field-stack flex-1 items-center justify-center bg-canvas">
+        return (<div className="field-stack flex-1 items-center justify-center bg-surface">
         <Spinner size="lg"/>
       </div>);
     }

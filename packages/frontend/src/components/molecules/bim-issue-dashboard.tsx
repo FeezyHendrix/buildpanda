@@ -95,7 +95,7 @@ BimIssueDashboard.displayName = "BimIssueDashboard";
 function EmptyHint() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
-      <div className="flex size-12 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
+      <div className="flex size-12 items-center justify-center bg-primary-50 text-primary-600">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -132,7 +132,7 @@ function Panel({
   return (
     <section
       className={cn(
-        "rounded-lg border border-line-hair bg-white p-4",
+        "border border-line-hair bg-white p-4",
         className,
       )}
     >
@@ -160,7 +160,7 @@ function HeadlineCard({
   return (
     <Panel>
       {ifcType ? (
-        <span className="inline-block rounded-md bg-primary-50 px-2 py-0.5 text-xs font-medium uppercase text-primary-700">
+        <span className="inline-block bg-primary-50 px-2 py-0.5 text-xs font-medium uppercase text-primary-700">
           {ifcType.replace(/^Ifc/, "")}
         </span>
       ) : null}
@@ -242,7 +242,7 @@ function IssueListCard({ issues }: { issues: BimCoordinationIssue[] }) {
         {issues.slice(0, 6).map((issue) => (
           <li
             key={issue.id}
-            className="flex items-center justify-between gap-3 rounded-lg bg-surface-alt px-3 py-2"
+            className="flex items-center justify-between gap-3 bg-surface-alt px-3 py-2"
           >
             <span className="truncate text-sm text-ink">
               {issue.title}

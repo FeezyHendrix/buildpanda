@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useLayoutEffect, useImperativeHandle, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type HTMLAttributes, type InputHTMLAttributes } from "react";
+import Icon from "@/components/atoms/icon";
 export type ViewStyle = CSSProperties;
 export type ViewProps = HTMLAttributes<HTMLDivElement>;
 export type PressableProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -121,7 +122,7 @@ function List<T>({ data, renderItem, keyExtractor, ListHeaderComponent, ListFoot
                 onEndReached?.();
             onScroll?.(event);
             onMomentumScrollEnd?.(event);
-        }}><div ref={content} className={"field-stack " + (contentContainerClassName)} style={{ display: 'flex', flexDirection: horizontal ? 'row' : 'column', ...contentContainerStyle }}>{onRefresh ? <button type="button" onClick={onRefresh} className="min-h-11">Refresh</button> : null}{ListHeaderComponent}{data.length ? (inverted ? [...data].reverse() : data).map((item, index) => <div className="field-stack" key={keyExtractor?.(item, index) ?? index} style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 80px', flexShrink: 0,scrollSnapAlign:pagingEnabled?'start':undefined }}>{index > 0 && ItemSeparatorComponent ? <ItemSeparatorComponent /> : null}{renderItem({ item, index })}</div>) : ListEmptyComponent}{ListFooterComponent}</div></div>;
+        }}><div ref={content} className={"field-stack " + (contentContainerClassName)} style={{ display: 'flex', flexDirection: horizontal ? 'row' : 'column', ...contentContainerStyle }}>{onRefresh ? <button type="button" onClick={onRefresh} className="mb-2 min-h-11 gap-1.5 self-end px-2 text-sm font-semibold text-primary-500 active:bg-surface-alt"><Icon name="refresh-outline" size={16}/>Refresh</button> : null}{ListHeaderComponent}{data.length ? (inverted ? [...data].reverse() : data).map((item, index) => <div className="field-stack" key={keyExtractor?.(item, index) ?? index} style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 80px', flexShrink: 0,scrollSnapAlign:pagingEnabled?'start':undefined }}>{index > 0 && ItemSeparatorComponent ? <ItemSeparatorComponent /> : null}{renderItem({ item, index })}</div>) : ListEmptyComponent}{ListFooterComponent}</div></div>;
 }
 export const FlatList = forwardRef<ListHandle, ListProps<unknown>>(List) as <T>(props: ListProps<T> & {
     ref?: React.Ref<ListHandle>;
@@ -129,7 +130,7 @@ export const FlatList = forwardRef<ListHandle, ListProps<unknown>>(List) as <T>(
 export function SectionList<T>({sections,renderSectionHeader,renderItem,ListHeaderComponent,ListFooterComponent,ListEmptyComponent,contentContainerClassName,...props}:Omit<ListProps<T>,'data'>&{sections:readonly {title:string;data:readonly T[]}[];renderSectionHeader:(row:{section:{title:string}})=>ReactNode}){
  return <div className={contentContainerClassName} style={{overflow:'auto',minHeight:0,flex:1}}>{ListHeaderComponent}{sections.length?sections.map(section=><section key={section.title}>{renderSectionHeader({section})}<FlatList {...props} data={section.data} renderItem={renderItem}/></section>):ListEmptyComponent}{ListFooterComponent}</div>;
 }
-export function Modal({ visible, children, onRequestClose }: {
+export function Modal({ visible, children, onRequestClose, transparent }: {
     visible: boolean;
     children: ReactNode;
     onRequestClose?: () => void;
@@ -143,7 +144,7 @@ export function Modal({ visible, children, onRequestClose }: {
         else
             ref.current?.close();
     }, [visible]);
-    return <dialog ref={ref} onCancel={e => { e.preventDefault(); onRequestClose?.(); }} className="m-0 h-dvh max-h-none w-full max-w-none border-0 bg-surface p-0">{visible ? children : null}</dialog>;
+    return <dialog ref={ref} onCancel={e => { e.preventDefault(); onRequestClose?.(); }} className={`m-0 h-dvh max-h-none w-full max-w-none border-0 p-0 ${transparent ? "bg-transparent" : "bg-surface"}`}>{visible ? children : null}</dialog>;
 }
 export const AppState = { get currentState() { return document.visibilityState === 'visible' ? 'active' : 'background'; }, addEventListener(_name: string, listener: (state: string) => void) { const changed = () => listener(AppState.currentState); document.addEventListener('visibilitychange', changed); return { remove: () => document.removeEventListener('visibilitychange', changed) }; } };
 export const Alert = { alert(title: string, message?: string, actions?: {

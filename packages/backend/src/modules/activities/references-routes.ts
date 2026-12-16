@@ -60,7 +60,7 @@ const activityReferencesRoutes: FastifyPluginAsync = async (fastify) => {
     "/projects/:id/activities/:activityId/references",
     { schema: { params: activityParams, response: referencesResponse } },
     async (request) => {
-      const project = await request.requireProjectPermission(request.params.id, "activities", "view");
+      const project = await request.requireProjectPermission(request.params.id, "schedule", "view");
       return service.get(project.id, request.params.activityId);
     },
   );

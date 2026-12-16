@@ -4,6 +4,9 @@ export type StageStatus = PhaseStatus; // "Done" | "InProgress" | "Pending"
 
 export interface Stage {
   buildingId: string;
+  buildingPhaseId?: string | null;
+  baselineStartDate?: string | null;
+  baselineEndDate?: string | null;
   id: string;
   projectId: string;
   name: string;
@@ -31,6 +34,9 @@ export interface StageRow {
   id: string;
   project_id: string;
   building_id: string;
+  building_phase_id?: string | null;
+  baseline_start_date?: string | null;
+  baseline_end_date?: string | null;
   name: string;
   status: StageStatus;
   date_range: string | null;
@@ -60,6 +66,7 @@ export interface StageContractCountRow {
 }
 
 export interface UpdateStageInput {
+  buildingPhaseId?: string | null;
   name?: string;
   status?: StageStatus;
   startDate?: string | null;
@@ -129,3 +136,6 @@ export interface StageScheduleOfValueRow {
   created_at: Date | string;
   updated_at: Date | string;
 }
+
+export interface ReorderStagesInput {
+  buildingId?: string; stageIds: string[]; buildingPhaseId?: string }

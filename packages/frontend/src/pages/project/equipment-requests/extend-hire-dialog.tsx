@@ -90,7 +90,7 @@ export function ExtendHireDialog({
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-lg bg-surface-alt p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2 bg-surface-alt p-3 text-sm">
         <Badge tone="info" size="sm" variant="outline">
           {request.extensions.length} previous extension
           {request.extensions.length === 1 ? "" : "s"}

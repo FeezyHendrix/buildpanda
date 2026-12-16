@@ -8,7 +8,7 @@ function DrawerCloseButton({ className }: { className?: string }) {
     <Dialog.Close
       aria-label="Close"
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900",
+        "flex size-8 shrink-0 items-center justify-center text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900",
         className,
       )}
     >

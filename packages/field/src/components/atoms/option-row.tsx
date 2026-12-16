@@ -33,8 +33,8 @@ function OptionRowInner<T extends string>({ label, options, value, onChange, dis
         {options.map((raw) => {
             const option = normalise(raw);
             const isActive = option.value === value;
-            return (<button key={option.value} disabled={disabled} onClick={() => onChange(option.value)} role="radio" aria-checked={isActive} aria-disabled={disabled} className={cn("min-h-11 justify-center rounded-xl px-4", isActive ? "bg-primary-500" : "bg-surface-alt")} type="button">
-              <Text weight="semibold" tone={isActive ? "inverse" : "secondary"} className="text-[13px]">
+            return (<button key={option.value} disabled={disabled} onClick={() => onChange(option.value)} role="radio" aria-checked={isActive} aria-disabled={disabled} className={cn("min-h-11 justify-center rounded-full border px-4 transition-colors", isActive ? "border-grey-800 bg-grey-800" : "border-border bg-surface active:bg-grey-50")} type="button">
+              <Text weight="medium" tone={isActive ? "inverse" : "default"} className="text-sm">
                 {option.label}
               </Text>
             </button>);

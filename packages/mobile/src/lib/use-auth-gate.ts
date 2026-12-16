@@ -8,27 +8,19 @@ interface AuthGate {
   isResolving: boolean;
   /** The live session failed but a cached identity is being trusted. */
   isOffline: boolean;
+  sessionEnded: boolean;
+  hasLiveSession: boolean;
 }
 
-/**
- * Offline-first auth state: once signed in, stays signed in.
- *
- * A cached identity short-circuits the network entirely, so the app opens
- * straight into the tools in a basement. Only an explicit sign-out clears it
- * (see `signOutAndClearScope`).
- */
+/** Keep the saved identity during connection failures until the server denies the session. */
 export function useAuthGate(): AuthGate {
-  const { data: session, isPending } = useSession();
+  const { data: session, error, isPending, isRefetching } = useSession();
   const [cached, setCached] = useState<CachedUser | null>(readCachedUser);
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => subscribeCachedUser(setCached), []);
 
-  // The session check has no fetch timeout, so a cold start on a dead
-  // connection could keep `isPending` true forever — stranding the entry gate
-  // on its spinner instead of reaching sign-in. Resolving as signed-out grants
-  // nothing: sign-in needs the network anyway, and a late session answer
-  // still signs the user in.
+  // Let a cold start reach sign-in while the session request is still pending.
   useEffect(() => {
     if (!isPending || cached !== null) return;
     const timer = setTimeout(() => setTimedOut(true), 8_000);
@@ -47,10 +39,13 @@ export function useAuthGate(): AuthGate {
   const liveUser = session?.user
     ? { id: session.user.id, name: session.user.name, email: session.user.email }
     : null;
+  const sessionEnded = !liveUser && !isPending && !isRefetching && (!error || error.status === 401);
 
   return {
-    user: liveUser ?? cached,
+    user: sessionEnded ? null : liveUser ?? cached,
     isResolving: isPending && cached === null && !timedOut,
-    isOffline: liveUser === null && cached !== null,
+    isOffline: !sessionEnded && liveUser === null && cached !== null,
+    sessionEnded,
+    hasLiveSession: Boolean(liveUser) && !isPending && !error,
   };
 }

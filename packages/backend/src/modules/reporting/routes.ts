@@ -1,3 +1,5 @@
+import { canRequestProjectPermission } from "../../lib/authorization.ts";
+import { expenseReaderId } from "../transactions/access.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { reportingService } from "./service.ts";
 import { canReadReporting } from "./access.ts";
@@ -12,7 +14,6 @@ const projectIdParams = {
 } as const;
 
 const reportingRoutes: FastifyPluginAsync = async (fastify) => {
-  const service = reportingService(fastify.db);
 
   fastify.get<{ Params: { id: string } }>(
     "/projects/:id/reporting/snapshot",
@@ -23,7 +24,7 @@ const reportingRoutes: FastifyPluginAsync = async (fastify) => {
         throw new ForbiddenError("This whole-project report requires access to all of its source records.");
       }
       reply.header("cache-control", "no-store");
-      return service.buildSnapshot(project.id);
+      return reportingService(fastify.db, { can: (resource, action) => canRequestProjectPermission(request, project, resource, action), expenseReaderId: expenseReaderId(request, project), taskReaderId: canRequestProjectPermission(request, project, "tasks", "viewAll") ? undefined : request.requireAuth().id }).buildSnapshot(project.id);
     },
   );
 };

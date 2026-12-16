@@ -84,7 +84,7 @@ export default function ProjectMediaLibrary() {
 
   return (
     <div className="w-full px-4 lg:px-6 pt-4 pb-8 sm:px-10">
-      <PageHeader
+      <PageHeader topBar
         title="Media Library"
         actions={
           canManage ? (
@@ -197,7 +197,7 @@ interface CapturedMedia {
 
 function CapturedMediaTile({ item }: { item: CapturedMedia }) {
   return (
-    <a href={item.url} target="_blank" rel="noreferrer" className="group overflow-hidden rounded-lg border border-line-hair bg-white">
+    <a href={item.url} target="_blank" rel="noreferrer" className="group overflow-hidden border border-line-hair bg-white">
       <div className="aspect-square overflow-hidden bg-surface-alt">
         {item.type === "video" ? (
           <video src={item.url} aria-label={item.title} muted preload="metadata" className="size-full object-cover" />
@@ -244,14 +244,15 @@ function FilterChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+        // the same pill as FilterPills on every other list page
+        "whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-medium transition-colors",
         active
-          ? "border-primary-600 bg-primary-50 text-primary-700"
-          : "border-line-hair bg-white text-gray-600 hover:border-line-hover hover:text-gray-900",
+          ? "border-[#111827] bg-[#111827] text-white"
+          : "border-[#E5E7EB] bg-white text-[#374151] hover:bg-[#F9FAFB]",
       )}
     >
       {label}
-      <span className={cn("ml-1.5 tabular-nums", active ? "text-primary-600" : "text-gray-400")}>
+      <span className={cn("ml-1.5 tabular-nums", active ? "text-white/70" : "text-[#6B7280]")}>
         {count}
       </span>
     </button>
@@ -276,7 +277,7 @@ function MediaTile({
   const isVideo = VIDEO_EXTS.has(ext);
 
   return (
-    <div className="group relative overflow-hidden rounded-lg border border-line-hair bg-white">
+    <div className="group relative overflow-hidden border border-line-hair bg-white">
       <button
         type="button"
         onClick={onView}
@@ -317,7 +318,7 @@ function MediaTile({
           onClick={onDelete}
           aria-label={`Delete ${doc.fileName}`}
           className={cn(
-            "absolute right-2 top-2 hidden size-7 items-center justify-center rounded-md",
+            "absolute right-2 top-2 hidden size-7 items-center justify-center",
             "bg-white/90 text-gray-500 shadow-sm hover:text-red-600 group-hover:flex",
           )}
         >

@@ -21,6 +21,7 @@ export interface AddCashFlowVariables {
 }
 
 export interface DepositVariables {
+  proofFileId?: string | null;
   projectId: string;
   amount: number;
   description?: string;
@@ -164,7 +165,7 @@ export const financesApi = {
   milestoneDisputes: (projectId: string, milestoneId: string) =>
     api.get<MilestoneDispute[]>(`/projects/${projectId}/finances/milestones/${milestoneId}/disputes`).then((r) => r.data),
 
-  deposit: (projectId: string, body: { amount: number; description?: string }) =>
+  deposit: (projectId: string, body: { amount: number; description?: string; proofFileId?: string | null }) =>
     api.post<ProjectFinances>(`/projects/${projectId}/finances/deposits`, body).then((r) => r.data),
 
   upsertMilestone: (projectId: string, milestoneId: string | undefined, body: Omit<UpsertMilestoneInput, "projectId" | "milestoneId">) =>

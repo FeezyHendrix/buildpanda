@@ -1,7 +1,7 @@
 import { features } from "@/lib/feature-access";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { router } from "@/navigation";
-import { Card, PendingBadge, Spinner, Text } from "@/components/atoms";
+import { Card, EmptyState, PendingBadge, Spinner, Text } from "@/components/atoms";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { Page } from "@/components/molecules/page";
 import type { Db } from "@/db/client";
@@ -28,10 +28,7 @@ function ExpenseList({ db, projectId, currency }: {
         return <div className="field-stack items-center py-12"><Spinner size="md"/></div>;
     const visible = data.filter((row) => matchesStage(row.stageId, stageId));
     if (visible.length === 0) {
-        return (<div className="field-stack items-center py-12">
-        <Text weight="semibold" className="text-center text-base">{viewAll ? "No expenses logged" : "You haven’t logged any expenses"}</Text>
-        <Text tone="secondary" className="px-6 pt-2 text-center text-[13px]">{allows(features.expenses.actions.create) ? "Log a site spend with its receipt as it happens, signal or not." : "No expenses are available to you."}</Text>
-      </div>);
+        return (<EmptyState title={viewAll ? "No expenses logged" : "You haven’t logged any expenses"} description={allows(features.expenses.actions.create) ? "Log a site spend with its receipt as it happens, signal or not." : "No expenses are available to you."}/>);
     }
     // A credit or refund comes back against cost, so it counts the other way.
     const total = visible.reduce((sum, row) => sum + (row.credit ? -row.amount : row.amount), 0);
@@ -43,13 +40,13 @@ function ExpenseList({ db, projectId, currency }: {
       <Card>
         {visible.map((row, index) => (<div key={row.id} className={"field-stack " + (`min-h-16 flex-row items-center gap-3 px-4 py-3 ${index ? "border-t border-hairline" : ""}`)}>
             <div className="field-stack min-w-0 flex-1">
-              <Text weight="semibold" className="text-[15px]" numberOfLines={1}>{row.title}</Text>
+              <Text weight="semibold" className="text-sm" numberOfLines={1}>{row.title}</Text>
               <Text tone="secondary" className="pt-0.5 text-xs" numberOfLines={1}>
                 {[formatShortDate(row.transactedAt), row.categoryLabel || row.category, row.vendor, row.receiptFileId || row.receiptStagedUri ? "Receipt" : null].filter(Boolean).join(" · ")}
               </Text>
             </div>
             <div className="field-stack items-end gap-1">
-              <Text weight="semibold" tone={row.credit ? "brand" : undefined} className="text-[15px]">
+              <Text weight="semibold" tone={row.credit ? "brand" : undefined} className="text-sm">
                 {row.credit ? "−" : ""}{formatMoney(row.amount, currency)}
               </Text>
               {row.isPendingSync ? <PendingBadge /> : null}

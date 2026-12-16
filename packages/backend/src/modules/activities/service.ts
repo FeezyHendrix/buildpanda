@@ -6,8 +6,10 @@ import {
   DEFAULT_CALENDAR,
   type WorkingCalendar,
 } from "../../lib/working-days.ts";
+import { baselineOnFirstMove, plannedDatesMove, recordProgrammeEdit } from "./programme-edits.ts";
 import { programmeToMspdiXml } from "./programme-export.ts";
 import { buildDelay } from "./delay-mapper.ts";
+import { createsDependencyLoop } from "./cascade.ts";
 import type {
   Activity,
   ActivityDelay,
@@ -105,6 +107,7 @@ export function activitiesService(
     projectId: string,
     label: string,
     actorId: string,
+    activityId: string,
   ): void {
     if (!deps.notifications || !assigneeId || assigneeId === actorId) return;
     void deps.notifications
@@ -112,6 +115,7 @@ export function activitiesService(
         title: "An activity was assigned to you",
         body: label,
         projectId,
+        entityId: activityId,
       })
       .catch(() => undefined);
   }
@@ -231,6 +235,8 @@ export function activitiesService(
       assertChronology(input.plannedStartAt, input.plannedEndAt, "Planned");
 
       const buildingId = await resolveCreateBuildingId(projectId, input);
+      // Already checked to be in this project above; read again for its outline level.
+      const parent = input.parentActivityId ? await repository.findById(input.parentActivityId) : undefined;
 
       const row = await repository.create({
         id: generateId("act"),
@@ -249,8 +255,8 @@ export function activitiesService(
         assignee_id: input.assigneeId ?? null,
         notes: input.notes ?? null,
         wbs_code: input.wbsCode ?? null,
-        outline_level: input.outlineLevel ?? null,
-        parent_activity_id: input.parentActivityId ?? null,
+        outline_level: input.outlineLevel ?? (parent ? (parent.outline_level ?? 1) + 1 : null),
+        parent_activity_id: parent?.id ?? null,
         predecessors: JSON.stringify(input.predecessors ?? []),
         percent_complete: input.percentComplete ?? 0,
         duration_days: input.durationDays ?? null,
@@ -261,7 +267,7 @@ export function activitiesService(
         created_by_id: actor.id,
       });
       await enqueueRecompute(projectId);
-      notifyAssignee(row.assignee_id, projectId, row.name, actor.id);
+      notifyAssignee(row.assignee_id, projectId, row.name, actor.id, row.id);
       return buildOne(await loadProjectActivity(projectId, row.id));
     },
 
@@ -296,13 +302,26 @@ export function activitiesService(
       if (input.status !== undefined) patch.status = input.status;
       if (input.plannedStartAt !== undefined) patch.planned_start_at = input.plannedStartAt;
       if (input.plannedEndAt !== undefined) patch.planned_end_at = input.plannedEndAt;
+      if (input.parentActivityId !== undefined) {
+        if (input.parentActivityId === activityId) throw new BadRequestError("An activity cannot be its own parent");
+        const parent = input.parentActivityId ? await loadProjectActivity(projectId, input.parentActivityId) : null;
+        patch.parent_activity_id = parent?.id ?? null;
+        patch.outline_level = parent ? (parent.outline_level ?? 1) + 1 : 1;
+      }
+      const datesMove = plannedDatesMove(existing, input);
+      if (datesMove) Object.assign(patch, baselineOnFirstMove(existing));
       if (input.actualStartAt !== undefined) patch.actual_start_at = input.actualStartAt;
       if (input.actualEndAt !== undefined) patch.actual_end_at = input.actualEndAt;
       if (input.workerCountPlanned !== undefined)
         patch.worker_count_planned = input.workerCountPlanned;
       if (input.notes !== undefined) patch.notes = input.notes;
       if (input.assigneeId !== undefined) patch.assignee_id = input.assigneeId;
-      if (input.predecessors !== undefined) patch.predecessors = JSON.stringify(input.predecessors);
+      if (input.predecessors !== undefined) {
+        if (input.predecessors.length > 0 && createsDependencyLoop(await repository.listByProject(projectId), activityId, input.predecessors)) {
+          throw new BadRequestError("These links would make the activity wait on itself. Remove one of the predecessors.");
+        }
+        patch.predecessors = JSON.stringify(input.predecessors);
+      }
       if (input.percentComplete !== undefined) patch.percent_complete = input.percentComplete;
       if (input.isMilestone !== undefined) patch.is_milestone = input.isMilestone;
 
@@ -323,9 +342,10 @@ export function activitiesService(
 
       const updated = await repository.update(activityId, patch);
       if (!updated) throw new ConflictError("Activity update failed");
+      if (datesMove) await recordProgrammeEdit(repository, projectId, existing, updated, actorId ?? null);
 
       if (input.assigneeId !== undefined && input.assigneeId !== existing.assignee_id) {
-        notifyAssignee(updated.assignee_id, projectId, updated.name, actorId ?? "");
+        notifyAssignee(updated.assignee_id, projectId, updated.name, actorId ?? "", updated.id);
       }
 
       const affectsSchedule =

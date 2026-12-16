@@ -14,6 +14,13 @@ import type {
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** A daily log records what happened, so it cannot be written for a day that has not started anywhere yet. */
+export function assertLoggableDate(value: string): void {
+  assertDate(value, "logDate");
+  const latestLocalDay = new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  if (value > latestLocalDay) throw new BadRequestError("A daily log cannot be written for a future date.");
+}
+
 export function assertDate(value: string, field: string): void {
   if (!DATE_RE.test(value)) {
     throw new BadRequestError(`${field} must be ISO date YYYY-MM-DD`);

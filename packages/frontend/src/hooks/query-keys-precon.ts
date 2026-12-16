@@ -70,4 +70,5 @@ export const preconAssemblyKeys = {
 export const preconPresenceKeys = {
   all: ["precon", "presence"] as const,
   session: (sessionId: string) => [...preconPresenceKeys.all, sessionId] as const,
+  cursors: (sessionId: string) => ["precon", "cursors", sessionId] as const,
 };

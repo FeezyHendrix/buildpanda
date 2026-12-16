@@ -71,6 +71,19 @@ const fileRoutes: FastifyPluginAsync = async (fastify) => {
     },
   );
 
+  // Redirects to a short-lived presigned URL so object storage serves Range requests; a <video> cannot seek a piped 200.
+  fastify.get<{ Params: { id: string } }>(
+    "/files/:id/view",
+    { schema: { params: fileIdParams } },
+    async (request, reply) => {
+      request.requireAuth();
+      const row = await service.findRow(request.params.id);
+      if (!row) throw new NotFoundError("File");
+      await requireFileRead(request, row, access);
+      return reply.redirect(await service.presignViewUrl(row, "inline"), 302);
+    },
+  );
+
   fastify.get<{ Params: { id: string } }>(
     "/files/:id/download",
     { schema: { params: fileIdParams } },

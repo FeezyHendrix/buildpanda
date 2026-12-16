@@ -13,11 +13,16 @@ import { useKeyboardReveal } from "@/hooks/use-keyboard-avoidance";
 export function FieldLabel({ children }: {
     children: string;
 }) {
-    return (<Text weight="semibold" className="text-[13px]">
+    return (<Text weight="medium" className="text-sm text-black-500">
       {children}
     </Text>);
 }
 FieldLabel.displayName = "FieldLabel";
+/**
+ * The v2 field look, shared by every form control. Text stays at 16px because
+ * iOS zooms the page when a smaller input takes focus.
+ */
+export const CONTROL_CLASS = "min-h-12 w-full border-[0.5px] border-border bg-surface px-4 py-2.5 font-inter text-base text-black-500 outline-none transition-colors placeholder:text-grey-450 focus:border-black-500";
 interface FieldProps extends TextInputProps {
     ref?: Ref<TextInput>;
     label: string;
@@ -33,7 +38,7 @@ export function Field({ label, error, helperText, className, onFocus, images = t
     return (<div className={"field-stack " + (cn("gap-2", className))}>
       <FieldLabel>{label}</FieldLabel>
       <div className="field-stack relative">
-      <Input className={cn("min-h-14 rounded-xl bg-surface-alt px-4 py-3 font-inter text-base text-black-500", props.multiline && "min-h-28", error && "border border-error-500", endAdornment && "pr-14")} aria-label={label} textAlignVertical={props.multiline ? "top" : "center"} placeholderTextColor={ICON_SUBTLE} {...props} onFocus={(event) => {
+      <Input className={cn(CONTROL_CLASS, props.multiline && "min-h-28", error && "border-error-500", endAdornment && "pr-14")} aria-label={label} textAlignVertical={props.multiline ? "top" : "center"} placeholderTextColor={ICON_SUBTLE} {...props} onFocus={(event) => {
             reveal?.();
             onFocus?.(event);
         }}/>

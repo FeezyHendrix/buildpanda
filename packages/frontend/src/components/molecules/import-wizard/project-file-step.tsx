@@ -112,7 +112,7 @@ export function ProjectFileStep({
             onDragLeave={onDragLeave}
             onDrop={onDrop}
             className={cn(
-              "flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-lg transition-colors bg-surface-alt cursor-pointer",
+              "flex flex-col items-center justify-center p-12 border-2 border-dashed transition-colors bg-surface-alt cursor-pointer",
               isDragging
                 ? "border-primary-500 bg-primary-50"
                 : "border-line hover:border-line-hover hover:bg-surface-alt",
@@ -155,7 +155,7 @@ export function ProjectFileStep({
           </div>
         </div>
       ) : isPending ? (
-        <div className="flex flex-col items-center p-12 text-center border border-line-hair rounded-lg bg-surface-alt">
+        <div className="flex flex-col items-center p-12 text-center border border-line-hair bg-surface-alt">
           <Spinner className="h-10 w-10 text-primary-500 mb-4" />
           <h3 className="text-lg font-medium">Panda AI is reading your file…</h3>
           <p className="text-ink-muted mt-2">
@@ -174,7 +174,7 @@ export function ProjectFileStep({
           </div>
 
           <div className="flex flex-col gap-4">
-            <div className="p-4 border border-primary-500/20 bg-primary-50 rounded-lg flex flex-col gap-2 relative">
+            <div className="p-4 border border-primary-500/20 bg-primary-50 flex flex-col gap-2 relative">
               <div className="absolute top-4 right-4">
                 <Badge tone="info">
                   Suggested by Panda AI
@@ -254,7 +254,7 @@ export function ProjectFileStep({
           </Button>
         </div>
       ) : (
-        <div className="flex flex-col items-center p-12 text-center border border-line-hair rounded-lg bg-surface-alt">
+        <div className="flex flex-col items-center p-12 text-center border border-line-hair bg-surface-alt">
           <div className="rounded-full bg-negative-50 p-3 mb-4">
             <svg
               className="h-6 w-6 text-negative-500"

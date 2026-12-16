@@ -1,6 +1,6 @@
 import { features } from "@/lib/feature-access";
 import { router } from "@/navigation";
-import { Button, PendingBadge, Text } from "@/components/atoms";
+import { Button, PendingBadge } from "@/components/atoms";
 import type { Db } from "@/db/client";
 import { defaultTemplate } from "@/db/daily-log-templates-repository";
 import { todayIso } from "@/db/daily-logs-repository";
@@ -25,8 +25,10 @@ export function DailyLogCard({ db, projectId, buildingId }: Scope) {
     const { allows } = useProjectAccess();
     const form = defaultTemplate(templates.data) ?? templates.data[0];
     const count = entries.length;
-    return (<HomeCard title="Today's daily log" subtitle={count ? `${count} site ${count === 1 ? "note" : "notes"}` : day ? "No site notes yet" : "Nothing logged yet today"} href={day ? `/tools/daily-log/${today}` : `/tools/daily-log/new?date=${today}`}>
-      {allows(features.dailyLog.actions.create) ? (<Button variant={count ? "secondary" : "primary"} onPress={() => router.push((!day ? `/tools/daily-log/new?date=${today}` : form ? `/tools/daily-log/fill?date=${today}&templateId=${encodeURIComponent(form.id)}` : `/tools/daily-log/${today}`) as never)}>
+    const canCreate = allows(features.dailyLog.actions.create);
+    const href = day ? `/tools/daily-log/${today}` : canCreate ? `/tools/daily-log/new?date=${today}` : "/tools/daily-log";
+    return (<HomeCard title="Today's daily log" subtitle={count ? `${count} site ${count === 1 ? "note" : "notes"}` : day ? "No site notes yet" : "Nothing logged yet today"} href={href}>
+      {canCreate ? (<Button variant={count ? "secondary" : "primary"} onPress={() => router.push((!day ? `/tools/daily-log/new?date=${today}` : form ? `/tools/daily-log/fill?date=${today}&templateId=${encodeURIComponent(form.id)}` : `/tools/daily-log/${today}`) as never)}>
           {!day ? "Start today's log" : form ? `Fill ${form.name}` : "Add a site note"}
         </Button>) : null}
     </HomeCard>);
@@ -60,15 +62,4 @@ export function MaterialLogCard({ db, projectId, awaiting }: Omit<Scope, "buildi
           <Button variant="secondary" onPress={() => router.push("/tools/material-log/new")}>Log a delivery</Button>
         </div>) : null}
     </HomeCard>);
-}
-export function SyncNote({ failed }: {
-    failed: number;
-}) {
-    if (!failed)
-        return null;
-    return (<div className="field-stack rounded-xl bg-error-50 px-4 py-3">
-      <Text tone="danger" className="text-sm" onClick={() => router.push("/sync")}>
-        {failed} {failed === 1 ? "change" : "changes"} couldn&apos;t upload. Tap to review.
-      </Text>
-    </div>);
 }

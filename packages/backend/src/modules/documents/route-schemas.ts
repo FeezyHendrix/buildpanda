@@ -1,4 +1,4 @@
-import { DOCUMENT_VISIBILITIES } from "./types.ts";
+import { CREATABLE_CATEGORY_GROUPS, DOCUMENT_VISIBILITIES } from "./types.ts";
 
 export const projectIdParams = {
   type: "object",
@@ -73,3 +73,26 @@ export const addVersionBody = {
   },
 } as const;
 
+
+export const createCategoryBody = {
+  type: "object",
+  required: ["name", "group"],
+  additionalProperties: false,
+  properties: {
+    // the pattern refuses a name that is only whitespace
+    name: { type: "string", minLength: 1, maxLength: 60, pattern: "\\S" },
+    group: { type: "string", enum: [...CREATABLE_CATEGORY_GROUPS] },
+  },
+} as const;
+
+export const categoryResponse = {
+  type: "object",
+  properties: {
+    id: { type: "string" },
+    name: { type: "string" },
+    fileCount: { type: "number" },
+    totalSize: { type: "string" },
+    tone: { type: "string" },
+    group: { type: "string" },
+  },
+} as const;

@@ -45,7 +45,7 @@ export function LinkPreviewCard({ text }: { text: string }) {
       href={preview.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="mt-2 flex max-w-md gap-3 overflow-hidden rounded-lg border border-line-hair bg-white transition-shadow hover:shadow-sm"
+      className="mt-2 flex max-w-md gap-3 overflow-hidden border border-line-hair bg-white transition-shadow hover:shadow-sm"
     >
       {preview.image && (
         <img src={preview.image} alt="" className="h-20 w-20 shrink-0 object-cover" loading="lazy" />

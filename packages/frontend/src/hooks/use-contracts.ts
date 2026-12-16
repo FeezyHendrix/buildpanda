@@ -1,4 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useProtectedProjectQuery } from "./use-project-action";
+import { useProtectedProjectMutation } from "./use-project-mutation";
+import { useQueryClient } from "@tanstack/react-query";
 import { contractsApi, type Contract, type CreateContractInput, type UpdateContractInput } from "@/api/contracts";
 import { contractKeys, stageKeys } from "./query-keys";
 
@@ -9,9 +11,9 @@ export type { Contract, CreateContractInput, UpdateContractInput };
  * empty array (and does not retry) so the pages render with what they have.
  */
 export function useContracts(projectId: string | undefined) {
-  return useQuery({
+  return useProtectedProjectQuery(projectId, "financeRead", {
     queryKey: contractKeys.list(projectId ?? "__none__"),
-    queryFn: () => contractsApi.list(projectId!).catch(() => [] as Contract[]),
+    queryFn: () => contractsApi.list(projectId!),
     enabled: Boolean(projectId),
     retry: false,
   });
@@ -19,7 +21,7 @@ export function useContracts(projectId: string | undefined) {
 
 export function useCreateContract() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, ...body }: CreateContractInput & { projectId: string }) =>
       contractsApi.create(projectId, body),
     onSuccess: (_data, { projectId }) => {
@@ -30,7 +32,7 @@ export function useCreateContract() {
 
 export function useUpdateContract() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({
       projectId,
       contractId,
@@ -46,7 +48,7 @@ export function useUpdateContract() {
 
 export function useDeleteContract() {
   const queryClient = useQueryClient();
-  return useMutation({
+  return useProtectedProjectMutation("financeManage", {
     mutationFn: ({ projectId, contractId }: { projectId: string; contractId: string }) =>
       contractsApi.remove(projectId, contractId),
     onSuccess: (_data, { projectId }) => {

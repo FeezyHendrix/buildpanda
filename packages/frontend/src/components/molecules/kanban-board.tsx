@@ -42,7 +42,7 @@ function AssignMenu({
     <Menu.Root>
       <Menu.Trigger
         className={cn(
-          "rounded-md px-2 py-1 text-xs font-medium text-ink-muted outline-none",
+          "px-2 py-1 text-xs font-medium text-ink-muted outline-none",
           "hover:bg-black/5 hover:text-ink focus-visible:shadow-focus",
         )}
         aria-label="Assign"
@@ -54,12 +54,12 @@ function AssignMenu({
         <Menu.Positioner align="end" sideOffset={6}>
           <Menu.Popup
             className={cn(
-              "z-50 min-w-[160px] rounded-lg border border-line bg-white p-1.5 shadow-card outline-none",
+              "z-50 min-w-[160px] border border-line bg-white p-1.5 shadow-card outline-none",
             )}
           >
             <Menu.Item
               className={cn(
-                "flex cursor-default select-none items-center rounded-lg px-3 py-2 text-sm text-ink",
+                "flex cursor-default select-none items-center px-3 py-2 text-sm text-ink",
                 "outline-none data-[highlighted]:bg-surface-alt data-[highlighted]:text-ink",
               )}
               onClick={() => onAssign(null)}
@@ -70,7 +70,7 @@ function AssignMenu({
               <Menu.Item
                 key={option.id}
                 className={cn(
-                  "flex cursor-default select-none items-center rounded-lg px-3 py-2 text-sm text-ink",
+                  "flex cursor-default select-none items-center px-3 py-2 text-sm text-ink",
                   "outline-none data-[highlighted]:bg-surface-alt data-[highlighted]:text-ink",
                 )}
                 onClick={() => onAssign(option.id)}
@@ -98,7 +98,7 @@ function MoveMenu<S extends string>({
     <Menu.Root>
       <Menu.Trigger
         className={cn(
-          "rounded-md px-2 py-1 text-xs font-medium text-ink-muted outline-none",
+          "px-2 py-1 text-xs font-medium text-ink-muted outline-none",
           "hover:bg-black/5 hover:text-ink focus-visible:shadow-focus",
         )}
         aria-label="Move to status"
@@ -110,7 +110,7 @@ function MoveMenu<S extends string>({
         <Menu.Positioner align="end" sideOffset={6}>
           <Menu.Popup
             className={cn(
-              "z-50 min-w-[160px] rounded-lg border border-line bg-white p-1.5 shadow-card outline-none",
+              "z-50 min-w-[160px] border border-line bg-white p-1.5 shadow-card outline-none",
             )}
           >
             {columns
@@ -119,7 +119,7 @@ function MoveMenu<S extends string>({
                 <Menu.Item
                   key={c.status}
                   className={cn(
-                    "flex cursor-default select-none items-center rounded-lg px-3 py-2 text-sm text-ink",
+                    "flex cursor-default select-none items-center px-3 py-2 text-sm text-ink",
                     "outline-none data-[highlighted]:bg-surface-alt data-[highlighted]:text-ink",
                   )}
                   onClick={() => onMove(c.status)}
@@ -158,7 +158,7 @@ function KanbanBoard<T, S extends string>({
       {columns.map((column) => {
         const colItems = items.filter((i) => getStatus(i) === column.status);
         return (
-          <div key={column.status} className="flex flex-col gap-3 rounded-lg bg-surface-alt p-3">
+          <div key={column.status} className="flex flex-col gap-3 bg-surface-alt p-3">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
                 <span className={cn("size-2 rounded-full", column.accent)} />
@@ -175,7 +175,7 @@ function KanbanBoard<T, S extends string>({
                   return (
                     <div
                       key={id}
-                      className="rounded-lg border border-line-hair bg-white p-3 shadow-card transition-colors hover:bg-surface-alt"
+                      className="border border-line-hair bg-white p-3 shadow-card transition-colors hover:bg-surface-alt"
                     >
                       <button
                         type="button"

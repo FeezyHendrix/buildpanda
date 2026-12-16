@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Label } from "@/components/atoms/label";
-import { MoneyInput } from "@/components/atoms/money-input";
+import { CurrencyAmountField, DRAWER_LABEL_CLASS } from "@/components/molecules/drawer-fields";
 import { FormDrawer } from "@/components/molecules/form-drawer";
 import { useUpdateStage } from "@/hooks/use-stages";
 import { getApiErrorMessage } from "@/lib/api-error";
@@ -65,33 +64,37 @@ export function StageValueDrawer({
           ? `${stage.name} — the share of the contract this stage carries.`
           : "The share of the contract a stage carries."
       }
-      submitLabel="Save value"
+      submitLabel="Save Value"
       submitDisabled={!isValid || !isChanged}
       submitting={update.isPending}
       error={update.error ? getApiErrorMessage(update.error) : null}
       onSubmit={handleSubmit}
+      footerVariant="split"
+      className="w-[min(592px,100vw)]"
+      descriptionClassName="text-caption-m font-normal text-[#737373]"
+      headerClassName="px-6 pb-5 pt-9.75"
+      bodyClassName="gap-4 px-6 py-0"
+      footerClassName="gap-2 px-6 pb-3.75 pt-4 [&>button]:w-[179px]"
     >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="stage-value">Scheduled value</Label>
-        <MoneyInput
+      <div className="flex flex-col gap-1.25">
+        <label htmlFor="stage-value" className={DRAWER_LABEL_CLASS}>Total</label>
+        <CurrencyAmountField
           id="stage-value"
           value={value}
           onChange={setValue}
-          currencySymbol={currencySymbol(currency)}
+          currency={currency}
+          symbol={currencySymbol(currency)}
           autoFocus
         />
-        <p className="text-xs text-ink-muted">
-          Current:{" "}
-          <span className="font-medium tabular-nums text-ink-muted">
-            {formatCurrency(stage?.value ?? 0, currency)}
-          </span>
-          . Stage values have to stay within the project's contract sum.
+        <p className="mt-[2px] text-caption-m text-[#737373]">
+          Current: <span className="tabular-nums">{formatCurrency(stage?.value ?? 0, currency)}</span>. Stage values have to stay
+          within the project's contract sum.
         </p>
       </div>
 
-      <p className="rounded-lg bg-surface-alt px-3 py-2 text-xs text-ink-muted">
-        Schedule of Values lines keep the amounts already recorded against them.
-        Save the schedule again to re-price it against the new stage value.
+      <p className="mt-3.25 bg-[#F6F6F6] px-3.25 py-2.5 text-caption-m text-[#737373]">
+        Schedule of Values lines keep the amounts already recorded against them. Save the schedule again to re-price it against
+        the new stage value.
       </p>
     </FormDrawer>
   );

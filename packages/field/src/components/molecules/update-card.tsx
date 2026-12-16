@@ -1,5 +1,5 @@
 import { RichContent } from "@/components/rich-text/rich-content";
-import { Card, PendingBadge, Text } from "@/components/atoms";
+import { Badge, Card, PendingBadge, Text } from "@/components/atoms";
 import { MediaGallery } from "./media-gallery";
 import type { LocalProjectUpdate } from "@/db/updates-repository";
 import { formatDateTime } from "@/lib/dates";
@@ -20,10 +20,10 @@ export function UpdateCard({ update, onPress, expanded = false }: {
       {update.isPendingSync ? <PendingBadge /> : null}
     </div>
     <div className="field-stack flex-row flex-wrap gap-2">
-      <Text tone="brand" weight="semibold" className="rounded-full bg-primary-50 px-3 py-1 text-xs">{update.category}</Text>
-      {update.isDraft ? <Text tone="secondary" className="text-xs">Draft</Text> : null}
+      <Badge tone="info">{update.category}</Badge>
+      {update.isDraft ? <Badge>Draft</Badge> : null}
     </div>
-    {onPress ? <button onClick={onPress} role="button" aria-label={update.title} className="min-h-11 justify-center" type="button">
+    {onPress ? <button onClick={onPress} role="button" aria-label={update.title} className="min-h-11 justify-start text-left" type="button">
       <Text weight="bold" className="text-base">{update.title}</Text>
     </button> : <Text weight="bold" className="text-base">{update.title}</Text>}
     <RichContent html={update.descriptionHtml} text={update.description}/>

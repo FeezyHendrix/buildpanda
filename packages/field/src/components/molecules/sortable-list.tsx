@@ -39,7 +39,7 @@ export function SortableList<T>({ data, rowHeight, keyExtractor, labelExtractor,
     return <div ref={viewport} className="field-stack min-h-0 flex-1 overflow-auto pb-6">{header}<span role="status" className="sr-only">{announcement}</span>{data.map((item, index) => {
             const key = keyExtractor(item);
             const label = labelExtractor(item);
-            return <div key={key} className={"field-stack " + (active === key ? 'border border-primary-500 bg-primary-50' : 'border-b border-hairline bg-surface')} style={{ minHeight: rowHeight }}>{renderItem({ item, index, dragging: active === key, dragHandle: <button type="button" disabled={disabled} aria-label={`Reorder ${label}`} aria-description="Drag up or down, or use the arrow keys to move this item." className="h-12 w-12 touch-none rounded-lg" onKeyDown={event => {
+            return <div key={key} className={"field-stack " + (active === key ? 'border border-primary-500 bg-primary-50' : 'border-b border-hairline bg-surface')} style={{ minHeight: rowHeight }}>{renderItem({ item, index, dragging: active === key, dragHandle: <button type="button" disabled={disabled} aria-label={`Reorder ${label}`} aria-description="Drag up or down, or use the arrow keys to move this item." className="h-12 w-12 touch-none" onKeyDown={event => {
                             if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
                                 event.preventDefault();
                                 move(index, index + (event.key === 'ArrowUp' ? -1 : 1));

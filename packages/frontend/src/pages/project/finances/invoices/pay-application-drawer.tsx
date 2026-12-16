@@ -264,7 +264,7 @@ export function PayApplicationDrawer({
 
             <p
               className={cn(
-                "mt-3 rounded-lg px-3 py-2 text-xs",
+                "mt-3 px-3 py-2 text-xs",
                 overBilled > 0
                   ? "bg-error-50 font-medium text-error-600"
                   : "bg-surface-alt text-ink-muted",

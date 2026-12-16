@@ -1,5 +1,5 @@
+const fileIds = { type: "array", maxItems: 20, uniqueItems: true, items: { type: "string", minLength: 1, maxLength: 100 } } as const;
 import { CHANGE_ACTIONS, CHANGE_STATUSES as STATUS, CHANGE_TYPES } from "./types.ts";
-
 export const CURRENCY = ["NGN", "USD"] as const;
 
 export const projectIdParams = {
@@ -19,10 +19,21 @@ export const crParams = {
   },
 } as const;
 
+// `page` (or any filter beyond status) switches the response from the plain
+// array to { items, total, page, pageSize }.
 export const listQuery = {
   type: "object",
   additionalProperties: false,
-  properties: { status: { type: "string", enum: STATUS } },
+  properties: {
+    status: { type: "string", enum: STATUS },
+    q: { type: "string", maxLength: 200 },
+    type: { type: "array", items: { type: "string", enum: CHANGE_TYPES }, maxItems: 4 },
+    currency: { type: "string", minLength: 3, maxLength: 3 },
+    costFrom: { type: "number" },
+    costTo: { type: "number" },
+    page: { type: "integer", minimum: 1 },
+    pageSize: { type: "integer", minimum: 1, maximum: 100 },
+  },
 } as const;
 
 export const delayIdsField = {
@@ -36,6 +47,8 @@ export const createBody = {
   required: ["title"],
   additionalProperties: false,
   properties: {
+    submit: { type: "boolean" },
+    attachmentFileIds: fileIds,
     title: { type: "string", minLength: 1, maxLength: 200 },
     description: { type: ["string", "null"], maxLength: 4000 },
     descriptionHtml: { type: ["string", "null"], maxLength: 200000 },
@@ -78,6 +91,7 @@ export const updateBody = {
   additionalProperties: false,
   minProperties: 1,
   properties: {
+    attachmentFileIds: fileIds,
     title: { type: "string", minLength: 1, maxLength: 200 },
     description: { type: ["string", "null"], maxLength: 4000 },
     descriptionHtml: { type: ["string", "null"], maxLength: 200000 },
@@ -122,7 +136,7 @@ export const commentBody = {
   type: "object",
   required: ["body"],
   additionalProperties: false,
-  properties: { body: { type: "string", minLength: 1, maxLength: 2000 } },
+  properties: { body: { type: "string", minLength: 1, maxLength: 2000 }, attachmentFileIds: fileIds, parentId: { type: ["string", "null"], minLength: 1, maxLength: 100 } },
 } as const;
 
 export const summaryResponse = {

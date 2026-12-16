@@ -181,3 +181,25 @@ export interface DailyLogDay {
   entries: DailyLogEntry[];
   voidedAt: string | null;
 }
+
+/** Records a diary entry can point at: each one has its own page and its own permission. */
+export const FOLLOW_UP_KINDS = ["crew", "delivery", "materialRequest", "expense", "invoice", "inspection", "rfi", "risk", "lookAhead", "task"] as const;
+export type FollowUpKind = (typeof FOLLOW_UP_KINDS)[number];
+
+/** Something the entry mentions that the project has no record of yet. */
+export interface FollowUpSuggestion {
+  kind: FollowUpKind;
+  /** What to record, in the writer's own terms: "200 bags of cement from Dangote". */
+  title: string;
+  /** The words in the entry that prompted it. */
+  evidence: string;
+  /** Details read from the entry, used to fill in the form that records it. Only what the entry states. */
+  fields: Record<string, string | number>;
+}
+
+/**
+ * For each kind the caller may record, what the project already holds around
+ * the log date. A kind that is absent is one the caller cannot record, so it is
+ * never looked for and never suggested.
+ */
+export type FollowUpSources = Partial<Record<FollowUpKind, () => Promise<string[]>>>;

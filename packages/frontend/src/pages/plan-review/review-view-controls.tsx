@@ -15,7 +15,7 @@ interface ZoomControlsProps {
 export function ReviewZoomControls({ zoom, onChange, label = "" }: ZoomControlsProps) {
   const prefix = label ? `${label}: ` : "";
   return (
-    <div className="flex items-center gap-1 rounded-lg border border-line bg-white/95 p-1 shadow-sm">
+    <div className="flex items-center gap-1 border border-line bg-white/95 p-1 shadow-sm">
       <IconBtn
         label={`${prefix}Zoom out`}
         disabled={zoom <= MIN_ZOOM}
@@ -35,7 +35,7 @@ export function ReviewZoomControls({ zoom, onChange, label = "" }: ZoomControlsP
         type="button"
         aria-label={`${prefix}Fit to width`}
         onClick={() => onChange(100)}
-        className="min-h-9 rounded-md px-2 text-xs font-medium text-gray-600 hover:bg-surface-alt"
+        className="min-h-9 px-2 text-xs font-medium text-gray-600 hover:bg-surface-alt"
       >
         Fit
       </button>
@@ -55,7 +55,7 @@ export function ReviewPageControls({ page, count, onChange, label = "" }: PageCo
   if (count <= 1) return null;
   const prefix = label ? `${label}: ` : "";
   return (
-    <div className="flex items-center gap-1 rounded-lg border border-line bg-white/95 p-1 shadow-sm">
+    <div className="flex items-center gap-1 border border-line bg-white/95 p-1 shadow-sm">
       <IconBtn label={`${prefix}Previous page`} disabled={page <= 1} onClick={() => onChange(page - 1)}>
         <ChevronLeft size={15} />
       </IconBtn>

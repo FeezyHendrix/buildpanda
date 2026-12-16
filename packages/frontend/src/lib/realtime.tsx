@@ -39,6 +39,8 @@ type RealtimeEvent =
   | "channel.updated"
   | "unread.changed"
   | "notification.created"
+  | "row.created"
+  | "row.deleted"
   | "row.updated"
   | "row.verified"
   | "row.rejected"
@@ -46,6 +48,7 @@ type RealtimeEvent =
   | "workbook.updated"
   | "precon.progress"
   | "precon.presence"
+  | "precon.cursor"
   | "access.updated";
 
 interface RealtimePayload {
@@ -55,14 +58,26 @@ interface RealtimePayload {
   data: unknown;
 }
 
+/** One other person's pointer on a take-off drawing, and the shape they are drawing. */
+export interface LiveCursor {
+  name: string;
+  sheetId: string;
+  point: [number, number] | null;
+  draft: [number, number][];
+}
+export type LiveCursorMap = Record<string, LiveCursor>;
+
 interface RealtimeContextValue {
   connected: boolean;
+  /** Fire-and-forget to the server; dropped while the socket is down. */
+  send: (message: Record<string, unknown>) => void;
   subscribe: (channelId: string) => void;
   unsubscribe: (channelId: string) => void;
 }
 
 const RealtimeContext = createContext<RealtimeContextValue>({
   connected: false,
+  send: () => {},
   subscribe: () => {},
   unsubscribe: () => {},
 });
@@ -142,6 +157,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const value = useMemo<RealtimeContextValue>(
     () => ({
       connected,
+      send: (message) => {
+        const ws = socketRef.current;
+        if (ws && ws.readyState === ws.OPEN) ws.send(JSON.stringify(message));
+      },
       subscribe: (channelId: string) => {
         subscribedRef.current.add(channelId);
         const ws = socketRef.current;
@@ -273,6 +292,9 @@ function handleEvent(
   }
 
   if (
+    // a line another person draws or removes must reach everyone on the take-off
+    payload.event === "row.created" ||
+    payload.event === "row.deleted" ||
     payload.event === "row.updated" ||
     payload.event === "row.verified" ||
     payload.event === "row.rejected" ||
@@ -309,6 +331,20 @@ function handleEvent(
     if (!sessionId) return;
     const data = payload.data as { users?: PresenceUser[] } | undefined;
     queryClient.setQueryData<PresenceUser[]>(preconPresenceKeys.session(sessionId), data?.users ?? []);
+    // someone who left takes their pointer with them
+    const here = new Set((data?.users ?? []).map((u) => u.id));
+    queryClient.setQueryData<LiveCursorMap>(preconPresenceKeys.cursors(sessionId), (prev) =>
+      prev ? Object.fromEntries(Object.entries(prev).filter(([id]) => here.has(id))) : prev,
+    );
+    return;
+  }
+
+  if (payload.event === "precon.cursor") {
+    const sessionId = payload.channelId?.startsWith("precon:") ? payload.channelId.slice("precon:".length) : null;
+    const data = payload.data as (LiveCursor & { userId: string }) | undefined;
+    if (!sessionId || !data || data.userId === currentUserId) return;
+    const { userId, ...cursor } = data;
+    queryClient.setQueryData<LiveCursorMap>(preconPresenceKeys.cursors(sessionId), (prev) => ({ ...prev, [userId]: cursor }));
     return;
   }
 

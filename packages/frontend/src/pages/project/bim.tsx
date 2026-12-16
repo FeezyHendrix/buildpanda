@@ -245,7 +245,7 @@ export default function ProjectBim() {
                 <div className="flex flex-col">
                   <div className="border-b border-line-hair px-5 py-4">
                     {selected.ifcType && (
-                      <span className="inline-block rounded-md bg-primary-50 px-2 py-0.5 text-xs font-medium uppercase text-primary-500">
+                      <span className="inline-block bg-primary-50 px-2 py-0.5 text-xs font-medium uppercase text-primary-500">
                         {selected.ifcType.replace(/^Ifc/, "")}
                       </span>
                     )}
@@ -341,7 +341,7 @@ export default function ProjectBim() {
 
   return (
     <div className="w-full px-4 lg:px-6 pt-4 pb-8 sm:px-10">
-      <PageHeader
+      <PageHeader topBar
         title="BIM models"
         actions={
           canUpload ? (

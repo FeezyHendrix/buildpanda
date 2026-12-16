@@ -21,8 +21,8 @@ function SegmentedTabsInner<T extends string>({ tabs, active, onChange }: Segmen
     return (<Scroller horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 pb-1">
       {tabs.map((tab) => {
             const isActive = tab.key === active;
-            return (<button key={tab.key} onClick={() => onChange(tab.key)} role="tab" aria-selected={isActive} className={cn("min-h-11 justify-center rounded-full px-4", isActive ? "bg-primary-500" : "bg-surface border border-hairline")} type="button">
-            <Text weight="semibold" tone={isActive ? "inverse" : "secondary"} className="text-[13px]">
+            return (<button key={tab.key} onClick={() => onChange(tab.key)} role="tab" aria-selected={isActive} className={cn("min-h-11 justify-center whitespace-nowrap rounded-full border px-4 transition-colors", isActive ? "border-grey-800 bg-grey-800" : "border-border bg-surface active:bg-grey-50")} type="button">
+            <Text weight="medium" tone={isActive ? "inverse" : "default"} className="text-sm">
               {tab.label}
             </Text>
           </button>);

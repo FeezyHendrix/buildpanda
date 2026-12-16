@@ -25,8 +25,8 @@ export function MaterialNameField({ value, onChange, options, autoFocus, }: {
     return (<div className="field-stack gap-2">
       <Field label="Material" value={value} onChangeText={pick} placeholder={options.length ? "Pick a material or type" : "e.g. Cement"} autoFocus={autoFocus}/>
       {suggestions.length > 0 ? (<div className="field-stack flex-row flex-wrap gap-2">
-          {suggestions.map((m) => (<button key={m.name} role="button" onClick={() => pick(m.name)} className="min-h-11 justify-center rounded-xl bg-surface-alt px-4" type="button">
-              <Text weight="semibold" tone="secondary" className="text-[13px]">{m.name}</Text>
+          {suggestions.map((m) => (<button key={m.name} role="button" onClick={() => pick(m.name)} className="min-h-11 justify-center bg-surface-alt px-4" type="button">
+              <Text weight="semibold" tone="secondary" className="text-sm">{m.name}</Text>
             </button>))}
         </div>) : null}
     </div>);

@@ -44,17 +44,17 @@ export function SheetStrip({ sheets, activeId, onSelect, }: {
           <SearchField value={search} onChange={setSearch} placeholder="Find a sheet by number or title"/>
         </div>) : null}
 
-      {shown.length === 0 ? (<Text tone="secondary" className="px-4 py-3 text-[13px]">
+      {shown.length === 0 ? (<Text tone="secondary" className="px-4 py-3 text-sm">
           No sheet matches "{search.trim()}".
         </Text>) : (<Scroller horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <div className="field-stack flex-row items-center gap-2 px-4 py-2">
             {shown.map(({ sheet, label }) => {
                 const active = sheet.id === activeId;
-                return (<button key={sheet.id} onClick={() => onSelect(sheet.id)} role="button" aria-pressed={active} aria-label={label.title ? `${label.code}, ${label.title}` : label.code} className={`min-h-11 max-w-56 justify-center rounded-full px-4 py-1 ${active ? "bg-primary-50" : "bg-surface-alt"}`} type="button">
-                  <Text weight="semibold" numberOfLines={1} className={`text-xs ${active ? "text-primary-600" : "text-grey-400"}`}>
+                return (<button key={sheet.id} onClick={() => onSelect(sheet.id)} role="button" aria-pressed={active} aria-label={label.title ? `${label.code}, ${label.title}` : label.code} className={`min-h-11 max-w-56 justify-center gap-1.5 rounded-full border px-4 py-1 ${active ? "border-grey-800 bg-grey-800" : "border-border bg-surface"}`} type="button">
+                  <Text weight="semibold" numberOfLines={1} className={`text-xs ${active ? "text-white" : "text-ink"}`}>
                     {label.code}
                   </Text>
-                  {label.title ? (<Text tone={active ? "brand" : "secondary"} numberOfLines={1} className="text-[10px]">
+                  {label.title ? (<Text tone={active ? "inverse" : "secondary"} numberOfLines={1} className="text-xs">
                       {label.title}
                     </Text>) : null}
                 </button>);

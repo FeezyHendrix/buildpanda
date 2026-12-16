@@ -50,6 +50,7 @@ export function toPayment(row: InvoicePaymentRow): InvoicePayment {
     amount: num(row.amount),
     method: row.method,
     paidAt: row.paid_at,
+    sourceFileId: row.source_file_id ?? null,
     note: row.note,
     credit: Boolean(row.credit),
   };
@@ -113,6 +114,7 @@ export function toInvoice(
     id: row.id,
     invoiceType: row.invoice_type,
     vendorName: row.vendor_name,
+    vendorPhone: row.vendor_phone ?? null,
     trade: row.trade,
     number: row.number,
     status: deriveStatus(row, amountPaid, balanceDue, netPayable),

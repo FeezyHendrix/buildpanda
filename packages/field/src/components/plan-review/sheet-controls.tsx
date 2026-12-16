@@ -49,7 +49,7 @@ export function ToolHint({ tool, scaleLabel, onSetScale, }: {
         {TOOL_HINTS[tool]}
         {measuring ? ` · ${scaleLabel ?? "no scale set"}` : ""}
       </Text>
-      {measuring ? (<button onClick={onSetScale} role="button" aria-label={scaleLabel ? "Set scale again" : "Set scale"} className="h-11 justify-center rounded-full bg-primary-50 px-4" type="button">
+      {measuring ? (<button onClick={onSetScale} role="button" aria-label={scaleLabel ? "Set scale again" : "Set scale"} className="h-11 justify-center bg-primary-50 px-4" type="button">
           <Text weight="semibold" tone="brand" className="text-xs">
             {scaleLabel ? "Re-set scale" : "Set scale"}
           </Text>
@@ -65,7 +65,7 @@ function RailButton({ icon, label, active, dimmed, disabled, onPress, }: {
     disabled?: boolean;
     onPress: () => void;
 }) {
-    return (<button onClick={onPress} disabled={disabled} role="button" aria-label={label} aria-pressed={Boolean(active)} aria-disabled={Boolean(disabled)} className={`h-11 w-11 items-center justify-center rounded-full ${active ? "bg-primary-500" : "bg-transparent"}`} type="button">
+    return (<button onClick={onPress} disabled={disabled} role="button" aria-label={label} aria-pressed={Boolean(active)} aria-disabled={Boolean(disabled)} className={`h-11 w-11 items-center justify-center ${active ? "bg-primary-500" : "bg-transparent"}`} type="button">
       <Ionicons name={icon} size={19} color={active ? ICON_INVERSE : dimmed || disabled ? ICON_SUBTLE : ICON_DEFAULT}/>
     </button>);
 }
@@ -75,7 +75,7 @@ function ColorRow({ color, onSelect }: {
     color: string;
     onSelect: (value: string) => void;
 }) {
-    return (<div className="field-stack flex-row items-center rounded-full border border-hairline bg-surface/95 p-1 shadow-sm">
+    return (<div className="field-stack flex-row items-center border border-border bg-surface p-1 shadow-sm">
       {MARKUP_COLORS.map((c) => {
             const on = c.value === color;
             return (<button key={c.value} onClick={() => onSelect(c.value)} role="button" aria-label={`${c.label} markup colour`} aria-pressed={on} className="h-11 w-11 items-center justify-center" type="button">
@@ -106,14 +106,14 @@ export function SheetControls({ tool, onSelectTool, color, onSelectColor, canUnd
     const { allows } = useProjectAccess();
     const canMarkup = allows(features.documents.actions.markup);
     return (<div className="field-stack absolute right-3 top-3 items-end gap-2">
-      <div className="field-stack rounded-full border border-hairline bg-surface/95 p-1 shadow-sm">
+      <div className="field-stack border border-border bg-surface p-1 shadow-sm">
         <RailButton icon={open ? "chevron-forward" : "options-outline"} label={open ? "Hide tools" : "Show tools"} onPress={onToggleOpen}/>
       </div>
       {open && colorOpen && canMarkup ? (<ColorRow color={color} onSelect={(value) => {
                 onSelectColor(value);
                 setColorOpen(false);
             }}/>) : null}
-      {open ? (<div className="field-stack items-center gap-1 rounded-full border border-hairline bg-surface/95 p-1 shadow-sm">
+      {open ? (<div className="field-stack items-center gap-1 border border-border bg-surface p-1 shadow-sm">
           {TOOLS.filter((t) => canMarkup || t.key === SHEET_TOOL.PAN).map((t) => (<RailButton key={t.key} icon={t.icon} label={t.label} active={tool === t.key} onPress={() => onSelectTool(t.key)}/>))}
           <PermissionGate permission={features.documents.actions.markup}><button onClick={() => setColorOpen((v) => !v)} role="button" aria-label="Markup colour" aria-expanded={colorOpen} className="h-11 w-11 items-center justify-center" type="button">
             <div className="field-stack h-6 w-6 rounded-full border-2 border-surface shadow-sm" style={{ backgroundColor: color }}/>
@@ -127,7 +127,7 @@ export function SheetControls({ tool, onSelectTool, color, onSelectColor, canUnd
                 const on = layers[layer];
                 return (<div key={layer} className="field-stack items-center">
                 <RailButton icon={on ? meta.icon : "eye-off-outline"} label={`${on ? "Hide" : "Show"} ${meta.label.toLowerCase()}${counts[layer] ? ` (${counts[layer]})` : ""}`} dimmed={!on} onPress={() => onToggleLayer(layer)}/>
-                {counts[layer] ? (<Text tone="secondary" className="-mt-1 text-[9px] tabular-nums">
+                {counts[layer] ? (<Text tone="secondary" className="-mt-1 text-2xs tabular-nums">
                     {counts[layer]}
                   </Text>) : null}
               </div>);
@@ -141,7 +141,7 @@ export function ZoomReadout({ pct, onFit }: {
     pct: number;
     onFit: () => void;
 }) {
-    return (<button onClick={onFit} role="button" aria-label={`Zoom ${pct} percent. Fit sheet to screen`} className="absolute bottom-3 left-3 h-11 min-w-[56px] items-center justify-center rounded-full border border-hairline bg-surface/95 px-3 shadow-sm" type="button">
+    return (<button onClick={onFit} role="button" aria-label={`Zoom ${pct} percent. Fit sheet to screen`} className="absolute bottom-3 left-3 h-11 min-w-[56px] items-center justify-center border border-hairline bg-surface px-3 shadow-sm" type="button">
       <Text tone="secondary" className="text-xs tabular-nums">
         {pct}%
       </Text>
@@ -157,7 +157,7 @@ export function SheetPager({ pageNo, pageCount, onChangePage, }: {
     if (pageCount <= 1)
         return null;
     return (<div className="field-stack absolute bottom-3 left-0 right-0 flex-row items-center justify-center">
-      <div className="field-stack flex-row items-center gap-1 rounded-full border border-hairline bg-surface/95 px-1 shadow-sm">
+      <div className="field-stack flex-row items-center gap-1 border border-border bg-surface px-1 shadow-sm">
         <RailButton icon="chevron-back" label="Previous page" onPress={() => onChangePage(Math.max(1, pageNo - 1))}/>
         <Text tone="secondary" className="min-w-12 text-center text-xs tabular-nums">
           {pageNo} / {pageCount}
@@ -177,9 +177,9 @@ export function PendingSyncPill({ count }: {
 }) {
     if (count < 1)
         return null;
-    return (<div aria-label={`${count} waiting to upload`} className="field-stack absolute left-3 top-3 flex-row items-center gap-1.5 rounded-full border border-hairline bg-surface/95 px-3 py-1.5 shadow-sm">
+    return (<div aria-label={`${count} waiting to upload`} className="field-stack absolute left-3 top-3 flex-row items-center gap-1.5 border border-border bg-surface px-3 py-1.5 shadow-sm">
       <Ionicons name="cloud-upload-outline" size={13} color={ICON_MUTED}/>
-      <Text tone="secondary" className="text-[11px]">
+      <Text tone="secondary" className="text-xs">
         {count} pending
       </Text>
     </div>);

@@ -1,14 +1,14 @@
 import { useRef, useState } from "react";
-import { router } from "@/navigation";
+import { useNavigate } from "react-router-dom";
 import { type TextInput } from "@/platform/browser";
 import { Image } from "@/components/atoms/image";
 import { Page } from "@/components/molecules/page";
 import { Button, Field, Text } from "@/components/atoms";
 import { PasswordField } from "@/components/atoms/password-field";
-import { authClient } from "@/lib/auth-client";
-import { writeCachedUser } from "@/lib/session-cache";
+import { signInToField } from "@/api/session";
 import logo from "@/assets/images/buildpanda-logo.png";
 export default function SignIn() {
+    const navigate = useNavigate();
     const passwordInput = useRef<TextInput>(null);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -23,14 +23,12 @@ export default function SignIn() {
         setError(null);
         setLoading(true);
         try {
-            const result = await authClient.signIn.email({ email: email.trim(), password });
-            if (result.error || !result.data) {
-                setError(result.error?.message ?? "Invalid email or password.");
+            const message = await signInToField(email.trim(), password);
+            if (message) {
+                setError(message);
                 return;
             }
-            const user = result.data.user;
-            writeCachedUser({ id: user.id, name: user.name, email: user.email });
-            router.replace("/");
+            navigate("/", { replace: true });
         }
         catch {
             setError("Could not connect. Check your connection and try again.");
@@ -40,20 +38,20 @@ export default function SignIn() {
             setLoading(false);
         }
     }
-    return (<Page title="Sign in" showSync={false} className="px-6">
-        <div className="field-stack w-full max-w-[520px] self-center py-8">
+    return (<Page showSync={false} showAccount={false} className="px-6">
+        <div className="field-stack w-full max-w-lg flex-1 justify-center self-center py-8">
           <Image source={logo} aria-label="BuildPanda" contentFit="contain" style={{ height: 40, width: 118 }}/>
 
           <div className="field-stack pt-8">
-            <Text variant="heading" weight="bold" className="text-3xl">
+            <Text variant="heading" weight="bold" className="text-3xl text-black-500">
               Welcome back
             </Text>
-            <Text tone="secondary" className="pt-1 text-[15px]">
+            <Text tone="secondary" className="pt-1 text-sm">
               Your project, from plans to progress.
             </Text>
           </div>
 
-          {error ? (<div className="field-stack mt-6 rounded-xl bg-error-50 px-4 py-3" aria-live="polite">
+          {error ? (<div className="field-stack mt-6 border border-error-100 bg-error-50 px-4 py-3" aria-live="polite">
               <Text tone="danger" className="text-sm">
                 {error}
               </Text>

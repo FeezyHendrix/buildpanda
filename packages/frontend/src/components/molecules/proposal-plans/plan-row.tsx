@@ -1,5 +1,5 @@
 import { FileText, Image as ImageIcon, PencilRuler } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
 import { RowActionsMenu } from "@/components/molecules/row-actions-menu";
@@ -8,6 +8,7 @@ import type { PreconSession } from "@/api/precon";
 import { filesApi } from "@/api/files";
 import { formatShortDate } from "@/lib/formatters";
 import { HAND_MEASURABLE_PLAN, MEASURABLE_PLAN, PDF_PLAN, PLAN_DISCIPLINE_LABEL, describeScope } from "@/lib/precon-meta";
+import { cn } from "@/lib/utils";
 
 interface Props {
   plan: ProposalPlan;
@@ -15,11 +16,19 @@ interface Props {
   sessions: PreconSession[];
   /** A take-off exists on a revision this plan supersedes: it needs re-measuring. */
   staleSessions: PreconSession[];
-  /** Opens the measure dialog, where who measures and what is chosen. */
+  /** Starts measuring: the owner decides whether that needs the dialog first. */
   onMeasure: (plan: ProposalPlan) => void;
+  /** Given where Measure opens the sheet directly, so Panda AI stays one menu item away. */
+  onMeasureWithAi?: (plan: ProposalPlan) => void;
+  /** This drawing's sheet is being opened. */
+  measuring?: boolean;
   onDetails: (plan: ProposalPlan) => void;
   onNewRevision: (plan: ProposalPlan) => void;
   onRemove: (plan: ProposalPlan) => void;
+  /** The person may read drawings but not measure or change them. */
+  readOnly?: boolean;
+  /** Leave the bill vocabulary out for people who measure to order or to quote. */
+  plainLanguage?: boolean;
 }
 
 function formatBytes(bytes: number): string {
@@ -34,7 +43,7 @@ function formatBytes(bytes: number): string {
 function PlanIcon({ fileName }: { fileName: string }) {
   const Icon = PDF_PLAN.test(fileName) ? FileText : MEASURABLE_PLAN.test(fileName) ? PencilRuler : ImageIcon;
   return (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
+    <span className="flex size-9 shrink-0 items-center justify-center bg-primary-50 text-primary-600">
       <Icon className="size-4" aria-hidden="true" />
     </span>
   );
@@ -55,14 +64,15 @@ function currentPerScope(sessions: PreconSession[]): PreconSession[] {
   return [...byScope.values()];
 }
 
-function MeasuredBadges({ sessions, staleSessions }: { sessions: PreconSession[]; staleSessions: PreconSession[] }) {
+function MeasuredBadges({ sessions, staleSessions, plain }: { sessions: PreconSession[]; staleSessions: PreconSession[]; plain: boolean }) {
   if (sessions.length === 0 && staleSessions.length === 0) return null;
   return (
     <span className="flex flex-wrap items-center gap-1">
       {currentPerScope(sessions).map((s) => (
-        <Link key={s.id} to={`/sales/takeoff/${s.id}`} className="rounded-full focus:outline-none focus:shadow-focus" title="Open the take-off">
+        <Link key={s.id} to={`/measure/takeoff/${s.id}`} className="rounded-full focus:outline-none focus:shadow-focus" title="Open the take-off">
           <Badge tone={s.status === "failed" ? "danger" : "success"}>
-            {s.takeoffKind === "manual" ? "By hand" : "Panda AI"} · {describeScope(s.scope)}
+            {s.takeoffKind === "manual" ? "By hand" : "Panda AI"}
+            {plain ? "" : ` · ${describeScope(s.scope)}`}
             {s.revision > 1 ? ` · Rev ${s.revision}` : ""}
           </Badge>
         </Link>
@@ -73,8 +83,13 @@ function MeasuredBadges({ sessions, staleSessions }: { sessions: PreconSession[]
 }
 MeasuredBadges.displayName = "MeasuredBadges";
 
-export function PlanRow({ plan, sessions, staleSessions, onMeasure, onDetails, onNewRevision, onRemove }: Props) {
+export function PlanRow({ plan, sessions, staleSessions, onMeasure, onMeasureWithAi, measuring = false, onDetails, onNewRevision, onRemove, readOnly = false, plainLanguage = false }: Props) {
   const measurable = HAND_MEASURABLE_PLAN.test(plan.fileName);
+  const navigate = useNavigate();
+  // a measured drawing leads with its take-off; measuring again is the lesser action
+  const current = currentPerScope(sessions)[0] ?? null;
+  const lines = current?.lines?.total ?? null;
+  const supersededPlan = plan.revisionStatus !== "current";
   const meta = [
     plan.sheetCode,
     plan.discipline ? PLAN_DISCIPLINE_LABEL[plan.discipline] : null,
@@ -90,12 +105,13 @@ export function PlanRow({ plan, sessions, staleSessions, onMeasure, onDetails, o
               href={filesApi.downloadUrl(plan.fileId)}
               target="_blank"
               rel="noopener noreferrer"
-              className="truncate text-sm font-medium text-gray-900 hover:underline"
+              className={cn("truncate text-sm font-medium hover:underline", supersededPlan ? "text-gray-500" : "text-gray-900")}
             >
               {plan.fileName}
             </a>
             {meta.length > 0 ? <span className="font-mono text-xs text-gray-500">{meta.join(" · ")}</span> : null}
-            <MeasuredBadges sessions={sessions} staleSessions={staleSessions} />
+            {supersededPlan ? <Badge tone="neutral">Superseded</Badge> : null}
+            <MeasuredBadges sessions={sessions} staleSessions={staleSessions} plain={plainLanguage} />
           </div>
           <p className="text-xs text-gray-400">
             {formatBytes(plan.sizeBytes)} · {formatShortDate(plan.uploadedAt)}
@@ -103,22 +119,32 @@ export function PlanRow({ plan, sessions, staleSessions, onMeasure, onDetails, o
           </p>
         </div>
       </div>
+      {readOnly ? null : (
       <div className="flex shrink-0 items-center gap-1">
-        {measurable ? (
-          <Button size="sm" variant="secondary" onClick={() => onMeasure(plan)}>
+        {current ? (
+          <Button size="sm" variant={supersededPlan ? "secondary" : "primary"} onClick={() => navigate(`/measure/takeoff/${current.id}`)}>
+            Open{lines !== null ? ` · ${lines} measured` : ""}
+          </Button>
+        ) : measurable ? (
+          <Button size="sm" variant={staleSessions.length > 0 ? "primary" : "secondary"} loading={measuring} onClick={() => onMeasure(plan)}>
             <PencilRuler className="mr-1.5 size-3.5" aria-hidden="true" />
-            Measure
+            {staleSessions.length > 0 ? "Measure this revision" : "Measure"}
           </Button>
         ) : null}
         <RowActionsMenu
           ariaLabel={`Actions for ${plan.fileName}`}
           items={[
+            ...(current && measurable ? [{ label: "Measure again", onSelect: () => onMeasure(plan) }] : []),
+            ...(!current && onMeasureWithAi && MEASURABLE_PLAN.test(plan.fileName)
+              ? [{ label: "Measure with Panda AI", onSelect: () => onMeasureWithAi(plan) }]
+              : []),
             { label: "Upload new revision", onSelect: () => onNewRevision(plan) },
             { label: "Edit details", onSelect: () => onDetails(plan) },
             { label: "Remove", onSelect: () => onRemove(plan), tone: "danger" },
           ]}
         />
       </div>
+      )}
     </li>
   );
 }

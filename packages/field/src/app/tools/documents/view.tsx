@@ -44,7 +44,7 @@ function PdfViewer({ uri }: {
         return <div className="field-stack gap-4 py-8"><Text tone="danger">{error}</Text><Button onPress={() => setAttempt((value) => value + 1)}>Try again</Button></div>;
     if (!bytes)
         return <div className="field-stack flex-1 items-center justify-center"><Spinner /></div>;
-    return (<div className="field-stack relative flex-1 overflow-hidden rounded-xl">
+    return (<div className="field-stack relative flex-1 overflow-hidden">
       <SheetCanvas docKey={uri} pdfBase64={bytes} imageDataUri={null} pageNo={pageNo} markups={[]} selectedId={null} tool={SHEET_TOOL.PAN} color={palette.primary500} metresPerPct={null} fitNonce={0} draftPin={null} onCreate={ignore} onTapPoint={ignore} onSelect={ignore} onZoom={ignore} onRendered={async (info) => setPageCount(info.pageCount)}/>
       <SheetPager pageNo={pageNo} pageCount={pageCount} onChangePage={setPageNo}/>
     </div>);

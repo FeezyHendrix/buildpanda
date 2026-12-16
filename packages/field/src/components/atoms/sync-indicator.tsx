@@ -52,7 +52,7 @@ export function SyncIndicator({ state, pendingCount = 0, onPress, onDark = false
       {meta.spins ? (<SpinningIcon icon={meta.icon} color={color}/>) : (<Ionicons name={meta.icon} size={20} color={color}/>)}
 
       {showBadge ? (<div className={"field-stack " + (onDark ? "absolute right-1 top-1 min-w-4 items-center justify-center rounded-full bg-white px-1" : "absolute right-1 top-1 min-w-4 items-center justify-center rounded-full bg-primary-500 px-1")}>
-          <Text weight="bold" tone={onDark ? "brand" : "inverse"} className="text-[10px]">
+          <Text weight="bold" tone={onDark ? "brand" : "inverse"} className="text-xs">
             {pendingCount > 9 ? "9+" : String(pendingCount)}
           </Text>
         </div>) : null}

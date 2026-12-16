@@ -22,10 +22,10 @@ function Choice({ selected, title, detail, onPress }: {
     detail: string;
     onPress: () => void;
 }) {
-    return (<button role="radio" aria-checked={selected} onClick={onPress} className={`min-h-14 flex-row items-center gap-3 rounded-xl border px-4 py-2.5 ${selected ? "border-primary-500 bg-primary-50" : "border-hairline bg-white"}`} type="button">
+    return (<button role="radio" aria-checked={selected} onClick={onPress} className={`min-h-14 flex-row items-center gap-3 border px-4 py-2.5 ${selected ? "border-primary-500 bg-primary-50" : "border-hairline bg-white"}`} type="button">
       <Ionicons name={selected ? "radio-button-on" : "radio-button-off"} size={20} color={selected ? ICON_BRAND : ICON_MUTED}/>
       <div className="field-stack min-w-0 flex-1">
-        <Text weight="semibold" className="text-[14px]" numberOfLines={1}>{title}</Text>
+        <Text weight="semibold" className="text-sm" numberOfLines={1}>{title}</Text>
         <Text tone="secondary" className="text-xs" numberOfLines={1}>{detail}</Text>
       </div>
     </button>);
@@ -51,7 +51,7 @@ export function ReceiptOrderPicker({ orders, materialName, value, onChange, }: {
     return (<div className="field-stack gap-2">
       <FieldLabel>Which order is this for?</FieldLabel>
       {shown.map((order) => (<Choice key={order.id} selected={value === order.id} title={order.title} detail={`${order.materialName} · ${order.outstandingQuantity} ${order.unit} still to come`} onPress={() => onChange(order)}/>))}
-      <Choice selected={value === null} title="No order" detail="An unplanned delivery — the office will see it flagged" onPress={() => onChange(null)}/>
+      <Choice selected={value === null} title="No order" detail="An unplanned delivery. The office will see it flagged" onPress={() => onChange(null)}/>
     </div>);
 }
 ReceiptOrderPicker.displayName = "ReceiptOrderPicker";

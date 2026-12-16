@@ -93,13 +93,13 @@ function DayEditor({ db, projectId, logDate, buildingId, creating }: {
       </div>);
     }
     return (<div className="field-stack gap-5">
-      {isVoided ? (<div className="field-stack rounded-xl bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-[13px]">
+      {isVoided ? (<div className="field-stack bg-surface-alt px-4 py-3">
+          <Text tone="secondary" className="text-sm">
             This log has been voided and can no longer be edited.
           </Text>
         </div>) : null}
 
-      {error ? (<div className="field-stack rounded-xl bg-error-50 px-4 py-3">
+      {error ? (<div className="field-stack border border-error-100 bg-error-50 px-4 py-3">
           <Text tone="danger" className="text-sm">
             {error}
           </Text>

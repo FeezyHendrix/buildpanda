@@ -11,7 +11,7 @@ export function ScannedDetailsBanner({ draft, currency }: { draft: ExtractedInvo
   const isWarning = draft.documentKind !== "invoice" || draft.confidence === "low";
 
   return (
-    <div className={cn("rounded-lg border p-4", isWarning ? "border-amber-200 bg-amber-50" : "border-primary-100 bg-primary-50")}>
+    <div className={cn("border p-4", isWarning ? "border-amber-200 bg-amber-50" : "border-primary-100 bg-primary-50")}>
       <div className="flex gap-3">
         {isWarning ? (
           <AlertIcon className="mt-0.5 size-5 shrink-0 text-amber-600" />
@@ -30,7 +30,7 @@ export function ScannedDetailsBanner({ draft, currency }: { draft: ExtractedInvo
             </p>
           )}
 
-          <div className="mt-4 rounded-lg border border-white/40 bg-white/60 p-4 shadow-sm">
+          <div className="mt-4 border border-white/40 bg-white/60 p-4 shadow-sm">
             <div className="mb-3 flex items-center gap-1.5 text-xs font-medium uppercase text-ink-muted">
               <DocumentsIcon className="size-4" />
               Document says
@@ -56,7 +56,7 @@ ScannedDetailsBanner.displayName = "ScannedDetailsBanner";
 
 function Chip({ label, value }: { label: string; value: string }) {
   return (
-    <div className="inline-flex items-baseline gap-1.5 rounded-md bg-white px-2.5 py-1.5 text-sm shadow-sm border border-line-hair">
+    <div className="inline-flex items-baseline gap-1.5 bg-white px-2.5 py-1.5 text-sm shadow-sm border border-line-hair">
       <span className="text-gray-500">{label}:</span>
       <span className="font-medium text-gray-900">{value}</span>
     </div>

@@ -113,11 +113,11 @@ function OrgSwitcher() {
           align={isDesktop ? "start" : "center"} 
           alignOffset={isDesktop ? 50 : 20} 
           sideOffset={isDesktop ? 30 : 8} 
-          className="z-50 border border-muted rounded-lg"
+          className="z-50 border border-muted"
         >
           <Menu.Popup
             className={cn(
-              "min-w-[240px] rounded-lg bg-white p-1.5 shadow-lg ring-1 ring-black/5 border border-muted",
+              "min-w-[240px] bg-white p-1.5 shadow-lg ring-1 ring-black/5 border border-muted",
               "origin-top-left outline-none",
             )}
           >
@@ -130,7 +130,7 @@ function OrgSwitcher() {
                 key={org.id}
                 onClick={() => handleSelect(org.id)}
                 className={cn(
-                  "flex cursor-default select-none items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm text-gray-700",
+                  "flex cursor-default select-none items-center justify-between gap-2 px-3 py-2 text-sm text-gray-700",
                   "outline-none data-[highlighted]:bg-surface-alt data-[highlighted]:text-gray-900",
                 )}
               >

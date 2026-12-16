@@ -72,14 +72,14 @@ function NewProjectUpdate() {
     return (<Page title="New update" onBack={() => goBack()} footer={<Button onPress={handleSubmit} disabled={!canSubmit} loading={saving}>
           {isOnline ? "Post update" : "Queue update"}
         </Button>}>
-      {error ? (<div className="field-stack mb-4 rounded-xl bg-error-50 px-4 py-3">
+      {error ? (<div className="field-stack mb-4 border border-error-100 bg-error-50 px-4 py-3">
           <Text tone="danger" className="text-sm">
             {error}
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 rounded-xl bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-[13px]">
+      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
+          <Text tone="secondary" className="text-sm">
             You&apos;re offline. This update and its photos are saved on your device and are posted
             when you get signal.
           </Text>
@@ -89,7 +89,7 @@ function NewProjectUpdate() {
         <StageField value={stageId} onChange={setStageId}/>
         <OptionRow<UpdateCategory | ""> label="Category" options={CATEGORIES} value={category} onChange={setCategory}/>
         <Field label="Title" value={title} onChangeText={setTitle} placeholder="e.g. Reinforcements delivered on site" maxLength={TITLE_MAX} autoFocus/>
-        <div className="field-stack gap-2"><FieldLabel>Details</FieldLabel>
+        <div className="field-stack gap-2">
           <RichTextEditor label="Details" value={descriptionHtml} onChange={setDescriptionHtml} projectId={projectId} placeholder="Describe what happened on site."/>
           {description.length > DESCRIPTION_MAX ? <Text tone="danger">Keep details within 2,000 characters.</Text> : null}
         </div>

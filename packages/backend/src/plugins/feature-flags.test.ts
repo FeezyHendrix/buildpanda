@@ -21,7 +21,12 @@ const participant = (grants: Record<string, string[]> = {}): EnrichedAccessConte
 /** Real feature/auth middleware and building routes; only identity and database I/O are fixtures. */
 async function fixture(flags: Record<string, boolean> = {}) {
   const state = { caller: participant({ buildings: ["view"] }) as EnrichedAccessContext | null, reads: 0 };
-  const db = ((table: string) => {
+  // Building progress is rolled up from stages and daily logs; this project has none.
+  const noRows: unknown = new Proxy(() => undefined, {
+    get: (_target, key) => key === "then" ? (resolve: (rows: unknown[]) => void) => resolve([]) : () => noRows,
+  });
+  const db = Object.assign((table: string) => {
+    if (!["platform_settings", "projects", "buildings"].includes(table)) return noRows;
     let where: Record<string, unknown> = {};
     return {
       where(value: Record<string, unknown>) { where = value; return this; },
@@ -32,9 +37,8 @@ async function fixture(flags: Record<string, boolean> = {}) {
         throw new Error(`Unexpected lookup: ${table}`);
       },
       async orderBy() { assert.equal(table, "buildings"); assert.deepEqual(where, { project_id: "site", kind: "real" }); state.reads++; return [building]; },
-      async avg() { assert.equal(table, "project_phases"); return []; },
     };
-  }) as unknown as Knex;
+  }, { raw: () => noRows }) as unknown as Knex;
   const app = Fastify({ logger: false });
   await app.register(fp(async (instance) => { instance.decorate("db", db); }, { name: "database" }));
   await app.register(fp(async (instance) => {

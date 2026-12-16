@@ -59,7 +59,7 @@ export function StepStart({ name, description, onName, onDescription, start }: S
                   aria-checked={chosen}
                   onClick={() => start.onChange(point.id)}
                   className={cn(
-                    "flex flex-col gap-2 rounded-xl border p-4 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary-500/30",
+                    "flex flex-col gap-2 border p-4 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary-500/30",
                     chosen ? "border-primary-500 bg-primary-50 ring-2 ring-primary-500/20" : "border-line bg-white hover:border-line-hover",
                   )}
                 >

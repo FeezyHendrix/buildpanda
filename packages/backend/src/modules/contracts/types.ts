@@ -5,6 +5,7 @@ export type ContractKind = (typeof CONTRACT_KINDS)[number];
 export type ContractStatus = (typeof CONTRACT_STATUSES)[number];
 
 export interface Contract {
+  reference: string | null;
   id: string;
   projectId: string;
   kind: ContractKind;
@@ -23,6 +24,7 @@ export interface Contract {
 }
 
 export interface ContractRow {
+  reference: string | null;
   id: string;
   project_id: string;
   kind: ContractKind;

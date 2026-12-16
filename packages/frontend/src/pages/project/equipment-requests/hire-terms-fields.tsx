@@ -80,7 +80,7 @@ export function HireTermsFields({
   }, [computed, onChange]);
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-line-hair p-4">
+    <div className="flex flex-col gap-3 border border-line-hair p-4">
       <div className="grid grid-cols-2 gap-3">
         <DateField
           id="eq-on-hire"

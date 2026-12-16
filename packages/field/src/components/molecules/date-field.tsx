@@ -1,5 +1,5 @@
-import { FieldLabel, Text } from "@/components/atoms";
-import { palette } from "@/constants/colors";
+import { CONTROL_CLASS, FieldLabel, Text } from "@/components/atoms";
+import { cn } from "@/lib/utils";
 import { isIsoDate, localIsoDate } from "@/lib/dates";
 interface DateFieldProps {
     label: string;
@@ -21,31 +21,11 @@ interface DateFieldProps {
  * shape this field has always exchanged.
  */
 export function DateField({ label, value, onChange, optional = false, placeholder, minimumDate, error }: DateFieldProps) {
-    return (<div className="field-stack" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+    return (<div className="flex flex-col gap-2">
       <FieldLabel>{label}</FieldLabel>
-      <div className="field-stack" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <input type="date" aria-label={label} value={isIsoDate(value) ? value : ""} min={minimumDate ? localIsoDate(minimumDate) : undefined} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} style={{
-            flex: 1,
-            minHeight: 56,
-            padding: "0 16px",
-            borderRadius: 12,
-            border: `1px solid ${error ? palette.error500 : palette.hairline}`,
-            background: palette.surface,
-            color: palette.black500,
-            font: "inherit",
-            fontSize: 14,
-        }}/>
-        {optional && isIsoDate(value) ? (<button type="button" aria-label={`Clear ${label}`} onClick={() => onChange("")} style={{
-                minHeight: 56,
-                padding: "0 12px",
-                border: "none",
-                background: "transparent",
-                color: palette.primary500,
-                font: "inherit",
-                fontSize: 14,
-                fontWeight: 600,
-                cursor: "pointer",
-            }}>
+      <div className="flex items-center gap-2">
+        <input type="date" aria-label={label} value={isIsoDate(value) ? value : ""} min={minimumDate ? localIsoDate(minimumDate) : undefined} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} className={cn(CONTROL_CLASS, "min-w-0 flex-1", error && "border-error-500")}/>
+        {optional && isIsoDate(value) ? (<button type="button" aria-label={`Clear ${label}`} onClick={() => onChange("")} className="min-h-12 px-3 text-sm font-semibold text-primary-500">
             Clear
           </button>) : null}
       </div>

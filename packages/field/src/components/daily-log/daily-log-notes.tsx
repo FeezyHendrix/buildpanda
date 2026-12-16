@@ -91,10 +91,10 @@ export function DailyLogNotes({ db, projectId, buildingId, logDate, editable, en
       <Text weight="bold" className="text-base">Site notes</Text>
       {entries.length === 0 ? <Text tone="secondary">No site notes yet. Add observations, photos or a completed form for this day.</Text> : (<Card>{entries.map((entry) => <div key={entry.id} className="field-stack gap-2 border-b border-hairline px-4 py-3">
           <div className="field-stack flex-row items-center gap-2">
-            <Text weight="semibold" className="flex-1 text-[13px]">{entry.authorName || "You"}</Text>
+            <Text weight="semibold" className="flex-1 text-sm">{entry.authorName || "You"}</Text>
             {entry.isPendingSync ? <PendingBadge /> : null}
             {editable && entry.isPendingSync ? (<button role="button" aria-label={`Remove note by ${entry.authorName || "you"}`} disabled={removingId === entry.id} onClick={() => void removeNote(entry.id)} className="min-h-11 justify-center px-2" type="button">
-                <Text tone="brand" weight="semibold" className="text-[13px]">
+                <Text tone="brand" weight="semibold" className="text-sm">
                   {removingId === entry.id ? "Removing…" : "Remove"}
                 </Text>
               </button>) : null}
@@ -107,7 +107,7 @@ export function DailyLogNotes({ db, projectId, buildingId, logDate, editable, en
           </div>
           <Text tone="secondary" className="text-xs">{formatDateTime(new Date(entry.createdAt).toISOString())}{entry.voided ? " · Voided" : ""}</Text>
           <div className="field-stack" style={{ opacity: entry.voided ? 0.5 : 1 }}><RichContent html={entry.bodyHtml} text={entry.bodyText}/></div>
-          {voidingId === entry.id ? (<div className="field-stack gap-2 rounded-xl bg-canvas-alt px-3 py-3">
+          {voidingId === entry.id ? (<div className="field-stack gap-2 bg-surface-alt px-3 py-3">
               <Text tone="secondary" className="text-xs">
                 Voiding keeps this note on the day and marks it invalid. A reason is required.
               </Text>

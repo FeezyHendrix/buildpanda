@@ -88,7 +88,7 @@ function ItemRow({
   onRemove: () => void;
 }) {
   return (
-    <div className="grid grid-cols-[1fr_auto] gap-2 rounded-lg border border-line p-3">
+    <div className="grid grid-cols-[1fr_auto] gap-2 border border-line p-3">
       <div className="flex flex-col gap-2">
         <ImageTextarea rows={2} placeholder="Item, e.g. Plaster both faces" value={draft.description} onChange={(e) => onChange({ description: e.target.value })} />
         <div className="grid grid-cols-3 gap-2">
@@ -130,7 +130,7 @@ function ItemRow({
           </label>
         </div>
       </div>
-      <button type="button" aria-label="Remove item" className="self-start rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600" onClick={onRemove}>
+      <button type="button" aria-label="Remove item" className="self-start p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600" onClick={onRemove}>
         <Trash2 className="size-4" aria-hidden="true" />
       </button>
     </div>

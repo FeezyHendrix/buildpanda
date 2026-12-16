@@ -316,7 +316,7 @@ export function consultationLeadEmail(lead: ConsultationLead): {
 export interface NewSignup {
   name: string;
   email: string;
-  /** Only set when the person typed one on the sign-up form. */
+  /** Absent at sign-up: the company is named later, on the onboarding wizard. */
   companyName?: string | null;
   /** Derived from the sign-up request, so it can be absent. */
   country?: string | null;

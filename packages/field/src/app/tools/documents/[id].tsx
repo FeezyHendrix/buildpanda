@@ -5,7 +5,7 @@ import Ionicons from "@/components/atoms/icon";
 import { router, useLocalSearchParams } from "@/navigation";
 import { useEffect, useState } from "react";
 import { documentsApi, type DocumentVersion } from "@/api/documents";
-import { Button, Card, Spinner, Text } from "@/components/atoms";
+import { Badge, Button, Card, EmptyState, Spinner, Text } from "@/components/atoms";
 import { documentsRepository } from "@/db/documents-repository";
 import { ICON_BRAND } from "@/constants/colors";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
@@ -43,13 +43,11 @@ function VersionRow({ version, projectId, documentId, onError, }: {
     return (<button onClick={handleView} disabled={busy} role="button" className="min-h-16 flex-row items-center gap-3 border-b border-hairline px-4 py-3 active:bg-surface-alt" type="button">
       <div className="field-stack min-w-0 flex-1">
         <div className="field-stack flex-row items-center gap-2">
-          <Text weight="semibold" className="text-[15px]">
+          <Text weight="semibold" className="text-sm">
             v{version.versionNo}
             {version.revisionLabel ? ` · ${version.revisionLabel}` : ""}
           </Text>
-          {version.isCurrent ? (<div className="field-stack rounded-full bg-success-50 px-2 py-0.5">
-              <Text weight="semibold" tone="brand" className="text-[9px] uppercase">Current</Text>
-            </div>) : null}
+          {version.isCurrent ? (<Badge tone="success">Current</Badge>) : null}
         </div>
         <Text tone="secondary" className="pt-0.5 text-xs">
           {version.fileName} · {version.size} · {formatDate(version.createdAt)}
@@ -136,27 +134,13 @@ function DocumentDetail() {
             Open saved copy
           </Button>
         </div>) : null}
-      {error ? (<div className="field-stack mb-4 rounded-xl bg-error-50 px-4 py-3">
+      {error ? (<div className="field-stack mb-4 border border-error-100 bg-error-50 px-4 py-3">
           <Text tone="danger" className="text-sm">{error}</Text>
         </div>) : null}
 
-      {loading ? (<div className="field-stack items-center py-12"><Spinner size="md"/></div>) : historyUnavailable ? (<div className="field-stack items-center py-12">
-          <Text weight="semibold" className="text-center text-base">
-            Version history needs signal
-          </Text>
-          <Text tone="secondary" className="px-6 pt-2 text-center text-[13px]">
-            {isOnline
+      {loading ? (<div className="field-stack items-center py-12"><Spinner size="md"/></div>) : historyUnavailable ? (<EmptyState title="Version history needs signal" description={isOnline
                 ? "Couldn't load this document's versions. Pull back to the list and try again."
-                : "You're offline. The versions load on their own once you're back online; a copy saved for offline still opens from the list."}
-          </Text>
-        </div>) : versions.length === 0 ? (<div className="field-stack items-center py-12">
-          <Text weight="semibold" className="text-center text-base">
-            No versions yet
-          </Text>
-          <Text tone="secondary" className="px-6 pt-2 text-center text-[13px]">
-            Versions appear here each time this document is re-uploaded.
-          </Text>
-        </div>) : (<div className="field-stack gap-3">
+                : "You're offline. The versions load on their own once you're back online; a copy saved for offline still opens from the list."}/>) : versions.length === 0 ? (<EmptyState title="No versions yet" description="Versions appear here each time this document is re-uploaded."/>) : (<div className="field-stack gap-3">
           <Text weight="bold" className="text-base">Version history</Text>
           <Card>
             {versions.map((v) => (<VersionRow key={v.id} version={v} projectId={projectId!} documentId={id!} onError={setError}/>))}

@@ -127,7 +127,7 @@ function ReorderPolicyDialog({
         </select>
       </div>
 
-      <div className="flex items-center justify-between rounded-lg bg-surface-alt px-3 py-3">
+      <div className="flex items-center justify-between bg-surface-alt px-3 py-3">
         <div className="flex flex-col">
           <span className="text-sm font-medium text-gray-900">Auto-create reorder requests</span>
           <span className="text-xs text-gray-500">

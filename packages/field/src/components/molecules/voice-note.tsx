@@ -46,7 +46,7 @@ export function VoiceNote({ recorder, captured, onCaptured, onDiscard, maxDurati
       <Text tone="danger">Remove voice note</Text>
     </button></div>;
     const live = recorder.isRecording || recorder.isPaused;
-    return (<div className="field-stack gap-2 rounded-xl border border-hairline px-3 py-2">
+    return (<div className="field-stack gap-2 border border-hairline px-3 py-2">
       <div className="field-stack flex-row items-center gap-3">
         <button onClick={() => {
             if (!live) {
@@ -61,7 +61,7 @@ export function VoiceNote({ recorder, captured, onCaptured, onDiscard, maxDurati
           <Ionicons name={live ? "stop" : "mic"} size={18} color={ICON_INVERSE}/>
         </button>
 
-        {live ? <LevelMeter level={recorder.level} active={recorder.isRecording}/> : (<Text tone="secondary" className="flex-1 text-[13px]">
+        {live ? <LevelMeter level={recorder.level} active={recorder.isRecording}/> : (<Text tone="secondary" className="flex-1 text-sm">
             Record a voice note
           </Text>)}
 
@@ -70,7 +70,7 @@ export function VoiceNote({ recorder, captured, onCaptured, onDiscard, maxDurati
           </button>) : null}
       </div>
 
-      {live ? (<Text tone="secondary" className="text-center text-[11px] tabular-nums">
+      {live ? (<Text tone="secondary" className="text-center text-xs tabular-nums">
           {recorder.isPaused ? `Paused · ${clock(recorder.seconds)}` : clock(recorder.seconds)}
         </Text>) : null}
     </div>);

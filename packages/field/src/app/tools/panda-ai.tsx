@@ -24,8 +24,8 @@ function MessageBubble({ message }: {
     message: ChatMessage;
 }) {
     const isUser = message.role === "user";
-    return (<div className={"field-stack " + (cn("mb-3 max-w-[85%] rounded-2xl px-4 py-3", isUser ? "self-end bg-primary-500" : "self-start bg-surface-alt"))}>
-      {message.content ? (<ContentText tone={isUser ? "inverse" : "default"} className="text-[15px]" value={message.content}/>) : (<div aria-label="Panda AI is typing" className="field-stack min-h-5 justify-center">
+    return (<div className={"field-stack " + (cn("mb-3 max-w-[85%] px-4 py-3", isUser ? "self-end bg-primary-500" : "self-start bg-surface-alt"))}>
+      {message.content ? (<ContentText tone={isUser ? "inverse" : "default"} className="text-sm" value={message.content}/>) : (<div aria-label="Panda AI is typing" className="field-stack min-h-5 justify-center">
           <Spinner size="xs"/>
         </div>)}
     </div>);
@@ -52,25 +52,25 @@ function PandaAiChat() {
               {error}
             </Text>) : null}
           <div className="field-stack flex-row items-end gap-2">
-            <TextInput value={input} onChangeText={setInput} placeholder="Ask Panda AI…" placeholderTextColor={ICON_SUBTLE} multiline returnKeyType="send" onSubmitEditing={handleSend} className="max-h-28 min-h-14 flex-1 rounded-xl bg-surface-alt px-4 py-3 font-inter text-base text-black-500"/>
-            <button onClick={streaming ? stop : handleSend} disabled={!streaming && !input.trim()} role="button" aria-label={streaming ? "Stop" : "Send"} className={cn("h-14 w-14 items-center justify-center rounded-xl bg-primary-500", !streaming && !input.trim() && "opacity-50")} type="button">
+            <TextInput value={input} onChangeText={setInput} placeholder="Ask Panda AI…" placeholderTextColor={ICON_SUBTLE} multiline returnKeyType="send" onSubmitEditing={handleSend} className="max-h-28 min-h-14 flex-1 border-[0.5px] border-border bg-surface px-4 py-3 outline-none focus:border-black-500 font-inter text-base text-black-500"/>
+            <button onClick={streaming ? stop : handleSend} disabled={!streaming && !input.trim()} role="button" aria-label={streaming ? "Stop" : "Send"} className={cn("h-14 w-14 items-center justify-center bg-primary-500", !streaming && !input.trim() && "opacity-50")} type="button">
               {streaming ? (<Ionicons name="stop" size={18} color={ICON_INVERSE}/>) : (<Ionicons name="arrow-up" size={20} color={ICON_INVERSE}/>)}
             </button>
           </div>
         </div>}>
       {!isOnline ? (<div className="field-stack items-center py-4">
-          <Text tone="secondary" className="text-[13px]">Panda AI needs a connection to work.</Text>
+          <Text tone="secondary" className="text-sm">Panda AI needs a connection to work.</Text>
         </div>) : null}
 
       {messages.length === 0 ? (<div className="field-stack flex-1 items-center justify-center px-6">
           <Ionicons name="sparkles-outline" size={40} color={ICON_BRAND}/>
           <Text weight="bold" className="pt-4 text-lg">Ask Panda AI</Text>
-          <Text tone="secondary" className="pt-1 text-center text-[13px]">
-            Ask about your project — activities, delays, RFIs, budget, anything in BuildPanda.
+          <Text tone="secondary" className="pt-1 text-center text-sm">
+            Ask about your project: activities, delays, RFIs, budget, anything in BuildPanda.
           </Text>
           <div className="field-stack mt-6 flex-row flex-wrap justify-center gap-2">
             {SUGGESTIONS.map((s) => (<button key={s} onClick={() => { send(s); }} role="button" className="min-h-11 justify-center rounded-full border border-hairline bg-surface px-4 active:bg-surface-alt" type="button">
-                <Text weight="medium" tone="brand" className="text-[13px]">{s}</Text>
+                <Text weight="medium" tone="brand" className="text-sm">{s}</Text>
               </button>))}
           </div>
         </div>) : (<FlatList ref={listRef} data={messages} keyExtractor={(_, i) => String(i)} renderItem={({ item }) => <MessageBubble message={item}/>} contentContainerClassName="px-4 py-4" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}/>)}

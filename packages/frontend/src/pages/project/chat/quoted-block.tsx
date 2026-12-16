@@ -18,7 +18,7 @@ export function QuotedBlock({
       onClick={onClick}
       disabled={!onClick}
       className={cn(
-        "flex w-full max-w-md flex-col items-start gap-0.5 rounded-md border-l-2 border-primary-300 bg-surface-alt px-3 py-1.5 text-left",
+        "flex w-full max-w-md flex-col items-start gap-0.5 border-l-2 border-primary-300 bg-surface-alt px-3 py-1.5 text-left",
         onClick && "transition-colors hover:bg-black/5",
         className,
       )}

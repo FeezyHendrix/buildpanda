@@ -184,7 +184,7 @@ export function TimelineStep({ projectId, onNext }: TimelineStepProps) {
               type="button"
               onClick={() => removeRow(index)}
               aria-label="Remove phase"
-              className="flex size-9 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-black/5 hover:text-negative-500"
+              className="flex size-9 items-center justify-center text-ink-muted transition-colors hover:bg-black/5 hover:text-negative-500"
             >
               &times;
             </button>
@@ -194,7 +194,7 @@ export function TimelineStep({ projectId, onNext }: TimelineStepProps) {
         <button
           type="button"
           onClick={addRow}
-          className="mt-1 flex items-center justify-center gap-2 rounded-lg border border-dashed border-primary-500 py-2.5 text-sm font-medium text-primary-500 transition-colors hover:bg-primary-500/5"
+          className="mt-1 flex items-center justify-center gap-2 border border-dashed border-primary-500 py-2.5 text-sm font-medium text-primary-500 transition-colors hover:bg-primary-500/5"
         >
           + Add phase
         </button>

@@ -116,34 +116,34 @@ export function CommentComposer({ assignees, busy, onCancel, onSubmit, }: {
     const canSubmit = Boolean(text.trim() || captured) && !recorder.isRecording && !busy;
     return (<div className="field-stack border-t border-hairline bg-surface px-4 pb-3 pt-2">
       <div className="field-stack flex-row items-center">
-        <Text weight="semibold" className="text-[15px]">
+        <Text weight="semibold" className="text-sm">
           Add comment
         </Text>
         <div className="field-stack flex-1"/>
-        <button onClick={cancel} role="button" aria-label="Cancel comment" className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-alt" type="button">
+        <button onClick={cancel} role="button" aria-label="Cancel comment" className="h-11 w-11 items-center justify-center active:bg-surface-alt" type="button">
           <Ionicons name="close" size={22} color={ICON_STRONG}/>
         </button>
       </div>
 
       <SegmentedTabs tabs={MODES} active={mode} onChange={switchMode}/>
 
-      <ImageTextInput value={text} onChangeText={setText} autoFocus={mode === COMMENT_MODE.TEXT} placeholder={mode === COMMENT_MODE.TEXT ? "What needs attention here?" : "Add a caption (optional)"} placeholderTextColor={ICON_SUBTLE} multiline className="mt-2 max-h-24 min-h-11 rounded-xl bg-surface-alt px-3 py-2.5 text-[15px] text-black-500" style={{ fontFamily: "Inter_400Regular" }}/>
+      <ImageTextInput value={text} onChangeText={setText} autoFocus={mode === COMMENT_MODE.TEXT} placeholder={mode === COMMENT_MODE.TEXT ? "What needs attention here?" : "Add a caption (optional)"} placeholderTextColor={ICON_SUBTLE} multiline className="mt-2 max-h-24 min-h-11 border-[0.5px] border-border bg-surface px-3 py-2.5 font-inter text-base outline-none focus:border-black-500 text-black-500"/>
 
       {mode === COMMENT_MODE.AUDIO ? (<div className="field-stack mt-2">
           <VoiceNote recorder={recorder} captured={captured?.kind === MEDIA_KIND.AUDIO ? { uri: captured.uri, durationSeconds: captured.durationSeconds } : null} onCaptured={(audio) => setCaptured({ kind: MEDIA_KIND.AUDIO, ...audio })} onDiscard={() => setCaptured(null)}/>
-        </div>) : mode === COMMENT_MODE.VIDEO ? (<div className="field-stack mt-2 flex-row items-center gap-2 rounded-xl border border-hairline px-3 py-2">
+        </div>) : mode === COMMENT_MODE.VIDEO ? (<div className="field-stack mt-2 flex-row items-center gap-2 border border-hairline px-3 py-2">
           {captured ? (<>
               <Ionicons name="checkmark-circle" size={18} color={ICON_SUCCESS}/>
-              <Text weight="semibold" className="text-[13px]">
+              <Text weight="semibold" className="text-sm">
                 Video captured · {formatClock(captured.durationSeconds)}
               </Text>
               <div className="field-stack flex-1"/>
-              <button onClick={() => setCaptured(null)} role="button" aria-label="Discard the video" className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-alt" type="button">
+              <button onClick={() => setCaptured(null)} role="button" aria-label="Discard the video" className="h-11 w-11 items-center justify-center active:bg-surface-alt" type="button">
                 <Ionicons name="trash-outline" size={18} color={ICON_DANGER}/>
               </button>
-            </>) : (<button onClick={() => void recordVideo()} role="button" className="min-h-14 flex-row items-center gap-2 rounded-full bg-primary-500 px-5" type="button">
+            </>) : (<button onClick={() => void recordVideo()} role="button" className="min-h-14 flex-row items-center gap-2 bg-primary-500 px-5" type="button">
               <Ionicons name="videocam-outline" size={16} color={ICON_INVERSE}/>
-              <Text weight="semibold" className="text-[13px] text-white">
+              <Text weight="semibold" className="text-sm text-white">
                 Record video
               </Text>
             </button>)}

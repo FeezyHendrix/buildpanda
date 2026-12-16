@@ -20,7 +20,7 @@ function IconButton({ icon, label, onPress, disabled = false }: {
     onPress: () => void;
     disabled?: boolean;
 }) {
-    return (<button role="button" aria-label={label} disabled={disabled} onClick={onPress} className="h-11 w-11 items-center justify-center rounded-lg active:bg-surface-alt" type="button">
+    return (<button role="button" aria-label={label} disabled={disabled} onClick={onPress} className="h-11 w-11 items-center justify-center active:bg-surface-alt" type="button">
       <Ionicons name={icon} size={20} color={disabled ? ICON_FAINT : ICON_MUTED}/>
     </button>);
 }
@@ -77,12 +77,12 @@ function Editor({ db }: {
     }
     return (<Page scroll={false} title="Customise Home" onBack={() => goBack()} footer={<Button onPress={() => void save(false)} loading={saving}>Save layout</Button>}>
       <SortableList data={tools} rowHeight={76} keyExtractor={(tool) => tool.key} labelExtractor={(tool) => tool.label} disabled={saving} onReorder={(next) => setOrder(next.map((tool) => tool.key))} header={<div className="field-stack gap-3 pb-4">
-          <Text tone="secondary" className="text-[13px]">
+          <Text tone="secondary" className="text-sm">
             Drag a handle to rearrange your tools. The first {QUICK_TOOL_SLOTS} visible tools appear in the quick bar. Tap the eye to show or hide a tool.
           </Text>
           {error ? <Text tone="danger" className="text-sm">{error}</Text> : null}
         </div>} footer={<div className="field-stack gap-3 pt-4">
-          <Text tone="secondary" className="text-[13px]">Automatic order learns from the tools you open most.</Text>
+          <Text tone="secondary" className="text-sm">Automatic order learns from the tools you open most.</Text>
           <Button variant="secondary" onPress={() => void save(true)} disabled={saving}>Reset to automatic</Button>
         </div>} renderItem={({ item: tool, dragHandle }) => {
             const isHidden = hidden.has(tool.key);
@@ -90,7 +90,7 @@ function Editor({ db }: {
               {dragHandle}
               <Ionicons name={tool.icon} size={20} color={isHidden ? ICON_FAINT : ICON_BRAND}/>
               <div className="field-stack min-w-0 flex-1">
-                <Text weight="semibold" tone={isHidden ? "muted" : undefined} className="text-[15px]" numberOfLines={1}>{tool.label}</Text>
+                <Text weight="semibold" tone={isHidden ? "muted" : undefined} className="text-sm" numberOfLines={1}>{tool.label}</Text>
                 <Text tone="secondary" className="text-xs">{isHidden ? "Hidden from Home" : quickKeys.has(tool.key) ? "Quick bar" : "Card on Home"}</Text>
               </div>
               <IconButton icon={isHidden ? "eye-off-outline" : "eye-outline"} label={isHidden ? `Show ${tool.label}` : `Hide ${tool.label}`} disabled={saving} onPress={() => toggle(tool.key)}/>

@@ -36,7 +36,7 @@ function FilterTabs<T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex max-w-full overflow-x-auto rounded-lg border border-[#EDEDED] bg-[#F6F6F6] p-1",
+        "inline-flex max-w-full overflow-x-auto border border-[#EDEDED] bg-[#F6F6F6] p-1",
         className,
       )}
     >
@@ -50,7 +50,7 @@ function FilterTabs<T extends string>({
             aria-selected={selected}
             onClick={() => onChange(item.value)}
             className={cn(
-              "shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+              "shrink-0 whitespace-nowrap px-3 py-1.5 text-sm font-medium transition-colors",
               "outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10",
               selected
                 ? "bg-white text-gray-900 shadow-sm"

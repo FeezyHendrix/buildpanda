@@ -71,7 +71,7 @@ export function PaymentsTab() {
     <section aria-label="Payments" className="flex flex-col gap-10">
       <section aria-label="Invoice payments">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="w-full rounded-lg bg-surface-alt sm:max-w-xs">
+          <div className="w-full bg-surface-alt sm:max-w-xs">
             <SearchInput
               value={search}
               onChange={(event) => setSearch(event.target.value)}

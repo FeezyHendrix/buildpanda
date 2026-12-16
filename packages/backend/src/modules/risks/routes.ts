@@ -1,3 +1,5 @@
+import { projectsRepository } from "../projects/repository.ts";
+import { riskFromRegister } from "../projects/standing.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { idParams } from "../../lib/schemas.ts";
 import { NotFoundError } from "../../lib/errors.ts";
@@ -59,6 +61,21 @@ const riskRoutes: FastifyPluginAsync = async (fastify) => {
     draft: chatJsonValidated,
   });
   const proposals = proposalsRepository(fastify.db);
+
+  // The project's risk level is the worst open risk in its register, so any
+  // successful write to a project risk recalculates it. It runs after the
+  // response and never fails the request.
+  fastify.addHook("onResponse", async (request, reply) => {
+    const projectId = (request.params as { id?: string }).id;
+    const onProject = request.routeOptions.url?.startsWith("/projects/:id/risk-factors");
+    if (request.method === "GET" || reply.statusCode >= 300 || !projectId || !onProject) return;
+    try {
+      const risks = await service.listByProject(projectId);
+      await projectsRepository(fastify.db).setStanding(projectId, { risk: riskFromRegister(risks) });
+    } catch (err) {
+      request.log.warn({ err, projectId }, "project risk level was not updated");
+    }
+  });
 
   async function requireProposal(id: string, orgId: string): Promise<void> {
     const proposal = await proposals.getById(id, orgId);

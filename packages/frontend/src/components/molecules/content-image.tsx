@@ -25,7 +25,7 @@ export function ContentImage({ image, projectId }: { image: ImageReference; proj
     {pending ? <Spinner size="xs" /> : null}{failed ? `Image unavailable: ${image.name}` : `Image: ${image.name}`}
   </span>;
   return <FileLink url={url} label={`Open ${image.name}`}>
-    <img src={url} alt={image.name} loading="lazy" className="my-2 max-h-80 max-w-full rounded-lg object-contain" />
+    <img src={url} alt={image.name} loading="lazy" className="my-2 max-h-80 max-w-full object-contain" />
   </FileLink>;
 }
 ContentImage.displayName = 'ContentImage';

@@ -8,7 +8,7 @@ import Ionicons from "@/components/atoms/icon";
 import { router, useLocalSearchParams } from "@/navigation";
 import { useState } from "react";
 import { RFI_RESPONDABLE_STATUSES, type RfiStatusTransition } from "@/api/rfis";
-import { Button, Card, PendingBadge, Spinner, Text } from "@/components/atoms";
+import { Badge, Button, Card, EmptyState, PendingBadge, Spinner, Text } from "@/components/atoms";
 import { ICON_BRAND, ICON_MUTED } from "@/constants/colors";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { Page } from "@/components/molecules/page";
@@ -44,24 +44,16 @@ function CommentThread({ comments, isPending, officialId, }: {
       </div>);
     }
     if (comments.length === 0) {
-        return (<div className="field-stack items-center py-8">
-        <Text tone="secondary" className="px-6 text-center text-[13px]">
-          No responses yet. Add a comment below, or post the official answer once you have it.
-        </Text>
-      </div>);
+        return (<EmptyState title="No responses yet" description="Add a comment below, or post the official answer once you have it."/>);
     }
     return (<Card>
       {comments.map((comment) => (<div key={comment.id} className="field-stack border-b border-hairline px-4 py-3">
           <div className="field-stack flex-row items-center gap-2">
-            <Text weight="semibold" className="flex-1 text-[13px]" numberOfLines={1}>
+            <Text weight="semibold" className="flex-1 text-sm" numberOfLines={1}>
               {comment.authorName || "You"}
             </Text>
-            {comment.id === officialId ? (<div className="field-stack rounded-full bg-primary-50 px-2 py-0.5">
-                <Text weight="semibold" tone="brand" className="text-[10px] uppercase">
-                  Official
-                </Text>
-              </div>) : null}
-            {comment.isPendingSync ? (<PendingBadge />) : (<Text tone="muted" className="text-[11px]">
+            {comment.id === officialId ? (<Badge tone="info">Official</Badge>) : null}
+            {comment.isPendingSync ? (<PendingBadge />) : (<Text tone="muted" className="text-xs">
                 {formatDateTime(comment.createdAt)}
               </Text>)}
           </div>
@@ -75,7 +67,7 @@ function OfficialToggle({ value, onChange }: {
 }) {
     return (<button onClick={() => onChange(!value)} role="checkbox" aria-checked={value} className="min-h-11 flex-row items-center gap-2 px-1" type="button">
       <Ionicons name={value ? "checkbox" : "square-outline"} size={22} color={value ? ICON_BRAND : ICON_MUTED}/>
-      <Text weight={value ? "semibold" : "regular"} className="text-[13px]">
+      <Text weight={value ? "semibold" : "regular"} className="text-sm">
         Mark as official response
       </Text>
     </button>);
@@ -152,11 +144,7 @@ function RfiDetailScreen({ db, projectId, rfiId }: {
             </Text>
             <CommentThread comments={comments} isPending={commentsPending} officialId={officialComment?.id ?? null}/>
           </div>
-        </div>) : (<div className="field-stack items-center py-12">
-          <Text tone="secondary" className="text-[13px]">
-            This RFI may not have synced yet.
-          </Text>
-        </div>)}
+        </div>) : (<EmptyState title="This RFI may not have synced yet."/>)}
     </Page>);
 }
 function RfiDetail() {

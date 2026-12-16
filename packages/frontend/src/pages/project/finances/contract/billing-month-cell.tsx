@@ -37,7 +37,7 @@ interface BillingMonthCellProps {
 }
 
 const CELL_BUTTON =
-  "flex w-full flex-col items-end rounded-lg px-2 py-1 text-right transition-colors";
+  "flex w-full flex-col items-end px-2 py-1 text-right transition-colors";
 
 export function BillingMonthCell({
   projectId,

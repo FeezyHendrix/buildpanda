@@ -160,6 +160,10 @@ export const preconManualApi = {
   createSessionFromPlan: (proposalId: string, planId: string, scope: TakeoffScope, mode: TakeoffMode) =>
     api.post<PreconSession>(`/precon/sessions/from-plan`, { proposalId, planId, scope, mode }).then((r) => r.data),
 
+  /** The same call for a drawing in a take-off folder, which needs no proposal. */
+  createSessionFromTakeoffPlan: (takeoffId: string, planId: string, scope: TakeoffScope, mode: TakeoffMode) =>
+    api.post<PreconSession>(`/precon/sessions/from-plan`, { takeoffId, planId, scope, mode }).then((r) => r.data),
+
   /** One row per priced line and note; the bill as a spreadsheet-ready file. */
   exportCsv: (sessionId: string) =>
     api.get(`/precon/sessions/${sessionId}/export.csv`, { responseType: "blob" }).then((r) => r.data as Blob),

@@ -83,7 +83,7 @@ function AddActivityHours({ projectId, logDate, linkedIds }: AddActivityHoursPro
   }
 
   return (
-    <div className="mt-3 flex flex-col gap-3 rounded-lg border border-line-hair bg-surface-alt p-3">
+    <div className="mt-3 flex flex-col gap-3 border border-line-hair bg-surface-alt p-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1 flex-col gap-1.5">
           <Label htmlFor="activity-hours-picker">Activity</Label>
@@ -137,7 +137,7 @@ function AddActivityHours({ projectId, logDate, linkedIds }: AddActivityHoursPro
       </div>
 
       {link.error ? (
-        <p className="rounded-lg bg-negative-50 px-3 py-2 text-xs text-negative-600">
+        <p className="bg-negative-50 px-3 py-2 text-xs text-negative-600">
           {errorMessage(link.error)}
         </p>
       ) : null}

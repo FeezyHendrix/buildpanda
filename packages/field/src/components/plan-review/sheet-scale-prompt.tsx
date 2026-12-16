@@ -21,12 +21,12 @@ export function ScalePrompt({ stage, onCancel, onSave, }: {
       <div className="field-stack flex-row items-center gap-3">
         <Ionicons name="resize-outline" size={18} color={ICON_STRONG}/>
         <div className="field-stack flex-1">
-          <Text weight="semibold" className="text-[13px]">
+          <Text weight="semibold" className="text-sm">
             {stage === "draw" ? "Set the sheet's scale" : "How long is that line?"}
           </Text>
           <Text tone="secondary" className="text-xs">
             {stage === "draw"
-            ? "Draw a line along a length you know — a door, a grid bay."
+            ? "Draw a line along a length you know, such as a door or a grid bay."
             : "Enter its real length. Every measure on this revision will use it."}
           </Text>
         </div>
@@ -35,13 +35,13 @@ export function ScalePrompt({ stage, onCancel, onSave, }: {
         </button>
       </div>
       {stage === "enter" ? (<div className="field-stack flex-row items-center gap-2 pt-2">
-          <div className="field-stack h-14 flex-1 flex-row items-center rounded-xl bg-surface-alt px-4">
+          <div className="field-stack h-14 flex-1 flex-row items-center bg-surface-alt px-4">
             <TextInput value={input} onChangeText={setInput} keyboardType="decimal-pad" autoFocus placeholder="e.g. 3.6" placeholderTextColor={ICON_SUBTLE} aria-label="Real length in metres" className="flex-1 font-inter text-base text-black-500" onSubmitEditing={() => valid && onSave(metres)}/>
             <Text tone="secondary" className="text-sm">
               m
             </Text>
           </div>
-          <button onClick={() => valid && onSave(metres)} disabled={!valid} role="button" aria-label="Save scale" aria-disabled={!valid} className={`h-14 justify-center rounded-xl px-5 ${valid ? "bg-primary-500" : "bg-grey-50"}`} type="button">
+          <button onClick={() => valid && onSave(metres)} disabled={!valid} role="button" aria-label="Save scale" aria-disabled={!valid} className={`h-14 justify-center px-5 ${valid ? "bg-primary-500" : "bg-grey-50"}`} type="button">
             <Text weight="semibold" tone={valid ? "inverse" : "muted"} className="text-sm">
               Save
             </Text>

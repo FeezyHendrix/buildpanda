@@ -32,6 +32,8 @@ interface Props {
   projectId: string;
   /** Present in edit mode; the dialog then saves changes instead of creating. */
   initial?: Rfi | null;
+  /** Starting values for a new RFI, read from a daily log entry. */
+  prefill?: Partial<UpsertRfiValues>;
   onSubmit: (values: UpsertRfiValues) => void;
   isSubmitting?: boolean;
   error?: string | null;
@@ -74,15 +76,15 @@ function fromRfi(rfi: Rfi): UpsertRfiValues {
   };
 }
 
-export function UpsertRfiDialog({ open, onOpenChange, projectId, initial, onSubmit, isSubmitting, error, assigneeOptions = [] }: Props) {
+export function UpsertRfiDialog({ open, onOpenChange, projectId, initial, prefill, onSubmit, isSubmitting, error, assigneeOptions = [] }: Props) {
   const isEdit = Boolean(initial);
   const [values, setValues] = useState<UpsertRfiValues>(EMPTY);
 
   // Reset on every open, so the next RFI never inherits the last one's question
   // (finding F34 — RFI-3 was saved with RFI-2's text).
   useEffect(() => {
-    if (open) setValues(initial ? fromRfi(initial) : EMPTY);
-  }, [open, initial]);
+    if (open) setValues(initial ? fromRfi(initial) : { ...EMPTY, ...prefill });
+  }, [open, initial, prefill]);
 
   function update<K extends keyof UpsertRfiValues>(key: K, value: UpsertRfiValues[K]): void {
     setValues((prev) => ({ ...prev, [key]: value }));

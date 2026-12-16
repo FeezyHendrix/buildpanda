@@ -8,7 +8,7 @@ import { router, useLocalSearchParams } from "@/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { requestVoiceReport } from "@/api/voice-report";
 import type { VoiceReport } from "@/api/voice-report-types";
-import { Button, Spinner, Text } from "@/components/atoms";
+import { Button, EmptyState, Spinner, Text } from "@/components/atoms";
 import { Page } from "@/components/molecules/page";
 import { VoiceActionsReview } from "@/components/molecules/voice-actions-review";
 import { ICON_DANGER, ICON_INVERSE, ICON_SUCCESS, palette } from "@/constants/colors";
@@ -160,7 +160,7 @@ function Capture() {
           <Text weight="semibold" className="pt-4 text-base">
             Listening to your note…
           </Text>
-          <Text tone="secondary" className="pt-1 text-center text-[13px]">
+          <Text tone="secondary" className="pt-1 text-center text-sm">
             Transcribing and drafting your records.
           </Text>
         </div>
@@ -173,11 +173,11 @@ function Capture() {
           <Text weight="bold" className="pt-4 text-lg">
             {savedCount} {savedCount === 1 ? "action" : "actions"} applied
           </Text>
-          <Text tone="secondary" className="pt-1 text-center text-[13px]">
+          <Text tone="secondary" className="pt-1 text-center text-sm">
             {queuedCount > 0 ? `${queuedCount} saved on this device for sync. Other actions completed online.` : "Your actions completed online."}
           </Text>
           {[...new Set([...completed.current.values()].flatMap((result) => result?.notice ? [result.notice] : []))].map((notice) => <Text key={notice} tone="secondary" className="pt-2 text-center">{notice}</Text>)}
-          {awaitingCount > 0 ? (<Text className="pt-2 text-center text-[13px] text-amber-600">
+          {awaitingCount > 0 ? (<Text className="pt-2 text-center text-sm text-amber-600">
               {awaitingCount} awaiting a manager&apos;s approval before it counts toward stock.
             </Text>) : null}
           <div className="field-stack mt-8 w-full gap-3">
@@ -193,7 +193,7 @@ function Capture() {
         return (<Page title="Review" showSync={false} onBack={phase === "review" ? close : undefined} footer={<div className="field-stack gap-2">
             {outstanding > 0 ? (<div className="field-stack flex-row items-center justify-center gap-1.5">
                 <Ionicons name="alert-circle" size={14} color={ICON_DANGER}/>
-                <Text tone="danger" weight="semibold" className="text-[13px]">
+                <Text tone="danger" weight="semibold" className="text-sm">
                   Fill in {outstanding} {outstanding === 1 ? "detail" : "details"} before saving
                 </Text>
               </div>) : null}
@@ -203,29 +203,22 @@ function Capture() {
                     : `Apply ${count} ${count === 1 ? "action" : "actions"}`}
             </Button>
           </div>}>
-        <div className="field-stack rounded-xl bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-[11px] uppercase">
+        <div className="field-stack bg-surface-alt px-4 py-3">
+          <Text tone="secondary" className="text-xs">
             Heard
           </Text>
-          <Text className="pt-1 text-[13px]">{report.transcript}</Text>
+          <Text className="pt-1 text-sm">{report.transcript}</Text>
         </div>
 
-        {report.actions.length === 0 ? (<div className="field-stack items-center py-12">
-            <Text weight="semibold" className="text-center text-base">
-              Nothing to create
-            </Text>
-            <Text tone="secondary" className="px-6 pt-2 text-center text-[13px]">
-              Panda AI didn&apos;t find anything actionable. Try naming a specific task, RFI or delivery.
-            </Text>
-          </div>) : (<div className="field-stack pt-4">
-            <Text tone="secondary" className="pb-3 text-[13px]">
+        {report.actions.length === 0 ? (<EmptyState title="Nothing to create" description="Panda AI didn&apos;t find anything actionable. Try naming a specific task, RFI or delivery."/>) : (<div className="field-stack pt-4">
+            <Text tone="secondary" className="pb-3 text-sm">
               Tap a card to include or exclude it. Anything Panda AI couldn&apos;t hear is asked for below.
               Nothing is saved or updated until you confirm.
             </Text>
             <VoiceActionsReview actions={report.actions} includedIndexes={included} appliedIndexes={appliedIndexes} values={fieldValues} onToggle={toggle} onChangeField={changeField}/>
           </div>)}
 
-        {error ? (<div className="field-stack mt-4 rounded-xl bg-error-50 px-4 py-3">
+        {error ? (<div className="field-stack mt-4 border border-error-100 bg-error-50 px-4 py-3">
             <Text tone="danger" className="text-sm">
               {error}
             </Text>
@@ -236,8 +229,8 @@ function Capture() {
     const canRecord = isOnline && Boolean(projectId);
     return (<Page title="Voice note" showSync={false} onBack={close} scroll={false}>
       <div className="field-stack flex-1 items-center justify-between py-6">
-        <Text tone="secondary" className="px-4 pt-6 text-center text-[15px]">
-          Describe what you need — tasks, expenses, approvals, messages, documents or site records. Review every action before applying.
+        <Text tone="secondary" className="px-4 pt-6 text-center text-sm">
+          Describe what you need: tasks, expenses, approvals, messages, documents or site records. Review every action before applying.
         </Text>
 
         <div className="field-stack items-center">
@@ -247,7 +240,7 @@ function Capture() {
           <button onClick={recorder.isRecording ? handleStop : recorder.start} disabled={!canRecord && !recorder.isRecording} role="button" aria-label={recorder.isRecording ? "Stop recording" : "Start recording"} className={cn("h-24 w-24 items-center justify-center rounded-full", recorder.isRecording ? "bg-error-500" : "bg-primary-500", !canRecord && "opacity-40")} style={{}} type="button">
             <Ionicons name={recorder.isRecording ? "stop" : "mic"} size={40} color={ICON_INVERSE}/>
           </button>
-          <Text tone="secondary" className="pt-4 text-[13px]">
+          <Text tone="secondary" className="pt-4 text-sm">
             {recorder.isRecording ? "Tap to stop" : "Tap to start recording"}
           </Text>
         </div>
@@ -256,13 +249,13 @@ function Capture() {
           {recordingUri && !recorder.isRecording ? (<Button onPress={() => transcribe(recordingUri)} disabled={!isOnline || !projectId}>
               Retry this recording
             </Button>) : null}
-          {!isOnline ? (<div className="field-stack rounded-xl bg-surface-alt px-4 py-3">
-              <Text tone="secondary" className="text-center text-[13px]">
-                Panda AI needs a connection to turn a recording into records. Reconnect to capture by voice — your typed
+          {!isOnline ? (<div className="field-stack bg-surface-alt px-4 py-3">
+              <Text tone="secondary" className="text-center text-sm">
+                Panda AI needs a connection to turn a recording into records. Reconnect to capture by voice. Your typed
                 tools keep working offline.
               </Text>
             </div>) : null}
-          {error || recorder.error ? (<div className="field-stack mt-2 rounded-xl bg-error-50 px-4 py-3">
+          {error || recorder.error ? (<div className="field-stack mt-2 border border-error-100 bg-error-50 px-4 py-3">
               <Text tone="danger" className="text-center text-sm">
                 {error ?? recorder.error}
               </Text>

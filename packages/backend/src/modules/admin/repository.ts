@@ -204,6 +204,9 @@ export function adminRepository(db: Knex) {
     if (Object.keys(update).length > 0) {
       await db("user").where({ id }).update(update);
     }
+    // A ban only blocks new sign-ins, so the open sessions have to end too. The signed
+    // session cookie can still answer for up to five minutes (session.cookieCache).
+    if (patch.banned) await db("session").where({ userId: id }).del();
     return getUser(id);
   }
 

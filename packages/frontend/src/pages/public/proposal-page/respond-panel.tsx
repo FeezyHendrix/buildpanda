@@ -57,7 +57,7 @@ export function RespondPanel({ clientName, submitting, error, onRespond }: Props
 
   const copy = COPY[action];
   return (
-    <div className="rounded-lg border border-line bg-gray-50 p-4">
+    <div className="border border-line bg-gray-50 p-4">
       <p className="text-sm font-semibold text-gray-900">{copy.title}</p>
       <p className="mt-1 text-xs text-gray-500">{copy.hint}</p>
       <div className="mt-4 flex flex-col gap-3">
@@ -79,7 +79,7 @@ export function RespondPanel({ clientName, submitting, error, onRespond }: Props
             />
           </div>
         ) : null}
-        {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p> : null}
+        {error ? <p className="bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p> : null}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" size="sm" disabled={submitting} onClick={() => setAction(null)}>
             Back

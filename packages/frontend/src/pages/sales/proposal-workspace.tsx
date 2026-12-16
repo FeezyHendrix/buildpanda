@@ -66,25 +66,25 @@ export default function ProposalWorkspace() {
   return (
     <div className="flex flex-col">
       <div className="border-b border-line-hair px-6 py-5">
-        <div className="mb-1 flex items-center gap-2 text-xs text-gray-400">
-          <Link to="/sales/proposals" className="hover:text-gray-600">
+        <nav aria-label="Breadcrumb" className="mb-1 flex items-center gap-2 text-caption-m text-ink-muted">
+          <Link to="/sales/proposals" className="outline-none hover:text-ink hover:underline focus-visible:underline">
             Proposals
           </Link>
-          <span>/</span>
-          <span className="font-mono">{proposal.numberLabel}</span>
-        </div>
+          <span aria-hidden="true">/</span>
+          <span className="tabular-nums">{proposal.numberLabel}</span>
+        </nav>
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-semibold text-gray-900">{proposal.title}</h1>
+            <h1 className="text-body-l font-semibold text-ink">{proposal.title}</h1>
             <Badge tone={STATUS_TONE[proposal.status] ?? "neutral"}>
               {LABEL_MAP[proposal.status] ?? proposal.status}
             </Badge>
           </div>
           {estimate ? (
-            <span className="text-sm font-semibold text-gray-700">{fmt(estimate.total, proposal.currency)}</span>
+            <span className="text-caption-l font-semibold tabular-nums text-ink">{fmt(estimate.total, proposal.currency)}</span>
           ) : null}
         </div>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-caption-l text-ink-muted">
           {proposal.clientName} · {JOB_PROFILE_META[proposal.jobProfile].label}
         </p>
       </div>

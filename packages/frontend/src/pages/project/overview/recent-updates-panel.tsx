@@ -1,8 +1,6 @@
 import { ContentText } from "@/components/molecules/rich-content";
 import { Link } from "react-router-dom";
-import { ReactSVG } from "react-svg";
-import { icons } from "@/assets/icons/icons";
-import { Card } from "@/components/atoms/card";
+import { CardHeaderLink, OverviewCard } from "./overview-card";
 import { Badge } from "@/components/atoms/badge";
 import { Button } from "@/components/atoms/button";
 import { CalendarIcon } from "@/components/atoms/project-nav-icons";
@@ -23,28 +21,17 @@ export function RecentUpdatesPanel({
   className,
 }: RecentUpdatesPanelProps) {
   return (
-    <Card className={className}>
-      <div className="flex items-center justify-between py-3 px-5">
-        <div className="flex gap-2 items-center">
-          <h3 className="text-[13px] font-semibold text-black-300">
-            Latest Site Updates
-          </h3>
-        </div>
-        <Link
-          to={`/project/${projectId}/updates`}
-          className="text-xs font-semibold text-[#004DE7] hover:underline"
-        >
-          View All
-        </Link>
-      </div>
-
-      <div className="h-full px-5 pb-5">
+    <OverviewCard
+      title="Latest Site Updates"
+      className={className}
+      action={<CardHeaderLink to={`/project/${projectId}/updates`}>View All</CardHeaderLink>}
+    >
+      <div className="p-3.5">
         <div className="flex flex-col gap-6">
           {updates.length === 0 ? (
             <EmptyState
               variant="inline"
               title="No updates yet"
-              icon={<ReactSVG src={icons.updateEmpty} />}
               description="Progress updates posted on this project will appear here."
             />
           ) : (
@@ -59,7 +46,7 @@ export function RecentUpdatesPanel({
         </div>
       </div>
 
-    </Card>
+    </OverviewCard>
   );
 }
 

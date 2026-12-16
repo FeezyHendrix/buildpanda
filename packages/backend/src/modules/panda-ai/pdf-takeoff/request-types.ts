@@ -87,7 +87,9 @@ export interface CreateBlankSessionBody {
 }
 
 export interface CreateSessionFromPlanBody {
-  proposalId: string;
+  // the drawing's owner: a proposal, or a take-off that has none
+  proposalId?: string;
+  takeoffId?: string;
   planId: string;
   scope?: TakeoffScope;
   mode?: TakeoffMode;

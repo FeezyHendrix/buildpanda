@@ -130,6 +130,7 @@ export function financeSummaryService(deps: FinanceSummaryDeps) {
         certifiedGrossToDate: certified.toNumber(),
         amountPaidToDate: amountPaid.toNumber(),
         retentionHeld: Money.of(totals.retention).round(2).toNumber(),
+        retentionPercent: adjustedContract > 0 ? Math.round(Number(totals.retention) / adjustedContract * 10000) / 100 : 0,
         advanceRecovered: Money.of(totals.advance_recovered).round(2).toNumber(),
         outstanding: Money.of(adjustedContract).sub(certified).round(2).toNumber(),
         unpaidCertified: certified.sub(amountPaid).round(2).toNumber(),

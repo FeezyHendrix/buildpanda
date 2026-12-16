@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { DIALOG_BACKDROP, DIALOG_POPUP_MOTION, DIALOG_TITLE } from "@/components/atoms/dialog-motion";
 import { Dialog } from "@base-ui/react/dialog";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/atoms/button";
@@ -76,7 +78,7 @@ function OptionField({ field, options, selected, onChange }: OptionFieldProps) {
         {options.map((option) => (
           <label
             key={option}
-            className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-900 has-[:checked]:border-primary-600 has-[:checked]:bg-primary-50"
+            className="flex cursor-pointer items-center gap-2.5 border border-gray-200 px-3 py-2.5 text-sm text-gray-900 has-[:checked]:border-primary-600 has-[:checked]:bg-primary-50"
           >
             <input
               type={field.multi ? "checkbox" : "radio"}
@@ -147,14 +149,14 @@ export function ProductDiscoveryModal() {
   return (
     <Dialog.Root open onOpenChange={(isOpen) => (isOpen ? undefined : dismiss())} disablePointerDismissal>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
-        <Dialog.Popup className="fixed left-1/2 top-visible-center z-50 flex max-h-visible w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-white shadow-xl outline-none">
+        <Dialog.Backdrop className={cn(DIALOG_BACKDROP, "z-50")} />
+        <Dialog.Popup className={cn("fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden bg-white shadow-xl outline-none", DIALOG_POPUP_MOTION)}>
           <header className="flex items-start justify-between gap-4 px-6 pt-6">
             <div>
               <p className="text-xs font-medium text-gray-500">
                 Step {step + 1} of {DEMO_STEP + 1}
               </p>
-              <Dialog.Title className="mt-1 text-lg font-semibold text-gray-900">
+              <Dialog.Title className={cn(DIALOG_TITLE, "mt-1")}>
                 {current ? current.title : "Want a 30 minute walkthrough?"}
               </Dialog.Title>
               <Dialog.Description className="mt-1.5 text-sm text-gray-500 text-pretty">
@@ -185,7 +187,7 @@ export function ProductDiscoveryModal() {
           </div>
 
           {save.error ? (
-            <p className="mx-6 mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">
+            <p className="mx-6 mb-3 bg-red-50 px-3 py-2 text-xs text-red-600">
               We could not save your answers. Try again.
             </p>
           ) : null}

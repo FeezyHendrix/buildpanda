@@ -6,10 +6,10 @@ export function SearchField({ value, onChange, placeholder, }: {
     onChange: (value: string) => void;
     placeholder: string;
 }) {
-    return (<div className="field-stack mb-4 min-h-14 flex-row items-center gap-2 rounded-xl bg-surface-alt pl-4 pr-2">
+    return (<div className="field-stack mb-4 min-h-12 flex-row items-center gap-2 border-[0.5px] border-border bg-surface pl-4 pr-1 focus-within:border-black-500">
       <Ionicons name="search" size={18} color={ICON_MUTED}/>
-      <TextInput value={value} onChangeText={onChange} placeholder={placeholder} aria-label={placeholder} placeholderTextColor={ICON_SUBTLE} autoCapitalize="none" autoCorrect={false} returnKeyType="search" className="min-h-14 min-w-0 flex-1 font-inter text-base text-black-500"/>
-      {value.length > 0 ? (<button onClick={() => onChange("")} role="button" aria-label="Clear search" className="h-11 w-11 items-center justify-center rounded-full active:bg-hairline" type="button">
+      <TextInput value={value} onChangeText={onChange} placeholder={placeholder} aria-label={placeholder} placeholderTextColor={ICON_SUBTLE} autoCapitalize="none" autoCorrect={false} returnKeyType="search" className="min-h-11 min-w-0 flex-1 font-inter text-base text-black-500 outline-none placeholder:text-grey-450"/>
+      {value.length > 0 ? (<button onClick={() => onChange("")} role="button" aria-label="Clear search" className="h-11 w-11 items-center justify-center active:bg-hairline" type="button">
           <Ionicons name="close-circle" size={18} color={ICON_SUBTLE}/>
         </button>) : null}
     </div>);

@@ -96,7 +96,7 @@ export function PaymentSchedulePanel({ proposalId, estimate, currency, isDraft, 
     );
 
   return (
-    <div className="rounded-lg border border-line bg-white p-5">
+    <div className="border border-line bg-white p-5">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-xs font-medium uppercase text-ink-muted">Payment stages</h3>
@@ -120,7 +120,7 @@ export function PaymentSchedulePanel({ proposalId, estimate, currency, isDraft, 
       </div>
 
       {stages.length === 0 ? (
-        <p className="rounded-lg bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">
+        <p className="bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">
           No payment stages yet. {editable ? "Start from the standard Lagos residential set or add stages by hand." : ""}
         </p>
       ) : (

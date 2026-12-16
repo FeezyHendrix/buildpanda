@@ -1,3 +1,4 @@
+import { createProjectBody, listTemplatesResponse, updateBudgetBody } from "./create-schemas.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { currencyCodeSchema, type CurrencyCode } from "../../lib/currencies.ts";
 import { config } from "../../config/index.ts";
@@ -5,7 +6,7 @@ import { generateId } from "../../lib/ids.ts";
 import { sendFirstProjectEmail } from "../lifecycle/index.ts";
 import { projectsRepository } from "./repository.ts";
 import { projectsService } from "./service.ts";
-import { PROJECT_TEMPLATES, PROJECT_TEMPLATE_IDS, toTemplateSummary } from "./templates.ts";
+import { PROJECT_TEMPLATES, toTemplateSummary } from "./templates.ts";
 import {
   AI_UPDATE_CADENCES,
   PROJECT_TYPES,
@@ -13,36 +14,25 @@ import {
   type ProjectSettings,
   type UpdateProjectBudgetInput,
   type UpdateProjectProfileInput,
+  PROJECT_SORTS,
+  type ProjectListQuery,
 } from "./types.ts";
 
-const listTemplatesResponse = {
-  200: {
-    type: "array",
-    items: {
-      type: "object",
-      properties: {
-        id: { type: "string" },
-        projectType: { type: "string", enum: ["build", "renovate"] },
-        name: { type: "string" },
-        description: { type: "string" },
-        stageCount: { type: "integer" },
-        taskCount: { type: "integer" },
-        totalWeeks: { type: "integer" },
-        stages: {
-          type: "array",
-          items: {
-            type: "object",
-            properties: {
-              name: { type: "string" },
-              durationWeeks: { type: "integer" },
-              dateRange: { type: "string" },
-            },
-          },
-        },
-      },
-    },
+const day = { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" } as const;
+
+const projectListQuery = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    q: { type: "string", maxLength: 200 },
+    createdFrom: day,
+    createdTo: day,
+    sort: { type: "string", enum: PROJECT_SORTS },
+    page: { type: "integer", minimum: 1 },
+    pageSize: { type: "integer", minimum: 1, maximum: 100 },
   },
 } as const;
+
 
 const updateCurrencyBody = {
   type: "object",
@@ -122,71 +112,6 @@ const projectIdParams = {
   additionalProperties: false,
 } as const;
 
-const createProjectBody = {
-  type: "object",
-  required: ["title", "projectType", "location", "details", "management"],
-  additionalProperties: false,
-  properties: {
-    title: { type: "string", minLength: 1, maxLength: 200 },
-    projectType: { type: "string", minLength: 1, maxLength: 100 },
-    templateId: { type: "string", enum: PROJECT_TEMPLATE_IDS },
-    location: {
-      type: "object",
-      required: ["state", "city", "ownsLand"],
-      additionalProperties: false,
-      properties: {
-        country: { type: "string", minLength: 1, maxLength: 100 },
-        state: { type: "string", maxLength: 100 },
-        city: { type: "string", minLength: 1, maxLength: 100 },
-        ownsLand: { type: "boolean" },
-      },
-    },
-    details: {
-      type: "object",
-      required: [
-        "buildingType",
-        "currency",
-        "budgetMin",
-        "budgetMax",
-        "timeline",
-        "fundingMethod",
-      ],
-      additionalProperties: false,
-      properties: {
-        buildingType: { type: "string", minLength: 1, maxLength: 100 },
-        currency: currencyCodeSchema,
-        budgetMin: { type: "number", minimum: 0 },
-        budgetMax: { type: "number", minimum: 0 },
-        timeline: { type: "string", minLength: 1, maxLength: 100 },
-        fundingMethod: { type: "string", minLength: 1, maxLength: 100 },
-      },
-    },
-    management: {
-      type: "object",
-      required: ["involvementLevel", "riskOptions"],
-      additionalProperties: false,
-      properties: {
-        involvementLevel: { type: "string", minLength: 1, maxLength: 100 },
-        riskOptions: {
-          type: "array",
-          items: { type: "string", minLength: 1, maxLength: 100 },
-          maxItems: 20,
-        },
-      },
-    },
-  },
-} as const;
-
-const updateBudgetBody = {
-  type: "object",
-  required: ["budgetMin", "budgetMax"],
-  additionalProperties: false,
-  properties: {
-    budgetMin: { type: "number", minimum: 0 },
-    budgetMax: { type: "number", minimum: 0 },
-    currency: currencyCodeSchema,
-  },
-} as const;
 
 const projectRoutes: FastifyPluginAsync = async (fastify) => {
   const service = projectsService(projectsRepository(fastify.db));
@@ -200,7 +125,9 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
     },
   );
 
-  fastify.get("/projects", async (request) => {
+  // `page` (or any filter) switches the response from the plain array to
+  // { items, total, page, pageSize }.
+  fastify.get<{ Querystring: ProjectListQuery }>("/projects", { schema: { querystring: projectListQuery } }, async (request) => {
     const user = request.requireAuth();
     const activeOrg =
       request.activeOrganizationId !== null && request.orgRoles.has(request.activeOrganizationId)
@@ -210,7 +137,8 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
       activeOrg !== null
         ? new Map([[activeOrg, request.orgRoles.get(activeOrg)!]])
         : new Map<string, string>();
-    return service.listForUser(user.id, activeOrgRoles);
+    const result = await service.listForUser(user.id, activeOrgRoles, request.query, { userId: user.id, orgRoles: activeOrgRoles, orgPermissions: request.orgPermissions, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions });
+    return Object.values(request.query).some((v) => v !== undefined) ? result : result.items;
   });
 
   fastify.post<{ Body: CreateProjectInput }>(
@@ -231,7 +159,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
           .where({ id: user.id })
           .first<{ accountType: string | null }>();
         if (owner?.accountType === "project_owner") {
-          const project = await service.create(request.body, null, config.consulting.orgId);
+          const project = await service.create(request.body, null, config.consulting.orgId, user.id);
           await fastify.db("project_participants").insert({
             id: generateId("pp"),
             project_id: project.id,
@@ -257,6 +185,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
     { schema: { params: projectIdParams } },
     async (request) => {
       const user = request.requireAuth();
+      await request.requireProjectPermission(request.params.id, "project", "view");
       return service.getByIdForUser(request.params.id, {
         userId: user.id,
         orgRoles: request.orgRoles,
@@ -310,7 +239,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
       },
     },
     async (request) => {
-      const project = await request.requireProjectPermission(request.params.id, "project", "manage");
+      const project = await request.requireProjectPermission(request.params.id, "project", "update");
       return service.updateProfile(project.id, request.body);
     },
   );
@@ -325,7 +254,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
       },
     },
     async (request) => {
-      const project = await request.requireProjectPermission(request.params.id, "project", "manage");
+      const project = await request.requireProjectPermission(request.params.id, "project", "update");
       await service.updateSettings(project.id, request.body);
       return { aiUpdateCadence: request.body.aiUpdateCadence };
     },

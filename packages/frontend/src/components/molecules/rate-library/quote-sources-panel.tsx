@@ -65,7 +65,7 @@ export function QuoteSourcesPanel({ cards, canManage }: { cards: RateCard[]; can
   const valid = supplierName.trim().length > 0;
 
   return (
-    <section className="overflow-hidden rounded-lg border border-line bg-white">
+    <section className="overflow-hidden border border-line bg-white">
       <div className="border-b border-line-hair bg-gray-50 px-4 py-3">
         <h2 className="text-sm font-semibold text-gray-900">Supplier and subcontractor quotes</h2>
         <p className="text-xs text-gray-500">A dated quote backs a rate. Expiring quotes are flagged thirty days out.</p>

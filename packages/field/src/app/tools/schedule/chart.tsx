@@ -1,6 +1,6 @@
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { useState } from "react";
-import { Card, Spinner, Text } from "@/components/atoms";
+import { Card, EmptyState, Spinner } from "@/components/atoms";
 import { GanttChart } from "@/components/molecules/schedule/gantt-chart";
 import { Page } from "@/components/molecules/page";
 import { SearchField } from "@/components/molecules/search-field";
@@ -19,11 +19,7 @@ function ProjectChart() {
       {activities.isStale ? <StaleBanner what="schedule"/> : null}
       {activities.isPending ? (<Spinner />) : data.length > 0 ? (<Card>
           <GanttChart activities={data}/>
-        </Card>) : (<Text tone="secondary" className="py-12 text-center">
-          {query.trim()
-                ? "No activities match your search."
-                : "Activities with planned dates will appear here as a timeline."}
-        </Text>)}
+        </Card>) : (<EmptyState title={query.trim() ? "No activities match your search" : "Nothing to chart"} description={query.trim() ? undefined : "Activities with planned dates will appear here as a timeline."}/>)}
     </Page>);
 }
 export default withProjectPermission(ProjectChart, "/tools/schedule/chart");

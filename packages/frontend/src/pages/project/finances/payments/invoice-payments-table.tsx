@@ -45,7 +45,7 @@ export function InvoicePaymentsTable({
   onOpenInvoice,
 }: InvoicePaymentsTableProps) {
   return (
-    <div className="overflow-hidden rounded-lg border border-line-hair bg-white">
+    <div className="overflow-hidden border border-line-hair bg-white">
       <Table className="min-w-[860px]">
         <TableHead>
           <tr>
@@ -172,7 +172,7 @@ function PaymentLines({ row, currency, onOpenInvoice }: PaymentLinesProps) {
         {row.payments.length === 0 ? (
           <p className="text-xs text-ink-muted">No payments recorded against this invoice yet.</p>
         ) : (
-          <div className="overflow-hidden rounded-lg border border-line-hair bg-white">
+          <div className="overflow-hidden border border-line-hair bg-white">
             <Table>
               <TableHead>
                 <tr>

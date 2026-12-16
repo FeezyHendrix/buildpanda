@@ -14,7 +14,7 @@ export function ContentImage({ image, projectId }: {
     const { url, error } = useContentImage(image.fileId, projectId);
     const [expanded, setExpanded] = useState(false);
     if (!url)
-        return <Text tone="secondary" className="rounded-lg bg-surface-alt p-3 text-xs">{error || `Image: ${image.name}`}</Text>;
+        return <Text tone="secondary" className="bg-surface-alt p-3 text-xs">{error || `Image: ${image.name}`}</Text>;
     return <div className="field-stack my-2">
     <button onClick={() => setExpanded(true)} role="button" aria-label={`Open ${image.name}`} type="button">
       <Image source={{ uri: url }} contentFit="contain" style={{ width: '100%', height: 220 }} aria-label={image.name}/>

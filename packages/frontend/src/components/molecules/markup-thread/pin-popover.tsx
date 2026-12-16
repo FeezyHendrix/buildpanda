@@ -71,7 +71,7 @@ export function PinPopover({
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}
-      className="fixed z-[60] -translate-x-1/2 rounded-lg bg-white p-3 border border-line shadow-card"
+      className="fixed z-[60] -translate-x-1/2 bg-white p-3 border border-line shadow-card"
     >
       <div className="flex items-center gap-2">
         <span className="flex size-6 items-center justify-center rounded-full text-white" style={{ backgroundColor: color }}>
@@ -83,7 +83,7 @@ export function PinPopover({
           aria-label="Close"
           title="Close"
           onClick={onClose}
-          className="ml-auto flex size-7 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-surface-alt hover:text-gray-700"
+          className="ml-auto flex size-7 shrink-0 items-center justify-center text-gray-400 hover:bg-surface-alt hover:text-gray-700"
         >
           <X size={14} />
         </button>

@@ -6,6 +6,83 @@ const base=process.env.FIELD_TEST_URL??'http://localhost:5183';let browser;
 before(async()=>{browser=await chromium.launch();});after(async()=>{await browser?.close();});
 async function ready(page){await page.getByRole('heading',{name:'RFIs',exact:true}).waitFor();}
 async function refresh(page){await page.evaluate(async()=>{await(await import('/scripts/browser-entry.ts')).refreshProjectAccess();});}
+
+test('Overview links to permitted records and hides forbidden tools and creation actions', async () => {
+ const f = await fixture(browser, base);
+ try {
+  f.setGrants({ ...allGrants, dailyLog: ['view'], tasks: [] });
+  await f.page.goto(base + '/overview');
+  await f.page.getByRole('heading', { name: 'Today on site' }).waitFor();
+  const dailyLog = f.page.getByRole('link', { name: "Open Today's daily log" });
+  await dailyLog.waitFor();
+  assert.equal(await f.page.getByText('My tasks', { exact: true }).count(), 0);
+  assert.equal(await f.page.getByText("Start today's log", { exact: true }).count(), 0);
+  await f.page.setViewportSize({ width: 320, height: 730 });
+  const project = f.page.getByRole('button', { name: /Project: Field fixture/ }).getByText('Field fixture');
+  await f.page.evaluate(() => document.fonts.ready);
+  assert.equal(await project.evaluate((label) => label.scrollWidth > label.clientWidth), false);
+  await dailyLog.click();
+  await f.page.waitForURL('**/tools/daily-log');
+
+  await f.page.goto(base + '/tools/daily-log/new');
+  await f.page.getByText('You do not have permission to open this view.').waitFor();
+  await f.page.goto(base + '/overview');
+  await dailyLog.waitFor();
+  f.setGrants({ ...allGrants, dailyLog: [], tasks: [] });
+  await refresh(f.page);
+  await dailyLog.waitFor({ state: 'hidden' });
+  await f.page.getByRole('link', { name: 'All tools' }).click();
+  await f.page.waitForURL('**/tools');
+  assert.deepEqual(f.errors, []);
+ } finally { await f.context.close(); }
+});
+
+test('a saved identity cannot open the project picker after the server ends the session', async () => {
+ const f = await fixture(browser, base);
+ try {
+  f.endSession();
+  await f.page.goto(base + '/select-project');
+  await f.page.waitForURL('**/sign-in');
+  assert.equal(f.requests.filter(({ path }) => path === '/projects').length, 0);
+  await f.page.waitForFunction(() => !localStorage.getItem('buildpanda_session_user'));
+
+  await f.page.getByLabel('Email address').fill('crew@example.com');
+  await f.page.getByLabel('Password', { exact: true }).fill('fixture-password');
+  await f.page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await f.page.waitForURL('**/overview');
+  await f.page.goto(base + '/select-project');
+  await f.page.getByText('Field fixture', { exact: true }).waitFor();
+  assert.deepEqual(f.errors, []);
+ } finally { await f.context.close(); }
+});
+
+test('a project list 401 retries once after the session refresh succeeds', async () => {
+ const f = await fixture(browser, base);
+ try {
+  f.rejectProjectList('once');
+  await f.page.goto(base + '/select-project');
+  await f.page.getByText('Field fixture', { exact: true }).waitFor();
+  assert.equal(f.requests.filter(({ path }) => path === '/projects').length, 2);
+  const refreshes = f.requests.filter(({ path }) => path === '/api/auth/get-session');
+  assert.ok(refreshes.length >= 2);
+  assert.deepEqual(f.errors, []);
+ } finally { await f.context.close(); }
+});
+
+test('a failed session refresh or a second 401 sends Field back to sign-in', async () => {
+ for (const [mode, attempts] of [['expired', 1], ['unavailable', 1], ['always', 2]]) {
+  const f = await fixture(browser, base);
+  try {
+   f.rejectProjectList(mode);
+   await f.page.goto(base + '/select-project');
+   await f.page.waitForURL('**/sign-in');
+   assert.equal(f.requests.filter(({ path }) => path === '/projects').length, attempts, mode);
+   await f.page.waitForFunction(() => !localStorage.getItem('buildpanda_session_user'));
+   assert.deepEqual(f.errors, []);
+  } finally { await f.context.close(); }
+ }
+});
+
 test('Field UI queues a rich RFI offline and reconnects without duplicate writes',async()=>{
  const f=await fixture(browser,base);try{
   await f.page.goto(base+'/tools/rfis');await ready(f.page);await f.page.evaluate(()=>import('/scripts/browser-entry.ts'));await f.page.getByRole('button',{name:'New RFI',exact:true}).click();
@@ -51,7 +128,7 @@ test('conversation files require online membership even with a cached project sn
 test('Field Tools detects backend recovery while the browser stays connected to Wi-Fi',async()=>{
  const f=await fixture(browser,base);try{
   await f.page.goto(base+'/tools/rfis');await ready(f.page);f.failHealth(true);await f.page.evaluate(async()=>{await(await import('/scripts/browser-entry.ts')).netInfo.refresh();});
-  await f.page.goto(base+'/tools');await f.page.getByText('Offline — saved on this device',{exact:true}).waitFor();f.failHealth(false);await f.page.getByText('Back online',{exact:true}).waitFor({timeout:12000});assert.deepEqual(f.errors,[]);
+  await f.page.goto(base+'/tools');await f.page.getByText('Offline. Saved on this device',{exact:true}).waitFor();f.failHealth(false);await f.page.getByText('Back online',{exact:true}).waitFor({timeout:12000});assert.deepEqual(f.errors,[]);
  }finally{await f.context.close();}
 });
 

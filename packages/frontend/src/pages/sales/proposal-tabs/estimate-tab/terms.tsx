@@ -51,7 +51,7 @@ function Segmented<T extends string | number>({
           disabled={disabled}
           onClick={() => onChange(option)}
           className={cn(
-            "h-9 rounded-lg border px-3 text-xs font-medium transition-colors outline-none focus-visible:shadow-focus",
+            "h-9 border px-3 text-xs font-medium transition-colors outline-none focus-visible:shadow-focus",
             value === option ? "border-primary-500 bg-primary-50 text-primary-700" : "border-line bg-white text-gray-600 hover:border-line-hover",
             disabled && "cursor-not-allowed opacity-60",
           )}
@@ -110,7 +110,7 @@ export function EstimateTermsPanel({ proposalId, estimate, validUntil, isDraft, 
     );
 
   return (
-    <div className="rounded-lg border border-line bg-white p-5">
+    <div className="border border-line bg-white p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h3 className="text-xs font-medium uppercase text-ink-muted">Terms</h3>

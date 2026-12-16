@@ -1,5 +1,3 @@
-
-
 export const CONTRACT_TYPES = [
   "lump_sum",
   "cost_plus",

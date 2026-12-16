@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import { router } from "@/navigation";
-import { Button, Spinner, Text } from "@/components/atoms";
+import { Button, EmptyState, Spinner } from "@/components/atoms";
 import { Page } from "./page";
 import { useProjectAccess } from "@/lib/project-access-provider";
 import { refreshProjectAccess } from "@/lib/project-access-store";
@@ -18,7 +18,7 @@ export function AccessUnavailable() {
     const { status } = useProjectAccess();
     return <Page title="Project access" showSync={false}>
     {status === "loading" ? <Spinner /> : null}
-    <Text className="py-4">{status === "ready" ? "You do not have permission to open this view." : "Connect to verify your project permissions. Offline access lasts up to 24 hours after verification."}</Text>
+    {status === "loading" ? null : <EmptyState icon="lock-closed-outline" title={status === "ready" ? "You do not have permission to open this view." : "Connect to verify your project permissions."} description={status === "ready" ? undefined : "Offline access lasts up to 24 hours after verification."}/>}
     <Button onPress={() => { void refreshProjectAccess(); }}>Refresh access</Button>
     <Button variant="ghost" onPress={() => router.replace("/select-project")}>Choose a project</Button>
     <Button variant="ghost" onPress={() => router.replace("/(tabs)/account")}>Account</Button>

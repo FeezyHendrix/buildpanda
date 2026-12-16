@@ -65,7 +65,7 @@ export function RecordInvoiceDialog({ open, onOpenChange, claim, currency, miles
       error={error}
       onSubmit={() => onSubmit(invoiceNumber.trim())}
     >
-      <dl className="divide-y divide-line-hair rounded-lg border border-line px-4">
+      <dl className="divide-y divide-line-hair border border-line px-4">
         {lines.map((line) => (
           <div
             key={line.label}

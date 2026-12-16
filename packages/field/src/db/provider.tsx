@@ -101,7 +101,7 @@ function DatabaseError({ error, ownerId, onRetry }: {
     }, []);
     // Refused storage is not a glitch, so a retry is not the move to offer.
     const storageRefused = opfs?.startsWith("unusable") === true;
-    return (<div className="field-stack flex-1 items-center justify-center gap-4 bg-canvas px-8">
+    return (<div className="field-stack flex-1 items-center justify-center gap-4 bg-surface px-8">
       <Text weight="semibold" className="text-center text-base">
         Field Tools cannot open its offline store
       </Text>
@@ -153,7 +153,7 @@ function MigratedDatabase({ db, ownerId, children, onRetry }: {
     if (error)
         return <DatabaseError error={error} ownerId={ownerId} onRetry={onRetry}/>;
     if (!success) {
-        return <div className="field-stack flex-1 items-center justify-center bg-canvas"><Spinner /></div>;
+        return <div className="field-stack flex-1 items-center justify-center bg-surface"><Spinner /></div>;
     }
     return <LocalDbContext.Provider value={value}>{children}</LocalDbContext.Provider>;
 }
@@ -182,7 +182,7 @@ function UserDatabase({ ownerId, children }: {
     if (opened.error)
         return <DatabaseError error={opened.error} ownerId={ownerId} onRetry={retry}/>;
     if (!opened.db)
-        return <div className="field-stack flex-1 items-center justify-center bg-canvas"><Spinner /></div>;
+        return <div className="field-stack flex-1 items-center justify-center bg-surface"><Spinner /></div>;
     return <MigratedDatabase key={attempt} db={opened.db} ownerId={ownerId} onRetry={retry}>{children}</MigratedDatabase>;
 }
 /** Migration hooks run once per mount, so mount them only for a real owner/database. */

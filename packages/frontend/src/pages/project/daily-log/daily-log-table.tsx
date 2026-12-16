@@ -48,11 +48,11 @@ const STICKY = "sticky right-0 z-[1]";
 const COLUMN_COUNT = 8;
 
 const MENU_ITEM =
-  "flex w-full cursor-default select-none items-center rounded-lg px-3 py-2 text-left text-sm text-gray-700 outline-none data-[highlighted]:bg-surface-alt data-[highlighted]:text-gray-900";
+  "flex w-full cursor-default select-none items-center px-3 py-2 text-left text-sm text-gray-700 outline-none data-[highlighted]:bg-surface-alt data-[highlighted]:text-gray-900";
 
 function DailyLogTable({ rows, isPending, hasAnyDays, canCreateEntry, canGenerateReport, canVoidEntry, actions }: DailyLogTableProps) {
   return (
-    <div className="mt-4 overflow-hidden rounded-lg border border-line-hair bg-white">
+    <div className="mt-4 overflow-hidden border border-line-hair bg-white">
       <Table className="min-w-[960px]">
         <TableHead>
           <tr>
@@ -129,7 +129,7 @@ function DailyLogTableRow({ row, canCreateEntry, canGenerateReport, canVoidEntry
   return (
     <TableRow
       tone={tone}
-      className={cn("h-[61px] transition-colors", !missed && "bg-white hover:bg-surface-alt")}
+      className={cn("h-15.25 transition-colors", !missed && "bg-white hover:bg-surface-alt")}
       onClick={missed ? undefined : () => actions.onView(row.logDate)}
     >
       <TableCell className="py-2">
@@ -208,7 +208,7 @@ function DailyLogRowMenu({ logDate, canCreateEntry, canGenerateReport, canVoidDa
       <Menu.Trigger
         aria-label={`Actions for ${formatDayDate(logDate)}`}
         onMouseDown={(event) => event.preventBaseUIHandler()}
-        className="inline-flex size-8 items-center justify-center rounded-md text-ink-muted outline-none transition-colors hover:bg-black/5 hover:text-ink focus-visible:shadow-focus"
+        className="inline-flex size-8 items-center justify-center text-ink-muted outline-none transition-colors hover:bg-black/5 hover:text-ink focus-visible:shadow-focus"
       >
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <circle cx="8" cy="3" r="1.5" />
@@ -218,7 +218,7 @@ function DailyLogRowMenu({ logDate, canCreateEntry, canGenerateReport, canVoidDa
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner side="bottom" align="end" sideOffset={4} className="z-[60]">
-          <Menu.Popup className="min-w-[160px] rounded-lg border border-line bg-white p-1.5 shadow-card outline-none">
+          <Menu.Popup className="min-w-[160px] border border-line bg-white p-1.5 shadow-card outline-none">
             <Menu.Item className={MENU_ITEM} onClick={() => actions.onView(logDate)}>
               View
             </Menu.Item>

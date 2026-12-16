@@ -14,7 +14,7 @@ function CommentAudio({ comment }: {
 }) {
     const audio = useUpdateAudio(comment);
     return audio.uri ? <AudioPlayer key={audio.key} uri={audio.uri} durationSeconds={comment.audioDurationSeconds ?? 0}/> :
-        <Text tone="secondary" className="rounded-xl bg-surface-alt p-3 text-sm">{audio.error || "Loading voice note…"}</Text>;
+        <Text tone="secondary" className="bg-surface-alt p-3 text-sm">{audio.error || "Loading voice note…"}</Text>;
 }
 export function CommentThread({ db, projectId, updateId }: {
     db: Db;
@@ -30,7 +30,7 @@ export function CommentThread({ db, projectId, updateId }: {
     </div>
     {comments.error ? <Text tone="danger">{comments.error}</Text> : null}
     {comments.isPending ? <Spinner /> : comments.data.length === 0 ? <Text tone="secondary">No comments yet.</Text> : null}
-    {comments.data.map((comment) => <div key={comment.id} className="field-stack gap-2 rounded-2xl bg-surface p-4">
+    {comments.data.map((comment) => <div key={comment.id} className="field-stack gap-2 bg-surface p-4">
       <div className="field-stack flex-row items-center gap-2">
         <Text weight="semibold" className="flex-1">{comment.authorName}</Text>
         {comment.isPendingSync ? <PendingBadge /> : null}
