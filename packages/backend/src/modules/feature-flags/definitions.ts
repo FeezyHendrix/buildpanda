@@ -29,6 +29,7 @@ export const FEATURE_FLAGS = [
       "/proposals/:id/automated-takeoff",
       "/precon",
       "/takeoffs",
+      "/projects/:id/ai/takeoff",
     ],
   },
   {
@@ -37,7 +38,7 @@ export const FEATURE_FLAGS = [
     group: "Pre-construction AI",
     description: "Panda AI programme/schedule import from MPP, XML and spreadsheets.",
     enabledByDefault: true,
-    routePrefixes: ["/programme-import"],
+    routePrefixes: ["/projects/import/programme"],
   },
   {
     key: "ai.projectFileImport",
@@ -45,7 +46,7 @@ export const FEATURE_FLAGS = [
     group: "Panda AI",
     description: "AI extraction from project files and documents.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/ai/files"],
+    routePrefixes: ["/project-files"],
   },
   {
     key: "ai.insights",
@@ -53,7 +54,12 @@ export const FEATURE_FLAGS = [
     group: "Panda AI",
     description: "Project health insights, analysis jobs and AI recommendations.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/ai/insights", "/projects/:id/insights"],
+    routePrefixes: [
+      "/projects/:id/ai/insights",
+      "/projects/:id/insights",
+      "/projects/:id/ai/analyze",
+      "/projects/:id/ai/detect-phases",
+    ],
   },
   {
     key: "ai.chatAgent",
@@ -61,7 +67,7 @@ export const FEATURE_FLAGS = [
     group: "Panda AI",
     description: "Project assistant chat and tool-calling agent.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/ai/agent"],
+    routePrefixes: ["/projects/:id/ai/chat", "/projects/:id/ai/voice-report"],
   },
   {
     key: "projects.documents",
@@ -69,7 +75,13 @@ export const FEATURE_FLAGS = [
     group: "Project controls",
     description: "Document library, versions, uploads and file shares.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/documents", "/share"],
+    routePrefixes: [
+      "/projects/:id/documents",
+      "/share",
+      "/projects/:id/shares",
+      "/projects/:id/media",
+      "/projects/:id/drawing-markups",
+    ],
   },
   {
     key: "projects.schedule",
@@ -82,6 +94,8 @@ export const FEATURE_FLAGS = [
       "/projects/:id/activities",
       "/projects/:id/tasks",
       "/projects/:id/look-aheads",
+      "/projects/:id/building-phases",
+      "/projects/:id/programme",
     ],
   },
   {
@@ -127,7 +141,7 @@ export const FEATURE_FLAGS = [
     group: "Project controls",
     description: "Homeowner finish/fixture selections with allowances, decisions and overage change requests.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/selections", "/project/:id/selections"],
+    routePrefixes: ["/projects/:id/selections"],
   },
   {
     key: "projects.reporting",
@@ -135,7 +149,7 @@ export const FEATURE_FLAGS = [
     group: "Project controls",
     description: "PDF reports and reporting workflows.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/reporting", "/projects/:id/reports"],
+    routePrefixes: ["/projects/:id/reporting"],
   },
   {
     key: "projects.weather",
@@ -159,7 +173,7 @@ export const FEATURE_FLAGS = [
     group: "Quality & risk",
     description: "Inspection requests, tracking and inspection reports.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/inspections"],
+    routePrefixes: ["/projects/:id/inspections", "/projects/:id/inspection-categories"],
   },
   {
     key: "quality.dailyLogs",
@@ -167,7 +181,7 @@ export const FEATURE_FLAGS = [
     group: "Quality & risk",
     description: "Daily site logs, entries, voiding and rich summaries.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/daily-logs"],
+    routePrefixes: ["/projects/:id/daily-logs", "/projects/:id/daily-log-templates"],
   },
   {
     key: "quality.risks",
@@ -175,7 +189,7 @@ export const FEATURE_FLAGS = [
     group: "Quality & risk",
     description: "Risk factors, scoring and mitigation tracking.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/risks", "/projects/:id/risk-factors"],
+    routePrefixes: ["/projects/:id/risk-factors"],
   },
   {
     key: "commercial.finances",
@@ -183,7 +197,7 @@ export const FEATURE_FLAGS = [
     group: "Commercial",
     description: "Finance summary, milestones, payments, disputes and escrow tracking.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/finances"],
+    routePrefixes: ["/projects/:id/finances", "/projects/:id/contracts"],
   },
   {
     key: "commercial.budget",
@@ -199,7 +213,7 @@ export const FEATURE_FLAGS = [
     group: "Commercial",
     description: "Invoice creation, overdue sweeps, payments and invoice lists.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/invoices"],
+    routePrefixes: ["/projects/:id/invoices", "/public/invoices"],
   },
   {
     key: "commercial.paymentClaims",
@@ -207,7 +221,7 @@ export const FEATURE_FLAGS = [
     group: "Commercial",
     description: "Contractor progress claims / drawdowns against milestones, with an approval workflow.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/finances/payment-claims"],
+    routePrefixes: ["/projects/:id/payment-claims"],
   },
   {
     key: "commercial.purchaseOrders",
@@ -215,7 +229,7 @@ export const FEATURE_FLAGS = [
     group: "Commercial",
     description: "Vendor purchase orders with line items and committed-spend tracking.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/finances/purchase-orders"],
+    routePrefixes: ["/projects/:id/purchase-orders", "/projects/:id/materials/orders/:orderId/purchase-order"],
   },
   {
     key: "commercial.materialsEquipment",
@@ -223,7 +237,12 @@ export const FEATURE_FLAGS = [
     group: "Commercial",
     description: "Material orders, BoQ import, equipment requests and procurement tracking.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/materials", "/projects/:id/equipment-requests", "/projects/:id/suppliers"],
+    routePrefixes: [
+      "/projects/:id/materials",
+      "/projects/:id/material-approvals",
+      "/projects/:id/equipment-requests",
+      "/projects/:id/suppliers",
+    ],
   },
   {
     key: "commercial.materialsLedger",
@@ -231,7 +250,12 @@ export const FEATURE_FLAGS = [
     group: "Commercial",
     description: "Stock ledger, catalog, receipts, issues and adjustments.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/materials-ledger"],
+    routePrefixes: [
+      "/projects/:id/materials/ledger",
+      "/projects/:id/materials/stock",
+      "/projects/:id/materials/catalog",
+      "/projects/:id/materials/report",
+    ],
   },
   {
     key: "commercial.transactions",
@@ -248,7 +272,7 @@ export const FEATURE_FLAGS = [
     group: "Collaboration",
     description: "Project channels, real-time messaging and chat conversations.",
     enabledByDefault: true,
-    routePrefixes: ["/channels", "/projects/:id/channels"],
+    routePrefixes: ["/channels", "/projects/:id/channels", "/messages", "/search/messages"],
   },
   {
     key: "collaboration.notifications",
@@ -256,7 +280,7 @@ export const FEATURE_FLAGS = [
     group: "Collaboration",
     description: "Notifications, preferences and notification email jobs.",
     enabledByDefault: true,
-    routePrefixes: ["/notifications"],
+    routePrefixes: ["/notifications", "/push"],
   },
   {
     key: "collaboration.participants",
@@ -264,7 +288,7 @@ export const FEATURE_FLAGS = [
     group: "Collaboration",
     description: "External stakeholders, homeowner access and project participant roles.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/participants"],
+    routePrefixes: ["/projects/:id/participants", "/project-invites"],
   },
   {
     key: "project.updates",
@@ -288,7 +312,7 @@ export const FEATURE_FLAGS = [
     group: "Workflow",
     description: "Approval requests, comments and approval decisions.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/approvals"],
+    routePrefixes: ["/projects/:id/approvals", "/projects/:id/approval-categories"],
   },
   {
     key: "workflow.changeRequests",
@@ -313,6 +337,30 @@ export const FEATURE_FLAGS = [
     description: "Contractual dates, reminders and date dashboards.",
     enabledByDefault: true,
     routePrefixes: ["/projects/:id/key-dates"],
+  },
+  {
+    key: "projects.importWizard",
+    label: "Import wizard",
+    group: "Project controls",
+    description: "Create a project from existing drawings, programmes and bills of quantities.",
+    enabledByDefault: true,
+    routePrefixes: ["/import-sessions"],
+  },
+  {
+    key: "compliance.companyDocuments",
+    label: "Company compliance documents",
+    group: "Compliance",
+    description: "Insurance, bonds, tax clearance and registration documents with expiry dates.",
+    enabledByDefault: true,
+    routePrefixes: ["/org/compliance-docs"],
+  },
+  {
+    key: "collaboration.siteAssistant",
+    label: "WhatsApp and Telegram assistant",
+    group: "Collaboration",
+    description: "Linking a phone to the site assistant and reviewing the records it drafts. The bots themselves are switched by their environment settings.",
+    enabledByDefault: true,
+    routePrefixes: ["/messaging-agent"],
   },
 ] as const satisfies readonly FeatureFlagDefinition[];
 

@@ -236,6 +236,7 @@ export const SITE_CONTROL_ENTRIES: readonly (NavEntry & { helper: string })[] = 
     resource: "risks",
     Icon: AlertIcon,
     helper: "Exposures, owners & responses",
+    flag: "quality.risks",
   },
 ] as const;
 

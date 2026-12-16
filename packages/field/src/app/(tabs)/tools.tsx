@@ -8,6 +8,7 @@ import { ListRow, Section } from "@/components/molecules/list-row";
 import { Page } from "@/components/molecules/page";
 import { useAllowedTools } from "@/hooks/use-home-tools";
 import { useProject } from "@/hooks/use-projects";
+import { useModuleFlags } from "@/lib/module-flags";
 import { useFieldSession } from "@/lib/field-session";
 import type { HomeToolKey } from "@/lib/home-tools";
 // Every tool, grouped. Home leads with the ones this person uses most; this is
@@ -42,10 +43,11 @@ const GROUPS: {
 function Tools() {
     const { projectId } = useFieldSession();
     const project = useProject(projectId);
+    const { isOn } = useModuleFlags();
     const allowed = new Map(useAllowedTools().map((tool) => [tool.key, tool]));
     return (<Page title="Tools" projectName={project.data?.name} projectPending={project.isPending} onPressProject={() => router.push("/select-project")}>
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
-        <PermissionGate permission={features.project.read}>
+        <PermissionGate permission={features.project.read} when={isOn('/tools/panda-ai')}>
           <Card><ListRow title="Ask Panda AI" meta="Questions about this project, answered from its records" leading={<ToolIcon name="sparkles-outline"/>} onPress={() => router.push("/tools/panda-ai")}/></Card>
         </PermissionGate>
         {GROUPS.map((group) => {

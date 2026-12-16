@@ -8,13 +8,13 @@ import type { FeatureFlagDefinition } from "../modules/feature-flags/types.ts";
 
 const CACHE_MS = 15_000;
 
-function toRegex(prefix: string): RegExp {
+export function toRegex(prefix: string): RegExp {
   const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const withParams = escaped.replace(/:([A-Za-z0-9_]+)/g, "[^/]+");
   return new RegExp(`^${withParams}(?:/|$)`);
 }
 
-const ROUTE_MATCHERS = FEATURE_FLAGS.flatMap((flag: FeatureFlagDefinition) =>
+export const ROUTE_MATCHERS = FEATURE_FLAGS.flatMap((flag: FeatureFlagDefinition) =>
   flag.routePrefixes.map((prefix) => ({ key: flag.key, label: flag.label, methods: flag.routeMethods, pattern: toRegex(prefix) })),
 );
 
@@ -36,10 +36,10 @@ const featureFlagsPlugin: FastifyPluginAsync = async (fastify) => {
   fastify.addHook("onRequest", async (request) => {
     const path = request.url.split("?")[0] ?? request.url;
     if (path.startsWith("/admin") || path === "/feature-flags" || path.startsWith("/api/auth")) return;
-    const match = ROUTE_MATCHERS.find((item) => item.pattern.test(path) && (!item.methods || item.methods.includes(request.method)));
-    if (!match) return;
-    if (!(await enabled(match.key))) {
-      throw new FeatureDisabledError(match.key, match.label);
+    // Every match counts: the stock ledger lives under Materials, so either switch turns it off.
+    for (const match of ROUTE_MATCHERS) {
+      if (!match.pattern.test(path) || (match.methods && !match.methods.includes(request.method))) continue;
+      if (!(await enabled(match.key))) throw new FeatureDisabledError(match.key, match.label);
     }
   });
 };

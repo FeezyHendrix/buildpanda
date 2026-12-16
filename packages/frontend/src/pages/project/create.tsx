@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useFeatureFlag } from "@/hooks/use-feature-flags";
 import { useNavigate, Link } from "react-router-dom";
 import { WizardLayout } from "@/components/organisms/wizard-modal";
 import { ProjectTemplateStep } from "@/components/molecules/project-template-step";
@@ -37,6 +38,7 @@ const DEFAULT_RISK_IDS = RISK_OPTIONS_CONFIG
   .map((o) => o.id);
 
 export default function CreateProject() {
+  const importWizard = useFeatureFlag("projects.importWizard");
   const navigate = useNavigate();
   const { data: existingProjects, isPending: isProjectsPending } = useProjects();
   // The choice screen (new vs. import) is only for a workspace's very first
@@ -191,13 +193,13 @@ export default function CreateProject() {
                 selected={creationType === "new"}
                 onClick={() => setCreationType("new")}
               />
-              <OptionCard
+              {importWizard ? <OptionCard
                 icon={<ReactSVG src={icons2.folderImport} />}
                 title="Import a Project"
                 subtitle="Import a programme, BOQ, drawings or BIM and we'll build the project for you"
                 selected={creationType === "import"}
                 onClick={() => setCreationType("import")}
-              />
+              /> : null}
             </div>
 
             <div className='flex flex-col gap-4'>

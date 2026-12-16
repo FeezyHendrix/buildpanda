@@ -253,3 +253,7 @@ screenshots/
 !/packages/field/scripts/browser.test.mjs
 !/packages/field/scripts/offline.test.mjs
 !/packages/field/scripts/server.test.mjs
+
+# Programme links and feature flag coverage.
+!/packages/backend/src/modules/activities/dependency-loop.test.ts
+!/packages/backend/src/modules/feature-flags/coverage.test.ts
