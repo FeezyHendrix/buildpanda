@@ -67,6 +67,7 @@ function PageContent({ title, description, onBack, rightButtons, showSync = true
                         {showAccount && !onBack && title !== "Account" ? <HeaderIconButton icon="person-circle-outline" label="Account and workspace settings" onPress={() => router.push("/account")}/> : null}
                     </header>
                 ) : null}
+                {sync.isOnline ? null : <p role="status" className="shrink-0 bg-grey-800 px-4 py-2.5 text-sm text-white">No connection. You cannot save until you are back online.</p>}
                 {buildingScope ? <BuildingSelector /> : null}
                 {stageScope ? <ActiveStageBar /> : null}
                 <main className={cn("flex min-h-0 flex-1 flex-col px-4 pt-4", scroll ? "overflow-y-auto overscroll-contain pb-8" : "overflow-hidden", className)}>{children}</main>

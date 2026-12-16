@@ -54,8 +54,7 @@ export function DocumentFileRow({ doc, onOpen, }: {
             return;
         }
     }
-    const offline = doc.isAvailableOffline || Boolean(doc.stagedUri);
-    const facts = [doc.size, doc.versionNo > 1 ? `Version ${doc.versionNo}` : null, missingFile ? "No file attached" : offline ? "On this device" : null].filter(Boolean).join(" · ");
+    const facts = [doc.size, doc.versionNo > 1 ? `Version ${doc.versionNo}` : null, missingFile ? "No file attached" : null].filter(Boolean).join(" · ");
     return (<ListRow title={doc.fileName} titleClassName="break-all" meta={facts} onPress={handlePress} disabled={busy || missingFile}
         leading={<span className="flex w-7 justify-center text-primary-500"><Ionicons name={iconFor(doc.fileName)} size={25}/></span>}
         trailing={doc.isPendingSync ? <PendingBadge /> : busy ? <Spinner size="sm"/> : doc.status && doc.status !== "Verified" ? <StatusBadge status={doc.status}/> : undefined}/>);

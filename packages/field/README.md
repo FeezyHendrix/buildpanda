@@ -6,9 +6,12 @@ Native; the desktop React app remains in `packages/frontend`.
 The browser has its own screens, navigation and device adapters. Permissions,
 record types, repositories, sync/outbox handlers and most hooks reuse the native
 app's source. Browser builds reject React Native, Expo UI/router and NativeWind
-imports. The existing SQLite/WASM engine, database filenames, migrations, scoped
-permission keys and IndexedDB media stores are preserved, including queued work.
-There is no database reset or server schema migration for this change.
+imports.
+
+The website keeps no offline copy. Its SQLite database, plans and photos live in
+memory and go when the page closes, so every page must load its own record. A save
+without a connection is refused and the typed text stays (`src/db/client.ts`). The
+React Native app in `packages/mobile` keeps its offline store and its outbox.
 
 ## Development
 
@@ -40,8 +43,8 @@ Recorder controls use simulated microphone input; physical capture remains a
 device check.
 
 With the production build served by `PORT=5184 node packages/field/web-server.mjs`,
-run `pnpm --filter @buildpanda/field test:offline`. It checks installed-shell reload,
-queued RFI persistence, one reconnect write, and expired offline permissions.
+run `pnpm --filter @buildpanda/field test:storage`. It opens two tabs, reloads them
+quickly, and checks that nothing stays on the device.
 Run `pnpm --filter @buildpanda/field test:server` to check the production host.
 
 Shared-source checks: `pnpm --filter @buildpanda/mobile test:rbac`, `test:voice`,
@@ -60,8 +63,9 @@ reviewing the change, replace its two existing command variables:
 Its existing `EXPO_PUBLIC_API_URL=https://api.buildpanda.io` remains supported.
 Production builds require a configured API URL. The server uses Railway's `PORT`,
 serves compressed static assets and sends the isolation headers needed by SQLite.
-The service worker caches the shell/assets; API and authentication responses are
-never cached by it. Existing Sentry public configuration remains supported, with
+`public/sw.js` only removes the service worker that earlier versions installed. An old
+record database on a device is left alone, because it can hold work that never
+uploaded. Existing Sentry public configuration remains supported, with
 masked replay content and SDK loading deferred until page load.
 
 The 24-hour permission snapshot does not discover revocation while disconnected.

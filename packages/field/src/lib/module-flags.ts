@@ -46,7 +46,7 @@ function remembered(): FlagMap {
     }
 }
 
-/** Offline the last answer stands. A switch nobody has told us about counts as on, as it does on the web. */
+/** Until the server answers, the last answer stands. A switch nobody has told us about counts as on, as it does on the web. */
 export function useModuleFlags() {
     const { data } = useQuery({
         queryKey: ["feature-flags"],

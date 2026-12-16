@@ -99,7 +99,7 @@ export function Conversation({ channelId, threadId }: {
             setDraftError("");
         }
         catch {
-            setDraftError("Your draft could not be saved on this device. Keep this conversation open until it sends.");
+            setDraftError("Your draft could not be kept. Keep this conversation open until it sends.");
         }
     }
     async function submit() {
@@ -147,7 +147,7 @@ export function Conversation({ channelId, threadId }: {
         </>;
     }, [messages, storageOwnerId, threadId, openThread, canCompose]);
     return (<Page title={threadId ? "Thread" : name} description={threadId ? name : channel.data?.topic || undefined} onBack={goBack} scroll={false} showSync={false} footer={canCompose ? <div className="field-stack gap-2">
-        {!isOnline ? <Text tone="secondary" className="text-xs">Offline · Draft saved here. Reconnect to send.</Text> : null}
+        {!isOnline ? <Text tone="secondary" className="text-xs">Reconnect to send this message.</Text> : null}
         {send.error ? <Text role="alert" tone="danger" className="text-sm">Message not confirmed. Your draft is saved. Check the conversation before trying again.</Text> : null}
         {draftError ? <Text role="alert" tone="danger" className="text-xs">{draftError}</Text> : null}
         <div className="field-stack flex-row items-end gap-2">

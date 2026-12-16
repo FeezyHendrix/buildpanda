@@ -31,7 +31,11 @@ function fieldSources(): Plugin {
  },transform(code,id){
    if(id.split('?')[0]!.endsWith('/expo-sqlite/web/wa-sqlite/wa-sqlite.js')){const footer=code.lastIndexOf(';if(typeof exports===');if(footer<0)throw new Error('SQLite browser factory changed; review its ESM binding.');return code.slice(0,footer)+';export default Module;';}
    if(id.split('?')[0]!.endsWith('/expo-sqlite/web/SQLiteModule.ts'))return code.replace("new Worker(new URL('./worker', window.location.href))", "new Worker(new URL('./worker.ts', import.meta.url), {type:'module'}); worker.addEventListener('error',event=>console.error('SQLite worker failed',event.message))");
-   if(id.split('?')[0]!.endsWith('/expo-sqlite/web/worker.ts'))return code.replace("'./wa-sqlite/wa-sqlite.wasm'", "'./wa-sqlite/wa-sqlite.wasm?url'");
+   if(id.split('?')[0]!.endsWith('/expo-sqlite/web/worker.ts')){
+    // The stored database locks its file, so a second tab or a quick reload could not start. The website only uses memory.
+    const stored='AccessHandlePoolVFS.create(';if(!code.includes(stored))throw new Error('SQLite worker changed; review its start-up.');
+    return code.replace(stored,'MemoryVFS.create(').replace("'./wa-sqlite/wa-sqlite.wasm'", "'./wa-sqlite/wa-sqlite.wasm?url'");
+   }
  }};
 }
 export default defineConfig(({command,mode})=>{

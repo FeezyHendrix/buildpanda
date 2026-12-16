@@ -58,7 +58,7 @@ function AudioCommentControl({ comment, onError, }: {
         }
         catch (err) {
             console.error("audio comment load failed", err);
-            onError("Couldn't load that voice note. Try again when you have signal.");
+            onError("Couldn't load that voice note. Try again.");
         }
         finally {
             setLoading(false);
@@ -86,7 +86,7 @@ function VideoCommentControl({ comment, onError, }: {
         }
         catch (err) {
             console.error("video comment load failed", err);
-            onError("Couldn't load that video. Try again when you have signal.");
+            onError("Couldn't load that video. Try again.");
         }
         finally {
             setLoading(false);

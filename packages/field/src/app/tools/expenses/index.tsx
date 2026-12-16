@@ -28,7 +28,7 @@ function ExpenseList({ db, projectId, currency }: {
         return <div className="field-stack items-center py-12"><Spinner size="md"/></div>;
     const visible = data.filter((row) => matchesStage(row.stageId, stageId));
     if (visible.length === 0) {
-        return (<EmptyState title={viewAll ? "No expenses logged" : "You haven’t logged any expenses"} description={allows(features.expenses.actions.create) ? "Log a site spend with its receipt as it happens, signal or not." : "No expenses are available to you."}/>);
+        return (<EmptyState title={viewAll ? "No expenses logged" : "You haven’t logged any expenses"} description={allows(features.expenses.actions.create) ? "Log a site spend with its receipt as it happens." : "No expenses are available to you."}/>);
     }
     // A credit or refund comes back against cost, so it counts the other way.
     const total = visible.reduce((sum, row) => sum + (row.credit ? -row.amount : row.amount), 0);

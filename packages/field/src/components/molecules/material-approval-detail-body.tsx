@@ -33,7 +33,7 @@ export function MaterialApprovalDetailBody({ approval, comments, commentsPending
             ...(approval.activityName ? [{ label: "Activity", value: approval.activityName }] : []),
         ]}/>
       {approval.specification ? <Section title="Specification"><Card className="p-4"><ContentText className="text-base" value={approval.specification}/></Card></Section> : null}
-      <Section title="Discussion"><CommentList comments={comments} isPending={commentsPending} emptyText="No comments yet. Yours is saved on this device and uploads when you have signal."/></Section>
+      <Section title="Discussion"><CommentList comments={comments} isPending={commentsPending} emptyText="No comments yet."/></Section>
     </div>);
 }
 MaterialApprovalDetailBody.displayName = "MaterialApprovalDetailBody";

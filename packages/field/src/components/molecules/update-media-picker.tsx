@@ -75,7 +75,7 @@ function PickerButton({ icon, label, busy, onPress, }: {
  * Photos and videos attached to an update, held as local files.
  *
  * Nothing is uploaded here: the bytes stay on the device and the outbox sends
- * them when there is signal, so this works with no network at all.
+ * them after the update is saved.
  */
 export function UpdateMediaPicker({ media, onChange, onError, max = 10, }: {
     media: readonly PickedUpdateMedia[];
@@ -115,7 +115,7 @@ export function UpdateMediaPicker({ media, onChange, onError, max = 10, }: {
 
       <Text tone="muted" className="text-xs">
         {remaining > 0
-            ? `Optional. ${remaining} more can be attached; they upload when you get signal.`
+            ? `Optional. ${remaining} more can be attached; they upload after you post.`
             : "Ten attachments is the limit for one update."}
       </Text>
     </div>);

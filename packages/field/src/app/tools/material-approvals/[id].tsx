@@ -157,7 +157,7 @@ function ReadyScreen({ db, projectId, approvalId, }: {
     return (<Page title={TITLE} onBack={() => goBack()} rightButtons={approval?.status === "Pending" ? (<HeaderIconButton permission={features.materialApprovals.actions.remove} icon="trash-outline" label="Delete request" onPress={confirmDelete}/>) : null} footer={<PermissionGate permission={features.materialApprovals.actions.comment}><CommentComposer db={db} projectId={projectId} approvalId={approvalId}/></PermissionGate>}>
       {isPending ? (<div className="field-stack items-center py-12">
           <Spinner size="md"/>
-        </div>) : !approval ? (<EmptyState title="Not on this device yet" description="It appears here as soon as it downloads."/>) : (<div className="field-stack gap-6">
+        </div>) : !approval ? (<EmptyState title="Not loaded yet" description="It appears here as soon as it loads."/>) : (<div className="field-stack gap-6">
           <MaterialApprovalDetailBody approval={approval} comments={comments.data} commentsPending={comments.isPending}/>
           <DecisionPanel db={db} approval={approval} projectId={projectId}/>
           <MaterialApprovalOrders db={db} projectId={projectId} approval={approval}/>

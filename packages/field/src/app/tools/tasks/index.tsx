@@ -45,7 +45,7 @@ function TaskList({ db, projectId, buildingId, full, tab }: {
         return <div className="field-stack items-center py-12"><Spinner size="md"/></div>;
     const visible = tab === "all" ? board.tasks : board.tasks.filter((t) => isMyTask(t, userId));
     if (visible.length === 0) {
-        return (<EmptyState title={tab === "all" ? "No tasks on this board" : "No tasks for you yet"} description={tab === "all" ? "Tasks added to this board appear here." : "Tasks you create or are assigned to appear here, ready to work offline."}/>);
+        return (<EmptyState title={tab === "all" ? "No tasks on this board" : "No tasks for you yet"} description={tab === "all" ? "Tasks added to this board appear here." : "Tasks you create or are assigned to appear here."}/>);
     }
     return (<div className="field-stack gap-6">
       {board.columns.map((column) => {

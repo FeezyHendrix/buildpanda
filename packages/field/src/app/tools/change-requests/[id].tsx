@@ -33,7 +33,7 @@ function CRDetailContent({ db, projectId, changeId }: {
     // The list hook is what fetches. Without it a link straight to this record finds nothing.
     useLocalChangeRequests(db, projectId);
     if (!cr) {
-        return (<EmptyState title="Not on this device yet" description="It appears here as soon as it downloads."/>);
+        return (<EmptyState title="Not loaded yet" description="It appears here as soon as it loads."/>);
     }
     return (<div className="field-stack gap-4">
       <RecordHeader title={cr.title} status={cr.status} pending={cr.isPendingSync}>
@@ -48,7 +48,7 @@ function CRDetailContent({ db, projectId, changeId }: {
 }
 function Comments({ db, projectId, changeId }: { db: Db; projectId: string; changeId: string }) {
     const { data, isPending } = useChangeRequestComments(db, projectId, changeId);
-    return <Section title="Comments"><CommentList comments={data} isPending={isPending} emptyText="No comments yet. Yours is saved on this device and uploads when you have signal."/></Section>;
+    return <Section title="Comments"><CommentList comments={data} isPending={isPending} emptyText="No comments yet."/></Section>;
 }
 function ChangeRequestDetail() {
     const { id } = useLocalSearchParams<{

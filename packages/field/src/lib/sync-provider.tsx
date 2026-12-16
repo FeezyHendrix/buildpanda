@@ -70,6 +70,14 @@ function QueueWatcher({ db, isOnline, onCounts, syncNow, }: {
     useEffect(() => {
         onCounts({ pendingCount, failedCount });
     }, [pendingCount, failedCount, onCounts]);
+    // Nothing is stored on the device, so closing now would lose these records.
+    useEffect(() => {
+        if (pendingCount + failedCount === 0)
+            return;
+        const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+        window.addEventListener("beforeunload", warn);
+        return () => window.removeEventListener("beforeunload", warn);
+    }, [pendingCount, failedCount]);
     useEffect(() => {
         if (!isOnline || !ready)
             return;

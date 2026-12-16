@@ -11,9 +11,8 @@ import { Page } from "@/components/molecules/page";
 import type { Db } from "@/db/client";
 import { useLocalDb } from "@/db/provider";
 import { useActivities } from "@/hooks/use-activities";
-import { useLocalLookAhead, useUpdateLookAhead } from "@/hooks/use-local-look-aheads";
+import { useLocalLookAhead, useLocalLookAheads, useUpdateLookAhead } from "@/hooks/use-local-look-aheads";
 import { useFieldSession } from "@/lib/field-session";
-import { useSyncState } from "@/lib/sync-provider";
 const TITLE = "Edit look ahead";
 function Editor({ db, projectId, lookAheadId }: {
     db: Db;
@@ -21,8 +20,9 @@ function Editor({ db, projectId, lookAheadId }: {
     lookAheadId: string;
 }) {
     const { data: existing } = useLocalLookAhead(db, lookAheadId);
+    // Opened straight from a link or after a reload, nothing has loaded this record yet.
+    useLocalLookAheads(db, projectId);
     const update = useUpdateLookAhead(db, projectId);
-    const { isOnline } = useSyncState();
     const activities = useActivities(projectId, true, existing?.buildingId ?? "");
     const [name, setName] = useState<string | null>(null);
     const [startDate, setStartDate] = useState<string | null>(null);
@@ -76,11 +76,6 @@ function Editor({ db, projectId, lookAheadId }: {
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-sm">
-            You&apos;re offline. This is saved on your device and uploads when you get signal.
-          </Text>
-        </div>) : null}
 
       {!existing ? (<div className="field-stack items-center py-12">
           <Spinner size="md"/>

@@ -8,9 +8,8 @@ import { useProjectAccess } from '@/lib/project-access-provider';
 import { routePermission } from '@/lib/mobile-routes';
 import { useModuleFlags } from '@/lib/module-flags';
 import { captureAccess } from '@/lib/feature-access';
-import { AccessUnavailable, PermissionGate } from '@/components/molecules/permission-gate';
+import { RouteGate, PermissionGate } from '@/components/molecules/permission-gate';
 import { VoiceCaptureSheet } from '@/components/molecules/voice-capture-sheet';
-import { ConnectionBanner } from '@/components/molecules/connection-banner';
 import Icon from '@/components/atoms/icon';
 const tabs = [
     { path: 'overview', title: 'Home', icon: 'home-outline', activeIcon: 'home' },
@@ -39,5 +38,5 @@ export default function TabsLayout() {
         return null;
     if (!user || !projectId)
         return <Redirect href="/"/>;
-    return <div className="field-stack flex min-h-0 flex-1 flex-col">{pathname === '/account' ? <Outlet /> : (allows(routePermission(pathname === '/files' ? 'index' : pathname)) ? <Outlet /> : <AccessUnavailable />)}<nav aria-label="Field tools" className="flex shrink-0 flex-row border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">{tabs.slice(0, 2).filter(tab => allows(routePermission(tab.path)) && isOn(tab.path)).map(tab => <TabLink key={tab.path} tab={tab} unread={unread}/>)}{allows(captureAccess) && isOn('/capture') ? <button type="button" aria-label="Capture a site record" onClick={() => setRecording(true)} className="mx-1 my-1.5 h-[52px] w-14 bg-primary-500 text-white active:bg-primary-800"><Icon name="mic" size={26}/></button> : null}{tabs.slice(2).filter(tab => allows(routePermission(tab.path === 'files' ? 'index' : tab.path)) && isOn(tab.path)).map(tab => <TabLink key={tab.path} tab={tab} unread={unread}/>)}</nav><ConnectionBanner /><PermissionGate permission={captureAccess}><VoiceCaptureSheet visible={recording} onClose={() => setRecording(false)} onRecorded={result => { setRecording(false); router.push(`/capture?uri=${encodeURIComponent(result.uri)}&seconds=${result.durationSeconds}`); }}/></PermissionGate></div>;
+    return <div className="field-stack flex min-h-0 flex-1 flex-col">{pathname === '/account' ? <Outlet /> : <RouteGate path={pathname === '/files' ? 'index' : pathname}><Outlet /></RouteGate>}<nav aria-label="Field tools" className="flex shrink-0 flex-row border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">{tabs.slice(0, 2).filter(tab => allows(routePermission(tab.path)) && isOn(tab.path)).map(tab => <TabLink key={tab.path} tab={tab} unread={unread}/>)}{allows(captureAccess) && isOn('/capture') ? <button type="button" aria-label="Capture a site record" onClick={() => setRecording(true)} className="mx-1 my-1.5 h-[52px] w-14 bg-primary-500 text-white active:bg-primary-800"><Icon name="mic" size={26}/></button> : null}{tabs.slice(2).filter(tab => allows(routePermission(tab.path === 'files' ? 'index' : tab.path)) && isOn(tab.path)).map(tab => <TabLink key={tab.path} tab={tab} unread={unread}/>)}</nav><PermissionGate permission={captureAccess}><VoiceCaptureSheet visible={recording} onClose={() => setRecording(false)} onRecorded={result => { setRecording(false); router.push(`/capture?uri=${encodeURIComponent(result.uri)}&seconds=${result.durationSeconds}`); }}/></PermissionGate></div>;
 }

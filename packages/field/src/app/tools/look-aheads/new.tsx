@@ -12,7 +12,6 @@ import { useActivities } from "@/hooks/use-activities";
 import { useCreateLookAhead } from "@/hooks/use-local-look-aheads";
 import { useProjectBuilding } from "@/hooks/use-project-building";
 import { useFieldSession } from "@/lib/field-session";
-import { useSyncState } from "@/lib/sync-provider";
 function plusDays(iso: string, days: number): string {
     const date = new Date(`${iso}T00:00:00`);
     date.setDate(date.getDate() + days);
@@ -22,7 +21,6 @@ function NewLookAheadForm() {
     const { projectId } = useFieldSession();
     const { db } = useLocalDb();
     const create = useCreateLookAhead(db, projectId);
-    const { isOnline } = useSyncState();
     const activities = useActivities(projectId);
     const [name, setName] = useState("");
     const [startDate, setStartDate] = useState(todayIso());
@@ -69,11 +67,6 @@ function NewLookAheadForm() {
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-sm">
-            You&apos;re offline. This is saved on your device and uploads when you get signal.
-          </Text>
-        </div>) : null}
 
       <div className="field-stack gap-5">
         <Field label="Name" value={name} onChangeText={setName} placeholder="e.g. Weeks 12–13" autoFocus/>

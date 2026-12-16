@@ -38,6 +38,6 @@ export function CommentThread({ db, projectId, updateId }: {
         </article>)}
       </Card>}
     </Section>
-    {access.allows(features.updates.actions.comment) ? <CommentComposer key={`${projectId}:${access.generation}`} projectId={projectId} updateId={updateId} onPost={comments.add}/> : null}
+    {access.status === "loading" || access.allows(features.updates.actions.comment) ? <CommentComposer key={projectId} projectId={projectId} updateId={updateId} onPost={comments.add}/> : null}
   </div>;
 }

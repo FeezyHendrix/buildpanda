@@ -15,7 +15,6 @@ import { isIsoDate, localIsoDate } from "@/lib/dates";
 import { useFieldSession } from "@/lib/field-session";
 import { goBack } from "@/lib/navigation";
 import { useStageScope } from "@/lib/stage-scope";
-import { useSyncState } from "@/lib/sync-provider";
 type Receipt = {
     uri: string;
     fileName: string;
@@ -27,7 +26,7 @@ const KINDS = [
     { value: "credit", label: "Refund or credit" },
 ] as const;
 // Logging an expense records money spent off the platform; nothing is paid
-// from here. The receipt photo is kept on the phone until there is signal.
+// from here.
 async function pickReceipt(source: "camera" | "library"): Promise<Receipt | null> {
     const permission = source === "camera"
         ? await ImagePicker.requestCameraPermissionsAsync()
@@ -47,7 +46,6 @@ function NewExpense() {
     const logExpense = useLogExpense(db, projectId);
     const categories = useExpenseCategories(projectId);
     const { data: session } = useSession();
-    const { isOnline } = useSyncState();
     const scope = useStageScope();
     const [kind, setKind] = useState<Kind>("expense");
     const [amount, setAmount] = useState("");
@@ -104,9 +102,6 @@ function NewExpense() {
     return (<Page title="Log expense" onBack={() => goBack()} footer={<Button onPress={submit} disabled={!canSubmit} loading={saving}>Log expense</Button>}>
       <div className="field-stack gap-5">
         {error ? (<div className="field-stack border border-error-100 bg-error-50 px-4 py-3"><Text tone="danger" className="text-sm">{error}</Text></div>) : null}
-        {!isOnline ? (<div className="field-stack bg-surface-alt px-4 py-3">
-            <Text tone="secondary" className="text-sm">You&apos;re offline. This and its receipt are saved on your device and upload when you get signal.</Text>
-          </div>) : null}
         <OptionRow label="Type" options={KINDS} value={kind} onChange={setKind}/>
         <Field label="Amount" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0.00" autoFocus/>
         <Field label="What for" value={title} onChangeText={setTitle} placeholder="e.g. Diesel for the generator"/>

@@ -9,11 +9,10 @@ import { isDueDateValid, RfiFormFields } from "@/components/molecules/rfi-form-f
 import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
 import type { Db } from "@/db/client";
 import { useLocalDb } from "@/db/provider";
-import { useLocalRfi, useUpdateLocalRfi } from "@/hooks/use-local-rfis";
+import { useLocalRfi, useLocalRfis, useUpdateLocalRfi } from "@/hooks/use-local-rfis";
 import { useProjectAssignees } from "@/hooks/use-participants";
 import { useFieldSession } from "@/lib/field-session";
 import { htmlToText, textToParagraphHtml } from "@/lib/html";
-import { useSyncState } from "@/lib/sync-provider";
 type BallInCourt = {
     id: string | null;
     name: string | null;
@@ -32,8 +31,9 @@ function Editor({ db, projectId, rfiId }: {
     rfiId: string;
 }) {
     const { data: existing } = useLocalRfi(db, rfiId);
+    // Opened straight from a link or after a reload, nothing has loaded this record yet.
+    useLocalRfis(db, projectId);
     const assignees = useProjectAssignees(projectId);
-    const { isOnline } = useSyncState();
     const update = useUpdateLocalRfi();
     const [subject, setSubject] = useState<string | null>(null);
     const [questionHtml, setQuestionHtml] = useState<string | null>(null);
@@ -92,11 +92,6 @@ function Editor({ db, projectId, rfiId }: {
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-sm">
-            You&apos;re offline. Your changes are saved on your device and upload when you get signal.
-          </Text>
-        </div>) : null}
 
       <div className="field-stack gap-5">
         <Field label="Subject" value={subjectValue} onChangeText={setSubject}/>

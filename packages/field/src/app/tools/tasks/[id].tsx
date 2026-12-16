@@ -12,6 +12,7 @@ import { parseAssignees } from "@/db/tasks-repository";
 import { useProjectAccess } from "@/hooks/use-project-access";
 import { useMoveTask, useTask, useTaskBoard } from "@/hooks/use-tasks";
 import { formatDate } from "@/lib/dates";
+import { useProjectBuilding } from "@/hooks/use-project-building";
 import { useFieldSession } from "@/lib/field-session";
 import { goBack } from "@/lib/navigation";
 // Status is the board column, so moving a task is how its status changes. The
@@ -23,13 +24,15 @@ function TaskDetail({ db, projectId, taskId }: {
 }) {
     const { data: task, isPending } = useTask(db, taskId);
     const { can } = useProjectAccess();
-    const board = useTaskBoard(db, projectId, task?.buildingId ?? "", can("tasks", "viewAll"));
+    // Opened straight from a link or after a reload, nothing has loaded this record yet.
+    const { buildingId } = useProjectBuilding();
+    const board = useTaskBoard(db, projectId, task?.buildingId ?? buildingId ?? "", can("tasks", "viewAll"));
     const moveTask = useMoveTask(db, projectId);
     const [error, setError] = useState<string | null>(null);
     if (isPending)
         return <div className="field-stack items-center py-12"><Spinner size="md"/></div>;
     if (!task) {
-        return (<EmptyState title="Task not found" description="It may have been deleted or reassigned."/>);
+        return (<EmptyState title="Not loaded yet" description="It appears here as soon as it loads. If it does not, it may have been deleted or reassigned."/>);
     }
     async function move(columnId: string) {
         if (!task || columnId === task.columnId)

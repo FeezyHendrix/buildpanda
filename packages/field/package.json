@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.check.json --noEmit",
     "preview": "vite preview --host 0.0.0.0",
     "test:browser": "node --test scripts/browser.test.mjs",
-    "test:offline": "node --test scripts/offline.test.mjs",
+    "test:storage": "node --test scripts/storage.test.mjs",
     "start": "node web-server.mjs",
     "test:server": "node --test scripts/server.test.mjs"
   },

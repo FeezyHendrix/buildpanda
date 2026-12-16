@@ -5,7 +5,8 @@ import { useCallback, useState } from "react";
 import { Spinner, Text } from "@/components/atoms";
 import { DocumentFileRow } from "@/components/molecules/document-file-row";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
-import { OfflinePlansStatus } from "@/components/molecules/offline-plans-status";
+import { StaleBanner } from "@/components/molecules/stale-banner";
+import { useProjectFilesFailed } from "@/lib/project-files-provider";
 import { Page } from "@/components/molecules/page";
 import { SearchableList } from "@/components/molecules/searchable-list";
 import type { Db } from "@/db/client";
@@ -22,6 +23,7 @@ function FileList({ db, projectId }: {
     projectId: string;
 }) {
     const files = useLocalDocuments(db, projectId);
+    const filesFailed = useProjectFilesFailed();
     const [error, setError] = useState<string | null>(null);
     const openFile = useCallback(async (id: string) => {
         setError(null);
@@ -38,7 +40,7 @@ function FileList({ db, projectId }: {
           {error || files.error ? (<Text tone="danger" className="pb-3 text-sm">
               {error ?? files.error?.message}
             </Text>) : null}
-          <OfflinePlansStatus />
+          {filesFailed ? <StaleBanner what="file list"/> : null}
         </>}/>);
 }
 function Files() {

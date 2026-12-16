@@ -14,7 +14,8 @@ import {AccessDeniedError,projectAccess,requireAccess,requireCurrentAccess,revok
 type FileArea='documents'|'messages'|'updates';
 const policies={documents:features.documents.read,messages:messagingAccess,updates:features.updates.read};
 const urls=new Map<string,{scope:string;area:FileArea;id:string}>();
-const FILE_CACHE='buildpanda-field-files-v1';
+// Recordings and attachments opened since the page loaded.
+const fetched=new Map<string,Blob>();
 function ticketFor(area:FileArea='documents'){
  return requireAccess(projectAccess.getState().scope?.projectId??'',policies[area]);
 }
@@ -96,18 +97,13 @@ async function verifyConversationFile(fileId:string,ticket:AccessState){
 export async function cacheFileById(fileId:string,_name:string,area:FileArea='documents',allowDownload=true){
  const ticket=ticketFor(area);
  if(area==='messages')await verifyConversationFile(fileId,ticket);
- const key=`https://field-cache.invalid/${encodeURIComponent(scopeKey(ticket.scope))}/${area}/${encodeURIComponent(fileId)}`;
- const cache=await caches.open(FILE_CACHE);
- let response=await cache.match(key);
- requireCurrentAccess(ticket);
- if(!response){
-  if(!allowDownload)throw new Error('Connect once to download this recording.');
-  const blob=await downloaded(`${API_BASE_URL}/files/${encodeURIComponent(fileId)}/download`,ticket);
-  await cache.put(key,new Response(blob));
-  response=new Response(blob);
+ const key=`${scopeKey(ticket.scope)}/${area}/${fileId}`;
+ let blob=fetched.get(key);
+ if(!blob){
+  if(!allowDownload)throw new Error('Connect to play this recording.');
+  blob=await downloaded(`${API_BASE_URL}/files/${encodeURIComponent(fileId)}/download`,ticket);
+  fetched.set(key,blob);
  }
- const blob=await response.blob();
- requireCurrentAccess(ticket);
  const uri=URL.createObjectURL(blob);
  urls.set(uri,{scope:scopeKey(ticket.scope),area,id:fileId});
  return uri;
@@ -140,12 +136,9 @@ export async function clearDocumentCache(scope?:AccessScope){
  for(const [uri,entry] of urls){
   if(!scope||entry.scope===scopeKey(scope)){URL.revokeObjectURL(uri);urls.delete(uri);}
  }
+ for(const key of fetched.keys())if(!scope||key.startsWith(`${scopeKey(scope)}/`))fetched.delete(key);
  const results=await Promise.allSettled([
   clearContentImages(scope),clearCachedDocuments(scope),
-  (async()=>{
-   const cache=await caches.open(FILE_CACHE);
-   for(const request of await cache.keys())if(!scope||request.url.includes(encodeURIComponent(scopeKey(scope))))await cache.delete(request);
-  })(),
  ]);
  if(results.some(result=>result.status==='rejected'))throw new Error('Could not clear the protected file cache.');
 }

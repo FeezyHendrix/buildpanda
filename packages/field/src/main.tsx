@@ -8,12 +8,13 @@ import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-
 import { NavigationBridge, Redirect } from './navigation';
 import { FieldSessionProvider } from '@/lib/field-session';
 import { LocalDbProvider } from '@/db/provider';
-import { ProjectAccessProvider, useProjectAccess } from '@/lib/project-access-provider';
+import { ProjectAccessProvider } from '@/lib/project-access-provider';
 import { SyncProvider } from '@/lib/sync-provider';
 import { StageScopeProvider } from '@/lib/stage-scope';
-import { OfflinePlansProvider } from '@/lib/offline-plans-provider';
-import { AccessUnavailable, PermissionGate } from '@/components/molecules/permission-gate';
-import { routePermission } from '@/lib/mobile-routes';
+import { ProjectFilesProvider } from '@/lib/project-files-provider';
+import { loadPage } from '@/lib/load-page';
+import { removeStoredCopies } from '@/lib/remove-stored-copies';
+import { RouteGate } from '@/components/molecules/permission-gate';
 import { Spinner } from '@/components/atoms/spinner';
 import TabsLayout from '@/app/(tabs)/_layout';
 import { useAuthGate } from '@/lib/use-auth-gate';
@@ -32,20 +33,18 @@ const routes = Object.entries(pages).filter(([name]) => !name.endsWith('_layout.
     const tab = route.startsWith('(tabs)/');
     const relative = route.replace('(tabs)/', '');
     const path = tab && relative === 'index' ? 'files' : relative === 'index' ? '' : relative.replace(/\/index$/, '').replace(/\[([^\]]+)\]/g, ':$1');
-    return { path, tab, Page: lazy(load) };
+    return { path, tab, Page: lazy(() => loadPage(load)) };
 });
 function Protected() {
     const { user, isResolving } = useAuthGate();
     const { projectId, isReady } = useFieldSession();
     const { pathname } = useLocation();
-    const { allows } = useProjectAccess();
     if (isResolving || !isReady)
         return <Spinner />;
     if (!user || !projectId)
         return <Redirect href="/"/>;
-    return allows(routePermission(pathname)) ? <Outlet /> : <AccessUnavailable />;
+    return <RouteGate path={pathname}><Outlet /></RouteGate>;
 }
-function App() { return <FieldSessionProvider><StageScopeProvider><LocalDbProvider><ProjectAccessProvider><SyncProvider><OfflinePlansProvider><NavigationBridge /><ToolOpenTracker/><Suspense fallback={<div className="field-stack flex flex-1 items-center justify-center"><Spinner /></div>}><Routes>{routes.filter(r => !r.tab && publicRoutes.has(r.path)).map(({ path, Page }) => <Route key={path} path={path} element={<Page />}/>)}<Route element={<Protected />}>{routes.filter(r => !r.tab && !publicRoutes.has(r.path)).map(({ path, Page }) => <Route key={path} path={path} element={<Page />}/>)}</Route><Route element={<TabsLayout />}>{routes.filter(r => r.tab).map(({ path, Page }) => <Route key={path} path={path} element={<Page />}/>)}</Route><Route path="*" element={<div className="field-stack p-6"><h1>Page not found</h1><a href="/overview">Return to Field Tools</a></div>}/></Routes></Suspense></OfflinePlansProvider></SyncProvider></ProjectAccessProvider></LocalDbProvider></StageScopeProvider></FieldSessionProvider>; }
+function App() { return <FieldSessionProvider><StageScopeProvider><LocalDbProvider><ProjectAccessProvider><SyncProvider><ProjectFilesProvider><NavigationBridge /><ToolOpenTracker/><Suspense fallback={<div className="field-stack flex flex-1 items-center justify-center"><Spinner /></div>}><Routes>{routes.filter(r => !r.tab && publicRoutes.has(r.path)).map(({ path, Page }) => <Route key={path} path={path} element={<Page />}/>)}<Route element={<Protected />}>{routes.filter(r => !r.tab && !publicRoutes.has(r.path)).map(({ path, Page }) => <Route key={path} path={path} element={<Page />}/>)}</Route><Route element={<TabsLayout />}>{routes.filter(r => r.tab).map(({ path, Page }) => <Route key={path} path={path} element={<Page />}/>)}</Route><Route path="*" element={<div className="field-stack p-6"><h1>Page not found</h1><a href="/overview">Return to Field Tools</a></div>}/></Routes></Suspense></ProjectFilesProvider></SyncProvider></ProjectAccessProvider></LocalDbProvider></StageScopeProvider></FieldSessionProvider>; }
 createRoot(document.getElementById('root')!, monitoringEnabled ? { onUncaughtError: reportRenderError, onRecoverableError: reportRenderError } : undefined).render(<StrictMode><FieldErrorBoundary><QueryClientProvider client={client}><BrowserRouter><App /></BrowserRouter></QueryClientProvider></FieldErrorBoundary></StrictMode>);
-if (import.meta.env.PROD && 'serviceWorker' in navigator)
-    window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js').catch(() => { }); });
+void removeStoredCopies();

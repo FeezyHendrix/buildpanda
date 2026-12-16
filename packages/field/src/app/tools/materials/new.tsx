@@ -11,7 +11,6 @@ import { useLocalDb } from "@/db/provider";
 import { useCreateMaterialOrder } from "@/hooks/use-local-materials";
 import { useFieldSession } from "@/lib/field-session";
 import { isIsoDate } from "@/lib/dates";
-import { useSyncState } from "@/lib/sync-provider";
 type FromApproval = {
     approvalId?: string;
     approvalTitle?: string;
@@ -31,7 +30,6 @@ function NewMaterialOrder() {
     const [stageId, setStageId] = useState<string | null>(from.stageId || scope.stageId || null);
     const { db } = useLocalDb();
     const create = useCreateMaterialOrder(db, projectId);
-    const { isOnline } = useSyncState();
     const [title, setTitle] = useState(from.materialName ?? "");
     const [materialName, setMaterialName] = useState(from.materialName ?? "");
     const [quantity, setQuantity] = useState(from.quantity ?? "");
@@ -83,11 +81,6 @@ function NewMaterialOrder() {
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-sm">
-            You&apos;re offline. This is saved on your device and uploads when you get signal.
-          </Text>
-        </div>) : null}
 
       <div className="field-stack gap-5">
         {from.approvalTitle ? (<div className="field-stack bg-surface-alt px-4 py-3">

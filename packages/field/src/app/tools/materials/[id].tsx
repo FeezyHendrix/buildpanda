@@ -14,7 +14,7 @@ import { Page } from "@/components/molecules/page";
 import { ICON_FAINT } from "@/constants/colors";
 import type { Db } from "@/db/client";
 import { useLocalDb } from "@/db/provider";
-import { useDeleteMaterialOrder, useLocalMaterialOrder } from "@/hooks/use-local-materials";
+import { useDeleteMaterialOrder, useLocalMaterialOrder, useLocalMaterialOrders } from "@/hooks/use-local-materials";
 import { useProjectAccess } from "@/hooks/use-project-access";
 import { isApprovalStatus } from "@/api/material-approvals";
 import { formatDate } from "@/lib/dates";
@@ -40,14 +40,17 @@ function ApprovalLink({ approvalId, title, status }: {
       <Ionicons name="chevron-forward" size={18} color={ICON_FAINT}/>
     </button>);
 }
-function MaterialDetail({ db, orderId }: {
+function MaterialDetail({ db, projectId, orderId }: {
     db: Db;
+    projectId: string;
     orderId: string;
 }) {
     const { data: order } = useLocalMaterialOrder(db, orderId);
+    // Opened straight from a link or after a reload, nothing has loaded this record yet.
+    useLocalMaterialOrders(db, projectId, false);
     const { allows } = useProjectAccess();
     if (!order) {
-        return (<EmptyState title="Not on this device yet" description="It appears here as soon as it downloads."/>);
+        return (<EmptyState title="Not loaded yet" description="It appears here as soon as it loads."/>);
     }
     const receivable = canRecordDelivery(order.status) && !order.id.startsWith("local_");
     // Signing for goods books stock and cost, so it is the approver's act; the
@@ -102,7 +105,7 @@ function MaterialOrderDetail() {
             <HeaderIconButton permission={features.materialOrders.actions.edit} icon="create-outline" label="Edit material order" onPress={() => router.push(`/tools/materials/edit/${id}` as never)}/>
             <HeaderIconButton permission={features.materialOrders.actions.remove} icon="trash-outline" label="Delete material order" onPress={confirmDelete}/>
           </>) : null}>
-      {ready && db && projectId && id ? (<MaterialDetail db={db} orderId={id}/>) : (<div className="field-stack items-center py-12"><Spinner size="md"/></div>)}
+      {ready && db && projectId && id ? (<MaterialDetail db={db} projectId={projectId} orderId={id}/>) : (<div className="field-stack items-center py-12"><Spinner size="md"/></div>)}
     </Page>);
 }
 export default withProjectPermission(MaterialOrderDetail, "/tools/materials/[id]");

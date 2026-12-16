@@ -61,7 +61,7 @@ function LookAheadDetail({ db, projectId, lookAheadId }: {
     useLocalLookAheads(db, projectId);
     const activities = useActivities(projectId, true, null);
     if (!la) {
-        return (<EmptyState title="Not on this device yet" description="It appears here as soon as it downloads."/>);
+        return (<EmptyState title="Not loaded yet" description="It appears here as soon as it loads."/>);
     }
     return (<div className="field-stack gap-4">
       <RecordHeader title={la.name} status={la.status} pending={la.isPendingSync}>

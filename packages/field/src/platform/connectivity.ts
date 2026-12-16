@@ -24,6 +24,8 @@ function changed(){generation++;controller?.abort();pending=undefined;void refre
 for(const event of ['online','offline'])window.addEventListener(event,changed);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void refresh();});
 export const useNetInfo=()=>useSyncExternalStore(listener=>{listeners.add(listener);return()=>listeners.delete(listener);},()=>state);
+/** The plain answer, for code that must decide now. An unfinished first check counts as online. */
+export const isOffline=()=>!state.isConnected||state.isInternetReachable===false;
 export default{
  configure(options:Configuration&Record<string,unknown>){config=options;void refresh();},
  fetch:async()=>pending??state,

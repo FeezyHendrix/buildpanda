@@ -113,7 +113,7 @@ function RfiDetailScreen({ db, projectId, rfiId }: {
           <PermissionGate permission={features.rfis.actions.transition}><RfiStatusActions status={rfi.status} notYetOnServer={rfi.id.startsWith("local_")} busy={transitioning} onTransition={handleTransition}/></PermissionGate>
 
           <Section title="Responses"><CommentList comments={comments} isPending={commentsPending} officialId={officialComment?.id ?? null} emptyText="No responses yet."/></Section>
-        </div>) : (<EmptyState title="Not on this device yet" description="It appears here as soon as it downloads."/>)}
+        </div>) : (<EmptyState title="Not loaded yet" description="It appears here as soon as it loads."/>)}
     </Page>);
 }
 function RfiDetail() {
