@@ -2,9 +2,10 @@ import { features } from "@/lib/feature-access";
 import { PermissionGate, withProjectPermission } from "@/components/molecules/permission-gate";
 import Ionicons from "@/components/atoms/icon";
 import { router } from "@/navigation";
-import { Card, Text } from "@/components/atoms";
+import type { ComponentProps } from "react";
+import { Card } from "@/components/atoms";
+import { ListRow, Section } from "@/components/molecules/list-row";
 import { Page } from "@/components/molecules/page";
-import { ICON_BRAND, ICON_MUTED } from "@/constants/colors";
 import { useAllowedTools } from "@/hooks/use-home-tools";
 import { useProject } from "@/hooks/use-projects";
 import { useFieldSession } from "@/lib/field-session";
@@ -42,34 +43,26 @@ function Tools() {
     const { projectId } = useFieldSession();
     const project = useProject(projectId);
     const allowed = new Map(useAllowedTools().map((tool) => [tool.key, tool]));
-    return (<Page stageScope title="Tools" projectName={project.data?.name} projectPending={project.isPending} onPressProject={() => router.push("/select-project")}>
-      <PermissionGate permission={features.project.read}><button role="button" onClick={() => router.push("/tools/panda-ai")} className="min-h-20 flex-row items-center gap-3 border border-primary-100 bg-primary-50 px-4 py-4 text-left" type="button">
-        <Ionicons name="sparkles-outline" size={24} color={ICON_BRAND}/>
-        <div className="field-stack flex-1">
-          <Text variant="heading" weight="semibold" className="text-base">Panda AI</Text>
-          <Text tone="secondary" className="pt-1 text-xs">Ask about your project</Text>
-        </div>
-        <Ionicons name="arrow-forward" size={20} color={ICON_BRAND}/>
-      </button></PermissionGate>
-      {GROUPS.map((group) => {
+    return (<Page title="Tools" projectName={project.data?.name} projectPending={project.isPending} onPressProject={() => router.push("/select-project")}>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
+        <PermissionGate permission={features.project.read}>
+          <Card><ListRow title="Ask Panda AI" meta="Questions about this project, answered from its records" leading={<ToolIcon name="sparkles-outline"/>} onPress={() => router.push("/tools/panda-ai")}/></Card>
+        </PermissionGate>
+        {GROUPS.map((group) => {
             const tools = group.tools.flatMap((entry) => {
                 const tool = allowed.get(entry.key);
                 return tool ? [{ ...tool, label: entry.label ?? tool.label, helper: entry.helper }] : [];
             });
             if (tools.length === 0)
                 return null;
-            return (<div key={group.title} className="field-stack pt-6">
-            <Text variant="heading" weight="semibold" className="pb-3 text-base">{group.title}</Text>
-            <Card>{tools.map((tool, index) => (<button key={tool.key} role="button" onClick={() => router.push(tool.href as never)} className={`min-h-20 flex-row items-center gap-3 px-4 py-3 active:bg-surface-alt ${index ? "border-t border-line" : ""}`} type="button">
-                <div className="field-stack h-10 w-10 items-center justify-center bg-surface-alt"><Ionicons name={tool.icon} size={20} color={ICON_BRAND}/></div>
-                <div className="field-stack min-w-0 flex-1">
-                  <Text weight="medium" className="text-sm">{tool.label}</Text>
-                  <Text tone="secondary" className="pt-1 text-xs">{tool.helper}</Text>
-                </div>
-                <Ionicons name="chevron-forward" size={16} color={ICON_MUTED}/>
-              </button>))}</Card>
-          </div>);
+            return (<Section key={group.title} title={group.title}>
+              <Card>{tools.map((tool) => <ListRow key={tool.key} title={tool.label} meta={tool.helper} leading={<ToolIcon name={tool.icon}/>} onPress={() => router.push(tool.href as never)}/>)}</Card>
+            </Section>);
         })}
+      </div>
     </Page>);
+}
+function ToolIcon({ name }: { name: ComponentProps<typeof Ionicons>["name"] }) {
+    return <span className="flex w-7 justify-center text-primary-500"><Ionicons name={name} size={25}/></span>;
 }
 export default withProjectPermission(Tools, "/(tabs)/tools");

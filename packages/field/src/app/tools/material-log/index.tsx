@@ -4,11 +4,10 @@ import { withProjectPermission } from "@/components/molecules/permission-gate";
 import Ionicons from "@/components/atoms/icon";
 import { router } from "@/navigation";
 import { useState } from "react";
-import { Card, EmptyState, PendingBadge, Spinner, Text } from "@/components/atoms";
-import { HeaderIconButton } from "@/components/molecules/header-icon-button";
+import { Badge, Card, EmptyState, PendingBadge, Spinner, Text } from "@/components/atoms";
+import { ListRow } from "@/components/molecules/list-row";
 import { Page } from "@/components/molecules/page";
 import { SegmentedTabs } from "@/components/molecules/segmented-tabs";
-import { ICON_BRAND, ICON_MUTED } from "@/constants/colors";
 import type { Db } from "@/db/client";
 import type { MaterialLedgerEntryRow, MaterialStockRow } from "@/db/schema";
 import { useLocalDb } from "@/db/provider";
@@ -32,45 +31,28 @@ function approvalLabel(row: MaterialLedgerEntryRow): string | null {
         return "Voided";
     return row.approvalStatus === "Pending" ? "Awaiting approval" : row.approvalStatus;
 }
-function EntryRow({ row, first }: {
+function EntryRow({ row }: {
     row: MaterialLedgerEntryRow;
-    first: boolean;
 }) {
     const received = row.entryType === "IN";
+    const label = approvalLabel(row);
     const voided = row.status === "Voided" || row.entryType === "VOID";
-    return (<div className={"field-stack " + (`min-h-16 flex-row items-center gap-3 px-4 py-3 ${first ? "" : "border-t border-hairline"}`)}>
-      <div className="field-stack h-10 w-10 items-center justify-center bg-surface-alt">
-        <Ionicons name={received ? "arrow-down-circle-outline" : row.entryType === "VOID" ? "close-circle-outline" : "arrow-up-circle-outline"} size={20} color={received ? ICON_BRAND : ICON_MUTED}/>
-      </div>
-      <div className="field-stack min-w-0 flex-1">
-        <Text weight="semibold" className={`text-sm ${voided ? "line-through" : ""}`} numberOfLines={1}>
-          {received ? "Received" : row.entryType === "VOID" ? "Void" : "Used"} {qty(row.quantity)} {row.unit} {row.materialName}
-        </Text>
-        <Text tone="secondary" className="pt-0.5 text-xs" numberOfLines={1}>
-          {[formatDateTime(row.occurredAt), row.loggedByName, row.stageName, approvalLabel(row)].filter(Boolean).join(" · ")}
-        </Text>
-        {received ? (<Text tone={row.materialOrderTitle ? "secondary" : "muted"} className="pt-0.5 text-xs" numberOfLines={1}>
-            {row.materialOrderTitle ? `Order: ${row.materialOrderTitle}` : "Unplanned delivery"}
-          </Text>) : null}
+    const meta = [formatDateTime(row.occurredAt), row.loggedByName, row.stageName].filter(Boolean).join(" · ");
+    return (<ListRow titleClassName={voided ? "line-through" : undefined} title={row.materialName} meta={meta} leading={<span className={received ? "text-primary-500" : "text-ink-muted"}>
+        <Ionicons name={received ? "arrow-down-circle-outline" : row.entryType === "VOID" ? "close-circle-outline" : "arrow-up-circle-outline"} size={26}/>
+      </span>} trailing={<span className="flex shrink-0 flex-col items-end gap-1 text-right text-base font-medium tabular-nums text-ink">
+        <span className="whitespace-nowrap">{received ? "+" : row.entryType === "VOID" ? "" : "−"}{qty(row.quantity)} {row.unit}</span>
+        {row.isPendingSync ? <PendingBadge /> : label && label !== "Approved" ? <Badge tone={voided ? "neutral" : "warning"}>{label}</Badge> : null}
+      </span>}>
+        {received ? <span className="mt-0.5 block text-sm text-ink-muted">{row.materialOrderTitle ? `Order: ${row.materialOrderTitle}` : "Unplanned delivery"}</span> : null}
         {row.notesHtml ? <RichContent html={row.notesHtml} projectId={row.projectId}/> : null}
-      </div>
-      {row.isPendingSync ? <PendingBadge /> : null}
-    </div>);
+      </ListRow>);
 }
-function StockRow({ row, first }: {
+function StockRow({ row }: {
     row: MaterialStockRow;
-    first: boolean;
 }) {
     const short = row.onHandQty < 0 || row.lowStock;
-    return (<div className={"field-stack " + (`min-h-14 flex-row items-center gap-3 px-4 py-3 ${first ? "" : "border-t border-hairline"}`)}>
-      <div className="field-stack min-w-0 flex-1">
-        <Text weight="semibold" className="text-sm" numberOfLines={1}>{row.materialName}</Text>
-        {row.locationKey !== "default" ? <Text tone="secondary" className="pt-0.5 text-xs">{row.locationKey}</Text> : null}
-      </div>
-      <Text weight="semibold" tone={short ? "danger" : undefined} className="text-sm">
-        {qty(row.onHandQty)} {row.unit}
-      </Text>
-    </div>);
+    return (<ListRow title={row.materialName} meta={row.locationKey !== "default" ? row.locationKey : undefined} trailing={<span className={`shrink-0 whitespace-nowrap text-base font-semibold tabular-nums ${short ? "text-error-500" : "text-ink"}`}>{qty(row.onHandQty)} {row.unit}</span>}/>);
 }
 function Empty({ title, body }: {
     title: string;
@@ -89,19 +71,19 @@ function Ledger({ db, projectId, tab }: {
         return <div className="field-stack items-center py-12"><Spinner size="md"/></div>;
     if (tab === "stock") {
         return stock.length === 0 ? (<Empty title="No stock yet" body="Stock builds up as deliveries are logged and approved."/>) : (<div className="field-stack gap-2">
-        <Text tone="secondary" className="text-xs">Received minus used, counting approved entries only.</Text>
-        <Card>{stock.map((row, i) => <StockRow key={row.id} row={row} first={i === 0}/>)}</Card>
+        <Text tone="secondary" className="text-sm">Received minus used, counting approved entries only.</Text>
+        <Card>{stock.map((row) => <StockRow key={row.id} row={row}/>)}</Card>
       </div>);
     }
     const visible = entries.filter((row) => matchesStage(row.stageId, stageId));
-    return visible.length === 0 ? (<Empty title="Nothing logged yet" body="Log each delivery as it arrives on site. A manager approves it before it counts in stock."/>) : (<Card>{visible.map((row, i) => <EntryRow key={row.id} row={row} first={i === 0}/>)}</Card>);
+    return visible.length === 0 ? (<Empty title="Nothing logged yet" body="Log each delivery as it arrives on site. A manager approves it before it counts in stock."/>) : (<Card>{visible.map((row) => <EntryRow key={row.id} row={row}/>)}</Card>);
 }
 function MaterialLog() {
     const { projectId } = useFieldSession();
     const { db, ready } = useLocalDb();
     const { can } = useProjectAccess();
     const [tab, setTab] = useState<Tab>("log");
-    return (<Page stageScope title="Material log" onBack={() => goBack()} rightButtons={can("materials", "request") ? (<HeaderIconButton permission={features.materialLog.actions.create} icon="add" label="Log material" onPress={() => router.push("/tools/material-log/new")}/>) : undefined}>
+    return (<Page stageScope title="Material log" onBack={() => goBack()} create={{ label: "Log material", permission: features.materialLog.actions.create, onPress: () => router.push("/tools/material-log/new") }}>
       <div className="field-stack gap-4">
         <SegmentedTabs tabs={TABS} active={tab} onChange={setTab}/>
         {ready && db && projectId ? (<Ledger key={projectId} db={db} projectId={projectId} tab={tab}/>) : (<div className="field-stack items-center py-12"><Spinner size="md"/></div>)}

@@ -3,7 +3,6 @@ import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { goBack } from "@/lib/navigation";
 import { router } from "@/navigation";
 import { Spinner } from "@/components/atoms";
-import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { Page } from "@/components/molecules/page";
 import { SearchableList } from "@/components/molecules/searchable-list";
 import { UpdateCard } from "@/components/molecules/update-card";
@@ -21,7 +20,7 @@ function UpdatesList({ db, projectId }: {
 function ProjectUpdates() {
     const { projectId } = useFieldSession();
     const { db, ready } = useLocalDb();
-    return (<Page stageScope scroll={false} title="Updates" onBack={() => goBack()} rightButtons={<HeaderIconButton permission={features.updates.actions.create} icon="add" label="New update" onPress={() => router.push("/tools/updates/new")}/>}>
+    return (<Page stageScope scroll={false} title="Updates" onBack={() => goBack()} create={{ label: "New update", permission: features.updates.actions.create, onPress: () => router.push("/tools/updates/new") }}>
       {ready && db && projectId ? (<UpdatesList key={projectId} db={db} projectId={projectId}/>) : (<div className="field-stack items-center py-12">
           <Spinner size="md"/>
         </div>)}

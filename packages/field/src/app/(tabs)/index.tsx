@@ -1,3 +1,4 @@
+import { features } from "@/lib/feature-access";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { router } from "@/navigation";
 import { useCallback, useState } from "react";
@@ -45,7 +46,7 @@ function Files() {
     const { db, ready } = useLocalDb();
     const { data: organizations } = useOrganizations();
     const { data: project } = useProject(projectId);
-    return (<Page title="Files" scroll={false} workspaceName={(organizations ?? []).find((organization) => organization.id === organizationId)?.name} projectName={project?.name} projectPending={Boolean(projectId) && !project} onPressProject={() => router.push("/select-project")} rightButtons={<HeaderIconButton icon="add" label="Add file" disabled={!ready || !projectId} onPress={() => router.push("/tools/documents/upload")}/>}>
+    return (<Page title="Files" scroll={false} projectName={project?.name} projectPending={Boolean(projectId) && !project} onPressProject={() => router.push("/select-project")} create={ready && projectId ? { label: "Add file", permission: features.documents.actions.create, onPress: () => router.push("/tools/documents/upload") } : undefined}>
       {ready && db && projectId ? (<FileList key={projectId} db={db} projectId={projectId}/>) : (<div className="field-stack items-center py-12">
           <Spinner size="md"/>
         </div>)}

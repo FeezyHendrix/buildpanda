@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { TextInput, type TextInputProps } from "@/platform/browser";
 import { appendImage, contentParts, removeImage, textWithImages, textWithoutImages } from '@buildpanda/rich-content';
 import { useFieldSession } from '@/lib/field-session';
@@ -7,7 +7,9 @@ import { Button } from '@/components/atoms/button';
 import { AttachmentButtons } from './attachment-buttons';
 import { ContentImage } from './rich-content';
 /** The same text contract as TextInput, with durable image references added. */
-export function ImageTextInput({ value = '', onChangeText, editable, ...props }: TextInputProps & {
+export function ImageTextInput({ value = '', onChangeText, editable, action, ...props }: TextInputProps & {
+    /** Sits at the end of the attachment row: a comment box puts Send there. */
+    action?: ReactNode;
     className?: string;
 }) {
     const { projectId } = useFieldSession();
@@ -24,20 +26,23 @@ export function ImageTextInput({ value = '', onChangeText, editable, ...props }:
         }
         onChangeText?.(next);
     }
-    return <div className="field-stack gap-2">
+    return <div className="field-stack min-w-0 flex-1 gap-2">
     <TextInput {...props} editable={editable} value={textWithoutImages(value)} onChangeText={(next) => change(textWithImages(next, latest.current))}/>
     {images.map((image, index) => <div className="field-stack" key={`${image.fileId}:${index}`}>
       <ContentImage image={image} projectId={projectId}/>
       {editable !== false ? <Button variant="ghost" onPress={() => change(removeImage(latest.current, image.fileId))}>{`Remove ${image.name}`}</Button> : null}
     </div>)}
-    {projectId && editable !== false ? <AttachmentButtons projectId={projectId} imagesOnly imageCount={images.length} onError={setError} onUploaded={(file) => {
+    <div className="flex items-center justify-between gap-2">
+      {projectId && editable !== false ? <AttachmentButtons projectId={projectId} imagesOnly imageCount={images.length} onError={setError} onUploaded={(file) => {
                 try {
                     change(appendImage(latest.current, { fileId: file.id, name: file.fileName }));
                 }
                 catch (error) {
                     setError(error instanceof Error ? error.message : 'Could not add image.');
                 }
-            }}/> : null}
+            }}/> : <span/>}
+      {action}
+    </div>
     {error ? <Text tone="danger" className="text-xs">{error}</Text> : null}
   </div>;
 }

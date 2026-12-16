@@ -1,4 +1,5 @@
-import { RichContent } from "@/components/rich-text/rich-content";
+import { Section } from "@/components/molecules/list-row";
+import { CommentList } from "@/components/molecules/comment-list";
 import { useProjectAccess } from "@/lib/project-access-provider";
 import { anyOf } from "@/lib/access-requirement";
 import { features } from "@/lib/feature-access";
@@ -8,7 +9,7 @@ import Ionicons from "@/components/atoms/icon";
 import { router, useLocalSearchParams } from "@/navigation";
 import { useState } from "react";
 import { RFI_RESPONDABLE_STATUSES, type RfiStatusTransition } from "@/api/rfis";
-import { Badge, Button, Card, EmptyState, PendingBadge, Spinner, Text } from "@/components/atoms";
+import { Button, EmptyState, Spinner, Text } from "@/components/atoms";
 import { ICON_BRAND, ICON_MUTED } from "@/constants/colors";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { Page } from "@/components/molecules/page";
@@ -21,7 +22,6 @@ import type { LocalRfi } from "@/db/rfis-repository";
 import { useAddRfiComment, useRfiComments, type LocalRfiComment } from "@/hooks/use-rfi-comments";
 import { useLocalRfi, useTransitionLocalRfi } from "@/hooks/use-local-rfis";
 import { useSession } from "@/lib/auth-client";
-import { formatDateTime } from "@/lib/dates";
 import { useFieldSession } from "@/lib/field-session";
 import { htmlToText } from "@/lib/html";
 /**
@@ -33,39 +33,11 @@ function findOfficialComment(rfi: LocalRfi, comments: readonly LocalRfiComment[]
     const matches = comments.filter((c) => c.official || (rfi.officialResponse !== null && c.body === rfi.officialResponse));
     return matches.length > 0 ? matches[matches.length - 1] : null;
 }
-function CommentThread({ comments, isPending, officialId, }: {
-    comments: readonly LocalRfiComment[];
-    isPending: boolean;
-    officialId: string | null;
-}) {
-    if (isPending) {
-        return (<div className="field-stack items-center py-8">
-        <Spinner size="md"/>
-      </div>);
-    }
-    if (comments.length === 0) {
-        return (<EmptyState title="No responses yet" description="Add a comment below, or post the official answer once you have it."/>);
-    }
-    return (<Card>
-      {comments.map((comment) => (<div key={comment.id} className="field-stack border-b border-hairline px-4 py-3">
-          <div className="field-stack flex-row items-center gap-2">
-            <Text weight="semibold" className="flex-1 text-sm" numberOfLines={1}>
-              {comment.authorName || "You"}
-            </Text>
-            {comment.id === officialId ? (<Badge tone="info">Official</Badge>) : null}
-            {comment.isPendingSync ? (<PendingBadge />) : (<Text tone="muted" className="text-xs">
-                {formatDateTime(comment.createdAt)}
-              </Text>)}
-          </div>
-          <RichContent html={comment.contentHtml} text={comment.body}/>
-        </div>))}
-    </Card>);
-}
 function OfficialToggle({ value, onChange }: {
     value: boolean;
     onChange: (next: boolean) => void;
 }) {
-    return (<button onClick={() => onChange(!value)} role="checkbox" aria-checked={value} className="min-h-11 flex-row items-center gap-2 px-1" type="button">
+    return (<button onClick={() => onChange(!value)} role="checkbox" aria-checked={value} className="min-h-11 flex-row items-center justify-start gap-2" type="button">
       <Ionicons name={value ? "checkbox" : "square-outline"} size={22} color={value ? ICON_BRAND : ICON_MUTED}/>
       <Text weight={value ? "semibold" : "regular"} className="text-sm">
         Mark as official response
@@ -85,6 +57,7 @@ function RfiDetailScreen({ db, projectId, rfiId }: {
     const transition = useTransitionLocalRfi();
     const [bodyHtml, setBodyHtml] = useState("");
     const [official, setOfficial] = useState(false);
+    const [composing, setComposing] = useState(false);
     const [sending, setSending] = useState(false);
     const [transitioning, setTransitioning] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -101,6 +74,7 @@ function RfiDetailScreen({ db, projectId, rfiId }: {
             await addComment(rfiId, bodyText, session?.user.name ?? "You", bodyHtml.trim() || null, postOfficial);
             setBodyHtml("");
             setOfficial(false);
+            setComposing(false);
         }
         catch (err) {
             setError(err instanceof Error ? err.message : "Could not save that comment.");
@@ -123,7 +97,7 @@ function RfiDetailScreen({ db, projectId, rfiId }: {
         }
     }
     const officialComment = rfi ? findOfficialComment(rfi, comments) : null;
-    return (<Page title="RFI" onBack={() => goBack()} rightButtons={<HeaderIconButton permission={features.rfis.actions.edit} icon="create-outline" label="Edit RFI" onPress={() => router.push(`/tools/rfis/edit/${rfiId}` as never)}/>} scroll footer={<PermissionGate permission={anyOf(features.rfis.actions.comment, features.rfis.actions.officialResponse)}><div className="field-stack gap-2">
+    return (<Page title="RFI" onBack={() => goBack()} rightButtons={<HeaderIconButton permission={features.rfis.actions.edit} icon="create-outline" label="Edit RFI" onPress={() => router.push(`/tools/rfis/edit/${rfiId}` as never)}/>} scroll footer={<PermissionGate permission={anyOf(features.rfis.actions.comment, features.rfis.actions.officialResponse)}>{composing ? <div className="field-stack gap-2">
           {error ? (<Text tone="danger" className="text-xs">
               {error}
             </Text>) : null}
@@ -132,19 +106,14 @@ function RfiDetailScreen({ db, projectId, rfiId }: {
           <Button permission={postOfficial ? features.rfis.actions.officialResponse : features.rfis.actions.comment} onPress={handleSend} disabled={!canSend} loading={sending} aria-label={postOfficial ? "Post official response" : "Send comment"}>
             {postOfficial ? "Post official response" : "Send response"}
           </Button>
-        </div></PermissionGate>}>
-      {rfi ? (<div className="field-stack gap-6">
+        </div> : <Button variant="secondary" icon="chatbubble-outline" onPress={() => setComposing(true)}>Add a response</Button>}</PermissionGate>}>
+      {rfi ? (<div className="field-stack gap-4">
           <RfiDetailHeader number={rfi.number} subject={rfi.subject} question={rfi.question} questionHtml={rfi.questionHtml} status={rfi.status} priority={rfi.priority} ballInCourtName={rfi.ballInCourtName} dueDate={rfi.dueDate} costImpact={rfi.costImpact} scheduleImpact={rfi.scheduleImpact} officialResponse={rfi.officialResponse} officialResponseHtml={officialComment?.contentHtml ?? rfi.officialResponseHtml} officialRespondedByName={officialComment?.authorName ?? null} officialRespondedAt={officialComment?.createdAt ?? null} officialResponsePending={officialComment?.isPendingSync ?? false}/>
 
           <PermissionGate permission={features.rfis.actions.transition}><RfiStatusActions status={rfi.status} notYetOnServer={rfi.id.startsWith("local_")} busy={transitioning} onTransition={handleTransition}/></PermissionGate>
 
-          <div className="field-stack">
-            <Text weight="bold" className="pb-2 text-base">
-              Responses & comments
-            </Text>
-            <CommentThread comments={comments} isPending={commentsPending} officialId={officialComment?.id ?? null}/>
-          </div>
-        </div>) : (<EmptyState title="This RFI may not have synced yet."/>)}
+          <Section title="Responses"><CommentList comments={comments} isPending={commentsPending} officialId={officialComment?.id ?? null} emptyText="No responses yet."/></Section>
+        </div>) : (<EmptyState title="Not on this device yet" description="It appears here as soon as it downloads."/>)}
     </Page>);
 }
 function RfiDetail() {

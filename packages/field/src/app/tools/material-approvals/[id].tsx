@@ -9,7 +9,7 @@ import { useLocalSearchParams } from "@/navigation";
 import { useState } from "react";
 import { Alert } from "@/platform/browser";
 import type { ApprovalStatus } from "@/api/material-approvals";
-import { Button, EmptyState, Field, Spinner, Text } from "@/components/atoms";
+import { Button, CONTROL_CLASS, EmptyState, Field, Spinner, Text } from "@/components/atoms";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { MaterialApprovalDetailBody } from "@/components/molecules/material-approval-detail-body";
 import { MaterialApprovalOrders } from "@/components/molecules/material-approval-orders";
@@ -124,12 +124,7 @@ function CommentComposer({ db, projectId, approvalId, }: {
       {error ? (<Text tone="danger" className="text-xs">
           {error}
         </Text>) : null}
-      <div className="field-stack flex-row items-end gap-2">
-        <ImageTextInput value={body} onChangeText={setBody} placeholder="Add a comment" placeholderTextColor={ICON_SUBTLE} multiline className="max-h-28 min-h-12 flex-1 border-[0.5px] border-border bg-surface px-4 py-3 outline-none focus:border-black-500 font-inter text-base text-black-500"/>
-        <button onClick={() => void handleSend()} disabled={!canSend} role="button" aria-label="Send comment" aria-disabled={!canSend} aria-busy={sending} className={cn("h-14 w-14 items-center justify-center bg-primary-500", !canSend && "opacity-50")} type="button">
-          {sending ? (<Spinner size="xs" tone="current"/>) : (<Ionicons name="arrow-up" size={20} color={ICON_INVERSE}/>)}
-        </button>
-      </div>
+      <ImageTextInput value={body} onChangeText={setBody} placeholder="Add a comment" placeholderTextColor={ICON_SUBTLE} multiline className={cn(CONTROL_CLASS, "max-h-40")} action={<Button icon="arrow-up" disabled={!canSend} loading={sending} onPress={() => void handleSend()} aria-label="Send comment" className="min-h-11 px-4 py-2">Send</Button>}/>
     </div>);
 }
 const TITLE = "Material approval";
@@ -162,7 +157,7 @@ function ReadyScreen({ db, projectId, approvalId, }: {
     return (<Page title={TITLE} onBack={() => goBack()} rightButtons={approval?.status === "Pending" ? (<HeaderIconButton permission={features.materialApprovals.actions.remove} icon="trash-outline" label="Delete request" onPress={confirmDelete}/>) : null} footer={<PermissionGate permission={features.materialApprovals.actions.comment}><CommentComposer db={db} projectId={projectId} approvalId={approvalId}/></PermissionGate>}>
       {isPending ? (<div className="field-stack items-center py-12">
           <Spinner size="md"/>
-        </div>) : !approval ? (<EmptyState title="This request may not have synced yet."/>) : (<div className="field-stack gap-6">
+        </div>) : !approval ? (<EmptyState title="Not on this device yet" description="It appears here as soon as it downloads."/>) : (<div className="field-stack gap-6">
           <MaterialApprovalDetailBody approval={approval} comments={comments.data} commentsPending={comments.isPending}/>
           <DecisionPanel db={db} approval={approval} projectId={projectId}/>
           <MaterialApprovalOrders db={db} projectId={projectId} approval={approval}/>

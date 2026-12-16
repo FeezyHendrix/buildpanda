@@ -621,9 +621,9 @@ export async function seed(knex: Knex): Promise<void> {
   });
 
   const columns = [
-    { id: `tc_${randomUUID()}`, name: "To do", status: "todo", position: 0 },
-    { id: `tc_${randomUUID()}`, name: "In progress", status: "in_progress", position: 1 },
-    { id: `tc_${randomUUID()}`, name: "Done", status: "done", position: 2 },
+    { id: `tc_${randomUUID()}`, name: "To do", status: "Todo", position: 0 },
+    { id: `tc_${randomUUID()}`, name: "In progress", status: "Doing", position: 1 },
+    { id: `tc_${randomUUID()}`, name: "Done", status: "Done", position: 2 },
   ];
   await knex("task_columns").insert(columns.map((c) => ({
     id: c.id,

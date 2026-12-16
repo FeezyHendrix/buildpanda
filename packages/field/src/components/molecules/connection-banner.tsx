@@ -15,17 +15,20 @@ export const ConnectionBanner = memo(function ConnectionBanner() {
     // Reads the one connectivity source in the app rather than probing again, so
     // the banner and the tab-bar sync indicator can never disagree.
     const { isOnline } = useSyncState();
-    // Guards the first resolution, otherwise "back online" flashes on every cold
-    // start — the app has technically just transitioned into being online.
-    const hasResolved = useRef(false);
+    // "Back online" only means something to a person who was told they were offline.
+    const wasOffline = useRef(false);
     const [showBackOnline, setShowBackOnline] = useState(false);
     useEffect(() => {
-        if (hasResolved.current && isOnline) {
+        if (!isOnline) {
+            wasOffline.current = true;
+            return undefined;
+        }
+        if (wasOffline.current) {
+            wasOffline.current = false;
             setShowBackOnline(true);
             const timer = setTimeout(() => setShowBackOnline(false), BACK_ONLINE_MS);
             return () => clearTimeout(timer);
         }
-        hasResolved.current = true;
         return undefined;
     }, [isOnline]);
     if (isOnline && !showBackOnline)

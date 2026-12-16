@@ -1,8 +1,8 @@
 import { features } from "@/lib/feature-access";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { router } from "@/navigation";
-import { Card, EmptyState, PendingBadge, Spinner, Text } from "@/components/atoms";
-import { HeaderIconButton } from "@/components/molecules/header-icon-button";
+import { Card, EmptyState, PendingBadge, Spinner } from "@/components/atoms";
+import { ListRow } from "@/components/molecules/list-row";
 import { Page } from "@/components/molecules/page";
 import type { Db } from "@/db/client";
 import { useLocalDb } from "@/db/provider";
@@ -33,25 +33,15 @@ function ExpenseList({ db, projectId, currency }: {
     // A credit or refund comes back against cost, so it counts the other way.
     const total = visible.reduce((sum, row) => sum + (row.credit ? -row.amount : row.amount), 0);
     return (<div className="field-stack gap-4">
-      <Card className="p-4">
-        <Text tone="secondary" className="text-xs">{viewAll ? "Logged" : "You logged"} {stageId ? "for this stage" : "on this project"}</Text>
-        <Text weight="bold" className="pt-1 text-2xl">{formatMoney(total, currency)}</Text>
-      </Card>
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-sm text-ink-muted">{viewAll ? "Logged" : "You logged"} {stageId ? "for this stage" : "on this project"}</span>
+        <span className="text-xl font-semibold tabular-nums text-ink">{formatMoney(total, currency)}</span>
+      </div>
       <Card>
-        {visible.map((row, index) => (<div key={row.id} className={"field-stack " + (`min-h-16 flex-row items-center gap-3 px-4 py-3 ${index ? "border-t border-hairline" : ""}`)}>
-            <div className="field-stack min-w-0 flex-1">
-              <Text weight="semibold" className="text-sm" numberOfLines={1}>{row.title}</Text>
-              <Text tone="secondary" className="pt-0.5 text-xs" numberOfLines={1}>
-                {[formatShortDate(row.transactedAt), row.categoryLabel || row.category, row.vendor, row.receiptFileId || row.receiptStagedUri ? "Receipt" : null].filter(Boolean).join(" · ")}
-              </Text>
-            </div>
-            <div className="field-stack items-end gap-1">
-              <Text weight="semibold" tone={row.credit ? "brand" : undefined} className="text-sm">
-                {row.credit ? "−" : ""}{formatMoney(row.amount, currency)}
-              </Text>
+        {visible.map((row) => (<ListRow key={row.id} title={row.title} meta={[formatShortDate(row.transactedAt), row.categoryLabel || row.category, row.vendor, row.receiptFileId || row.receiptStagedUri ? "Receipt" : null].filter(Boolean).join(" · ")} trailing={<span className={`flex shrink-0 flex-col items-end gap-1 text-base font-medium tabular-nums ${row.credit ? "text-success-500" : "text-ink"}`}>
+              {row.credit ? "−" : ""}{formatMoney(row.amount, currency)}
               {row.isPendingSync ? <PendingBadge /> : null}
-            </div>
-          </div>))}
+            </span>}/>))}
       </Card>
     </div>);
 }
@@ -60,7 +50,7 @@ function Expenses() {
     const project = useProject(projectId);
     const { db, ready } = useLocalDb();
     const { allows } = useProjectAccess();
-    return (<Page stageScope title="Expenses" onBack={() => goBack()} rightButtons={allows(features.expenses.actions.create) ? <HeaderIconButton permission={features.expenses.actions.create} icon="add" label="Log expense" onPress={() => router.push("/tools/expenses/new")}/> : undefined}>
+    return (<Page stageScope title="Expenses" onBack={() => goBack()} create={{ label: "Log expense", permission: features.expenses.actions.create, onPress: () => router.push("/tools/expenses/new") }}>
       {ready && db && projectId ? (<ExpenseList key={projectId} db={db} projectId={projectId} currency={project.data?.currency}/>) : (<div className="field-stack items-center py-12"><Spinner size="md"/></div>)}
     </Page>);
 }

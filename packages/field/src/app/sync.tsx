@@ -1,3 +1,4 @@
+import { Section } from "@/components/molecules/list-row";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { goBack } from "@/lib/navigation";
 import { outboxRecordPath } from "@/db/outbox-context";
@@ -153,23 +154,16 @@ function SyncPage() {
           </div>
           <div className="field-stack min-w-0 flex-1">
             <Text weight="bold" className="text-base">
-              {sync.isOnline ? "Ready to sync" : "Offline"}
+              {sync.failedCount ? "Some records did not upload" : sync.pendingCount ? (sync.isOnline ? "Uploading your records" : "Waiting for signal") : "Everything is uploaded"}
             </Text>
             <Text tone="secondary" className="pt-0.5 text-sm">
-              {sync.pendingCount} pending · {sync.failedCount} failed
+              {sync.isOnline ? "Connected" : "Offline. Your work is saved on this device"}{sync.pendingCount ? ` · ${sync.pendingCount} waiting` : ""}{sync.failedCount ? ` · ${sync.failedCount} failed` : ""}
             </Text>
           </div>
         </div>
       </Card>
 
-      <div className="field-stack pt-4">
-        <Text weight="bold" className="pb-2 text-base">
-          Queue
-        </Text>
-        {db ? (<QueueList db={db} ready={ready}/>) : (<Text tone="secondary" className="border border-line bg-surface px-4 py-3 text-sm">
-            Nothing is waiting to sync on this device.
-          </Text>)}
-      </div>
+      {db && sync.pendingCount + sync.failedCount > 0 ? <div className="pt-4"><Section title="In the queue"><QueueList db={db} ready={ready}/></Section></div> : null}
     </Page>);
 }
 export default withProjectPermission(SyncPage, "/sync");

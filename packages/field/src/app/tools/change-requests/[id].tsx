@@ -1,4 +1,9 @@
-import { ContentText, RichContent } from "@/components/rich-text/rich-content";
+import { formatMoney } from "@/lib/money";
+import { Section } from "@/components/molecules/list-row";
+import { DetailFields } from "@/components/molecules/schedule/detail-fields";
+import { CommentList } from "@/components/molecules/comment-list";
+import { RecordHeader } from "@/components/molecules/record-header";
+import { RichContent } from "@/components/rich-text/rich-content";
 import { ImageTextInput } from "@/components/rich-text/image-text-input";
 import { useProjectAccess } from "@/lib/project-access-provider";
 import { features } from "@/lib/feature-access";
@@ -8,91 +13,42 @@ import Ionicons from "@/components/atoms/icon";
 import { router, useLocalSearchParams } from "@/navigation";
 import { useState } from "react";
 import { Alert } from "@/platform/browser";
-import { CHANGE_STATUS_LABELS, type ChangeStatus } from "@/api/change-requests";
-import { Badge, Card, EmptyState, PendingBadge, Spinner, Text, type BadgeTone } from "@/components/atoms";
-import { ICON_INVERSE, ICON_SUBTLE } from "@/constants/colors";
+import { Button, CONTROL_CLASS, EmptyState, Spinner, Text } from "@/components/atoms";
+import { ICON_SUBTLE } from "@/constants/colors";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { Page } from "@/components/molecules/page";
 import type { Db } from "@/db/client";
 import { useLocalDb } from "@/db/provider";
 import { useAddChangeRequestComment, useChangeRequestComments } from "@/hooks/use-change-request-comments";
-import { useDeleteChangeRequest, useLocalChangeRequest } from "@/hooks/use-local-change-requests";
-import { formatDateTime } from "@/lib/dates";
+import { useLocalChangeRequests, useDeleteChangeRequest, useLocalChangeRequest } from "@/hooks/use-local-change-requests";
 import { useFieldSession } from "@/lib/field-session";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
-const STATUS_TONE: Record<ChangeStatus, BadgeTone> = {
-    Draft: "neutral",
-    Submitted: "info",
-    Approved: "success",
-    Executed: "success",
-    Rejected: "danger",
-};
-function CommentThread({ db, projectId, changeId }: {
-    db: Db;
-    projectId: string;
-    changeId: string;
-}) {
-    const { data, isPending } = useChangeRequestComments(db, projectId, changeId);
-    if (isPending) {
-        return (<div className="field-stack items-center py-6">
-        <Spinner size="md"/>
-      </div>);
-    }
-    if (data.length === 0) {
-        return (<Text tone="secondary" className="px-6 py-4 text-center text-sm">
-        No comments yet. Add one below. It is saved on your device and uploads when you have signal.
-      </Text>);
-    }
-    return (<Card>
-      {data.map((c) => (<div key={c.id} className="field-stack border-b border-hairline px-4 py-3">
-          <div className="field-stack flex-row items-center gap-2">
-            <Text weight="semibold" className="flex-1 text-sm" numberOfLines={1}>
-              {c.authorName || "You"}
-            </Text>
-            {c.isPendingSync ? (<PendingBadge />) : (<Text tone="muted" className="text-xs">
-                {formatDateTime(c.createdAt)}
-              </Text>)}
-          </div>
-          <ContentText className="pt-1 text-sm" value={c.body}/>
-        </div>))}
-    </Card>);
-}
 function CRDetailContent({ db, projectId, changeId }: {
     db: Db;
     projectId: string;
     changeId: string;
 }) {
     const { data: cr } = useLocalChangeRequest(db, changeId);
+    // The list hook is what fetches. Without it a link straight to this record finds nothing.
+    useLocalChangeRequests(db, projectId);
     if (!cr) {
-        return (<EmptyState title="This change request may not have synced yet."/>);
+        return (<EmptyState title="Not on this device yet" description="It appears here as soon as it downloads."/>);
     }
-    const tone = STATUS_TONE[cr.status] ?? STATUS_TONE.Draft;
-    return (<div className="field-stack gap-5">
-      <div className="field-stack flex-row flex-wrap items-center gap-2">
-        <Badge tone={tone}>{CHANGE_STATUS_LABELS[cr.status]}</Badge>
-        {cr.isPendingSync ? <PendingBadge /> : null}
-      </div>
-
-      <Text weight="bold" className="text-lg">{cr.title}</Text>
-      {cr.description || cr.descriptionHtml ? <RichContent html={cr.descriptionHtml} text={cr.description}/> : null}
-
-      <div className="field-stack flex-row gap-4">
-        {cr.costImpact ? (<div className="field-stack">
-            <Text weight="semibold" tone="muted" className="text-xs">Cost impact</Text>
-            <Text weight="bold" className="text-base">{cr.currency} {cr.costImpact.toLocaleString()}</Text>
-          </div>) : null}
-        {cr.timeImpactDays ? (<div className="field-stack">
-            <Text weight="semibold" tone="muted" className="text-xs">Time impact</Text>
-            <Text weight="bold" className="text-base">{cr.timeImpactDays} days</Text>
-          </div>) : null}
-      </div>
-
-      <div className="field-stack">
-        <Text weight="bold" className="pb-2 text-base">Comments</Text>
-        <CommentThread db={db} projectId={projectId} changeId={changeId}/>
-      </div>
+    return (<div className="field-stack gap-4">
+      <RecordHeader title={cr.title} status={cr.status} pending={cr.isPendingSync}>
+        {cr.description || cr.descriptionHtml ? <RichContent html={cr.descriptionHtml} text={cr.description}/> : null}
+      </RecordHeader>
+      <DetailFields fields={[
+            { label: "Cost impact", value: cr.costImpact ? formatMoney(cr.costImpact, cr.currency) : "None" },
+            { label: "Time impact", value: cr.timeImpactDays ? `${cr.timeImpactDays} ${cr.timeImpactDays === 1 ? "day" : "days"}` : "None" },
+        ]}/>
+      <Comments db={db} projectId={projectId} changeId={cr.id}/>
     </div>);
+}
+function Comments({ db, projectId, changeId }: { db: Db; projectId: string; changeId: string }) {
+    const { data, isPending } = useChangeRequestComments(db, projectId, changeId);
+    return <Section title="Comments"><CommentList comments={data} isPending={isPending} emptyText="No comments yet. Yours is saved on this device and uploads when you have signal."/></Section>;
 }
 function ChangeRequestDetail() {
     const { id } = useLocalSearchParams<{
@@ -151,12 +107,7 @@ function ChangeRequestDetail() {
             {sendError ? (<Text tone="danger" className="px-1 text-xs">
                 {sendError}
               </Text>) : null}
-            <div className="field-stack flex-row items-end gap-2">
-              <ImageTextInput value={body} onChangeText={setBody} placeholder="Add a comment" placeholderTextColor={ICON_SUBTLE} multiline className="max-h-28 min-h-14 flex-1 border-[0.5px] border-border bg-surface px-4 py-3 outline-none focus:border-black-500 font-inter text-base text-black-500"/>
-              <button onClick={handleSend} disabled={!canSend} role="button" aria-label="Send comment" aria-disabled={!canSend} aria-busy={sending} className={cn("h-14 w-14 items-center justify-center bg-primary-500", !canSend && "opacity-50")} type="button">
-                {sending ? <Spinner size="xs" tone="current"/> : <Ionicons name="arrow-up" size={20} color={ICON_INVERSE}/>}
-              </button>
-            </div>
+            <ImageTextInput value={body} onChangeText={setBody} placeholder="Add a comment" placeholderTextColor={ICON_SUBTLE} multiline className={cn(CONTROL_CLASS, "max-h-40")} action={<Button icon="arrow-up" disabled={!canSend} loading={sending} onPress={() => void handleSend()} aria-label="Send comment" className="min-h-11 px-4 py-2">Send</Button>}/>
           </div>) : undefined}>
       {ready && db && projectId && id ? (<CRDetailContent db={db} projectId={projectId} changeId={id}/>) : (<div className="field-stack items-center py-12"><Spinner size="md"/></div>)}
     </Page>);

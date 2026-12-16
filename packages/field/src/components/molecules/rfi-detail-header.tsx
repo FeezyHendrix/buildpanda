@@ -1,40 +1,8 @@
+import { RecordHeader } from "@/components/molecules/record-header";
 import { RichContent } from "@/components/rich-text/rich-content";
-import Ionicons from "@/components/atoms/icon";
-import { RFI_STATUS_LABELS, type RfiPriority, type RfiStatus } from "@/api/rfis";
-import { Badge, PendingBadge, Text, type BadgeTone } from "@/components/atoms";
-import { ICON_MUTED } from "@/constants/colors";
+import { type RfiPriority, type RfiStatus } from "@/api/rfis";
+import { Badge, PendingBadge } from "@/components/atoms";
 import { formatDate, formatDateTime } from "@/lib/dates";
-const STATUS_TONE: Record<RfiStatus, BadgeTone> = {
-    Draft: "neutral",
-    Open: "info",
-    InReview: "warning",
-    Answered: "success",
-    Closed: "neutral",
-    Void: "danger",
-};
-export function RfiStatusBadge({ status }: {
-    status: RfiStatus;
-}) {
-    const tone = STATUS_TONE[status] ?? STATUS_TONE.Draft;
-    return (<Badge tone={tone}>{RFI_STATUS_LABELS[status] ?? status}</Badge>);
-}
-function Chip({ children, tone }: {
-    children: string;
-    tone: "danger" | "neutral";
-}) {
-    return (<Badge tone={tone === "danger" ? "danger" : "neutral"}>{children}</Badge>);
-}
-function MetaLine({ icon, children }: {
-    icon: "person-outline" | "calendar-outline";
-    children: string;
-}) {
-    return (<div className="field-stack flex-row items-center gap-1.5">
-      <Ionicons name={icon} size={14} color={ICON_MUTED}/>
-      <Text tone="secondary" className="text-xs">
-        {children}
-      </Text>
-    </div>);
-}
 interface RfiDetailHeaderProps {
     number: number;
     subject: string;
@@ -54,40 +22,21 @@ interface RfiDetailHeaderProps {
     officialResponsePending: boolean;
 }
 export function RfiDetailHeader({ number, subject, question, questionHtml, status, priority, ballInCourtName, dueDate, costImpact, scheduleImpact, officialResponse, officialResponseHtml, officialRespondedByName, officialRespondedAt, officialResponsePending, }: RfiDetailHeaderProps) {
-    return (<div className="field-stack gap-3">
-      <div className="field-stack flex-row flex-wrap items-center gap-2">
-        <Text weight="semibold" tone="muted" className="text-xs">
-          {number > 0 ? `RFI-${number}` : "RFI · not yet numbered"}
-        </Text>
-        <RfiStatusBadge status={status}/>
-        {priority === "High" ? <Chip tone="danger">High priority</Chip> : null}
-        {costImpact ? <Chip tone="neutral">Cost impact</Chip> : null}
-        {scheduleImpact ? <Chip tone="neutral">Schedule impact</Chip> : null}
-      </div>
-
-      <Text weight="bold" className="text-lg">
-        {subject}
-      </Text>
+    const response = officialResponse || officialResponseHtml;
+    return (<RecordHeader title={subject} status={status} reference={number > 0 ? `RFI-${number}` : "Not numbered yet"} badges={priority === "High" ? <Badge tone="danger">High priority</Badge> : undefined}>
       <RichContent html={questionHtml} text={question}/>
-
-      <MetaLine icon="person-outline">
-        {ballInCourtName ? `Ball in court: ${ballInCourtName}` : "Ball in court: unassigned"}
-      </MetaLine>
-      {dueDate ? <MetaLine icon="calendar-outline">{`Due ${formatDate(dueDate) || dueDate}`}</MetaLine> : null}
-
-      {officialResponse || officialResponseHtml ? (<div className="field-stack bg-primary-50 p-3">
-          <div className="field-stack flex-row items-center gap-2">
-            <Text weight="semibold" tone="muted" className="flex-1 text-xs">
-              Official response
-            </Text>
+      {response ? (<div className="-mx-4 flex flex-col gap-1 bg-success-50 px-4 py-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-base font-semibold text-success-700">Official answer</h3>
             {officialResponsePending ? <PendingBadge /> : null}
           </div>
           <RichContent html={officialResponseHtml} text={officialResponse}/>
-          {officialRespondedByName ? (<Text tone="muted" className="pt-1 text-xs">
-              {officialRespondedByName}
-              {officialRespondedAt ? ` · ${formatDateTime(officialRespondedAt)}` : ""}
-            </Text>) : null}
+          {officialRespondedByName ? <p className="text-sm text-success-700">{officialRespondedByName}{officialRespondedAt ? ` · ${formatDateTime(officialRespondedAt)}` : ""}</p> : null}
         </div>) : null}
-    </div>);
+      <div className="flex flex-col gap-1 text-sm text-ink-muted">
+        {status === "Open" || status === "InReview" || status === "Draft" ? <div>Waiting on <span className="font-medium text-ink">{ballInCourtName || "nobody yet"}</span>{dueDate ? <>, due <span className="font-medium text-ink">{formatDate(dueDate) || dueDate}</span></> : null}</div> : null}
+        {costImpact || scheduleImpact ? <div>Affects <span className="font-medium text-ink">{[costImpact ? "cost" : null, scheduleImpact ? "schedule" : null].filter(Boolean).join(" and ")}</span></div> : null}
+      </div>
+    </RecordHeader>);
 }
 RfiDetailHeader.displayName = "RfiDetailHeader";

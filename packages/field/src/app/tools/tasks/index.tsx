@@ -1,14 +1,12 @@
 import { features } from "@/lib/feature-access";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
-import Ionicons from "@/components/atoms/icon";
 import { router } from "@/navigation";
 import { useState } from "react";
 import { Card, EmptyState, PendingBadge, Spinner, Text } from "@/components/atoms";
 import { BuildingUnavailable } from "@/components/molecules/building-unavailable";
-import { HeaderIconButton } from "@/components/molecules/header-icon-button";
+import { ListRow } from "@/components/molecules/list-row";
 import { Page } from "@/components/molecules/page";
 import { SegmentedTabs } from "@/components/molecules/segmented-tabs";
-import { ICON_FAINT } from "@/constants/colors";
 import type { Db } from "@/db/client";
 import { useLocalDb } from "@/db/provider";
 import type { TaskRow } from "@/db/schema";
@@ -57,14 +55,7 @@ function TaskList({ db, projectId, buildingId, full, tab }: {
             return (<div key={column.id} className="field-stack gap-2">
             <Text weight="semibold" className="text-base">{column.name} <Text tone="secondary" className="text-sm">{inColumn.length}</Text></Text>
             <Card>
-              {inColumn.map((task, index) => (<button key={task.id} role="button" onClick={() => router.push(`/tools/tasks/${encodeURIComponent(task.id)}`)} className={`min-h-16 flex-row items-center gap-3 px-4 py-3 active:bg-surface-alt ${index ? "border-t border-hairline" : ""}`} type="button">
-                  <div className="field-stack min-w-0 flex-1">
-                    <Text weight="semibold" className="text-sm" numberOfLines={2}>{task.title}</Text>
-                    <Text tone="secondary" className="pt-0.5 text-xs" numberOfLines={1}>{taskMeta(task)}</Text>
-                  </div>
-                  {task.isPendingSync ? <PendingBadge /> : null}
-                  <Ionicons name="chevron-forward" size={18} color={ICON_FAINT}/>
-                </button>))}
+              {inColumn.map((task) => (<ListRow key={task.id} title={task.title} meta={taskMeta(task)} onPress={() => router.push(`/tools/tasks/${encodeURIComponent(task.id)}`)} trailing={task.isPendingSync ? <PendingBadge /> : undefined}/>))}
             </Card>
           </div>);
         })}
@@ -77,7 +68,7 @@ function Tasks() {
     const { can } = useProjectAccess();
     const full = can("tasks", "viewAll");
     const [tab, setTab] = useState<Tab>("mine");
-    return (<Page buildingScope title="Tasks" onBack={() => goBack()} rightButtons={<HeaderIconButton permission={features.tasks.actions.create} icon="add" label="New task" onPress={() => router.push("/tools/tasks/new")}/>}>
+    return (<Page buildingScope title="Tasks" onBack={() => goBack()} create={{ label: "New task", permission: features.tasks.actions.create, onPress: () => router.push("/tools/tasks/new") }}>
       <div className="field-stack gap-4">
         {full ? <SegmentedTabs tabs={TABS} active={tab} onChange={setTab}/> : null}
         {ready && db && projectId && buildingId ? (<TaskList key={`${projectId}:${buildingId}`} db={db} projectId={projectId} buildingId={buildingId} full={full} tab={full ? tab : "mine"}/>) : !ready || buildingsLoading ? (<div className="field-stack items-center py-12"><Spinner size="md"/></div>) : (<BuildingUnavailable denied={buildingsDenied} onReload={() => void reloadBuildings()}/>)}

@@ -1,3 +1,5 @@
+import { DetailFields } from "@/components/molecules/schedule/detail-fields";
+import { RecordHeader } from "@/components/molecules/record-header";
 import { ContentText } from "@/components/rich-text/rich-content";
 import { features } from "@/lib/feature-access";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
@@ -6,21 +8,16 @@ import { router, useLocalSearchParams } from "@/navigation";
 import { useMemo } from "react";
 import { Alert } from "@/platform/browser";
 import type { Activity } from "@/api/activities";
-import { Badge, Card, EmptyState, PendingBadge, Spinner, Text, type BadgeTone } from "@/components/atoms";
+import { Card, EmptyState, Spinner, Text } from "@/components/atoms";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { BuildingLabel } from "@/components/molecules/building-label";
 import { Page } from "@/components/molecules/page";
 import type { Db } from "@/db/client";
 import { useLocalDb } from "@/db/provider";
 import { useActivities } from "@/hooks/use-activities";
-import { useDeleteLookAhead, useLocalLookAhead } from "@/hooks/use-local-look-aheads";
+import { useLocalLookAheads, useDeleteLookAhead, useLocalLookAhead } from "@/hooks/use-local-look-aheads";
 import { formatDate } from "@/lib/dates";
 import { useFieldSession } from "@/lib/field-session";
-const STATUS_TONE: Record<string, BadgeTone> = {
-    Draft: "neutral",
-    UnderReview: "warning",
-    Approved: "success",
-};
 /**
  * The assigned activities, named from the cached programme. The row only
  * stores ids, so an activity the cache has not seen yet is still listed —
@@ -60,39 +57,22 @@ function LookAheadDetail({ db, projectId, lookAheadId }: {
     lookAheadId: string;
 }) {
     const { data: la } = useLocalLookAhead(db, lookAheadId);
+    // The list hook is what fetches. Without it a link straight to this record finds nothing.
+    useLocalLookAheads(db, projectId);
     const activities = useActivities(projectId, true, null);
     if (!la) {
-        return (<EmptyState title="This look ahead may not have synced yet."/>);
+        return (<EmptyState title="Not on this device yet" description="It appears here as soon as it downloads."/>);
     }
-    const tone = STATUS_TONE[la.status] ?? STATUS_TONE.Draft;
-    return (<div className="field-stack gap-5">
-      <div className="field-stack flex-row flex-wrap items-center gap-2">
-        <Badge tone={tone}>{la.status}</Badge>
-        {la.isPendingSync ? <PendingBadge /> : null}
-      </div>
-
-      <BuildingLabel buildingId={la.buildingId}/>
-      <Text weight="bold" className="text-lg">{la.name}</Text>
-
-      {la.description ? (<ContentText tone="secondary" className="text-sm leading-5" value={la.description}/>) : null}
-
-      <Card>
-        <div className="field-stack flex-row border-b border-hairline">
-          <div className="field-stack flex-1 border-r border-hairline px-4 py-3">
-            <Text weight="semibold" tone="muted" className="text-xs">Start</Text>
-            <Text className="pt-0.5 text-sm">{formatDate(la.startDate) || la.startDate}</Text>
-          </div>
-          <div className="field-stack flex-1 px-4 py-3">
-            <Text weight="semibold" tone="muted" className="text-xs">End</Text>
-            <Text className="pt-0.5 text-sm">{formatDate(la.endDate) || la.endDate}</Text>
-          </div>
-        </div>
-        {la.totalWorkers ? (<div className="field-stack px-4 py-3">
-            <Text weight="semibold" tone="muted" className="text-xs">Total crew</Text>
-            <Text className="pt-0.5 text-sm">{la.totalWorkers} workers</Text>
-          </div>) : null}
-      </Card>
-
+    return (<div className="field-stack gap-4">
+      <RecordHeader title={la.name} status={la.status} pending={la.isPendingSync}>
+        <BuildingLabel buildingId={la.buildingId}/>
+        {la.description ? <ContentText className="text-base" value={la.description}/> : null}
+      </RecordHeader>
+      <DetailFields fields={[
+            { label: "Start", value: formatDate(la.startDate) || la.startDate },
+            { label: "End", value: formatDate(la.endDate) || la.endDate },
+            { label: "Crew", value: la.totalWorkers ? `${la.totalWorkers} people` : null },
+        ]}/>
       <AssignedActivities activityIds={la.activityIds} activities={activities.data ?? []}/>
     </div>);
 }

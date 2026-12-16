@@ -18,12 +18,11 @@ function Messages() {
     const { isOnline } = useSyncState();
     const project = useProject(projectId);
     const inbox = useMessagingChannels();
-    const renderChannel = useCallback(({ item }: ListRenderItemInfo<Channel>) => <ChannelRow channel={item} ownerId={storageOwnerId}/>, [storageOwnerId]);
-    return (<Page title="Messages" projectName={project.data?.name} projectPending={project.isPending} onPressProject={() => router.push("/select-project")} scroll={false} rightButtons={<HeaderIconButton permission={features.workspaceMessages.actions.create} icon="create-outline" label="New direct message" onPress={() => router.push("/messages/new")}/>}>
-      <Text tone="secondary" className="pb-4 text-sm">Project channels and direct messages</Text>
-      {!isOnline ? <Text tone="secondary" className="pb-3 text-xs">Offline · Showing saved conversations</Text> : null}
-      {inbox.error || inbox.accessDenied ? <div className="field-stack gap-2 pb-3"><Text tone="danger" className="text-sm">{inbox.accessDenied ? "Some conversations are no longer available to this account." : "Couldn’t refresh conversations. Your saved messages are available."}</Text><Button variant="secondary" onPress={() => { void inbox.refetch(); }}>Try again</Button></div> : null}
-      <FlatList data={inbox.channels} keyExtractor={channelKey} renderItem={renderChannel} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }} refreshing={false} onRefresh={() => { void inbox.refetch(); }} ListEmptyComponent={inbox.isPending ? <div className="field-stack py-12"><Spinner /></div> : <EmptyState icon="chatbubbles-outline" title="No conversations yet" description={!isOnline ? "Connect to load your conversations." : "Open a project conversation or start a direct message with your team."}/>}/>
+    const renderChannel = useCallback(({ item }: ListRenderItemInfo<Channel>) => <div className="border-b border-hairline bg-surface"><ChannelRow channel={item} ownerId={storageOwnerId}/></div>, [storageOwnerId]);
+    return (<Page title="Messages" className="pt-0" projectName={project.data?.name} projectPending={project.isPending} onPressProject={() => router.push("/select-project")} scroll={false} rightButtons={<HeaderIconButton permission={features.workspaceMessages.actions.create} icon="create-outline" label="New direct message" onPress={() => router.push("/messages/new")}/>}>
+      {!isOnline ? <Text tone="secondary" className="py-3 text-sm">Offline · Showing saved conversations</Text> : null}
+      {inbox.error || inbox.accessDenied ? <div className="field-stack gap-2 py-3"><Text tone="danger" className="text-sm">{inbox.accessDenied ? "Some conversations are no longer available to this account." : "Couldn’t refresh conversations. Your saved messages are available."}</Text><Button variant="secondary" onPress={() => { void inbox.refetch(); }}>Try again</Button></div> : null}
+      <FlatList className="-mx-4 overscroll-contain" data={inbox.channels} keyExtractor={channelKey} renderItem={renderChannel} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }} ListEmptyComponent={inbox.isPending ? <div className="field-stack py-12"><Spinner /></div> : <EmptyState icon="chatbubbles-outline" title="No conversations yet" description={!isOnline ? "Connect to load your conversations." : "Open a project conversation or start a direct message with your team."}/>}/>
     </Page>);
 }
 export default withProjectPermission(Messages, "/(tabs)/messages");

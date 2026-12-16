@@ -55,7 +55,7 @@ function SectionHeader({ title, onSeeAll }: {
     title: string;
     onSeeAll?: () => void;
 }) {
-    return (<div className="field-stack flex-row items-center justify-between pb-2 pt-5">
+    return (<div className="field-stack flex-row items-center justify-between pb-1 pt-4">
       <Text weight="bold" className="text-base">
         {title}
       </Text>
@@ -92,7 +92,7 @@ function HeroCard({ stages, keyDates }: {
     const stageIndex = stage ? stages.filter((s) => s.sortOrder <= stage.sortOrder).length : 0;
     if (!stage && !upcoming)
         return null;
-    return (<Card className="px-4 py-4">
+    return (<Card className="divide-y-0 px-4 py-4">
       {stage ? (<>
           <Text tone="secondary" className="text-xs">
             Current stage · {stageIndex} of {stages.length}

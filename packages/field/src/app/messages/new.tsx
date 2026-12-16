@@ -20,7 +20,7 @@ function NewMessage() {
     const people = useMemo(() => (members.data ?? []).filter((member) => member.id !== storageOwnerId &&
         `${member.name ?? ""} ${member.email}`.toLowerCase().includes(query.trim().toLowerCase())), [members.data, storageOwnerId, query]);
     return (<Page title="New message" description="Choose someone from this project." onBack={goBack} scroll={false}>
-      <div className="field-stack pb-3"><SearchField value={query} onChange={setQuery} placeholder="Search teammates"/></div>
+      <div className="-mx-4 -mt-4 mb-2 shrink-0 border-b border-line bg-surface px-4 py-3"><SearchField value={query} onChange={setQuery} placeholder="Search teammates"/></div>
       {!isOnline ? <Text tone="secondary" className="pb-3 text-sm">Reconnect to start a conversation.</Text> : null}
       {openDm.error ? <Text role="alert" tone="danger" className="pb-3 text-sm">{openDm.error.message}</Text> : null}
       {members.error || inbox.error ? <Button variant="secondary" onPress={() => { void inbox.refetch(); void members.refetch(); }}>Retry loading teammates</Button> : null}

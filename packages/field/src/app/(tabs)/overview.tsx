@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { DailyLogCard, MaterialLogCard, TasksCard } from "@/components/home/field-cards";
+import { Card } from "@/components/atoms";
+import { MaterialLogCard, TasksCard, TodaysLog } from "@/components/home/field-cards";
 import { ExpensesCard, ScheduleCard, UpdatesCard } from "@/components/home/project-cards";
 import { QuickToolsBar } from "@/components/home/quick-tools-bar";
-import { StatCards, type Stat } from "@/components/home/stat-cards";
-import { HeaderIconButton } from "@/components/molecules/header-icon-button";
+import { CardEmpty } from "@/components/home/home-card";
+import { AttentionRows, type Stat } from "@/components/home/stat-cards";
+import { Section } from "@/components/molecules/list-row";
 import { Page } from "@/components/molecules/page";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import type { Db } from "@/db/client";
@@ -13,19 +15,18 @@ import { useHomeSummary } from "@/hooks/use-home-summary";
 import { useHomeToolOrder } from "@/hooks/use-home-tools";
 import { useProjectBuilding } from "@/hooks/use-project-building";
 import { useProject } from "@/hooks/use-projects";
-import { localIsoDate } from "@/lib/dates";
 import { useFieldSession } from "@/lib/field-session";
 import type { HomeToolKey } from "@/lib/home-tools";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, {
-    weekday: "short",
+    weekday: "long",
     day: "numeric",
-    month: "short",
+    month: "long",
 });
 
 function OverviewLoading() {
     return (
-        <div className="h-52 bg-surface-alt motion-safe:animate-pulse" role="status">
+        <div className="-mx-4 mt-11 h-40 bg-grey-100 sm:mx-0 motion-safe:animate-pulse" role="status">
             <span className="sr-only">Loading overview</span>
         </div>
     );
@@ -43,59 +44,39 @@ function Dashboard({ db, projectId, buildingId }: {
 
     const keys = tools.map((tool) => tool.key)
         .filter((key) => buildingId || (key !== "tasks" && key !== "dailyLog"));
-    const stats: Partial<Record<HomeToolKey, Stat>> = {
-        tasks: {
-            label: "My tasks", value: summary.myOpen.length, href: "/tools/tasks",
-            detail: summary.overdue ? `${summary.overdue} overdue` : "None overdue",
-            tone: summary.overdue ? "warning" : undefined,
-        },
-        dailyLog: {
-            label: "Today's log", value: summary.todaysEntries, href: "/tools/daily-log",
-            detail: summary.todaysEntries ? "Entries today" : "No entries today",
-        },
-        materialLog: {
-            label: "Deliveries", value: summary.awaiting, href: "/tools/material-log",
-            detail: "Awaiting approval",
-        },
-    };
-    const upload: Stat = {
-        label: "To upload", value: summary.toSync + summary.failed, href: "/sync",
-        detail: summary.failed ? `${summary.failed} failed` : summary.toSync ? "Waiting to upload" : "All uploaded",
-        tone: summary.failed ? "danger" : undefined,
-    };
-    const visibleStats = keys.flatMap((key) => {
-        const stat = stats[key];
-        return stat ? [stat] : [];
-    });
-    if (summary.failed) visibleStats.unshift(upload);
-    else visibleStats.push(upload);
+    const shows = (key: HomeToolKey) => keys.includes(key);
+    const stats: Stat[] = [
+        { key: "failed", label: summary.failed === 1 ? "upload failed" : "uploads failed", value: summary.failed, href: "/sync", icon: "alert-circle-outline", tone: "danger" },
+        ...(shows("tasks") ? [{ key: "overdue", label: summary.overdue === 1 ? "task overdue" : "tasks overdue", value: summary.overdue, href: "/tools/tasks", icon: "alert-circle-outline", tone: "danger" } as const] : []),
+        ...(shows("materialLog") ? [{ key: "awaiting", label: summary.awaiting === 1 ? "delivery awaiting approval" : "deliveries awaiting approval", value: summary.awaiting, href: "/tools/material-log", icon: "cube-outline", tone: "warning" } as const] : []),
+        { key: "waiting", label: "waiting to upload", value: summary.toSync, href: "/sync", icon: "cloud-upload-outline", tone: "neutral" },
+    ];
+    const hasAttention = stats.some((stat) => stat.value > 0);
+    const showsLog = shows("dailyLog") && Boolean(buildingId);
 
     const cards: Partial<Record<HomeToolKey, ReactNode>> = {
-        ...(buildingId ? {
-            dailyLog: <DailyLogCard db={db} projectId={projectId} buildingId={buildingId} />,
-            tasks: <TasksCard db={db} projectId={projectId} buildingId={buildingId} myOpen={summary.myOpen} />,
-        } : {}),
-        materialLog: <MaterialLogCard db={db} projectId={projectId} awaiting={summary.awaiting} />,
+        ...(buildingId ? { tasks: <TasksCard db={db} projectId={projectId} buildingId={buildingId} myOpen={summary.myOpen} /> } : {}),
+        materialLog: <MaterialLogCard db={db} projectId={projectId} />,
         expenses: <ExpensesCard db={db} projectId={projectId} />,
         schedule: <ScheduleCard projectId={projectId} />,
         updates: <UpdatesCard db={db} projectId={projectId} />,
     };
-    const visibleCards = keys.filter((key) => cards[key]);
 
     return (
         <>
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.55fr)]">
-                <StatCards stats={visibleStats} />
+            <div className="grid gap-4 lg:grid-cols-2">
+                <Section title="Today on site">
+                    <Card>
+                        {showsLog ? <TodaysLog db={db} projectId={projectId} buildingId={buildingId!} /> : null}
+                        <AttentionRows stats={stats} />
+                        {!showsLog && !hasAttention ? <CardEmpty>Nothing needs you right now.</CardEmpty> : null}
+                    </Card>
+                </Section>
                 <QuickToolsBar tools={tools} />
             </div>
-            {visibleCards.length > 0 ? (
-                <section aria-labelledby="overview-activity">
-                    <h2 id="overview-activity" className="mb-3 font-heading-semibold text-base text-ink">Project activity</h2>
-                    <div className="grid items-start gap-4 md:grid-cols-2">
-                        {visibleCards.map((key) => <div className="min-w-0" key={key}>{cards[key]}</div>)}
-                    </div>
-                </section>
-            ) : null}
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+                {keys.filter((key) => cards[key]).map((key) => <div className="min-w-0" key={key}>{cards[key]}</div>)}
+            </div>
         </>
     );
 }
@@ -113,20 +94,14 @@ function Overview() {
             buildingScope
             buildingOptional
             stageScope
-            compactScope
+            projectTitle
+            description={dateFormat.format(today)}
             projectName={project.data?.name}
             projectPending={project.isPending}
             onPressProject={() => navigate("/select-project")}
-            rightButtons={<HeaderIconButton icon="options-outline" label="Customise Home" onPress={() => navigate("/tools/customise-home")} />}
-            className="sm:px-6 sm:pt-6"
+            className="pt-2 sm:px-6"
         >
-            <div className="mx-auto grid w-full max-w-6xl gap-6">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h1 className="font-heading-semibold text-xl text-ink">Overview</h1>
-                    <time className="text-sm font-medium text-ink-muted" dateTime={localIsoDate(today)}>
-                        {dateFormat.format(today)}
-                    </time>
-                </div>
+            <div className="mx-auto grid w-full max-w-5xl gap-4">
                 {ready && db && projectId ? (
                     <Dashboard key={`${projectId}:${buildingId ?? ""}`} db={db} projectId={projectId} buildingId={buildingId} />
                 ) : <OverviewLoading />}

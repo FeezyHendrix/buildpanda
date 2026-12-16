@@ -18,3 +18,15 @@ dialog[open]{display:flex;flex-direction:column}
 .font-heading-semibold{font-weight:600}.font-heading-bold{font-weight:700}
 
 #root{position:fixed;inset-inline:0;top:var(--vv-top,0px);height:var(--vv-height,100dvh)}
+
+/* The platform layer: what separates an installed app from a page in a browser. */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{overscroll-behavior:none}
+button,a,[role="button"]{touch-action:manipulation;-webkit-touch-callout:none}
+button,[role="button"],nav{user-select:none;-webkit-user-select:none}
+textarea{field-sizing:content;resize:none}
+::selection{background:#B0C8F8}
+input,textarea{caret-color:#004DE7}
+dialog[open]>*{animation:sheet-in .22s cubic-bezier(.16,1,.3,1)}
+@keyframes sheet-in{from{transform:translateY(16px);opacity:.6}}
+@media (prefers-reduced-motion:reduce){dialog[open]>*{animation:none}}

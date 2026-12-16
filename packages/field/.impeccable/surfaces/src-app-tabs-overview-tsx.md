@@ -2,7 +2,7 @@
 version: 1
 slug: "src-app-tabs-overview-tsx"
 primary_target: "src/app/(tabs)/overview.tsx"
-related_targets: ["src/components/home/stat-cards.tsx","src/components/home/quick-tools-bar.tsx","src/components/home/home-card.tsx"]
+related_targets: ["src/components/home/field-cards.tsx","src/components/home/stat-cards.tsx","src/components/home/quick-tools-bar.tsx","src/components/molecules/list-row.tsx","src/components/molecules/page.tsx"]
 ---
 
 # Field Overview
@@ -11,14 +11,12 @@ Mode: Operate
 
 ## Direction contract
 
-THESIS. Lead with a short work summary. Give every permitted number a direct route to the records behind it.
+THESIS. Home answers one question: what does the site need from me today. Today's log leads, then only the counts above zero.
 
-OWN-WORLD. Use BuildPanda navy, blue, and white with Archivo and Inter. Use a shared grid, visible focus, and text for warnings.
+OWN-WORLD. BuildPanda v2: square corners, hairlines, Archivo headings, Inter text, one blue. White sections run edge to edge on a grey page, so records get the full width.
 
-STORY. A crew member opens the project, sees today's work or upload problems, and opens a tool. Keep the existing project, building, and stage controls.
+STORY. A crew member opens the project, starts the log, sees what is late, and opens a tool with one thumb.
 
-FIRST VIEWPORT. Put the page title and date above a single navy summary panel. Place quick tools alongside it on wide screens and below it on phones. Start the activity feed below both.
+FIRST VIEWPORT. Project name and date, the log with its one action, what needs attention, four tools, then open tasks.
 
-FORM. Work summary and tool shelf. Structure 5, seed:5220d44384ac2673. Align the values, labels, and drill-down links across the summary. Use native link states with no entrance motion.
-
-FINISH. unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+RULES FOR EVERY SCREEN. One header line. The stage filter is an icon until it is on. Records use ListRow, 16px titles and 14px details. The create action is a full-width button at the bottom. Details open with RecordHeader. Never show a count of zero as news.

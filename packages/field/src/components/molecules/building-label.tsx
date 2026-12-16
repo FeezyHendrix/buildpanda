@@ -8,5 +8,5 @@ export function BuildingLabel({ buildingId }: {
     const building = buildings.find((row) => row.id === buildingId);
     if (!building)
         return null;
-    return <Text tone="brand" weight="semibold" className="text-sm">Building · {building.name}</Text>;
+    return <Text tone="secondary" className="text-sm">{building.name}</Text>;
 }

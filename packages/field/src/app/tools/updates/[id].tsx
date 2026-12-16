@@ -23,7 +23,7 @@ function UpdateBody({ db, projectId, id }: {
     if (!update) {
         return (<EmptyState title="This update is no longer available."/>);
     }
-    return <div className="field-stack gap-5"><UpdateCard update={update} expanded/>
+    return <div className="field-stack -mt-4 gap-3"><UpdateCard update={update} expanded/>
     <CommentThread db={db} projectId={projectId} updateId={update.id}/>
   </div>;
 }

@@ -1,11 +1,12 @@
+import { ListRow, Section } from "@/components/molecules/list-row";
 import { ContentText } from "@/components/rich-text/rich-content";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { goBack } from "@/lib/navigation";
 import Ionicons from "@/components/atoms/icon";
-import { useEffect, useRef, useState } from "react";
-import { FlatList, Keyboard, TextInput } from "@/platform/browser";
-import { Spinner, Text } from "@/components/atoms";
-import { ICON_BRAND, ICON_INVERSE, ICON_SUBTLE } from "@/constants/colors";
+import { useRef, useState } from "react";
+import { FlatList, TextInput } from "@/platform/browser";
+import { Card, Spinner, Text } from "@/components/atoms";
+import { ICON_INVERSE, ICON_SUBTLE } from "@/constants/colors";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
 import { Page } from "@/components/molecules/page";
 import type { ChatMessage } from "@/api/panda-ai";
@@ -52,8 +53,8 @@ function PandaAiChat() {
               {error}
             </Text>) : null}
           <div className="field-stack flex-row items-end gap-2">
-            <TextInput value={input} onChangeText={setInput} placeholder="Ask Panda AI…" placeholderTextColor={ICON_SUBTLE} multiline returnKeyType="send" onSubmitEditing={handleSend} className="max-h-28 min-h-14 flex-1 border-[0.5px] border-border bg-surface px-4 py-3 outline-none focus:border-black-500 font-inter text-base text-black-500"/>
-            <button onClick={streaming ? stop : handleSend} disabled={!streaming && !input.trim()} role="button" aria-label={streaming ? "Stop" : "Send"} className={cn("h-14 w-14 items-center justify-center bg-primary-500", !streaming && !input.trim() && "opacity-50")} type="button">
+            <TextInput value={input} onChangeText={setInput} placeholder="Ask Panda AI…" placeholderTextColor={ICON_SUBTLE} multiline returnKeyType="send" onSubmitEditing={handleSend} className="max-h-36 min-h-12 flex-1 border border-border bg-surface px-4 py-3 outline-none focus:border-black-500 font-inter text-base text-black-500"/>
+            <button onClick={streaming ? stop : handleSend} disabled={!streaming && !input.trim()} role="button" aria-label={streaming ? "Stop" : "Send"} className={cn("h-12 w-12 bg-primary-500", !streaming && !input.trim() && "bg-grey-300")} type="button">
               {streaming ? (<Ionicons name="stop" size={18} color={ICON_INVERSE}/>) : (<Ionicons name="arrow-up" size={20} color={ICON_INVERSE}/>)}
             </button>
           </div>
@@ -62,18 +63,10 @@ function PandaAiChat() {
           <Text tone="secondary" className="text-sm">Panda AI needs a connection to work.</Text>
         </div>) : null}
 
-      {messages.length === 0 ? (<div className="field-stack flex-1 items-center justify-center px-6">
-          <Ionicons name="sparkles-outline" size={40} color={ICON_BRAND}/>
-          <Text weight="bold" className="pt-4 text-lg">Ask Panda AI</Text>
-          <Text tone="secondary" className="pt-1 text-center text-sm">
-            Ask about your project: activities, delays, RFIs, budget, anything in BuildPanda.
-          </Text>
-          <div className="field-stack mt-6 flex-row flex-wrap justify-center gap-2">
-            {SUGGESTIONS.map((s) => (<button key={s} onClick={() => { send(s); }} role="button" className="min-h-11 justify-center rounded-full border border-hairline bg-surface px-4 active:bg-surface-alt" type="button">
-                <Text weight="medium" tone="brand" className="text-sm">{s}</Text>
-              </button>))}
-          </div>
-        </div>) : (<FlatList ref={listRef} data={messages} keyExtractor={(_, i) => String(i)} renderItem={({ item }) => <MessageBubble message={item}/>} contentContainerClassName="px-4 py-4" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}/>)}
+      {messages.length === 0 ? (<Section title="Ask about this project">
+          <Card>{SUGGESTIONS.map((s) => <ListRow key={s} title={s} disabled={!isOnline} onPress={() => { send(s); }}/>)}</Card>
+          <p className="pt-3 text-sm text-ink-muted">Panda AI answers from this project's activities, delays, RFIs, logs and budget.</p>
+        </Section>) : (<FlatList ref={listRef} data={messages} keyExtractor={(_, i) => String(i)} renderItem={({ item }) => <MessageBubble message={item}/>} contentContainerClassName="px-4 py-4" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}/>)}
 
       {activeTool ? (<div className="field-stack flex-row items-center gap-2 px-4 py-2">
           <Spinner size="xs"/>
