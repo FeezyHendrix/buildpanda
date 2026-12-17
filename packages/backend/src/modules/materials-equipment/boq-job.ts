@@ -1,4 +1,5 @@
 import type { Knex } from "knex";
+import { UnrecoverableError } from "bullmq";
 import type { QueueManager } from "../../lib/queue/index.ts";
 import { openStoredFile, streamToBuffer } from "../../lib/file-storage.ts";
 import { attachImportedDocument } from "../../lib/project-documents.ts";
@@ -33,7 +34,9 @@ export async function runBoqImport(db: Knex, data: BoqImportJobData): Promise<vo
   } catch (error) {
     const message = error instanceof Error ? error.message : "BoQ extraction failed";
     await repo.markFailed(job.id, message);
-    throw error;
+    // A file that cannot be read fails the same way again, and each retry would
+    // pay for another full Panda AI read; the person uploads again instead.
+    throw new UnrecoverableError(message);
   }
 }
 
