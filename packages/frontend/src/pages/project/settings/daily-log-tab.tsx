@@ -26,6 +26,9 @@ import {
 import { getApiErrorMessage } from "@/lib/api-error";
 import { toast } from "@/lib/toast";
 import { SettingsCard } from "./settings-tabs";
+import { ReportScheduleCard } from "./report-schedule/report-schedule-card";
+import { useProjectAccess } from "@/hooks/use-participants";
+import { canResourceAction } from "@/lib/project-types";
 
 const SCOPE_LABEL = { organization: "Workspace", project: "This project" } as const;
 
@@ -105,8 +108,12 @@ export function DailyLogTab({ projectId, canManage }: { projectId: string; canMa
     onRemove: setRemoveTarget,
   };
   const sorted = [...templates].sort((a, b) => Number(b.active) - Number(a.active));
+  const { data: access, isError: accessFailed } = useProjectAccess(projectId);
+  const canReport = !accessFailed && Boolean(access && canResourceAction(access, "dailyLog", "report"));
 
   return (
+    <div className="flex flex-col gap-6">
+    {canReport && canManage ? <ReportScheduleCard projectId={projectId} /> : null}
     <SettingsCard
       title="Daily log templates"
       description="Set the form your team fills in for each day's log — sections, questions and which answers are required. Logs keep the questions they were filled against, so editing a template never changes past records."
@@ -177,6 +184,7 @@ export function DailyLogTab({ projectId, canManage }: { projectId: string; canMa
         }}
       />
     </SettingsCard>
+    </div>
   );
 }
 

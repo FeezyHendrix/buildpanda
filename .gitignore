@@ -262,3 +262,6 @@ screenshots/
 !/packages/frontend/src/lib/follow-up-title.test.ts
 !/packages/backend/src/modules/daily-logs/coverage.test.ts
 !/packages/backend/src/modules/proposals/convert-stages.test.ts
+!/packages/backend/src/lib/company-vat.test.ts
+!/packages/backend/src/modules/daily-log-report-schedules/service.test.ts
+!/packages/backend/src/modules/daily-log-report-schedules/window.test.ts

@@ -8,6 +8,10 @@ import { fn, round2, tool, type AgentTool } from "./tool-helpers.ts";
 import { readableSections } from "./tool-permissions.ts";
 import { diaryDates, shapeDiary } from "./diary.ts";
 import { requiredString } from "./tool-input.ts";
+import { assertCanManageOrgReference } from "../../../lib/authorization.ts";
+import { reportScheduleRepository } from "../../daily-log-report-schedules/repository.ts";
+import { reportScheduleService } from "../../daily-log-report-schedules/service.ts";
+import { dayLabel } from "../../daily-log-report-schedules/email.ts";
 
 const WORK_RECORD_SECTIONS = [
   { key: "activity", resource: "schedule", action: "view" },
@@ -72,6 +76,40 @@ export function siteTools(): AgentTool[] {
         repo.dailyLogEntries(ctx.projectId, dates),
       ]);
       return { output: shapeDiary(logs, hours, entries, today) };
+    }),
+
+    tool(fn("get_daily_log_report_schedule", "Get the project's scheduled daily log report: how often it goes out (off, daily, weekly, fortnightly, monthly or on chosen days) and at what hour, the site days, WHO MUST WRITE THE DAILY LOG, who receives the report (people, and how many outside email addresses), and the recent sends, each with the days it covered, how many people received it, and who missed logging on which site days. Use for 'who has not been logging', 'who gets the site report', 'when does the weekly report go out'."), async (ctx) => {
+      // The schedule is the company's business, as on its settings page.
+      const project = ctx.caller.project;
+      try {
+        assertCanManageOrgReference({ ownerId: project.ownerId, organizationId: project.organizationId }, { userId: ctx.caller.user.id, orgRoles: ctx.caller.orgRoles });
+      } catch {
+        return { output: { error: "Only the contractor's managers can see the daily log report schedule." } };
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      const view = await reportScheduleService(reportScheduleRepository(ctx.db), { today: () => today }).view(ctx.projectId);
+      const nameOf = new Map(view.people.map((p) => [p.userId, p.name]));
+      const days = (list: number[]) => list.map((d) => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][d - 1]);
+      const s = view.schedule;
+      return {
+        output: {
+          frequency: s.frequency,
+          sendDays: s.frequency === "off" ? [] : s.frequency === "daily" ? days(s.siteWeekdays) : s.frequency === "monthly" ? ["Last day of the month"] : days(s.sendWeekdays),
+          sendHour: `${String(s.sendHour).padStart(2, "0")}:00`,
+          siteDays: days(s.siteWeekdays),
+          mustLog: s.contributorIds.map((id) => nameOf.get(id) ?? "Someone no longer on the project"),
+          receivers: s.recipientIds.map((id) => nameOf.get(id) ?? "Someone no longer on the project"),
+          outsideEmailCount: s.externalEmails.length,
+          lastSentAt: s.lastSentAt,
+          recentSends: view.deliveries.slice(0, 5).map((d) => ({
+            covers: `${d.rangeFrom} to ${d.rangeTo}`,
+            status: d.status,
+            receivedBy: d.recipientCount,
+            daysLogged: d.daysLogged,
+            missed: d.missed.map((m) => ({ name: m.name, days: m.dates.map((date) => dayLabel(date)) })),
+          })),
+        },
+      };
     }),
 
     tool(fn("get_inspections", "Get project inspections: the independent inspection service BuildPanda carries out on the client's request. Returns the service status (Requested / Scheduled / Attended / Reported / Cancelled), the assigned BuildPanda inspector, the contractor being inspected, the pass/fail outcome and any findings."), async (ctx) => {
