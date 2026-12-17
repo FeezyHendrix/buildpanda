@@ -17,6 +17,7 @@ import { todayIso } from "./daily-log/diary-html";
 import { prefillText, useFollowUpPrefill, usePendingFollowUps } from "@/hooks/use-follow-ups";
 import { LogDayDrawer } from "./daily-log/log-day-drawer";
 import { ReportMenu } from "./daily-log/report-menu";
+import { NeedsAttention } from "./daily-log/needs-attention";
 
 /** Two working weeks to a page. */
 const PAGE_SIZE = 10;
@@ -35,6 +36,9 @@ export default function ProjectDailyLog() {
   const canCreateEntry = Boolean(access && canResourceAction(access, "dailyLog", "create"));
   const canVoidEntry = Boolean(access && canResourceAction(access, "dailyLog", "void"));
   const canGenerateReport = Boolean(access && canResourceAction(access, "dailyLog", "report"));
+  const canManageSchedule = Boolean(access && canResourceAction(access, "schedule", "manage"));
+  // the activity picker reads the programme, so logging work needs both
+  const canLogWork = canCreateEntry && Boolean(access && canResourceAction(access, "schedule", "view"));
   const userId = session?.user?.id ?? null;
   const userProfession = (session?.user as { profession?: string } | undefined)?.profession ?? null;
 
@@ -104,6 +108,8 @@ export default function ProjectDailyLog() {
             <MetricCard label="Hours Logged" value={totalHours.toLocaleString()} helperText="Across all logged days" />
           </div>
 
+          <NeedsAttention projectId={project.id} userId={userId} canManageLog={canVoidEntry} canManageSchedule={canManageSchedule} />
+
           <div className="mt-6 border-[0.5px] border-border bg-white">
             <Table>
               <TableHead>
@@ -130,6 +136,7 @@ export default function ProjectDailyLog() {
                     userProfession={userProfession}
                     canVoidEntry={canVoidEntry}
                     canGenerateReport={canGenerateReport}
+                    canLogWork={canLogWork}
                     initiallyOpen={index === 0 && currentPage === 1}
                     onEditHeader={() => setLogDate(day.logDate)}
                   />

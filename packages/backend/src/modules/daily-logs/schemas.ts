@@ -132,6 +132,37 @@ export const entryBody = {
       maxProperties: 200,
       additionalProperties: { type: ["string", "number", "boolean", "null"], maxLength: 20000 },
     },
+    visitors: {
+      type: "array",
+      maxItems: 50,
+      items: {
+        type: "object",
+        required: ["name"],
+        additionalProperties: false,
+        properties: {
+          name: { type: "string", maxLength: 200 },
+          company: { type: ["string", "null"], maxLength: 200 },
+          purpose: { type: ["string", "null"], maxLength: 500 },
+          timeIn: { type: ["string", "null"], maxLength: 5 },
+          timeOut: { type: ["string", "null"], maxLength: 5 },
+        },
+      },
+    },
+    escalations: {
+      type: "array",
+      maxItems: 20,
+      items: {
+        type: "object",
+        required: ["title"],
+        additionalProperties: false,
+        properties: {
+          title: { type: "string", maxLength: 300 },
+          details: { type: ["string", "null"], maxLength: 4000 },
+          priority: { type: "string", enum: ["normal", "urgent"] },
+          escalatedToId: { type: ["string", "null"], maxLength: 100 },
+        },
+      },
+    },
   },
 } as const;
 

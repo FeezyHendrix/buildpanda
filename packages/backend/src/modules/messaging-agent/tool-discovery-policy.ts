@@ -10,7 +10,7 @@ export const MESSAGING_READ_TOOLS = new Set([
   "get_buildings", "get_key_dates", "get_schedule_of_values", "get_finances", "get_finance_position", "get_finance_events",
   "get_contracts", "get_invoices", "get_payment_claims", "get_retention", "get_advance", "get_measured_work", "get_budget",
   "get_purchase_orders", "list_transactions", "get_transaction_summary", "get_project_updates", "get_update_comments",
-  "get_daily_logs", "get_activity_progress", "get_inspections", "get_risks", "get_permits", "get_change_requests", "get_selections", "get_materials",
+  "get_daily_logs", "get_activity_progress", "get_escalations_and_visitors", "get_possible_delays", "get_inspections", "get_risks", "get_permits", "get_change_requests", "get_selections", "get_materials",
   "get_late_material_orders", "get_material_stock", "get_material_ledger", "get_suppliers", "get_tasks", "get_task_links",
   "get_takeoff_documents", "get_task_comments", "list_documents", "analyze_document", "analyze_drawing", "get_drawing_markups", "get_estimate", "get_boq_items", "get_precon_boq",
   "read_rfi", "read_change_request", "read_material_approval", "read_material_order", "read_daily_log", "read_task", "read_look_ahead",

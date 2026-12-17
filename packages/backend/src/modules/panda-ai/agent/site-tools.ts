@@ -14,6 +14,10 @@ import { reportScheduleService } from "../../daily-log-report-schedules/service.
 import { dayLabel } from "../../daily-log-report-schedules/email.ts";
 import { activityProgressRepository } from "../../activity-progress/repository.ts";
 import { toEvent } from "../../activity-progress/service.ts";
+import { dailyLogRecordsRepository } from "../../daily-log-records/repository.ts";
+import { toEscalation } from "../../daily-log-records/service.ts";
+import { possibleDelaysRepository } from "../../possible-delays/repository.ts";
+import { toPossibleDelay } from "../../possible-delays/service.ts";
 
 const WORK_RECORD_SECTIONS = [
   { key: "activity", resource: "schedule", action: "view" },
@@ -124,6 +128,28 @@ export function siteTools(): AgentTool[] {
           method: settings?.method ?? "ai_log",
           changes: changes.map((e) => ({ activity: e.activityName, from: e.percentBefore, to: e.percentAfter, source: e.source, logDate: e.logDate, by: e.actorName, quantityDone: e.quantityDone, words: e.evidence, at: e.createdAt })),
         },
+      };
+    }),
+
+    tool(fn("get_escalations_and_visitors", "Get the issues escalated from the daily logs and the site visitors. Escalations are issues the site team raised above site level, each with who raised it, who it went to (no one named means the project managers), whether it is urgent, and whether it is open or resolved with the resolution note. Visitors are people who came to site, with their company, purpose and times. Use for 'what has the site escalated', 'what is still open from site', 'who visited site this week', 'did the engineer come'.", { days: { type: "number", description: "How many days back for visitors and resolved escalations (default 14)" } }), async (ctx, args) => {
+      const repo = dailyLogRecordsRepository(ctx.db);
+      const days = Math.min(Math.max(Number(args.days ?? 14), 1), 90);
+      const from = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+      const [escalations, visitors] = await Promise.all([repo.listEscalations(ctx.projectId), repo.visitorsSince(ctx.projectId, from)]);
+      const shaped = escalations.map(toEscalation).filter((e) => e.status === "open" || e.logDate >= from);
+      return {
+        output: {
+          openEscalations: shaped.filter((e) => e.status === "open").map((e) => ({ issue: e.title, details: e.details, urgent: e.priority === "urgent", raisedBy: e.raisedByName, to: e.escalatedToName ?? "Project managers", logDate: e.logDate })),
+          resolvedEscalations: shaped.filter((e) => e.status === "resolved").map((e) => ({ issue: e.title, raisedBy: e.raisedByName, resolvedBy: e.resolvedByName, resolution: e.resolution, resolvedAt: e.resolvedAt, logDate: e.logDate })),
+          visitors: visitors.map((v) => ({ name: v.name, company: v.company, purpose: v.purpose, timeIn: v.time_in, timeOut: v.time_out, date: v.log_date })),
+        },
+      };
+    }),
+
+    tool(fn("get_possible_delays", "Get the delays Panda AI read in the daily logs that a schedule manager has to confirm or dismiss, and the recent decisions. Each has the activity that was held up, the reason, a one-line summary, the exact words from the log, who wrote it, the log date, the days lost when the log states them, and its status (pending, confirmed into the delay register, or dismissed). Use for 'what held the job up this week', 'are there delays we have not recorded', 'what is waiting for my decision on the programme'. Confirmed delays are in the delay register; use find_work_records for those."), async (ctx) => {
+      const rows = await possibleDelaysRepository(ctx.db).list(ctx.projectId);
+      return {
+        output: rows.slice(0, 40).map(toPossibleDelay).map((d) => ({ activity: d.activityName, reason: d.reasonName, summary: d.summary, words: d.evidence, writtenBy: d.writtenBy, logDate: d.logDate, daysLost: d.daysLost, status: d.status, decidedBy: d.decidedByName })),
       };
     }),
 

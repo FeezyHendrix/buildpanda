@@ -7,6 +7,7 @@ import type {
   WeatherCondition,
 } from "@/lib/project-types";
 import type { TemplateResponses } from "./daily-log-templates";
+import type { EscalationDraft, VisitorDraft } from "./daily-log-records";
 
 /** Free-form: bodyHtml. From a template: templateId + responses, bodyHtml as optional notes. */
 export interface NewDailyLogEntry {
@@ -14,6 +15,8 @@ export interface NewDailyLogEntry {
   bodyText?: string | null;
   templateId?: string;
   responses?: TemplateResponses;
+  visitors?: VisitorDraft[];
+  escalations?: EscalationDraft[];
 }
 
 export type FollowUpKind = "crew" | "delivery" | "materialRequest" | "expense" | "invoice" | "inspection" | "rfi" | "risk" | "lookAhead" | "task";

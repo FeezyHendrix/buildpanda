@@ -66,6 +66,8 @@ export function buildEntry(row: DailyLogEntryRow, voidRows: DailyLogEntryVoidRow
     responses: row.responses,
     voids,
     voided: voids.length > 0,
+    visitors: [],
+    escalations: [],
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
   };

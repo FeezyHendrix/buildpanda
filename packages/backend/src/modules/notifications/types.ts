@@ -52,6 +52,9 @@ export const NOTIFICATION_TYPES = [
   { type: "material_low_stock", label: "Material is running low", group: "Materials" },
   { type: "material_reorder_created", label: "An automatic reorder request was created", group: "Materials" },
   { type: "proposal_responded", label: "A client accepted, declined or asked to change a proposal", group: "Proposals" },
+  { type: "daily_log_escalation", label: "An issue was escalated to you from the daily log", group: "Project" },
+  { type: "daily_log_escalation_resolved", label: "An escalation you raised was resolved", group: "Project" },
+  { type: "possible_delay_found", label: "Panda AI found a possible delay in a daily log", group: "Project" },
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]["type"];

@@ -68,6 +68,8 @@ export const TOOL_PERMISSIONS: Record<string, ToolPermission | null> = {
   get_daily_logs: { resource: "dailyLog", action: "view" },
   get_daily_log_report_schedule: { resource: "dailyLog", action: "report" },
   get_activity_progress: { resource: "schedule", action: "view" },
+  get_escalations_and_visitors: { resource: "dailyLog", action: "view" },
+  get_possible_delays: { resource: "schedule", action: "view" },
   get_inspections: { resource: "inspections", action: "view" },
   get_risks: { resource: "risks", action: "view" },
   get_permits: { resource: "permits", action: "view" },

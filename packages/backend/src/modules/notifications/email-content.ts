@@ -72,6 +72,9 @@ const PRESENTATION: Record<NotificationType, TypePresentation> = {
   change_request_submitted: { eyebrow: "Change submitted", accent: "brand", ctaLabel: "View Change" },
   change_request_approved: { eyebrow: "Change approved", accent: "success", ctaLabel: "View Change" },
   change_request_rejected: { eyebrow: "Change rejected", accent: "danger", ctaLabel: "View Change" },
+  daily_log_escalation: { eyebrow: "Escalated to you", accent: "warning", ctaLabel: "Open the Daily Log" },
+  daily_log_escalation_resolved: { eyebrow: "Escalation resolved", accent: "success", ctaLabel: "Open the Daily Log" },
+  possible_delay_found: { eyebrow: "Possible delay", accent: "warning", ctaLabel: "Review the Delay" },
 };
 
 const GENERIC: TypePresentation = {
@@ -152,6 +155,9 @@ const SECTION: Record<NotificationType, (entityId: string | null) => string> = {
   change_request_submitted: () => "change-requests",
   change_request_approved: () => "change-requests",
   change_request_rejected: () => "change-requests",
+  daily_log_escalation: () => "schedules/daily-log",
+  daily_log_escalation_resolved: () => "schedules/daily-log",
+  possible_delay_found: () => "schedules/daily-log",
 };
 
 function resolveUrl(

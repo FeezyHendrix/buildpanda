@@ -9,6 +9,7 @@ import type { DailyLogEntry } from "@/lib/project-types";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { extractDirectSrcs, extractFileIds, formatEntryTime, stripImages } from "./diary-html";
+import { EntryRecords } from "./entry-records";
 
 interface DiaryEntryProps {
   projectId: string;
@@ -104,6 +105,15 @@ export function DiaryEntry({ projectId, logDate, entry, userId, userProfession, 
         ) : null}
 
         {mediaItems.length > 0 ? <MediaGallery items={mediaItems} aspectRatio="4/3" itemClassName="rounded-none" className="mt-3" /> : null}
+
+        <EntryRecords
+          projectId={projectId}
+          visitors={entry.visitors ?? []}
+          escalations={entry.escalations ?? []}
+          userId={userId}
+          canManage={canVoidEntry}
+          voided={entry.voided}
+        />
 
         {entry.voided && lastVoid ? (
           <p className="mt-2 max-w-[75ch] bg-[#FAFAFA] px-3 py-2 text-xs text-grey-450">

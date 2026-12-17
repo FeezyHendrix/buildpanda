@@ -16,8 +16,8 @@ import { MESSAGING_READ_TOOLS } from "./tool-discovery-policy.ts";
 
 const url = process.env.MESSAGING_AGENT_TEST_DATABASE_URL;
 
-test("the messaging read allowlist explicitly covers 47 project reads plus 15 full-record reads and excludes every write/navigation tool", () => {
-  assert.equal(MESSAGING_READ_TOOLS.size, 62);
+test("the messaging read allowlist explicitly covers 49 project reads plus 15 full-record reads and excludes every write/navigation tool", () => {
+  assert.equal(MESSAGING_READ_TOOLS.size, 64);
   // get_progress stays out: it recomputes progress and saves a snapshot, so it is not a pure read.
   // get_daily_log_report_schedule stays out: it is for company managers and lists who receives reports.
   const expected = buildTools().map((entry) => entry.spec.function.name).filter((name) => !["create_task", "create_rfi", "navigate", "get_progress", "get_daily_log_report_schedule"].includes(name));
@@ -59,7 +59,7 @@ test("discovery exposes the shared 52 actions plus every backend extension and r
   db.on("query", watch);
   try {
     const discovery = await messagingToolDiscovery(db, access, scope);
-    assert.equal(discovery.tools.length, Object.keys(fieldToolHandlers).length); assert.equal(discovery.reads.length, 62);
+    assert.equal(discovery.tools.length, Object.keys(fieldToolHandlers).length); assert.equal(discovery.reads.length, 64);
     assert.ok(Object.keys(voiceActions).every((kind) => discovery.tools.some((tool) => tool.kind === kind)));
     assert.ok(discovery.tools.some((tool) => tool.kind === "raise_activity_delay"));
     assert.ok((discovery.targets.rfis as { id: string }[]).some((row) => row.id === id("closed-rfi")));
@@ -69,7 +69,7 @@ test("discovery exposes the shared 52 actions plus every backend extension and r
       if (entry.name === "read_drawing") args.documentId = id("site-doc");
       await discovery.runRead(entry.name, args);
     }
-    assert.equal(discovery.executedReads.length, 62);
+    assert.equal(discovery.executedReads.length, 64);
     assert.deepEqual(writes, []);
     assert.equal(Number((await db("project_contracts").where({ project_id: scope.projectId }).count("*").first())!.count), 0);
     await assert.rejects(discovery.runRead("create_task", { title: "Must never run" }), /not available/);

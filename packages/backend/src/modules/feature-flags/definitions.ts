@@ -96,6 +96,8 @@ export const FEATURE_FLAGS = [
       "/projects/:id/look-aheads",
       "/projects/:id/building-phases",
       "/projects/:id/programme",
+      "/projects/:id/activity-progress",
+      "/projects/:id/possible-delays",
     ],
   },
   {
@@ -181,7 +183,7 @@ export const FEATURE_FLAGS = [
     group: "Quality & risk",
     description: "Daily site logs, entries, voiding and rich summaries.",
     enabledByDefault: true,
-    routePrefixes: ["/projects/:id/daily-logs", "/projects/:id/daily-log-templates"],
+    routePrefixes: ["/projects/:id/daily-logs", "/projects/:id/daily-log-templates", "/projects/:id/daily-log-report-schedule", "/projects/:id/daily-log-escalations"],
   },
   {
     key: "quality.risks",

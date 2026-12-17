@@ -64,7 +64,9 @@ function AddActivityHours({ projectId, logDate, linkedIds }: AddActivityHoursPro
         })),
     [activities],
   );
-  const items = showAll ? all : scoped;
+  // nothing planned that day: offer every activity rather than an empty list
+  const wide = showAll || scoped.length === 0;
+  const items = wide ? all : scoped;
 
   const parsedHours = hours.trim() === "" ? 0 : Number(hours);
   const parsedQuantity = quantity.trim() === "" ? null : Number(quantity);
@@ -150,13 +152,15 @@ function AddActivityHours({ projectId, logDate, linkedIds }: AddActivityHoursPro
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-gray-500">
-          {showAll
-            ? "Showing every activity on the project."
+          {wide
+            ? scoped.length === 0 ? "Nothing is planned across this day, so every activity is listed." : "Showing every activity on the project."
             : "Showing activities planned across this day."}
         </p>
-        <Button type="button" variant="ghost" size="sm" onClick={() => setShowAll((current) => !current)}>
-          {showAll ? "Only this day's activities" : "Show all activities"}
-        </Button>
+        {scoped.length > 0 ? (
+          <Button type="button" variant="ghost" size="sm" onClick={() => setShowAll((current) => !current)}>
+            {showAll ? "Only this day's activities" : "Show all activities"}
+          </Button>
+        ) : null}
       </div>
 
       {link.error ? (
