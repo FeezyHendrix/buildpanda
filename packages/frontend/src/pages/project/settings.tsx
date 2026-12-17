@@ -8,6 +8,8 @@ import { DailyLogTab } from "./settings/daily-log-tab";
 import { GeneralTab } from "./settings/general-tab";
 import { MoneyTab } from "./settings/money-tab";
 import { ProgrammeTab } from "./settings/programme-tab";
+import { ActivityProgressCard } from "./settings/activity-progress-card";
+import { canResourceAction } from "@/lib/project-types";
 import { SettingsTabBar, useSettingsTab } from "./settings/settings-tabs";
 import { useProfileDraft } from "./settings/use-profile-draft";
 
@@ -36,6 +38,11 @@ export default function ProjectSettings() {
         ) : null}
         {tab === "general" && profileAvailable ? <GeneralTab canManage={canManage} profile={profile} /> : null}
         {tab === "programme" && profileAvailable ? <ProgrammeTab canManage={canManage} profile={profile} /> : null}
+        {tab === "programme" && access && canResourceAction(access, "schedule", "view") ? (
+          <div className="mt-6">
+            <ActivityProgressCard projectId={project.id} canManage={canResourceAction(access, "schedule", "manage")} />
+          </div>
+        ) : null}
         {tab === "money" ? (
           <MoneyTab
             project={project}

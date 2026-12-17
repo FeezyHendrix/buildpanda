@@ -64,6 +64,7 @@ export const linkActivityBody = {
   properties: {
     activityId: { type: "string", minLength: 1, maxLength: 100 },
     hoursLogged: { type: "number", minimum: 0, maximum: 5000 },
+    quantityDone: { type: ["number", "null"], minimum: 0 },
     postUpdate: { type: "boolean" },
   },
 } as const;

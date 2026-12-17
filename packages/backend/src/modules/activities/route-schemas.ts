@@ -69,6 +69,9 @@ export const createActivityBody = {
     notes: { type: "string", maxLength: 2000 },
     predecessors: predecessorsSchema,
     percentComplete: { type: "number", minimum: 0, maximum: 100 },
+    plannedQuantity: { type: ["number", "null"], minimum: 0 },
+    quantityUnit: { type: ["string", "null"], maxLength: 30 },
+    plannedHours: { type: ["number", "null"], minimum: 0 },
     isMilestone: { type: "boolean" },
   },
 } as const;
@@ -91,6 +94,9 @@ export const updateActivityBody = {
     assigneeId: { type: ["string", "null"], maxLength: 100 },
     predecessors: predecessorsSchema,
     percentComplete: { type: "number", minimum: 0, maximum: 100 },
+    plannedQuantity: { type: ["number", "null"], minimum: 0 },
+    quantityUnit: { type: ["string", "null"], maxLength: 30 },
+    plannedHours: { type: ["number", "null"], minimum: 0 },
     isMilestone: { type: "boolean" },
   },
 } as const;

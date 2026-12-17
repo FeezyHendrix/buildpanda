@@ -20,3 +20,8 @@ export const dailyLogTemplateKeys = {
   list: (projectId: string, includeArchived: boolean) =>
     [...dailyLogTemplateKeys.all(projectId), "list", { includeArchived }] as const,
 };
+
+export const activityProgressKeys = {
+  all: (projectId: string) => ["projects", projectId, "activity-progress"] as const,
+  history: (projectId: string, activityId: string) => [...activityProgressKeys.all(projectId), "history", activityId] as const,
+};

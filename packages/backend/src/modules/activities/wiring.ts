@@ -10,6 +10,8 @@ import { activitiesRepository } from "./repository.ts";
 import { activitiesService } from "./service.ts";
 import { delaysService } from "./delays.ts";
 import { runProgressRecompute } from "./progress-job.ts";
+import { activityProgressRepository } from "../activity-progress/repository.ts";
+import { recordManualChange } from "../activity-progress/service.ts";
 
 export function buildActivityServices(db: Knex, queue?: Pick<QueueManager, "enqueue">) {
   const notifications = transactionalNotifications(db, queue);
@@ -35,6 +37,8 @@ export function buildActivityServices(db: Knex, queue?: Pick<QueueManager, "enqu
     {
       notifications: notifications.service,
       calendarFor,
+      // A person's edit to the % joins the progress record next to the log readings.
+      onPercentChange: (change) => recordManualChange(activityProgressRepository(db), change),
     },
   );
   const delays = delaysService(repository, {

@@ -1,3 +1,5 @@
+import { ActivityProgressHistory } from "@/components/molecules/activity-progress-history";
+import { ActivityProgressFields, measureFrom, measureTo, type ActivityMeasure } from "@/components/molecules/activity-progress-fields";
 import { ImageTextarea } from "@/components/molecules/image-textarea";
 import { useEffect, useState } from "react";
 import { FormDrawer } from "./form-drawer";
@@ -25,6 +27,9 @@ export interface CreateActivityValues {
   notes: string;
   assigneeId: string | null;
   percentComplete: number;
+  plannedQuantity: number | null;
+  quantityUnit: string | null;
+  plannedHours: number | null;
   predecessors: ActivityDependency[];
 }
 
@@ -103,6 +108,7 @@ function CreateActivityDialog({
   const [notes, setNotes] = useState("");
   const [assigneeId, setAssigneeId] = useState("");
   const [percentComplete, setPercentComplete] = useState("0");
+  const [measure, setMeasure] = useState<ActivityMeasure>(measureFrom(null));
   const [predecessors, setPredecessors] = useState<ActivityDependency[]>([]);
 
   useEffect(() => {
@@ -121,6 +127,7 @@ function CreateActivityDialog({
     setNotes(initial?.notes ?? "");
     setAssigneeId(initial?.assigneeId ?? "");
     setPercentComplete(String(Math.round(initial?.percentComplete ?? 0)));
+    setMeasure(measureFrom(initial));
     setPredecessors(initial?.predecessors ?? []);
   }, [open, initial, prefill]);
 
@@ -156,6 +163,7 @@ function CreateActivityDialog({
       notes: notes.trim(),
       assigneeId: assigneeId || null,
       percentComplete: Math.max(0, Math.min(100, Math.round(Number(percentComplete) || 0))),
+      ...measureTo(measure),
       predecessors,
     });
   }
@@ -279,31 +287,14 @@ function CreateActivityDialog({
       ) : null}
     </div>
 
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor="activity-progress">Progress ({percentComplete}%)</Label>
-      <div className="flex items-center gap-3">
-        <input
-          id="activity-progress"
-          type="range"
-          min={0}
-          max={100}
-          step={5}
-          value={percentComplete}
-          onChange={(e) => setPercentComplete(e.target.value)}
-          className="flex-1 accent-primary-500"
-        />
-        <input
-          aria-label="Percent complete"
-          type="number"
-          min={0}
-          max={100}
-          step={1}
-          value={percentComplete}
-          onChange={(e) => setPercentComplete(e.target.value)}
-          className={cn(INPUT_CLASS, "w-20 tabular-nums")}
-        />
-      </div>
-    </div>
+    <ActivityProgressFields
+      percentComplete={percentComplete}
+      onPercentChange={setPercentComplete}
+      measure={measure}
+      onMeasureChange={(patch) => setMeasure((m) => ({ ...m, ...patch }))}
+    />
+
+    {initial ? <ActivityProgressHistory projectId={initial.projectId} activityId={initial.id} /> : null}
 
     <ActivityPredecessorsField
       value={predecessors}

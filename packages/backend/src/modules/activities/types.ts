@@ -2,7 +2,12 @@ import type { NotificationsService } from "../notifications/service.ts";
 import type { WorkingCalendar } from "../../lib/working-days.ts";
 
 export interface ActivityActor { id: string; name: string }
-export interface ActivitiesDeps { notifications?: NotificationsService; calendarFor?(projectId: string): Promise<WorkingCalendar> }
+export interface ActivitiesDeps {
+  notifications?: NotificationsService;
+  calendarFor?(projectId: string): Promise<WorkingCalendar>;
+  /** Told when a person's edit changes an activity's percentage, so the change is kept on record. */
+  onPercentChange?(change: { projectId: string; activityId: string; before: number; after: number; actorId: string | null }): Promise<void>;
+}
 
 export type ActivityStatus = "Planned" | "InProgress" | "Completed" | "Cancelled";
 import type { CurrencyCode } from "../../lib/currencies.ts";
@@ -76,6 +81,11 @@ export interface Activity {
   parentActivityId: string | null;
   predecessors: ActivityDependency[];
   percentComplete: number;
+  /** What the activity will produce, e.g. 140 m2 of blockwork; drives progress when the project measures by quantity. */
+  plannedQuantity: number | null;
+  quantityUnit: string | null;
+  /** Labour hours planned; drives progress when the project measures by hours. */
+  plannedHours: number | null;
   durationDays: number | null;
   baselineStartAt: string | null;
   baselineEndAt: string | null;
@@ -110,6 +120,9 @@ export interface ActivityRow {
   parent_activity_id: string | null;
   predecessors: ActivityDependency[] | string;
   percent_complete: string | number;
+  planned_quantity?: string | number | null;
+  quantity_unit?: string | null;
+  planned_hours?: string | number | null;
   duration_days: string | number | null;
   baseline_start_at: Date | string | null;
   baseline_end_at: Date | string | null;
@@ -184,6 +197,9 @@ export interface CreateActivityInput {
   parentActivityId?: string | null;
   predecessors?: ActivityDependency[];
   percentComplete?: number;
+  plannedQuantity?: number | null;
+  quantityUnit?: string | null;
+  plannedHours?: number | null;
   durationDays?: number | null;
   baselineStartAt?: string | null;
   baselineEndAt?: string | null;
@@ -208,6 +224,9 @@ export interface UpdateActivityInput {
   notes?: string | null;
   predecessors?: ActivityDependency[];
   percentComplete?: number;
+  plannedQuantity?: number | null;
+  quantityUnit?: string | null;
+  plannedHours?: number | null;
   isMilestone?: boolean;
 }
 

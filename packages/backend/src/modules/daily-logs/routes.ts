@@ -171,6 +171,7 @@ const dailyLogRoutes: FastifyPluginAsync = async (fastify) => {
         logDate: String(link.log_date).slice(0, 10),
         activityId: link.activity_id,
         hoursLogged: Number(link.hours_logged),
+        quantityDone: link.quantity_done === null || link.quantity_done === undefined ? null : Number(link.quantity_done),
       });
     },
   );

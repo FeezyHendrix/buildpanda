@@ -47,6 +47,7 @@ function toItems(activities: readonly Activity[], logDate: string, linkedIds: re
 function AddActivityHours({ projectId, logDate, linkedIds }: AddActivityHoursProps) {
   const [activityId, setActivityId] = useState<string | null>(null);
   const [hours, setHours] = useState("");
+  const [quantity, setQuantity] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [postUpdate, setPostUpdate] = useState(false);
   const { data: activities = [] } = useProjectActivities(projectId);
@@ -65,18 +66,25 @@ function AddActivityHours({ projectId, logDate, linkedIds }: AddActivityHoursPro
   );
   const items = showAll ? all : scoped;
 
-  const parsedHours = Number(hours);
-  const canSubmit = Boolean(activityId) && Number.isFinite(parsedHours) && parsedHours > 0;
+  const parsedHours = hours.trim() === "" ? 0 : Number(hours);
+  const parsedQuantity = quantity.trim() === "" ? null : Number(quantity);
+  // Quantity matters only for an activity measured by one.
+  const chosen = activities.find((activity) => activity.id === activityId);
+  const unit = chosen?.quantityUnit || (chosen?.plannedQuantity ? "units" : null);
+  const quantityValid = parsedQuantity === null || (Number.isFinite(parsedQuantity) && parsedQuantity >= 0);
+  const canSubmit = Boolean(activityId) && Number.isFinite(parsedHours) && parsedHours >= 0 && quantityValid &&
+    (parsedHours > 0 || (parsedQuantity !== null && parsedQuantity > 0));
 
   function submit(): void {
     if (!canSubmit || !activityId) return;
     link.mutate(
-      { projectId, logDate, activityId, hoursLogged: parsedHours, postUpdate },
+      { projectId, logDate, activityId, hoursLogged: parsedHours, ...(unit ? { quantityDone: parsedQuantity } : {}), postUpdate },
       {
         onSuccess: () => {
           setActivityId(null);
           setHours("");
-          toast("Activity hours logged", "success");
+          setQuantity("");
+          toast(parsedHours > 0 ? "Activity hours logged" : "Quantity logged", "success");
         },
       },
     );
@@ -109,8 +117,23 @@ function AddActivityHours({ projectId, logDate, linkedIds }: AddActivityHoursPro
             className={INPUT_CLASS}
           />
         </div>
+        {unit ? (
+          <div className="flex w-full flex-col gap-1.5 sm:w-32">
+            <Label htmlFor="activity-quantity">Done today ({unit})</Label>
+            <input
+              id="activity-quantity"
+              type="number"
+              min={0}
+              step="any"
+              inputMode="decimal"
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+              className={INPUT_CLASS}
+            />
+          </div>
+        ) : null}
         <Button type="button" size="md" disabled={!canSubmit} loading={link.isPending} onClick={submit}>
-          Add hours
+          {unit ? "Log work" : "Add hours"}
         </Button>
       </div>
 

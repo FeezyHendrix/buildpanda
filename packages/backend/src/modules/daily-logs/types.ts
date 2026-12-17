@@ -12,6 +12,8 @@ export interface DailyLogActivityLink {
   activityId: string;
   activityName: string;
   hoursLogged: number;
+  /** Quantity put in place that day, in the activity's unit, when it was recorded. */
+  quantityDone: number | null;
 }
 
 export interface DailyLog {
@@ -63,6 +65,7 @@ export interface DailyLogActivityRow {
   log_date: Date | string;
   activity_id: string;
   hours_logged: string;
+  quantity_done?: string | null;
 }
 
 export interface UpsertDailyLogInput {
@@ -81,6 +84,8 @@ export interface UpsertDailyLogInput {
 export interface LinkActivityInput {
   activityId: string;
   hoursLogged: number;
+  /** Quantity put in place that day, in the activity's unit. */
+  quantityDone?: number | null;
   /**
    * Off unless the site agent asks for it. The Updates feed is the client-facing
    * channel; one week of diary auto-posted 13 "Site work logged" items before a

@@ -1,11 +1,7 @@
 import { BadRequestError, ConflictError, NotFoundError } from "../../lib/errors.ts";
 import { generateId } from "../../lib/ids.ts";
-import { toIso, toIsoOrNull } from "../../lib/dates.ts";
-import {
-  countWorkingDays,
-  DEFAULT_CALENDAR,
-  type WorkingCalendar,
-} from "../../lib/working-days.ts";
+import { toIso } from "../../lib/dates.ts";
+import { DEFAULT_CALENDAR } from "../../lib/working-days.ts";
 import { baselineOnFirstMove, plannedDatesMove, recordProgrammeEdit } from "./programme-edits.ts";
 import { programmeToMspdiXml } from "./programme-export.ts";
 import { buildDelay } from "./delay-mapper.ts";
@@ -13,9 +9,7 @@ import { createsDependencyLoop } from "./cascade.ts";
 import type {
   Activity,
   ActivityDelay,
-  ActivityDependency,
   ActivityRow,
-  ActivityStatus,
   CreateActivityInput,
   DelayReasonRow,
   UpdateActivityInput,
@@ -25,68 +19,8 @@ import type {
 import type { ActivitiesRepository, ActivityUpdatePatch } from "./repository.ts";
 export type { ActivitiesDeps } from "./types.ts";
 
-/**
- * Status follows the facts on site, it never lags behind them: an activity with
- * an actual finish is Completed (and 100%), one with an actual start is in
- * progress. Cancelled is a decision, so it is never overwritten.
- */
-export function deriveStatus(
-  current: ActivityStatus,
-  actualStart: unknown,
-  actualEnd: unknown,
-): ActivityStatus {
-  if (current === "Cancelled") return current;
-  if (actualEnd) return "Completed";
-  if (actualStart) return "InProgress";
-  return current === "Completed" ? "Planned" : current;
-}
-
-function buildActivity(
-  row: ActivityRow,
-  phaseName: string | null,
-  delays: ActivityDelay[],
-  calendar: WorkingCalendar,
-): Activity {
-  const hasOpenDelay = delays.some((d) => d.resolvedAt === null);
-  return {
-    id: row.id,
-    projectId: row.project_id,
-    buildingId: row.building_id,
-    phaseId: row.phase_id,
-    phaseName,
-    name: row.name,
-    activityType: row.activity_type,
-    location: row.location,
-    status: row.status,
-    isSummary: row.activity_type === "Summary",
-    isDelayed: hasOpenDelay,
-    plannedStartAt: toIso(row.planned_start_at),
-    plannedEndAt: toIso(row.planned_end_at),
-    actualStartAt: toIsoOrNull(row.actual_start_at),
-    actualEndAt: toIsoOrNull(row.actual_end_at),
-    workerCountPlanned: row.worker_count_planned,
-    assigneeId: row.assignee_id,
-    assigneeName: row.assignee_name ?? null,
-    notes: row.notes,
-    wbsCode: row.wbs_code,
-    outlineLevel: row.outline_level,
-    parentActivityId: row.parent_activity_id,
-    predecessors:
-      typeof row.predecessors === "string"
-        ? (JSON.parse(row.predecessors) as ActivityDependency[])
-        : (row.predecessors ?? []),
-    percentComplete: Number(row.percent_complete ?? 0),
-    durationDays: row.duration_days === null || row.duration_days === undefined ? null : Number(row.duration_days),
-    baselineStartAt: toIsoOrNull(row.baseline_start_at),
-    baselineEndAt: toIsoOrNull(row.baseline_end_at),
-    isMilestone: Boolean(row.is_milestone),
-    source: row.source,
-    durationWorkingDays: countWorkingDays(row.planned_start_at, row.planned_end_at, calendar),
-    delays,
-    createdAt: toIso(row.created_at),
-    updatedAt: toIso(row.updated_at),
-  };
-}
+export { deriveStatus } from "./mappers.ts";
+import { buildActivity, deriveStatus } from "./mappers.ts";
 
 function assertChronology(start: string, end: string, label: string): void {
   if (new Date(start) > new Date(end)) {
@@ -259,6 +193,9 @@ export function activitiesService(
         parent_activity_id: parent?.id ?? null,
         predecessors: JSON.stringify(input.predecessors ?? []),
         percent_complete: input.percentComplete ?? 0,
+        planned_quantity: input.plannedQuantity ?? null,
+        quantity_unit: input.quantityUnit?.trim() || null,
+        planned_hours: input.plannedHours ?? null,
         duration_days: input.durationDays ?? null,
         baseline_start_at: input.baselineStartAt ?? null,
         baseline_end_at: input.baselineEndAt ?? null,
@@ -323,6 +260,9 @@ export function activitiesService(
         patch.predecessors = JSON.stringify(input.predecessors);
       }
       if (input.percentComplete !== undefined) patch.percent_complete = input.percentComplete;
+      if (input.plannedQuantity !== undefined) patch.planned_quantity = input.plannedQuantity;
+      if (input.quantityUnit !== undefined) patch.quantity_unit = input.quantityUnit?.trim() || null;
+      if (input.plannedHours !== undefined) patch.planned_hours = input.plannedHours;
       if (input.isMilestone !== undefined) patch.is_milestone = input.isMilestone;
 
       // Actual dates drive status, not the other way round: an activity with an
@@ -342,6 +282,10 @@ export function activitiesService(
 
       const updated = await repository.update(activityId, patch);
       if (!updated) throw new ConflictError("Activity update failed");
+      const [before, after] = [Number(existing.percent_complete ?? 0), Number(updated.percent_complete ?? 0)];
+      if (before !== after && deps.onPercentChange) {
+        await deps.onPercentChange({ projectId, activityId, before, after, actorId: actorId ?? null });
+      }
       if (datesMove) await recordProgrammeEdit(repository, projectId, existing, updated, actorId ?? null);
 
       if (input.assigneeId !== undefined && input.assigneeId !== existing.assignee_id) {

@@ -23,6 +23,9 @@ export interface CreateActivityInput {
   notes?: string;
   predecessors?: ActivityDependency[];
   percentComplete?: number;
+  plannedQuantity?: number | null;
+  quantityUnit?: string | null;
+  plannedHours?: number | null;
   isMilestone?: boolean;
 }
 export interface UpdateActivityInput {
@@ -42,6 +45,9 @@ export interface UpdateActivityInput {
   notes?: string | null;
   predecessors?: ActivityDependency[];
   percentComplete?: number;
+  plannedQuantity?: number | null;
+  quantityUnit?: string | null;
+  plannedHours?: number | null;
   isMilestone?: boolean;
 }
 export interface DeleteActivityInput {
