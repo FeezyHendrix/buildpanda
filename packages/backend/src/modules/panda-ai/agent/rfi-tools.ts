@@ -42,7 +42,7 @@ export function rfiTools(): AgentTool[] {
         };
         const { project, orgRoles, user } = ctx.caller;
         const company = project.ownerId === user.id || Boolean(project.organizationId && orgRoles.has(project.organizationId));
-        const page = await service.page(ctx.projectId, query, company);
+        const page = await service.page(ctx.projectId, query, company ? null : user.id);
         return {
           output: {
             counts: page.counts,

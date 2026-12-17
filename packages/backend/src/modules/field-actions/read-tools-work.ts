@@ -1,7 +1,7 @@
 import { filterTaskEntityAccess } from "../tasks/entity-access.ts";
 import { taskEntityAccessRepository } from "../tasks/entity-access-repository.ts";
 import { NotFoundError } from "../../lib/errors.ts";
-import { isCompanyCaller } from "../rfis/access.ts";
+import { rfiViewer } from "../rfis/access.ts";
 import { buildRfiServices } from "../rfis/wiring.ts";
 import { listQuery as rfiQuery } from "../rfis/route-schemas.ts";
 import type { RfiListFilters } from "../rfis/types.ts";
@@ -19,15 +19,15 @@ import { readTool, targetFields, buildingFields, idField, textArg, omitArgs } fr
 
 export function workRecordReadTools() {
   return [
-    readTool("read_rfi", "Read RFIs, or one RFI with its full comments, official response and event history. External project participants see shared RFIs only.", {
+    readTool("read_rfi", "Read RFIs, or one RFI with its full comments, official response and event history. External project participants see shared RFIs and the RFIs assigned to or raised by them.", {
       ...targetFields, ...rfiQuery.properties,
     }, async (context, args) => {
       const service = buildRfiServices(context.db).service;
-      const sharedOnly = !isCompanyCaller(context.request, context.project);
+      const outsiderId = rfiViewer(context.request, context.project);
       const id = textArg(args, "targetId");
-      if (id) return service.get(context.project.id, id, sharedOnly);
+      if (id) return service.get(context.project.id, id, outsiderId);
       const filter = validateFieldPayload<RfiListFilters>(rfiQuery, omitArgs(args, "targetId"));
-      return service.list(context.project.id, { status: filter.status, stageId: filter.stageId, sharedOnly,
+      return service.list(context.project.id, { status: filter.status, stageId: filter.stageId, outsiderId,
         ...(args.ballInCourt === "mine" ? { ballInCourtId: context.user.id } : {}),
       });
     }),

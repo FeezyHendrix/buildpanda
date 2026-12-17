@@ -1,3 +1,4 @@
+import { followUpTitle } from "@/lib/follow-up-title";
 import type { useAddMarkupComment } from "@/hooks/use-drawing-markup";
 import type { useCreateApproval } from "@/hooks/use-approvals";
 import type { useCreateRfi } from "@/hooks/use-rfis";
@@ -8,7 +9,7 @@ import { type Sheet } from "./plan-review-data";
 import type { CommentAnchor, PersistMarkup } from "./use-markup-tools";
 
 /** Longest slice of the comment body reused as an RFI subject / approval title. */
-const FOLLOW_UP_TITLE_CHARS = 80;
+
 
 interface PinCommentsArgs {
   sheet: Sheet | null;
@@ -64,7 +65,7 @@ export function usePinComments({
     if (capture.followUp === FOLLOW_UP.RFI) {
       await createRfi.mutateAsync({
         projectId,
-        subject: `${sheet.code} — ${capture.text.slice(0, FOLLOW_UP_TITLE_CHARS)}`,
+        subject: `${sheet.code} — ${followUpTitle(capture.text)}`,
         question: capture.text,
         ballInCourtId: capture.assigneeId ?? null,
         ...reference,
@@ -73,7 +74,7 @@ export function usePinComments({
     } else if (capture.followUp === FOLLOW_UP.APPROVAL) {
       await createApproval.mutateAsync({
         projectId,
-        title: `${sheet.code} — ${capture.text.slice(0, FOLLOW_UP_TITLE_CHARS)}`,
+        title: `${sheet.code} — ${followUpTitle(capture.text)}`,
         description: capture.text,
         requestedReviewerId: capture.assigneeId ?? null,
         ...reference,

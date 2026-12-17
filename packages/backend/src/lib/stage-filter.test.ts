@@ -128,8 +128,11 @@ test("RFI stage filtering keeps status, assignee and external visibility restric
     }
     const repository = rfisRepository(trx);
     assert.equal((await repository.listByProject(id("project"), { stageId: id("foundation") })).length, 3);
-    assert.deepEqual((await repository.listByProject(id("project"), { stageId: id("foundation"), sharedOnly: true, status: "Open" }))
+    // An outsider sees shared RFIs, plus internal ones assigned to them (as on Procore and ACC).
+    assert.deepEqual((await repository.listByProject(id("project"), { stageId: id("foundation"), outsiderId: id("nobody"), status: "Open" }))
       .map((row) => row.id), [id("rfi_1")]);
+    assert.deepEqual((await repository.listByProject(id("project"), { stageId: id("foundation"), outsiderId: id("user"), status: "Open" }))
+      .map((row) => row.id).sort(), [id("rfi_1"), id("rfi_2")].sort());
     assert.deepEqual(await repository.listByProject(id("project"), { stageId: id("foundation"), ballInCourtId: id("nobody") }), []);
     assert.deepEqual(await repository.listByProject(id("other"), { stageId: id("foundation") }), []);
   });

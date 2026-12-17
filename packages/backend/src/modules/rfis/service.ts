@@ -1,3 +1,4 @@
+import { outsiderMaySee } from "./access.ts";
 import { ForbiddenError, NotFoundError } from "../../lib/errors.ts";
 import { generateId } from "../../lib/ids.ts";
 import type { NotificationsService } from "../notifications/service.ts";
@@ -73,13 +74,15 @@ export function rfisService(
       return events.map(toEvent);
     },
 
-    async get(projectId: string, rfiId: string, sharedOnly = false): Promise<RfiDetail> {
+    /** `outsiderId` is set when someone outside the company is looking (see `rfiViewer`). */
+    async get(projectId: string, rfiId: string, outsiderId: string | null = null): Promise<RfiDetail> {
       const row = await loadRow(projectId, rfiId);
-      if (sharedOnly && row.visibility !== "shared") throw new NotFoundError("RFI");
+      if (outsiderId && !outsiderMaySee(row, outsiderId)) throw new NotFoundError("RFI");
       const comments = await repository.listComments(rfiId);
       const events = await repository.listEvents(rfiId);
-      const visibleComments = sharedOnly
-        ? comments.filter((c) => !c.is_proposed_response)
+      const visibleComments = outsiderId
+        // Other people's drafts stay internal, but your own reply never vanishes after you post it.
+        ? comments.filter((c) => !c.is_proposed_response || c.author_id === outsiderId)
         : comments;
       return {
         ...toRfi(row, comments.length),

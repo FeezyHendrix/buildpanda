@@ -4,7 +4,8 @@ export type RfiStatus = (typeof RFI_STATUSES)[number];
 export interface RfiListFilters {
   status?: RfiStatus;
   ballInCourtId?: string;
-  sharedOnly?: boolean;
+  /** Set when someone outside the company is looking; see `rfiViewer`. */
+  outsiderId?: string | null;
   stageId?: string;
 }
 

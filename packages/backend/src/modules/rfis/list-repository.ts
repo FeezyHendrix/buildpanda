@@ -1,5 +1,6 @@
 import type { Knex } from "knex";
 import type { RfisRepository } from "./repository.ts";
+import { onlyVisibleTo } from "./access.ts";
 import type { RfiCounts, RfiListQuery, RfiRow } from "./types.ts";
 
 // Still waiting on an answer: the only statuses that can be overdue.
@@ -16,9 +17,9 @@ export function rfiListRepository(db: Knex, rfis: RfisRepository) {
     return q.whereIn("r.status", AWAITING).whereNotNull("r.due_date").andWhere("r.due_date", "<", today);
   }
 
-  function filtered(projectId: string, query: RfiListQuery, sharedOnly: boolean, today: string) {
+  function filtered(projectId: string, query: RfiListQuery, outsiderId: string | null, today: string) {
     const q = rfis.query().where("r.project_id", projectId);
-    if (sharedOnly) q.andWhere("r.visibility", "shared");
+    if (outsiderId) onlyVisibleTo(q, outsiderId);
     if (query.status?.length) q.whereIn("r.status", query.status);
     if (query.priority?.length) q.whereIn("r.priority", query.priority);
     if (query.ballInCourtId) q.andWhere("r.ball_in_court_id", query.ballInCourtId);
@@ -49,13 +50,13 @@ export function rfiListRepository(db: Knex, rfis: RfisRepository) {
     async search(
       projectId: string,
       query: RfiListQuery,
-      sharedOnly: boolean,
+      outsiderId: string | null,
       today: string,
       page: number,
       pageSize: number,
     ): Promise<{ rows: RfiRow[]; total: number }> {
-      const counted = (await filtered(projectId, query, sharedOnly, today).clearSelect().count("r.id as count")) as { count: string }[];
-      const q = filtered(projectId, query, sharedOnly, today);
+      const counted = (await filtered(projectId, query, outsiderId, today).clearSelect().count("r.id as count")) as { count: string }[];
+      const q = filtered(projectId, query, outsiderId, today);
       if (query.sort === "dueDate") q.orderByRaw("r.due_date ASC NULLS LAST, r.number DESC");
       else q.orderBy("r.number", "desc");
       const rows = await q.limit(pageSize).offset((page - 1) * pageSize);
@@ -63,10 +64,10 @@ export function rfiListRepository(db: Knex, rfis: RfisRepository) {
     },
 
     // The pills' badges, under the same visibility rule as the rows.
-    async counts(projectId: string, sharedOnly: boolean, today: string): Promise<RfiCounts> {
+    async counts(projectId: string, outsiderId: string | null, today: string): Promise<RfiCounts> {
       const scoped = () => {
         const q = db("rfis as r").where("r.project_id", projectId);
-        if (sharedOnly) q.andWhere("r.visibility", "shared");
+        if (outsiderId) onlyVisibleTo(q, outsiderId);
         return q;
       };
       const [byStatus, overdue] = await Promise.all([

@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import { canProjectPermission } from "../../lib/authorization.ts";
 import { idParams as projectIdParams } from "../../lib/schemas.ts";
-import { isCompanyCaller } from "../rfis/caller.ts";
+import { rfiViewer } from "../rfis/access.ts";
 import { attentionRepository } from "./repository.ts";
 import { attentionService } from "./service.ts";
 import { ATTENTION_KINDS, type AttentionKind } from "./types.ts";
@@ -43,7 +43,7 @@ const attentionRoutes: FastifyPluginAsync = async (fastify) => {
         projectGrants: request.projectGrants,
       };
       const kinds = ATTENTION_KINDS.filter((k) => canProjectPermission(scope, ctx, RESOURCE[k], "view"));
-      return service.feed(project.id, kinds, !isCompanyCaller(request, project), request.query.limit ?? 10);
+      return service.feed(project.id, kinds, rfiViewer(request, project), request.query.limit ?? 10);
     },
   );
 };

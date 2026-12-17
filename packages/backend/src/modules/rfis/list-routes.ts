@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import { idParams as projectIdParams } from "../../lib/schemas.ts";
-import { isCompanyCaller } from "./access.ts";
+import { rfiViewer } from "./access.ts";
 import { rfiListRepository } from "./list-repository.ts";
 import { rfiListService } from "./list-service.ts";
 import { rfisRepository } from "./repository.ts";
@@ -43,8 +43,8 @@ const rfiListRoutes: FastifyPluginAsync = async (fastify) => {
       const { ballInCourt, ...rest } = request.query;
       const query: RfiListQuery = { ...rest, ballInCourtId: ballInCourt === "mine" ? user.id : undefined };
       const paged = ["page", "q", "overdue", "priority", "dueFrom", "dueTo", "sort"].some((k) => (rest as Record<string, unknown>)[k] !== undefined);
-      const company = isCompanyCaller(request, project);
-      return paged ? service.page(project.id, query, company) : service.all(project.id, query, company);
+      const viewer = rfiViewer(request, project);
+      return paged ? service.page(project.id, query, viewer) : service.all(project.id, query, viewer);
     },
   );
 };

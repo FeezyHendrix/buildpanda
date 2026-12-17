@@ -54,9 +54,9 @@ export function tagFor(row: AttentionRow, today: string): AttentionTag | null {
 
 export function attentionService(repository: AttentionRepository) {
   return {
-    async feed(projectId: string, kinds: AttentionKind[], sharedOnly: boolean, limit: number, today = localToday()): Promise<AttentionFeed> {
+    async feed(projectId: string, kinds: AttentionKind[], outsiderId: string | null, limit: number, today = localToday()): Promise<AttentionFeed> {
       const items: (AttentionItem & { days: number })[] = [];
-      for (const row of await repository.candidates(projectId, kinds, sharedOnly)) {
+      for (const row of await repository.candidates(projectId, kinds, outsiderId)) {
         const tag = tagFor(row, today);
         if (!tag) continue;
         const key = DEEP_LINK[row.kind];

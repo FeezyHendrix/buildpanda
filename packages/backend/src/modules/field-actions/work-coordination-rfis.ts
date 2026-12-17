@@ -2,7 +2,7 @@ import { canProjectPermission } from "../../lib/authorization.ts";
 import { runQueries } from "../../lib/run-queries.ts";
 import { requestAccessContext } from "../../lib/authorization-request.ts";
 import { buildRfiServices } from "../rfis/wiring.ts";
-import { isCompanyCaller } from "../rfis/access.ts";
+import { rfiViewer } from "../rfis/access.ts";
 import * as schemas from "../rfis/route-schemas.ts";
 import type { CreateRfiInput, UpdateRfiInput, RespondInput } from "../rfis/service.ts";
 import { projectsRepository } from "../projects/repository.ts";
@@ -18,10 +18,10 @@ const rfiHandler: FieldToolHandler = async (input, context) => {
   const { service, sendBallInCourtEmail, flush } = buildRfiServices(context.db, context.queue);
   const actor = { id: user.id, name: user.name };
   const rfiId = payload.rfiId as string;
-  const sharedOnly = !isCompanyCaller(request, project);
+  const outsiderId = rfiViewer(request, project);
   if (input.kind !== "rfi") {
     await request.requireProjectPermission(project.id, "rfis", "view");
-    await service.get(project.id, rfiId, sharedOnly);
+    await service.get(project.id, rfiId, outsiderId);
   }
   await context.requireFiles(payload);
   let recordId = rfiId;
@@ -31,7 +31,7 @@ const rfiHandler: FieldToolHandler = async (input, context) => {
       : validateFieldPayload<UpdateRfiInput>(schemas.updateBody, payload.patch);
     await requireCoordinationReferences(body as Record<string, unknown>, context);
     const reassigned = body.ballInCourtId !== undefined || body.ballInCourtEmail !== undefined;
-    const previous = input.kind === "update_rfi" && reassigned ? await service.get(project.id, rfiId, sharedOnly) : null;
+    const previous = input.kind === "update_rfi" && reassigned ? await service.get(project.id, rfiId, outsiderId) : null;
     const saved = input.kind === "rfi" ? await service.create(project.id, body as CreateRfiInput, actor,
       request.projectRoles?.get(project.id) === "client" ? "shared" : "internal")
       : await service.update(project.id, rfiId, body, actor);

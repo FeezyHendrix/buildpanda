@@ -258,3 +258,5 @@ screenshots/
 !/packages/backend/src/modules/activities/dependency-loop.test.ts
 !/packages/backend/src/modules/feature-flags/coverage.test.ts
 !/packages/backend/src/lib/role-presets.test.ts
+!/packages/backend/src/modules/rfis/visibility.test.ts
+!/packages/frontend/src/lib/follow-up-title.test.ts

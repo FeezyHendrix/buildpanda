@@ -21,6 +21,7 @@ import { ac, isEmployeeRole, roles } from "./permissions.ts";
 import { captureBug } from "./sentry.ts";
 import { sampleProjectRepository } from "../modules/sample-project/repository.ts";
 import { sampleProjectService } from "../modules/sample-project/service.ts";
+import { displayNameFromEmail } from "./display-name.ts";
 import { invalidateAccessContext } from "../plugins/access-cache.ts";
 
 const pool =
@@ -32,23 +33,6 @@ function appUrlFor(path: string, params: Record<string, string> = {}): string {
   const url = new URL(path, config.mail.appUrl);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   return url.toString();
-}
-
-/**
- * Sign-up takes an email and a password only; the real name arrives later, on
- * the onboarding wizard's "Representative" step, which overwrites `user.name`.
- * Until then `name` must still hold something — it is NOT NULL and it greets
- * the user in the verification email and on the dashboard — so derive a
- * stand-in from the email's local part: "jane.doe+builds@acme.com" -> "Jane Doe".
- */
-function displayNameFromEmail(email: string): string {
-  const localPart = (email.split("@")[0] ?? "").replace(/\+.*$/, "");
-  const name = localPart
-    .split(/[._-]+/)
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-  return name || localPart || "New user";
 }
 
 function slugify(value: string): string {

@@ -1,5 +1,5 @@
 import { buildRfiServices } from "./wiring.ts";
-import { isCompanyCaller } from "./access.ts";
+import { rfiViewer } from "./access.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { canProjectPermission } from "../../lib/authorization.ts";
 import { idParams as projectIdParams } from "../../lib/schemas.ts";
@@ -24,7 +24,7 @@ const rfiRoutes: FastifyPluginAsync = async (fastify) => {
     const { id, rfiId } = request.params as { id?: string; rfiId?: string };
     if (!id || !rfiId) return;
     const project = await request.requireProjectPermission(id, "rfis", "view");
-    await service.get(id, rfiId, !isCompanyCaller(request, project));
+    await service.get(id, rfiId, rfiViewer(request, project));
   });
 
   await fastify.register(rfiListRoutes);
@@ -52,7 +52,7 @@ const rfiRoutes: FastifyPluginAsync = async (fastify) => {
     { schema: { params: rfiParams } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "rfis", "view");
-      return service.get(project.id, request.params.rfiId, !isCompanyCaller(request, project));
+      return service.get(project.id, request.params.rfiId, rfiViewer(request, project));
     },
   );
 
@@ -104,7 +104,7 @@ const rfiRoutes: FastifyPluginAsync = async (fastify) => {
         { id: user.id, name: user.name },
         canRespondOfficially,
       );
-      return service.get(project.id, request.params.rfiId, !isCompanyCaller(request, project));
+      return service.get(project.id, request.params.rfiId, rfiViewer(request, project));
     },
   );
 
