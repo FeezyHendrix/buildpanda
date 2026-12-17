@@ -12,6 +12,7 @@ import { dailyLogsRepository } from "./repository.ts";
 import { dailyLogsService } from "./service.ts";
 import { PROGRESS_RECOMPUTE_QUEUE, runProgressRecompute } from "../activities/progress-job.ts";
 import { materialLedgerNotificationQueue } from "../materials-ledger/notification-queue.ts";
+import { enqueueActivityProgress } from "../activity-progress/job.ts";
 
 export function buildDailyLogsService(db: Knex, originalQueue?: Pick<QueueManager, "enqueue">) {
   const queue = materialLedgerNotificationQueue(db, originalQueue);
@@ -27,6 +28,7 @@ export function buildDailyLogsService(db: Knex, originalQueue?: Pick<QueueManage
     assertBuilding: buildingsService(buildings).assertRealBuilding,
     createUpdate: (projectId, input, actor) => updates.create(projectId, input, actor),
     fillTemplate: (projectId, templateId, responses) => templates.fill(projectId, templateId, responses),
+    readProgress: (data) => enqueueActivityProgress(originalQueue, db, data),
     markActivityInProgress: async (projectId, activityId) => {
       const current = await activitiesRepo.findById(activityId).catch(() => undefined);
       if (current && current.status === "Planned") {

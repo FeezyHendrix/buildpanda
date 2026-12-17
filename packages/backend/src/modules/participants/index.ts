@@ -1,3 +1,4 @@
+import { workspaceTeamEntries } from "./workspace-members.ts";
 import type { Knex } from "knex";
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import { assertCanGrant, ROLE_PRESET_SIDES, type GrantValidationContext } from "../../lib/authorization.ts";
@@ -67,7 +68,7 @@ const participantRoutes: FastifyPluginAsync = async (fastify) => {
       : undefined;
     const ctx: GrantValidationContext = {
       userId: request.user!.id,
-      orgRoles: request.orgRoles,
+      orgRoles: request.orgRoles, projectMemberships: request.projectMemberships,
       orgPermissions: request.orgPermissions,
       projectRoles: request.projectRoles,
       projectSectionPermissions: request.projectSectionPermissions,
@@ -149,6 +150,7 @@ const participantRoutes: FastifyPluginAsync = async (fastify) => {
           createdAt: String(project.created_at),
         });
       }
+      participants.push(...(await workspaceTeamEntries(db, project, new Set(participants.flatMap((p) => (p.userId ? [p.userId] : []))))));
       return participants;
     },
   );
@@ -207,6 +209,8 @@ const participantRoutes: FastifyPluginAsync = async (fastify) => {
           pending: false,
         });
       }
+      const members = await workspaceTeamEntries(db, project, new Set(assignees.flatMap((a) => (a.userId ? [a.userId] : []))));
+      assignees.push(...members.map((m) => ({ ...m, pending: false })));
       return assignees;
     },
   );

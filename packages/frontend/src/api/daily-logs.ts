@@ -58,6 +58,8 @@ export interface LinkDailyLogActivityInput {
   logDate: string;
   activityId: string;
   hoursLogged: number;
+  /** Quantity put in place that day, in the activity's unit. */
+  quantityDone?: number | null;
   /** Opt-in: also post a client-facing "site work logged" update. */
   postUpdate?: boolean;
 }
@@ -121,7 +123,7 @@ export const dailyLogsApi = {
   linkActivity: (
     projectId: string,
     logDate: string,
-    body: { activityId: string; hoursLogged: number; postUpdate?: boolean },
+    body: { activityId: string; hoursLogged: number; quantityDone?: number | null; postUpdate?: boolean },
   ) =>
     api.post<{ projectId: string; logDate: string; activityId: string; hoursLogged: number }>(
       `/projects/${projectId}/daily-logs/${logDate}/activities`,

@@ -49,10 +49,10 @@ export async function recordFixture() {
   const project = { id: "scope-site", ownerId: "scope-owner", organizationId: "scope-org" };
   let ctx: EnrichedAccessContext;
   function asParticipant(grants: Record<string, readonly string[]> = ownGrants, role = "quantity_surveyor", userId = "scope-crew") {
-    ctx = { userId, orgRoles: new Map(), orgPermissions: new Map(), projectRoles: new Map([[project.id, role]]), projectGrants: new Map([[project.id, grants]]), projectSectionPermissions: new Map() };
+    ctx = { userId, orgRoles: new Map(), orgPermissions: new Map(), projectRoles: new Map([[project.id, role]]), projectMemberships: new Map(), projectGrants: new Map([[project.id, grants]]), projectSectionPermissions: new Map() };
   }
   function asOrganization(role: string) {
-    ctx = { userId: "scope-crew", orgRoles: new Map([["scope-org", role]]), orgPermissions: new Map([["scope-org", resolvePermissionMap(role, [])]]), projectRoles: new Map(), projectGrants: new Map(), projectSectionPermissions: new Map() };
+    ctx = { userId: "scope-crew", orgRoles: new Map([["scope-org", role]]), orgPermissions: new Map([["scope-org", resolvePermissionMap(role, [])]]), projectRoles: new Map(), projectMemberships: new Map(), projectGrants: new Map(), projectSectionPermissions: new Map() };
   }
   asParticipant();
   const user = () => ({ id: ctx.userId, name: "Crew", email: "crew@scope.invalid", emailVerified: true, image: null, role: "user" });

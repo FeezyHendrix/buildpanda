@@ -49,7 +49,7 @@ async function fixture(run: (db: Knex.Transaction, id: (key: string) => string) 
 }
 
 function reader(db: Knex, id: (key: string) => string, who = "owner") {
-  const context: ToolContext = { db, projectId: id("site"), caller: { user: { id: id(who), name: who }, project: { id: id("site"), ownerId: id("owner"), organizationId: id("org") }, orgRoles: new Map(), projectRoles: new Map(), orgPermissions: new Map(), projectSectionPermissions: new Map(), projectGrants: new Map() } };
+  const context: ToolContext = { db, projectId: id("site"), caller: { user: { id: id(who), name: who }, project: { id: id("site"), ownerId: id("owner"), organizationId: id("org") }, orgRoles: new Map(), projectRoles: new Map(), projectMemberships: new Map(), orgPermissions: new Map(), projectSectionPermissions: new Map(), projectGrants: new Map() } };
   const tools = buildFieldReadTools();
   return async (name: string, args: Record<string, unknown> = {}) => {
     const tool = tools.find((entry) => entry.spec.function.name === name);

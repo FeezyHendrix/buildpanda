@@ -57,7 +57,7 @@ test('persisted narrative references enforce resource, RFI visibility, assignmen
     await tx('proposal_templates').insert({ id: 'image-template', org_id: 'image-org', name: 'Template', pack_sections: JSON.stringify([{ bodyHtml: picture('template-file') }]) });
     await tx('uploaded_files').insert(['shared-file', 'internal-file'].map((id) => ({ id, owner_id: project.ownerId, project_id: project.id, file_name: 'Evidence.png', mime_type: 'image/png', size_bytes: 100, storage_path: `fixture/${id}` })));
     const repository = fileAccessRepository(tx);
-    const ctx: Required<EnrichedAccessContext> = { userId: 'image-crew', orgRoles: new Map(), orgPermissions: new Map(), projectRoles: new Map([[project.id, 'client']]), projectGrants: new Map([[project.id, { rfis: ['view'] }]]), projectSectionPermissions: new Map() };
+    const ctx: Required<EnrichedAccessContext> = { userId: 'image-crew', orgRoles: new Map(), orgPermissions: new Map(), projectRoles: new Map([[project.id, 'client']]), projectMemberships: new Map(), projectGrants: new Map([[project.id, { rfis: ['view'] }]]), projectSectionPermissions: new Map() };
     const request = () => ({ ...ctx, requireAuth: () => ({ id: ctx.userId }), requireProjectAccess: async () => projectRow,
       requireProjectPermission: async (id: string, resource: string, action: string) => { assertProjectPermission({ ...project, id }, ctx, resource, action); return projectRow; },
     }) as unknown as FastifyRequest;

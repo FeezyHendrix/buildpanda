@@ -179,6 +179,8 @@ test("canonical collaboration notifications finish in the transaction and extern
   await fixture(async (db, id) => {
     await db("organizationRole").insert({ id: id("document-role"), organizationId: id("org"), role: "document-reviewer", permission: JSON.stringify({ project: ["view"], documents: ["view"] }) });
     await db("member").where({ id: id("recipient-member") }).update({ role: "document-reviewer" });
+    // A company member hears about a project only once they are on it.
+    await db("project_members").insert({ project_id: id("site"), user_id: id("recipient"), organization_id: id("org") });
     const users = [id("owner"), id("crew"), id("denied"), id("recipient")];
     const access = accessContextRepository(db), batched = await access.loadMany(users);
     for (const userId of users) assert.deepEqual(batched.get(userId), await access.load(userId));

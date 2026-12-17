@@ -15,6 +15,12 @@ interface OrgRoleRow {
   permission: string;
 }
 
+/** A company member added to a project; grants null means what their company role allows. */
+interface ProjectMemberRow {
+  project_id: string;
+  grants: Record<string, string[]> | null;
+}
+
 interface ParticipantRoleRow {
   project_id: string;
   role: string;
@@ -26,6 +32,7 @@ export interface AccessContextRows {
   memberRows: MemberRoleRow[];
   customRoleRows: OrgRoleRow[];
   participantRows: ParticipantRoleRow[];
+  membershipRows: ProjectMemberRow[];
 }
 
 export interface AccessCache {
@@ -43,7 +50,8 @@ declare module "fastify" {
 // org membership/role changes go through /api/auth). Writes we own invalidate
 // explicitly, so participant changes apply immediately.
 const TTL_SECONDS = 60;
-const KEY_PREFIX = "buildpanda:access-ctx:";
+// v2: rows now carry project memberships; a v1 entry without them must never be read.
+const KEY_PREFIX = "buildpanda:access-ctx:v2:";
 const localCaches = new Set<AccessCache>();
 
 // Invalidation for callers outside the Fastify plugin — the better-auth

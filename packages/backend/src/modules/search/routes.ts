@@ -1,3 +1,4 @@
+import { projectReach } from "../../lib/authorization.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { searchRepository } from "./repository.ts";
 import { searchService } from "./service.ts";
@@ -20,10 +21,11 @@ const searchRoutes: FastifyPluginAsync = async (fastify) => {
     { schema: { querystring: searchQuery } },
     async (request) => {
       const user = request.requireAuth();
+      const reach = projectReach(request);
       return service.search(user.id, {
         query: request.query.q,
-        orgIds: [...request.orgRoles.keys()],
-        participantProjectIds: [...request.projectRoles.keys()],
+        orgIds: reach.companyIds,
+        participantProjectIds: reach.projectIds,
         ...(request.query.limit !== undefined ? { limit: request.query.limit } : {}),
       });
     },

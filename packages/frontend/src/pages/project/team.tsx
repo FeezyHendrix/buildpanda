@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { CreateButton } from "@/components/molecules/create-button";
 import { InviteParticipantDrawer } from "@/components/molecules/invite-participant-drawer";
+import { AddCompanyMembersDrawer } from "@/components/molecules/add-company-members-drawer";
+import { Button } from "@/components/atoms/button";
+import { canResourceAction } from "@/lib/project-types";
 import { useSetPageTitle } from "@/contexts/page-title-context";
 import { useUrlState } from "@/hooks/use-url-state";
 import { useProjectContext } from "@/layouts/project-layout";
@@ -18,7 +21,10 @@ const TAB_IDS = TEAM_TABS.map((t) => t.id);
  */
 export default function ProjectTeam() {
   useSetPageTitle("My Team", "The people on this project and the contacts delivering it.");
-  const { project } = useProjectContext();
+  const { project, access } = useProjectContext();
+  const canManageTeam = Boolean(access && canResourceAction(access, "participants", "manage"));
+  const isCompanyProject = Boolean(access?.organizationId);
+  const [addOpen, setAddOpen] = useState(false);
   const [tab, setTab] = useUrlState<TeamTabId>("tab", "team", TAB_IDS);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -39,9 +45,14 @@ export default function ProjectTeam() {
     <div className="w-full px-4 py-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <TeamTabs value={tab} onChange={setTab} />
-        <CreateButton size="lg" onClick={tab === "team" ? openInvite : () => setCreateOpen(true)}>
-          {tab === "team" ? "Invite member" : "Add Contact"}
-        </CreateButton>
+        <div className="flex flex-wrap items-center gap-2">
+          {tab === "team" && canManageTeam && isCompanyProject ? (
+            <Button variant="secondary" size="lg" onClick={() => setAddOpen(true)}>Add member</Button>
+          ) : null}
+          <CreateButton size="lg" onClick={tab === "team" ? openInvite : () => setCreateOpen(true)}>
+            {tab === "team" ? "Invite member" : "Add Contact"}
+          </CreateButton>
+        </div>
       </div>
 
       {tab === "team" ? (
@@ -49,6 +60,8 @@ export default function ProjectTeam() {
       ) : (
         <ContactsTab projectId={project.id} createOpen={createOpen} onCreateOpenChange={setCreateOpen} />
       )}
+
+      <AddCompanyMembersDrawer projectId={project.id} open={addOpen} onOpenChange={setAddOpen} />
 
       <InviteParticipantDrawer
         key={editTarget ? editTarget.id : "invite"}

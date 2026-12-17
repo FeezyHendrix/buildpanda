@@ -14,7 +14,7 @@ const project = { id: "site", owner_id: "owner", organization_id: "workspace" };
 const building = { id: "building", project_id: "site", name: "Main building", kind: "real", status: "active", code: null, progress_percent: 0, sort_order: 0 };
 const participant = (grants: Record<string, string[]> = {}): EnrichedAccessContext => ({
   userId: "crew", orgRoles: new Map(), orgPermissions: new Map(),
-  projectRoles: new Map([["site", "client"]]), projectSectionPermissions: new Map(),
+  projectRoles: new Map([["site", "client"]]), projectMemberships: new Map(), projectSectionPermissions: new Map(),
   projectGrants: new Map([["site", grants]]),
 });
 
@@ -76,7 +76,7 @@ test("building discovery works with multiple-building management disabled and pr
       { ...participant(), orgRoles: new Map([["workspace", "owner"]]), orgPermissions: new Map([["workspace", new Map([["buildings", new Set(["view", "manage"])]])]]) },
       participant({ buildings: ["view"] }),
       participant({}),
-      { ...participant(), projectRoles: new Map(), projectGrants: new Map() },
+      { ...participant(), projectRoles: new Map(), projectMemberships: new Map(), projectGrants: new Map() },
     ];
     for (const caller of callers) {
       state.caller = caller;

@@ -1,3 +1,4 @@
+import { projectReach } from "../../lib/authorization.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { BadRequestError } from "../../lib/errors.ts";
 import { idParams as projectIdParams } from "../../lib/schemas.ts";
@@ -375,7 +376,7 @@ const messagingRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const user = request.requireAuth();
       if (!request.query.q) return [];
-      const rows = await messagingAccessRepository(fastify.db).accessibleProjectIds(user.id, [...request.orgRoles.keys()], [...request.projectRoles.keys()]);
+      const rows = await messagingAccessRepository(fastify.db).accessibleProjectIds(user.id, projectReach(request).companyIds, projectReach(request).projectIds);
       const requestedTypes = request.query.types
         ? request.query.types.split(",").map((t) => t.trim()).filter(Boolean)
         : undefined;

@@ -21,6 +21,7 @@ export async function messagingDiscoveryContext(db: Knex, userId: string, scope:
     user: field.user, project: { id: field.project.id, ownerId: field.project.owner_id, organizationId: field.project.organization_id },
     orgRoles: field.request.orgRoles, projectRoles: field.request.projectRoles ?? new Map(), orgPermissions: field.request.orgPermissions,
     projectSectionPermissions: field.request.projectSectionPermissions ?? new Map(), projectGrants: field.request.projectGrants ?? new Map(),
+    projectMemberships: field.request.projectMemberships,
   }, readableResource: (resource) => messagingReadResourceEnabled(access.features, resource) };
   return { access, field, context };
 }

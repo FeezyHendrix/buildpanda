@@ -69,7 +69,7 @@ test("material authorization resolves current grants, organization, account stat
   const deps: MaterialLogAuthorizationDeps = {
     userById: async (id) => ({ id, name: "Crew", banned }),
     loadAccess: async (userId) => ({ userId, orgRoles: new Map(), orgPermissions: new Map(),
-      projectRoles: new Map([["site", "site_agent"]]), projectGrants: new Map([["site", grants]]) }),
+      projectRoles: new Map([["site", "site_agent"]]), projectMemberships: new Map(), projectGrants: new Map([["site", grants]]) }),
     projectById: async (id) => id === "site" ? { id, owner_id: "owner", organization_id: "company" } : undefined,
     isEnabled: async () => enabled,
   };

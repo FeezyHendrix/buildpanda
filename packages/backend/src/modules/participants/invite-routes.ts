@@ -1,3 +1,4 @@
+import { projectReach } from "../../lib/authorization.ts";
 import type { Knex } from "knex";
 import type { FastifyPluginAsync } from "fastify";
 import { BadRequestError, NotFoundError } from "../../lib/errors.ts";
@@ -108,11 +109,13 @@ const participantInviteRoutes: FastifyPluginAsync = async (fastify) => {
   // --- Client/company dashboard: projects I can see ---
   fastify.get("/me/projects", async (request) => {
     const user = request.requireAuth();
-    const orgIds = [...request.orgRoles.keys()];
-    const participantProjectIds = await db("project_participants")
-      .where({ user_id: user.id })
-      .whereNot("status", "revoked")
-      .pluck("project_id");
+    // Every project of a company they run; otherwise only projects they were added or invited to.
+    const reach = projectReach(request);
+    const orgIds = reach.companyIds;
+    const participantProjectIds = [...new Set([
+      ...reach.projectIds,
+      ...(await db("project_participants").where({ user_id: user.id }).whereNot("status", "revoked").pluck("project_id")),
+    ])];
     const rows = await db("projects")
       .where(function () {
         this.where("owner_id", user.id);

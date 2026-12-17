@@ -96,6 +96,9 @@ export interface Activity {
   parentActivityId: string | null;
   predecessors: ActivityDependency[];
   percentComplete: number;
+  plannedQuantity?: number | null;
+  quantityUnit?: string | null;
+  plannedHours?: number | null;
   durationDays: number | null;
   baselineStartAt: string | null;
   baselineEndAt: string | null;

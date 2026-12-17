@@ -14,7 +14,7 @@ import { FILE_STAGING_PERMISSIONS as STAGING_PERMISSIONS } from "@buildpanda/ric
 
 export async function requireFileStaging(request: AuthorizationRequest, projectId: string) {
   const project = await request.requireProjectAccess(projectId);
-  const context = { userId: request.requireAuth().id, orgRoles: request.orgRoles,
+  const context = { userId: request.requireAuth().id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships,
     projectRoles: request.projectRoles, orgPermissions: request.orgPermissions,
     projectSectionPermissions: request.projectSectionPermissions, projectGrants: request.projectGrants };
   if (!STAGING_PERMISSIONS.some(([resource, action]) => canProjectPermission(
@@ -59,7 +59,7 @@ export async function requireFileRead(request: AuthorizationRequest, file: Uploa
         const project = await request.requireProjectAccess(file.project_id);
         if (project.organization_id !== reference.organizationId) continue;
       }
-      assertOrganizationPermission(reference.organizationId, { userId, orgRoles: request.orgRoles, orgPermissions: request.orgPermissions }, reference.resource, reference.action);
+      assertOrganizationPermission(reference.organizationId, { userId, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, orgPermissions: request.orgPermissions }, reference.resource, reference.action);
       return;
     } catch (error) { if (!(error instanceof ForbiddenError || error instanceof NotFoundError)) throw error; }
   }

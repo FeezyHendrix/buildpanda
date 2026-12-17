@@ -145,7 +145,7 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
+        { userId: request.user!.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );
@@ -154,7 +154,7 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
       if (status === "Approved") {
         assertProjectPermission(
           { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-          { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
+          { userId: user.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
           "finances", "approve",
         );
       }
@@ -196,7 +196,7 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
+        { userId: request.user!.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );
@@ -205,7 +205,7 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
       if (status === "Approved") {
         assertProjectPermission(
           { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-          { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
+          { userId: user.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
           "finances", "approve",
         );
       }
@@ -232,7 +232,7 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
+        { userId: request.user!.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );
@@ -267,7 +267,7 @@ const invoiceRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
+        { userId: request.user!.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );

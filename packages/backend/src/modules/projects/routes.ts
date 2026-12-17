@@ -138,7 +138,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
       activeOrg !== null
         ? new Map([[activeOrg, request.orgRoles.get(activeOrg)!]])
         : new Map<string, string>();
-    const result = await service.listForUser(user.id, activeOrgRoles, request.query, { userId: user.id, orgRoles: activeOrgRoles, orgPermissions: request.orgPermissions, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions }, [...request.orgRoles.keys()]);
+    const result = await service.listForUser(user.id, activeOrgRoles, request.query, { userId: user.id, orgRoles: activeOrgRoles, orgPermissions: request.orgPermissions, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions, projectMemberships: request.projectMemberships }, [...request.orgRoles.keys()]);
     // `invited` widens the list without asking for paging, so it keeps the plain array.
     const { invited: _invited, ...filters } = request.query;
     return Object.values(filters).some((v) => v !== undefined) ? result : result.items;
@@ -191,7 +191,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
       await request.requireProjectPermission(request.params.id, "project", "view");
       return service.getByIdForUser(request.params.id, {
         userId: user.id,
-        orgRoles: request.orgRoles,
+        orgRoles: request.orgRoles, projectMemberships: request.projectMemberships,
         projectRoles: request.projectRoles,
       });
     },
@@ -204,7 +204,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       return service.updateBudgetForUser(request.params.id, request.body, {
         userId: user.id,
-        orgRoles: request.orgRoles,
+        orgRoles: request.orgRoles, projectMemberships: request.projectMemberships,
       });
     },
   );
@@ -216,7 +216,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       return service.updateCurrencyForUser(request.params.id, request.body.currency, {
         userId: user.id,
-        orgRoles: request.orgRoles,
+        orgRoles: request.orgRoles, projectMemberships: request.projectMemberships,
       });
     },
   );
@@ -270,7 +270,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       await service.deleteForUser(request.params.id, {
         userId: user.id,
-        orgRoles: request.orgRoles,
+        orgRoles: request.orgRoles, projectMemberships: request.projectMemberships,
       });
       return reply.status(204).send();
     },

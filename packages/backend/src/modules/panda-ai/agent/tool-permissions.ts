@@ -67,6 +67,7 @@ export const TOOL_PERMISSIONS: Record<string, ToolPermission | null> = {
   get_update_comments: { resource: "updates", action: "view" },
   get_daily_logs: { resource: "dailyLog", action: "view" },
   get_daily_log_report_schedule: { resource: "dailyLog", action: "report" },
+  get_activity_progress: { resource: "schedule", action: "view" },
   get_inspections: { resource: "inspections", action: "view" },
   get_risks: { resource: "risks", action: "view" },
   get_permits: { resource: "permits", action: "view" },
@@ -110,7 +111,7 @@ export function permissionFor(name: string): ToolPermission | null | undefined {
 export function callerAccessContext(ctx: ToolContext): EnrichedAccessContext {
   return {
     userId: ctx.caller.user.id,
-    orgRoles: ctx.caller.orgRoles,
+    orgRoles: ctx.caller.orgRoles, projectMemberships: ctx.caller.projectMemberships,
     projectRoles: ctx.caller.projectRoles,
     orgPermissions: ctx.caller.orgPermissions,
     projectSectionPermissions: ctx.caller.projectSectionPermissions,

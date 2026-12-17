@@ -28,6 +28,9 @@ export interface NewActivityRecord {
   parent_activity_id?: string | null;
   predecessors?: string;
   percent_complete?: number;
+  planned_quantity?: number | null;
+  quantity_unit?: string | null;
+  planned_hours?: number | null;
   duration_days?: number | null;
   baseline_start_at?: string | null;
   baseline_end_at?: string | null;
@@ -51,6 +54,9 @@ export interface ActivityUpdatePatch {
   notes?: string | null;
   predecessors?: string;
   percent_complete?: number;
+  planned_quantity?: number | null;
+  quantity_unit?: string | null;
+  planned_hours?: number | null;
   is_milestone?: boolean;
   baseline_start_at?: string | null;
   baseline_end_at?: string | null;

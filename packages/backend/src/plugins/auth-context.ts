@@ -52,6 +52,7 @@ declare module "fastify" {
     projectRoles: ReadonlyMap<string, string>;
     projectSectionPermissions: ReadonlyMap<string, ProjectSectionPermissions>;
     projectGrants: ReadonlyMap<string, Record<string, readonly string[]>>;
+    projectMemberships: ReadonlyMap<string, Record<string, readonly string[]> | null>;
     activeOrganizationId: string | null;
     requireAuth(): AuthUser;
     requireAdmin(): AuthUser;
@@ -135,7 +136,7 @@ const authContextPlugin: FastifyPluginAsync = async (fastify) => {
       const project = await loadProject.call(this, id);
       assertCanAccessProject(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: this.orgRoles, projectRoles: this.projectRoles },
+        { userId: user.id, orgRoles: this.orgRoles, projectRoles: this.projectRoles, projectMemberships: this.projectMemberships },
       );
       return project;
     },
@@ -148,7 +149,7 @@ const authContextPlugin: FastifyPluginAsync = async (fastify) => {
       const project = await loadProject.call(this, id);
       assertCanModifyProject(
         { ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: this.orgRoles },
+        { userId: user.id, orgRoles: this.orgRoles, projectMemberships: this.projectMemberships },
       );
       return project;
     },
@@ -173,6 +174,7 @@ const authContextPlugin: FastifyPluginAsync = async (fastify) => {
           orgPermissions: this.orgPermissions,
           projectSectionPermissions: this.projectSectionPermissions,
           projectGrants: this.projectGrants,
+          projectMemberships: this.projectMemberships,
         },
         resource,
         action,
@@ -187,6 +189,7 @@ const authContextPlugin: FastifyPluginAsync = async (fastify) => {
     request.projectRoles = new Map<string, string>();
     request.projectSectionPermissions = new Map<string, ProjectSectionPermissions>();
     request.projectGrants = new Map<string, Record<string, readonly string[]>>();
+    request.projectMemberships = new Map<string, Record<string, readonly string[]> | null>();
     if (request.url.startsWith("/api/auth/") || isMessagingWebhook(request)) return;
 
     try {
@@ -209,7 +212,7 @@ const authContextPlugin: FastifyPluginAsync = async (fastify) => {
           image: session.user.image ?? null,
           role,
         };
-        let { memberRows, customRoleRows, participantRows } = await fastify.accessCache.load(
+        let { memberRows, customRoleRows, participantRows, membershipRows } = await fastify.accessCache.load(
           session.user.id,
           () => accessRepository.load(session.user.id),
         );
@@ -225,6 +228,7 @@ const authContextPlugin: FastifyPluginAsync = async (fastify) => {
           memberRows = [{ organizationId: activeOrganizationId, role: "owner" }];
           customRoleRows = [];
           participantRows = [];
+          membershipRows = [];
         }
         request.activeOrganizationId = activeOrganizationId;
 
@@ -242,12 +246,13 @@ const authContextPlugin: FastifyPluginAsync = async (fastify) => {
 
         touchLastActivity(fastify.db, session.user.id);
 
-        const resolved = resolveAccessContext(session.user.id, { memberRows, customRoleRows, participantRows });
+        const resolved = resolveAccessContext(session.user.id, { memberRows, customRoleRows, participantRows, membershipRows });
         request.orgRoles = resolved.orgRoles;
         request.orgPermissions = resolved.orgPermissions;
         request.projectRoles = resolved.projectRoles ?? new Map();
         request.projectSectionPermissions = resolved.projectSectionPermissions ?? new Map();
         request.projectGrants = resolved.projectGrants ?? new Map();
+        request.projectMemberships = resolved.projectMemberships;
       }
     } catch (error) {
       request.log.warn({ err: error }, "Failed to resolve auth session");

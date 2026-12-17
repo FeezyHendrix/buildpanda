@@ -124,11 +124,13 @@ export function useLinkDailyLogActivity() {
       logDate,
       activityId,
       hoursLogged,
+      quantityDone,
       postUpdate,
     }: LinkDailyLogActivityInput) =>
       dailyLogsApi.linkActivity(projectId, logDate, {
         activityId,
         hoursLogged,
+        ...(quantityDone !== undefined ? { quantityDone } : {}),
         postUpdate: postUpdate ?? false,
       }),
     onSuccess: (_data, { projectId, logDate }) => {

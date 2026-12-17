@@ -105,6 +105,7 @@ const agentRoutes: FastifyPluginAsync = async (fastify) => {
               },
               orgRoles: request.orgRoles,
               projectRoles: request.projectRoles,
+              projectMemberships: request.projectMemberships,
               orgPermissions: request.orgPermissions,
               projectSectionPermissions: request.projectSectionPermissions,
               projectGrants: request.projectGrants,

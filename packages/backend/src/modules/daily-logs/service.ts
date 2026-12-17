@@ -23,6 +23,8 @@ export interface DailyLogActivityHooks {
     actor: { id: string; name: string },
   ) => Promise<unknown>;
   markActivityInProgress?: (projectId: string, activityId: string) => Promise<void>;
+  /** Reads the day into activity percentages in the background (activity-progress module). */
+  readProgress?: (data: { projectId: string; logDate: string; entryId?: string; activityId?: string }) => Promise<void>;
   /** Validates answers against a project's template and renders them (daily-log-templates module). */
   fillTemplate?: (projectId: string, templateId: string, responses: TemplateResponses) => Promise<FilledEntryForm>;
 }
@@ -66,6 +68,7 @@ export function dailyLogsService(
         activityId: link.activity_id,
         activityName: names.get(link.activity_id) ?? link.activity_id,
         hoursLogged: Number(link.hours_logged),
+        quantityDone: link.quantity_done === null || link.quantity_done === undefined ? null : Number(link.quantity_done),
       });
       linkMap.set(key, list);
     }
@@ -154,11 +157,13 @@ export function dailyLogsService(
         { projectId, buildingId, logDate },
         input.activityId,
         input.hoursLogged,
+        input.quantityDone,
       );
 
       if (hooks.markActivityInProgress) {
         await hooks.markActivityInProgress(projectId, input.activityId).catch(() => undefined);
       }
+      await hooks.readProgress?.({ projectId, logDate, activityId: input.activityId }).catch(() => undefined);
       // Linking hours is a diary entry, not a stakeholder update: the client
       // feed only hears about it when the person logging says so.
       if (hooks.createUpdate && actor && input.postUpdate === true) {
@@ -297,6 +302,7 @@ export function dailyLogsService(
         bodyText,
         form,
       });
+      await hooks.readProgress?.({ projectId, logDate, entryId: row.id }).catch(() => undefined);
       return buildEntry(row, []);
     },
 

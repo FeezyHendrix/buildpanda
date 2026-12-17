@@ -64,7 +64,7 @@ function participant(grants: Record<string, readonly string[]>): AgentCaller {
     user: { id: "usr_gate", name: "QS" },
     project: { id: PROJECT_ID, ownerId: "usr_someone_else", organizationId: ORG_ID },
     orgRoles: new Map(),
-    projectRoles: new Map([[PROJECT_ID, "client"]]),
+    projectRoles: new Map([[PROJECT_ID, "client"]]), projectMemberships: new Map(),
     orgPermissions: new Map(),
     projectSectionPermissions: new Map(),
     projectGrants: new Map([[PROJECT_ID, grants]]),

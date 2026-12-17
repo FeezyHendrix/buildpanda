@@ -35,6 +35,10 @@ export interface ProjectParticipant {
   grants: Record<string, string[]> | null;
   /** The personal link of a pending invite; present only for people who may manage the team. */
   inviteUrl?: string | null;
+  /** "workspace" for someone in the company: their access comes from their company role. */
+  source?: "workspace";
+  /** A company member added to this project, as opposed to an owner or admin who sees every project. */
+  addedToProject?: boolean;
   createdAt: string;
 }
 

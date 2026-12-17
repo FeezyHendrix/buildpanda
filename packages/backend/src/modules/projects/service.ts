@@ -96,7 +96,9 @@ export function projectsService(repository: ProjectsRepository) {
     ): Promise<{ items: Project[]; total: number; page: number; pageSize: number }> {
       const page = Math.max(1, query.page ?? 1);
       const pageSize = query.page === undefined ? 1000 : Math.min(100, Math.max(1, query.pageSize ?? 12));
-      const { rows, total } = await repository.listForUser(ownerId, orgRoles, query, config.timezone, page, pageSize, access ? [...orgRoles.keys()].filter((orgId) => mapAllows(access.orgPermissions.get(orgId) ?? new Map(), "project", "view")) : undefined, access ? [...(access.projectRoles?.keys() ?? [])].filter((id) => canProjectPermission({ id, ownerId: null, organizationId: null }, access, "project", "view")) : undefined, memberOrgIds);
+      const { rows, total } = await repository.listForUser(ownerId, orgRoles, query, config.timezone, page, pageSize, access ? [...orgRoles.keys()].filter((orgId) => mapAllows(access.orgPermissions.get(orgId) ?? new Map(), "project", "view")) : undefined, access ? [...(access.projectRoles?.keys() ?? [])].filter((id) => canProjectPermission({ id, ownerId: null, organizationId: null }, access, "project", "view")) : undefined, memberOrgIds,
+        // Projects a company member was added to, unless their adjusted access there leaves no view.
+        access ? [...access.projectMemberships].filter(([, grants]) => !grants || (grants.project ?? []).includes("view")).map(([id]) => id) : []);
       const ids = rows.map((r) => r.id);
       const [phases, spend] = await Promise.all([
         ids.length ? repository.findPhasesByProjects(ids) : [],

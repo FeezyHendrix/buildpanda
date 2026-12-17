@@ -117,7 +117,9 @@ export function dailyLogsRepository(db: Knex) {
       key: DailyLogKey,
       activityId: string,
       hoursLogged: number,
+      quantityDone?: number | null,
     ): Promise<DailyLogActivityRow> {
+      const quantity = quantityDone === undefined ? {} : { quantity_done: quantityDone === null ? null : String(quantityDone) };
       return withLiveDay(key, async (transaction) => {
         const [row] = await transaction("daily_log_activities")
           .insert({
@@ -126,9 +128,10 @@ export function dailyLogsRepository(db: Knex) {
             log_date: key.logDate,
             activity_id: activityId,
             hours_logged: String(hoursLogged),
+            ...quantity,
           })
           .onConflict(["project_id", "building_id", "log_date", "activity_id"])
-          .merge({ hours_logged: String(hoursLogged) })
+          .merge({ hours_logged: String(hoursLogged), ...quantity })
           .returning<DailyLogActivityRow[]>("*");
         if (!row) throw new Error("Failed to save daily log activity");
         return row;

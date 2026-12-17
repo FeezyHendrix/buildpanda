@@ -36,7 +36,7 @@ const voiceReportRoutes: FastifyPluginAsync = async (fastify) => {
 
       const can = (resource: string, action: string) => canProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: request.requireAuth().id, orgRoles: request.orgRoles, orgPermissions: request.orgPermissions,
+        { userId: request.requireAuth().id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, orgPermissions: request.orgPermissions,
           projectRoles: request.projectRoles, projectSectionPermissions: request.projectSectionPermissions, projectGrants: request.projectGrants }, resource, action);
       const capabilities = computeAccess(project, request).capabilities;
       const workspaceCan = (resource: string, action: string) => !!project.organization_id && request.orgPermissions.get(project.organization_id)?.get(resource)?.has(action) === true;
