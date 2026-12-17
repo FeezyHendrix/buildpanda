@@ -310,6 +310,8 @@ export async function convertProposalToProject(
         email: clientEmail,
         name: proposal.client_name,
         role: "client",
+        // The side decides who may be ball-in-court and who approves; a client invited by hand gets it too.
+        side: "client",
         status: "invited",
         invited_by_id: user.id,
         invite_token: inviteToken,
