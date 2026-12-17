@@ -20,9 +20,14 @@ export type {
   ProjectReportingSnapshot,
 };
 
-export function useReportingSnapshot(projectId: string | undefined) {
+/** Reports are for people allowed to see them; everyone else should not be told they are "unavailable". */
+export function useCanViewReporting(projectId: string | undefined) {
   const access = useProjectAccess(projectId);
-  const allowed = access.data?.capabilities.canViewReporting === true && !access.isError;
+  return access.data?.capabilities.canViewReporting === true && !access.isError;
+}
+
+export function useReportingSnapshot(projectId: string | undefined) {
+  const allowed = useCanViewReporting(projectId);
   const query = useQuery({
     queryKey: reportingKeys.snapshot(projectId ?? "__none__"),
     queryFn: () => {

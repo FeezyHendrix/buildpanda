@@ -11,6 +11,8 @@ import { TakeoffLinkChip, useTakeoffLineStatuses } from "./takeoff-link-chip";
 import { useMatchRates } from "@/hooks/use-rate-library";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { toast } from "@/lib/toast";
+import { useQueryClient } from "@tanstack/react-query";
+import { proposalKeys } from "@/hooks/query-keys";
 
 interface ItemDraft {
   groupLabel: string;
@@ -63,6 +65,7 @@ export function EstimateLineItems({ proposalId, estimate, isDraft, canUpdate, sy
   const statuses = useTakeoffLineStatuses(
     (estimate.items ?? []).flatMap((item) => (item.takeoffSessionId ? [item.takeoffSessionId] : [])),
   );
+  const queryClient = useQueryClient();
   const [savingItems, setSavingItems] = useState(false);
   const [saveItemsError, setSaveItemsError] = useState<string | null>(null);
   const matchRates = useMatchRates();
@@ -126,12 +129,21 @@ export function EstimateLineItems({ proposalId, estimate, isDraft, canUpdate, sy
   }
 
   async function saveItems() {
-    setSavingItems(true);
     setSaveItemsError(null);
+    // Say which line is incomplete; the server's refusal alone read "Failed to save items".
+    const missing = items.findIndex((item) => !item.groupLabel.trim() || !item.description.trim() || !item.unit.trim());
+    if (missing >= 0) {
+      setSaveItemsError(`Line ${missing + 1} needs a group, a description and a unit.`);
+      return;
+    }
+    setSavingItems(true);
     try {
       await proposalsApi.replaceItems(proposalId, estimate.id, itemsToApi(items));
-    } catch {
-      setSaveItemsError("Failed to save items.");
+      // The totals and the send check read the saved estimate, which this refreshes.
+      await queryClient.invalidateQueries({ queryKey: proposalKeys.detail(proposalId) });
+      toast("Lines saved.", "success");
+    } catch (e) {
+      setSaveItemsError(getApiErrorMessage(e, "Could not save the lines. Nothing was changed."));
     } finally {
       setSavingItems(false);
     }
@@ -167,6 +179,7 @@ export function EstimateLineItems({ proposalId, estimate, isDraft, canUpdate, sy
                 value={item.groupLabel}
                 onChange={(e) => updateItem(i, "groupLabel", e.target.value)}
                 placeholder="Group"
+                aria-label={`Line ${i + 1} group`}
                 disabled={!isDraft}
               />
               <ImageTextarea
@@ -174,6 +187,7 @@ export function EstimateLineItems({ proposalId, estimate, isDraft, canUpdate, sy
                 value={item.description}
                 onChange={(e) => updateItem(i, "description", e.target.value)}
                 placeholder="Description"
+                aria-label={`Line ${i + 1} description`}
                 disabled={!isDraft}
               />
               <Input
@@ -184,11 +198,13 @@ export function EstimateLineItems({ proposalId, estimate, isDraft, canUpdate, sy
                 inputMode="decimal"
                 value={item.qty}
                 onChange={(e) => updateItem(i, "qty", e.target.value)}
+                aria-label={`Line ${i + 1} quantity`}
                 disabled={!isDraft}
               />
               <UnitInput
                 value={item.unit}
                 onChange={(v) => updateItem(i, "unit", v)}
+                aria-label={`Line ${i + 1} unit`}
                 disabled={!isDraft}
                 className={INPUT_SM_CLASS}
               />
@@ -196,6 +212,7 @@ export function EstimateLineItems({ proposalId, estimate, isDraft, canUpdate, sy
                 className="h-9 text-xs"
                 value={item.unitRate}
                 onChange={(v) => updateItem(i, "unitRate", v)}
+                aria-label={`Line ${i + 1} rate`}
                 disabled={!isDraft}
                 currencySymbol={symbol}
               />

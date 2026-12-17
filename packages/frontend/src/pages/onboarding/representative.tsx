@@ -87,7 +87,9 @@ export default function OnboardingRepresentative() {
           type="email"
           placeholder="name@mail.com"
           value={email}
-          onChange={(e) => update({ email: e.target.value })}
+          // The account's own address: shown for confirmation, never sent, so it cannot be edited.
+          readOnly
+          disabled
         />
 
         {/* Phone — compound: country-code picker + number input sharing one border */}

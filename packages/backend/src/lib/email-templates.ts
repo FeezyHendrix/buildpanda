@@ -491,9 +491,23 @@ export function projectInviteEmail(options: {
   inviterName: string;
   projectName: string;
   url: string;
+  /** A client follows the build; anyone else joins the team that runs it. */
+  joinsTeam?: boolean;
 }): { subject: string; html: string } {
   const inviter = escapeHtml(options.inviterName);
   const project = escapeHtml(options.projectName);
+  if (options.joinsTeam) {
+    return {
+      subject: `You've been invited to join ${options.projectName} on BuildPanda`,
+      html: renderEmail({
+        preview: `${options.inviterName} invited you to join ${options.projectName}.`,
+        heading: "Join the project team on BuildPanda",
+        bodyHtml: `<p style="margin:0;"><strong style="color:${BRAND.heading};">${inviter}</strong> invited you to join <strong style="color:${BRAND.heading};">${project}</strong>. You'll work from the same tasks, drawings and site records as the rest of the team.</p>`,
+        cta: { label: "Open the project", url: options.url },
+        footnote: "If you weren't expecting this invitation, you can safely ignore this email.",
+      }),
+    };
+  }
   return {
     subject: `You've been invited to follow ${options.projectName} on BuildPanda`,
     html: renderEmail({

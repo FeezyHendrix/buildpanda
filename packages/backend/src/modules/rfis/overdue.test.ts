@@ -36,7 +36,7 @@ test("the list keyword understands RFI numbers", async () => {
   const repo = rfiListRepository({} as never, { query: () => fakeQ } as never);
   for (const q of ["3", "rfi 3", "RFI-3", "rfi-3 "]) {
     captured.length = 0;
-    await repo.search("prj", { q }, false, "2026-11-07", 1, 10);
+    await repo.search("prj", { q }, null, "2026-11-07", 1, 10);
     const ors: unknown[][] = [];
     const b = {
       whereILike() { return this; },

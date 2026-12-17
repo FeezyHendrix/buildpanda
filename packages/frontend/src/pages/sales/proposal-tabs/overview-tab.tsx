@@ -122,7 +122,7 @@ export function OverviewTab({ proposalId }: Props) {
 
       {proposal.brief ? (
         <section className="max-w-3xl">
-          <h2 className="text-caption-l font-semibold text-ink">Brief</h2>
+          <h2 className="text-caption-l font-semibold text-ink">Scope of works <span className="font-normal text-ink-muted">(the client sees this)</span></h2>
           <p className="mt-1 whitespace-pre-line text-caption-l text-ink-subtle">{proposal.brief}</p>
         </section>
       ) : null}

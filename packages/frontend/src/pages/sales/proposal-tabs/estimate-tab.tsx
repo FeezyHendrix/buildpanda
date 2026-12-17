@@ -50,6 +50,8 @@ export function EstimateTab({ proposalId, estimate, currency, projectId, validUn
 
   const isDraft = estimate?.status === "Draft";
   const scheduleComplete = estimate ? Math.abs(scheduleTotal(estimate) - 100) < 0.01 : false;
+  // A ₦0 revision once went to a client because an unsaved line looked saved.
+  const priced = estimate ? Number(estimate.total) > 0 : false;
 
   if (!estimate) {
     return (
@@ -119,8 +121,8 @@ export function EstimateTab({ proposalId, estimate, currency, projectId, validUn
               variant="primary"
               size="sm"
               loading={sendEstimate.isPending}
-              disabled={!scheduleComplete}
-              title={scheduleComplete ? undefined : "Payment stages must total 100 % before sending"}
+              disabled={!scheduleComplete || !priced}
+              title={!priced ? "Add a priced line and save it before sending" : scheduleComplete ? undefined : "Payment stages must total 100 % before sending"}
               onClick={() =>
                 sendEstimate.mutate(estimate.id, {
                   onSuccess: (result) => {
@@ -163,6 +165,11 @@ export function EstimateTab({ proposalId, estimate, currency, projectId, validUn
         </div>
       )}
 
+      {estimate.status === "Draft" && !priced ? (
+        <p className="bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          Add at least one priced line and press Save items before this revision can be sent.
+        </p>
+      ) : null}
       {estimate.status === "Draft" && !scheduleComplete ? (
         <p className="bg-amber-50 px-3 py-2 text-xs text-amber-800">
           Payment stages total {scheduleTotal(estimate)} %. They must make exactly 100 % before this revision can be sent.

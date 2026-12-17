@@ -60,6 +60,7 @@ const PRESENTATION: Record<NotificationType, TypePresentation> = {
   material_negative_stock: { eyebrow: "Negative stock", accent: "warning", ctaLabel: "View Materials" },
   material_low_stock: { eyebrow: "Low stock", accent: "warning", ctaLabel: "View Materials" },
   material_reorder_created: { eyebrow: "Reorder created", accent: "brand", ctaLabel: "View Materials" },
+  proposal_responded: { eyebrow: "Client response", accent: "brand", ctaLabel: "Open the proposal" },
   compliance_doc_expiring: { eyebrow: "Compliance document expiring", accent: "warning", ctaLabel: "View Documents" },
   compliance_doc_expired: { eyebrow: "Compliance document expired", accent: "danger", ctaLabel: "View Documents" },
   invoice_sent: { eyebrow: "Certificate issued", accent: "brand", ctaLabel: "View Certificate" },
@@ -132,6 +133,8 @@ const SECTION: Record<NotificationType, (entityId: string | null) => string> = {
   material_negative_stock: () => "material-log",
   material_low_stock: () => "material-log",
   material_reorder_created: () => "materials",
+  // A proposal has no project yet; resolveUrl sends it to the proposal itself.
+  proposal_responded: () => "overview",
 
   chat_mention: () => "chat",
   chat_dm: () => "chat",
@@ -157,6 +160,7 @@ function resolveUrl(
   entityId: string | null,
 ): string {
   const base = config.mail.appUrl.replace(/\/+$/, "");
+  if (type === "proposal_responded" && entityId) return `${base}/sales/proposals/${encodeURIComponent(entityId)}`;
   if (!projectId) return `${base}/dashboard`;
   const section = SECTION[type];
   if (!section) return `${base}/project/${projectId}/overview`;

@@ -8,6 +8,8 @@ import { proposalTermsRepository } from "./terms-repository.ts";
 import { publicViewService } from "./public-view.ts";
 import { BadRequestError, NotFoundError } from "../../lib/errors.ts";
 import { sendEmail } from "../../lib/mail.ts";
+import { notificationsService } from "../notifications/service.ts";
+import { notificationsRepository } from "../notifications/repository.ts";
 import { proposalResponseEmail } from "../../lib/email-templates.ts";
 import { config } from "../../config/index.ts";
 import { publicTokenRateLimit } from "../../plugins/security.ts";
@@ -131,6 +133,23 @@ const publicProposalRoutes: FastifyPluginAsync = async (fastify) => {
           await ctx.proposals.logEvent(proposal.id, "client_change_requested", null, eventMeta);
         }
       });
+
+      // The person who sent the proposal hears at once, in the app and by email.
+      // The company inbox below is optional and empty for most new companies.
+      const sender = await fastify.db("proposals").where({ id: proposal.id }).first<{ created_by: string | null } | undefined>("created_by");
+      const recipients = sender?.created_by
+        ? [sender.created_by]
+        : await fastify.db("member").where({ organizationId: orgId }).whereIn("role", ["owner", "admin"]).pluck("userId");
+      const verb = action === "accept" ? "accepted" : action === "decline" ? "declined" : "asked for changes to";
+      const notifications = notificationsService(notificationsRepository(fastify.db), fastify.queue);
+      for (const userId of recipients) {
+        await notifications.notify(userId, "proposal_responded", {
+          title: `${responderName} ${verb} ${proposal.numberLabel}`,
+          body: message ? `${proposal.title}: "${message}"` : proposal.title,
+          ctaUrl: `/sales/proposals/${proposal.id}`,
+          entityId: proposal.id,
+        }).catch((err) => fastify.log.error({ err }, "Failed to notify about the proposal response"));
+      }
 
       const org = await fastify.db("organization").where({ id: orgId }).select("contact_email", "name").first();
       const notifyEmail = (org?.contact_email as string | undefined) ?? null;

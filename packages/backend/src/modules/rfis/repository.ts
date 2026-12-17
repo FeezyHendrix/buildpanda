@@ -1,3 +1,4 @@
+import { onlyVisibleTo } from "./access.ts";
 import type { Knex } from "knex";
 import type {
   RfiCommentRow,
@@ -118,7 +119,7 @@ export function rfisRepository(db: Knex) {
       const q = base().where("r.project_id", projectId);
       if (filter.status) q.andWhere("r.status", filter.status);
       if (filter.ballInCourtId) q.andWhere("r.ball_in_court_id", filter.ballInCourtId);
-      if (filter.sharedOnly) q.andWhere("r.visibility", "shared");
+      if (filter.outsiderId) onlyVisibleTo(q, filter.outsiderId);
       if (filter.stageId) q.whereExists(
         db("change_requests as change").select("change.id")
           .where("change.id", db.ref("r.change_request_id"))
@@ -129,6 +130,12 @@ export function rfisRepository(db: Knex) {
 
     findById(id: string): Promise<RfiRow | undefined> {
       return base().where("r.id", id).select(...select).first();
+    },
+
+    /** The name shown for a ball-in-court person picked by id alone. */
+    async userName(userId: string): Promise<string | null> {
+      const row = await db("user").where({ id: userId }).first<{ name: string | null } | undefined>("name");
+      return row?.name ?? null;
     },
 
     async commentCounts(rfiIds: string[]): Promise<Map<string, number>> {

@@ -11,7 +11,7 @@ interface UnitInputProps {
   placeholder?: string;
 }
 
-export function UnitInput({ value, onChange, className, disabled, id, placeholder = "Select or type unit…" }: UnitInputProps) {
+export function UnitInput({ value, onChange, className, disabled, id, placeholder = "Select or type unit…", "aria-label": ariaLabel }: UnitInputProps) {
   return (
     <ComboInput
       id={id}
@@ -19,6 +19,7 @@ export function UnitInput({ value, onChange, className, disabled, id, placeholde
       value={value || null}
       onChange={(v) => onChange(v ?? "")}
       placeholder={placeholder}
+        aria-label={ariaLabel}
       emptyText="Press to use a custom unit."
       className={className}
       disabled={disabled}

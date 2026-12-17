@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { dataCommitmentApi } from "@/api/data-commitment";
 import { authClient } from "@/lib/auth-client";
-import { useMyOrgRole } from "@/hooks/use-organization";
+import { useActiveOrganizationId, useMembers, useMyOrgRole } from "@/hooks/use-organization";
 
 const dataCommitmentKey = ["data-commitment", "status"] as const;
 
@@ -36,6 +36,10 @@ export function useDataCommitmentState() {
   const accountType = (session?.user as { accountType?: string | null } | undefined)?.accountType ?? null;
   const isWorkspaceOwner = role === "owner" && accountType !== "project_owner";
   const { data: status, isPending } = useDataCommitment(isWorkspaceOwner);
+  // Until the members list arrives nobody looks like the owner, which let a tour start just before this dialog.
+  const orgId = useActiveOrganizationId();
+  const members = useMembers(orgId);
+  const roleKnown = !orgId || accountType === "project_owner" || !members.isPending;
   const open = isWorkspaceOwner && !isPending && status?.accepted === false;
-  return { open, settled: !isWorkspaceOwner || !isPending };
+  return { open, settled: roleKnown && (!isWorkspaceOwner || !isPending) };
 }

@@ -12,6 +12,7 @@ import { TaskImageGallery } from "./task-image-gallery";
 import { TaskCommentsPanel } from "./task-comments-panel";
 import { TaskCompleteToggle } from "./task-complete-toggle";
 import { Badge } from "@/components/atoms/badge";
+import { formatLongDate } from "@/lib/formatters";
 
 interface TaskDetailSheetProps {
   open: boolean;
@@ -273,6 +274,14 @@ export function TaskDetailSheet({
                     <span className="text-xs text-[#9CA3AF]">Unassigned</span>
                   )}
                 </div>
+              </div>
+
+              {/* Due date: set on the form and shown on the card, so the detail shows it too. */}
+              <div className="mt-6">
+                <p className="text-[13px] font-medium text-[#1E1E1E]">Due date</p>
+                <p className={cn("mt-2 text-sm", displayTask.dueDate ? "text-[#1E1E1E]" : "text-xs text-[#9CA3AF]")}>
+                  {displayTask.dueDate ? formatLongDate(displayTask.dueDate) : "No due date"}
+                </p>
               </div>
             </div>
 

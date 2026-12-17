@@ -1,4 +1,5 @@
 import type { Knex } from "knex";
+import { onlyVisibleTo } from "../rfis/access.ts";
 import type { AttentionKind, AttentionRow } from "./types.ts";
 
 /**
@@ -8,13 +9,13 @@ import type { AttentionKind, AttentionRow } from "./types.ts";
 export function attentionRepository(db: Knex) {
   const shape = (kind: AttentionKind, q: Knex.QueryBuilder) => q.select(db.raw("? as kind", [kind]));
 
-  const sources: Record<AttentionKind, (projectId: string, sharedOnly: boolean) => Knex.QueryBuilder> = {
-    rfi: (projectId, sharedOnly) => {
+  const sources: Record<AttentionKind, (projectId: string, outsiderId: string | null) => Knex.QueryBuilder> = {
+    rfi: (projectId, outsiderId) => {
       const q = db("rfis as r")
         .leftJoin("user as u", "u.id", "r.ball_in_court_id")
         .where("r.project_id", projectId)
         .whereIn("r.status", ["Draft", "Open", "InReview"]);
-      if (sharedOnly) q.andWhere("r.visibility", "shared");
+      if (outsiderId) onlyVisibleTo(q, outsiderId);
       return shape("rfi", q).select(
         "r.id",
         db.raw("('RFI-' || r.number || ' ' || r.subject) as title"),
@@ -96,8 +97,8 @@ export function attentionRepository(db: Knex) {
   };
 
   return {
-    async candidates(projectId: string, kinds: AttentionKind[], sharedOnly: boolean): Promise<AttentionRow[]> {
-      const rows = await Promise.all(kinds.map((k) => sources[k](projectId, sharedOnly) as Promise<AttentionRow[]>));
+    async candidates(projectId: string, kinds: AttentionKind[], outsiderId: string | null): Promise<AttentionRow[]> {
+      const rows = await Promise.all(kinds.map((k) => sources[k](projectId, outsiderId) as Promise<AttentionRow[]>));
       return rows.flat();
     },
   };

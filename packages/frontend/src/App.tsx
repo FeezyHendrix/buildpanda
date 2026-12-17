@@ -334,12 +334,12 @@ export const router = sentryCreateBrowserRouter([
   },
   {
     path: "/messages",
-    element: <RequireAuth><Messages /></RequireAuth>,
+    element: <RequireAuth allowWithoutSetup><Messages /></RequireAuth>,
   },
   {
     path: "/my-build",
     element: (
-      <RequireAuth>
+      <RequireAuth allowWithoutSetup>
         <MyBuild />
       </RequireAuth>
     ),
@@ -374,7 +374,7 @@ export const router = sentryCreateBrowserRouter([
     // org/participant checks are the real authorization.
     path: "/project/:projectId",
     element: (
-      <RequireAuth>
+      <RequireAuth allowWithoutSetup>
         <ProjectLayout />
       </RequireAuth>
     ),

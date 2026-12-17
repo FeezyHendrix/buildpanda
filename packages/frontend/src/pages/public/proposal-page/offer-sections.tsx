@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { ContentText, RichContent } from "@/components/molecules/rich-content";
 import type { BuyingListLine, Estimate, PackSection, PublicCompany } from "@/api/proposals";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/atoms/table";
@@ -81,6 +82,9 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
 }
 Row.displayName = "Row";
 
+/** Cell padding that leaves room for every column on a phone. */
+const TIGHT = "px-3 sm:px-6";
+
 export function PriceSection({ estimate, currency }: { estimate: Estimate; currency: string }) {
   const grouped = estimate.clientVisibleDetail === "groups";
   return (
@@ -91,22 +95,28 @@ export function PriceSection({ estimate, currency }: { estimate: Estimate; curre
           <Table>
             <TableHead>
               <tr>
-                <TableHeaderCell>{grouped ? "Section" : "Description"}</TableHeaderCell>
-                {grouped ? null : <TableHeaderCell align="right">Qty</TableHeaderCell>}
-                {grouped ? null : <TableHeaderCell align="right">Rate</TableHeaderCell>}
-                <TableHeaderCell align="right">Total</TableHeaderCell>
+                <TableHeaderCell className={TIGHT}>{grouped ? "Section" : "Description"}</TableHeaderCell>
+                {grouped ? null : <TableHeaderCell align="right" className={TIGHT}>Qty</TableHeaderCell>}
+                {/* On a phone the rate moves under the quantity, so every line's Total fits without scrolling sideways. */}
+                {grouped ? null : <TableHeaderCell align="right" className={cn(TIGHT, "hidden sm:table-cell")}>Rate</TableHeaderCell>}
+                <TableHeaderCell align="right" className={TIGHT}>Total</TableHeaderCell>
               </tr>
             </TableHead>
             <TableBody>
               {estimate.items.map((item) => (
                 <TableRow key={item.id}>
-                  <TableCell>
+                  <TableCell className={TIGHT}>
                     <p className="font-medium text-gray-800"><ContentText value={item.description} /></p>
                     {!grouped && item.groupLabel ? <p className="text-xs text-gray-400">{item.groupLabel}</p> : null}
                   </TableCell>
-                  {grouped ? null : <TableCell align="right" className="text-gray-600">{item.qty} {item.unit}</TableCell>}
-                  {grouped ? null : <TableCell align="right" className="text-gray-600">{fmt(item.unitRate, currency)}</TableCell>}
-                  <TableCell align="right" className="font-medium text-gray-800">{fmt(item.total, currency)}</TableCell>
+                  {grouped ? null : (
+                    <TableCell align="right" className={cn(TIGHT, "text-gray-600")}>
+                      {item.qty} {item.unit}
+                      <span className="block whitespace-nowrap text-xs text-gray-400 sm:hidden">at {fmt(item.unitRate, currency)}</span>
+                    </TableCell>
+                  )}
+                  {grouped ? null : <TableCell align="right" className={cn(TIGHT, "hidden text-gray-600 sm:table-cell")}>{fmt(item.unitRate, currency)}</TableCell>}
+                  <TableCell align="right" className={cn(TIGHT, "font-medium text-gray-800")}>{fmt(item.total, currency)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

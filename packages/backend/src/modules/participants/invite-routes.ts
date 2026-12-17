@@ -1,6 +1,7 @@
 import type { Knex } from "knex";
 import type { FastifyPluginAsync } from "fastify";
 import { BadRequestError, NotFoundError } from "../../lib/errors.ts";
+import { displayNameFromEmail } from "../../lib/display-name.ts";
 import type { ParticipantRow } from "./types.ts";
 
 const tokenParams = {
@@ -92,6 +93,11 @@ const participantInviteRoutes: FastifyPluginAsync = async (fastify) => {
             invite_token: null,
             updated_at: now,
           });
+        }
+             // Invited people skip the setup wizard that would replace the stand-in
+        // name made from their email, so the name the inviter typed is used.
+        if (invite.name?.trim() && user.name === displayNameFromEmail(user.email)) {
+          await trx("user").where({ id: user.id }).update({ name: invite.name.trim(), updatedAt: now });
         }
       });
       await fastify.accessCache.invalidate(user.id);

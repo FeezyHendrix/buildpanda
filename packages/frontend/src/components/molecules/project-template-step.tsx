@@ -20,8 +20,11 @@ const TEMPLATE_ICONS: Record<string, string> = {
 
 /** "46 - 138 Weeks" when the template knows its range, else its planned length. */
 export function templateWeeksLabel(template: Pick<ProjectTemplateSummary, "totalWeeks" | "minWeeks" | "maxWeeks">): string {
-  return template.minWeeks !== undefined && template.maxWeeks !== undefined
+  // A range whose ends match ("46 - 46 Weeks") is one length.
+  return template.minWeeks !== undefined && template.maxWeeks !== undefined && template.minWeeks !== template.maxWeeks
     ? `${template.minWeeks} - ${template.maxWeeks} Weeks`
+    : template.minWeeks !== undefined && template.minWeeks === template.maxWeeks
+    ? `${template.minWeeks} Weeks`
     : `${template.totalWeeks} Weeks`;
 }
 

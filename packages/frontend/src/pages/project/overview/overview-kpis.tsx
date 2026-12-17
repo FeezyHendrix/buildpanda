@@ -169,7 +169,7 @@ export function OverviewKpis({ project, className }: { project: Project; classNa
   ].join(" · ");
 
   return (
-    <section className={cn("grid grid-cols-1 gap-5.75 sm:grid-cols-2 lg:grid-cols-3", className)}>
+    <section className={cn("grid grid-cols-1 gap-5.75 sm:grid-cols-2", canViewCosts ? "lg:grid-cols-3" : "lg:grid-cols-4", className)}>
       <OverviewStatCard
         dataTour="construction-progress"
         label="Construction Progress"

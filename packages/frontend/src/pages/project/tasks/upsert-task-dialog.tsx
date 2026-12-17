@@ -178,7 +178,7 @@ export function UpsertTaskDialog({
         label="Title"
         value={title}
         onChange={setTitle}
-        placeholder="e.g Rob a bank"
+        placeholder="e.g. Order diesel for the excavator"
         autoFocus
       />
 

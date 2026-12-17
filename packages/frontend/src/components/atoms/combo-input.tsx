@@ -7,6 +7,8 @@ interface ComboInputProps {
   value: string | null;
   onChange: (value: string | null) => void;
   placeholder?: string;
+  /** What a screen reader announces; the placeholder disappears once there is a value. */
+  "aria-label"?: string;
   emptyText?: string;
   className?: string;
   disabled?: boolean;
@@ -45,6 +47,7 @@ function ComboInput({
   value,
   onChange,
   placeholder = "Select or type…",
+  "aria-label": ariaLabel,
   emptyText = "Keep typing to use a custom value.",
   className,
   disabled,
@@ -78,6 +81,7 @@ function ComboInput({
         <Combobox.Input
           id={inputId}
           placeholder={placeholder}
+          aria-label={ariaLabel}
           className="h-full w-full bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400"
         />
         <Combobox.Trigger

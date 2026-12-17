@@ -12,14 +12,14 @@ export function rfiListService(list: RfiListRepository, rfis: RfisRepository) {
   const forList = (rfi: Rfi, companyCaller: boolean): Rfi => (companyCaller ? rfi : { ...rfi, ballInCourtEmail: null });
 
   return {
-    async page(projectId: string, query: RfiListQuery, companyCaller: boolean): Promise<RfiPage> {
-      const sharedOnly = !companyCaller;
+    async page(projectId: string, query: RfiListQuery, outsiderId: string | null): Promise<RfiPage> {
+      const companyCaller = outsiderId === null;
       const today = localToday();
       const page = Math.max(1, query.page ?? 1);
       const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, query.pageSize ?? DEFAULT_PAGE_SIZE));
       const [{ rows, total }, counts] = await Promise.all([
-        list.search(projectId, query, sharedOnly, today, page, pageSize),
-        list.counts(projectId, sharedOnly, today),
+        list.search(projectId, query, outsiderId, today, page, pageSize),
+        list.counts(projectId, outsiderId, today),
       ]);
       const commentCounts = await rfis.commentCounts(rows.map((r) => r.id));
       return {
@@ -32,9 +32,9 @@ export function rfiListService(list: RfiListRepository, rfis: RfisRepository) {
     },
 
     /** The plain array the existing page reads; same filters, no paging. */
-    async all(projectId: string, query: RfiListQuery, companyCaller: boolean): Promise<Rfi[]> {
-      const sharedOnly = !companyCaller;
-      const { rows } = await list.search(projectId, query, sharedOnly, localToday(), 1, 1000);
+    async all(projectId: string, query: RfiListQuery, outsiderId: string | null): Promise<Rfi[]> {
+      const companyCaller = outsiderId === null;
+      const { rows } = await list.search(projectId, query, outsiderId, localToday(), 1, 1000);
       const commentCounts = await rfis.commentCounts(rows.map((r) => r.id));
       return rows.map((r) => forList(toRfi(r, commentCounts.get(r.id) ?? 0), companyCaller));
     },

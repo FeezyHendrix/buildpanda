@@ -14,6 +14,9 @@ function money(amount: number | null, currency: string): string {
 
 export default function MyBuild() {
   const { data: projects = [], isLoading, error, refetch } = useMyProjects();
+  const { data: session } = authClient.useSession();
+  // A homeowner follows their build; anyone else here was invited onto a team.
+  const homeowner = (session?.user as { accountType?: string | null } | undefined)?.accountType === "project_owner";
   const navigate = useNavigate();
 
   async function signOut() {
@@ -32,7 +35,14 @@ export default function MyBuild() {
 
       <main className="mx-auto w-full max-w-7xl px-6 py-10">
         <h1 className="text-2xl font-medium text-gray-900">My Build</h1>
-        <p className="mt-1 text-sm text-gray-500">Follow your project's progress, approve selections and ask questions.</p>
+        <p className="mt-1 text-sm text-gray-500">
+          {homeowner ? "Follow your project's progress, approve selections and ask questions." : "The projects you have been invited to work on."}
+        </p>
+        {!homeowner ? (
+          <Link to="/onboarding" className="mt-2 inline-block text-sm font-medium text-primary-500 hover:text-primary-600">
+            Set up your own company
+          </Link>
+        ) : null}
 
       <PersonalWork projects={projects} />
         <div className="mt-8">

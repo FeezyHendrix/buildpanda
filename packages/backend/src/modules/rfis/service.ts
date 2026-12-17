@@ -1,3 +1,4 @@
+import { outsiderMaySee } from "./access.ts";
 import { ForbiddenError, NotFoundError } from "../../lib/errors.ts";
 import { generateId } from "../../lib/ids.ts";
 import type { NotificationsService } from "../notifications/service.ts";
@@ -73,13 +74,15 @@ export function rfisService(
       return events.map(toEvent);
     },
 
-    async get(projectId: string, rfiId: string, sharedOnly = false): Promise<RfiDetail> {
+    /** `outsiderId` is set when someone outside the company is looking (see `rfiViewer`). */
+    async get(projectId: string, rfiId: string, outsiderId: string | null = null): Promise<RfiDetail> {
       const row = await loadRow(projectId, rfiId);
-      if (sharedOnly && row.visibility !== "shared") throw new NotFoundError("RFI");
+      if (outsiderId && !outsiderMaySee(row, outsiderId)) throw new NotFoundError("RFI");
       const comments = await repository.listComments(rfiId);
       const events = await repository.listEvents(rfiId);
-      const visibleComments = sharedOnly
-        ? comments.filter((c) => !c.is_proposed_response)
+      const visibleComments = outsiderId
+        // Other people's drafts stay internal, but your own reply never vanishes after you post it.
+        ? comments.filter((c) => !c.is_proposed_response || c.author_id === outsiderId)
         : comments;
       return {
         ...toRfi(row, comments.length),
@@ -95,6 +98,8 @@ export function rfisService(
       visibility: RfiVisibility,
     ): Promise<Rfi> {
       const hasAssignee = Boolean(input.ballInCourtId) || Boolean(input.ballInCourtEmail);
+      // A drawing comment names its assignee by id only; without this the RFI showed nobody in court.
+      const ballInCourtName = input.ballInCourtName ?? (input.ballInCourtId ? await repository.userName(input.ballInCourtId) : null);
       const row = await repository.create({
         id: generateId("rfi"),
         project_id: projectId,
@@ -105,7 +110,7 @@ export function rfisService(
         priority: input.priority ?? "Normal",
         visibility,
         ball_in_court_id: input.ballInCourtId ?? null,
-        ball_in_court_name: input.ballInCourtName ?? null,
+        ball_in_court_name: ballInCourtName,
         ball_in_court_email: input.ballInCourtEmail ?? null,
         assignee_role: input.assigneeRole ?? null,
         due_date: input.dueDate ?? null,

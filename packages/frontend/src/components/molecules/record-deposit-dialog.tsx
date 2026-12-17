@@ -78,7 +78,7 @@ export function RecordDepositDialog({ open, onOpenChange, projectId, currency }:
       open={open}
       onOpenChange={onOpenChange}
       title="Record funding"
-      description="Money the client has put into the project. This is funding, not certification — it does not change what has been certified or paid on the contract."
+      description="Money the client has put into the project. This is funding, not certification. It does not change what has been certified or paid on the contract."
       submitLabel="Record Funding"
       submitDisabled={!isValid || !proofUpload.allowed}
       submitting={fund.isPending || proofUpload.isPending}

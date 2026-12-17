@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { useOnboardingContext } from "@/layouts/onboarding-layout";
+import { clearOnboardingDraft, useOnboardingContext } from "@/layouts/onboarding-layout";
 import { useCompleteOnboarding } from "@/hooks/use-onboarding";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/atoms/button";
@@ -83,6 +83,17 @@ export default function OnboardingUsage() {
   }
 
   function handleComplete() {
+    // Without this a missing answer only came back as "Request failed" on the last step.
+    if (!data.companyName.trim() || !data.country || !data.companySize) {
+      toast("Your company details are missing. Fill in step 1 again.", "error");
+      navigate("/onboarding");
+      return;
+    }
+    if (!data.firstName.trim() || !data.lastName.trim()) {
+      toast("Your name is missing. Fill in step 2 again.", "error");
+      navigate("/onboarding/representative");
+      return;
+    }
     completeOnboarding.mutate(
       {
         companyName: data.companyName,
@@ -98,7 +109,7 @@ export default function OnboardingUsage() {
       {
         // The mutation seeds the status cache from the response, so the guard on
         // /dashboard already sees completed:true by the time we land.
-        onSuccess: () => navigate("/dashboard"),
+        onSuccess: () => { clearOnboardingDraft(); navigate("/dashboard"); },
         onError: (err) => {
           const msg = err instanceof Error ? err.message : "Could not save onboarding data";
           toast(msg, "error");

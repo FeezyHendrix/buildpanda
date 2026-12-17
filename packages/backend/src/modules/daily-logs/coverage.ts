@@ -5,7 +5,7 @@ import type { DailyLogsRepository } from "./repository.ts";
 export interface DailyLogCoverage {
   /** First day counted: the works start date, or the first log if work started earlier. */
   from: string | null;
-  /** Last day counted: yesterday — today is not missed until it is over. */
+  /** Last day counted: yesterday, or today once today is logged. Today is never missed. */
   to: string | null;
   workingDays: number;
   daysLogged: number;
@@ -70,15 +70,17 @@ export async function dailyLogCoverage(
     : earliestLog;
   if (!start) return empty;
 
-  // Yesterday: a day is not missed while it is still being worked.
-  const yesterday = isoDate(new Date(now().getTime() - 86_400_000));
-  if (yesterday < start) return { ...empty, from: start, to: null };
+  // Up to yesterday: a day is not missed while it is still being worked. Today
+  // counts once its log is written, or day one of a job read "0 of 0" under a log.
+  const today = isoDate(now());
+  const end = logged.has(today) ? today : isoDate(new Date(now().getTime() - 86_400_000));
+  if (end < start) return { ...empty, from: start, to: null };
 
-  const dates = workingDatesBetween(`${start}T00:00:00.000Z`, `${yesterday}T00:00:00.000Z`, calendar);
+  const dates = workingDatesBetween(`${start}T00:00:00.000Z`, `${end}T00:00:00.000Z`, calendar);
   const missedDates = dates.filter((date) => !logged.has(date));
   return {
     from: start,
-    to: yesterday,
+    to: end,
     workingDays: dates.length,
     daysLogged: dates.length - missedDates.length,
     daysMissed: missedDates.length,

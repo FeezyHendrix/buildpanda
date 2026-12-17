@@ -42,6 +42,17 @@ const INITIAL_DATA: OnboardingData = {
   usage: [],
 };
 
+// A refresh or the email link opens a fresh page; the answers must survive it.
+const DRAFT_KEY = "buildpanda:onboarding-draft";
+function readDraft(): OnboardingData {
+  try {
+    return { ...INITIAL_DATA, ...JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "{}") };
+  } catch {
+    return INITIAL_DATA;
+  }
+}
+export const clearOnboardingDraft = () => { try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* nothing kept */ } };
+
 // ── Context ───────────────────────────────────────────────────────────────────
 
 interface OnboardingContextValue {
@@ -85,10 +96,14 @@ function CheckIcon() {
 
 export default function OnboardingLayout() {
   const { pathname } = useLocation();
-  const [data, setData] = useState<OnboardingData>(INITIAL_DATA);
+  const [data, setData] = useState<OnboardingData>(readDraft);
 
   const update = useCallback((partial: Partial<OnboardingData>) => {
-    setData((prev) => ({ ...prev, ...partial }));
+    setData((prev) => {
+      const next = { ...prev, ...partial };
+      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(next)); } catch { /* Private browsing: the answers last until a refresh. */ }
+      return next;
+    });
   }, []);
 
   const stepIndex = STEPS.findIndex((s) => s.path === pathname);
