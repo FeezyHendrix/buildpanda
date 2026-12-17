@@ -85,7 +85,7 @@ export function BudgetSheetTab() {
 
       <p className="mt-4 text-[11px] leading-[16px] text-[#737373]">
         Each cell is the cumulative % of the phase reached by the end of that month; the amount
-        beneath is what the month bills. Recorded, not transacted — BuildPanda logs money that
+        beneath is what the month bills. Recorded, not transacted: BuildPanda logs money that
         moved off-platform.
       </p>
 

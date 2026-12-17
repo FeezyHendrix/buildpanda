@@ -54,6 +54,28 @@ export function buildBudgetCategories(
   return categories;
 }
 
+/**
+ * Estimate groups → priced build stages, for a proposal with no take-off
+ * programme. Each group becomes a stage worth its lines' net total, with any
+ * contingency spread over the stages in proportion, so the stages carry the
+ * whole pre-tax price. VAT stays off: valuations add it to what a stage bills.
+ */
+export function estimateGroupStages(items: EstimateItem[], contingencyPct: number): Array<{ name: string; value: number }> {
+  const byGroup = new Map<string, number>();
+  for (const item of items) {
+    const name = item.groupLabel.trim() || "Works";
+    byGroup.set(name, (byGroup.get(name) ?? 0) + item.total);
+  }
+  const subtotal = [...byGroup.values()].reduce((sum, total) => sum + total, 0);
+  if (subtotal <= 0) return [];
+  const net = round2(subtotal * (1 + contingencyPct / 100));
+  const stages = [...byGroup.entries()].map(([name, total]) => ({ name, value: round2((total / subtotal) * net) }));
+  // Rounding lands on the last stage, so the stages add up to the price exactly.
+  const last = stages[stages.length - 1]!;
+  last.value = round2(last.value + net - stages.reduce((sum, stage) => sum + stage.value, 0));
+  return stages;
+}
+
 /** Walks parent links up to the outline-level-1 task that owns a task. */
 function stageTaskOf(task: PreconProgrammeTask, byId: Map<string, PreconProgrammeTask>): PreconProgrammeTask | null {
   let current: PreconProgrammeTask | undefined = task;
