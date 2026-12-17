@@ -5,7 +5,7 @@ import { messagingAgentApi } from "@/api/messaging-agent";
 import { useSession } from "@/stores/auth";
 import { useActiveOrganizationId } from "@/hooks/use-organization";
 import { useBuildings } from "@/hooks/use-buildings";
-import { participantKeys, useProjectAccess } from "@/hooks/use-participants";
+import { participantKeys, useProjectAccess, useProjectAccessKey } from "@/hooks/use-participants";
 import { messagingConnectionKeys } from "@/hooks/query-keys";
 import { canConnectMessaging, channelConnectUrl, connectionChannel, type MessagingChannelOption } from "@/lib/messaging-connection";
 
@@ -15,6 +15,7 @@ export function useMessagingConnection(projectId: string, buildingId: string | u
   const organizationId = useActiveOrganizationId() ?? null;
   const userId = session.data?.user.id ?? "";
   const access = useProjectAccess(projectId);
+  const accessKey = useProjectAccessKey(projectId);
   const [online, setOnline] = useState(navigator.onLine);
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -28,7 +29,8 @@ export function useMessagingConnection(projectId: string, buildingId: string | u
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   function requireCurrent(scope: typeof current.current) {
     const active = current.current;
-    const state = client.getQueryState(participantKeys.access(projectId));
+    // The exact key: without the user and workspace suffix nothing is found and every check failed.
+    const state = client.getQueryState(accessKey);
     if (!mounted.current || !navigator.onLine || !active.permitted || active.projectId !== scope.projectId || active.buildingId !== scope.buildingId || active.userId !== scope.userId ||
       active.organizationId !== scope.organizationId || state?.isInvalidated || state?.error || state?.data !== access.data || !canConnectMessaging(access.data)) {
       throw new Error(`Project access changed. Reopen this project before connecting ${option.label}.`);
@@ -36,13 +38,11 @@ export function useMessagingConnection(projectId: string, buildingId: string | u
   }
   const status = useQuery({
     queryKey: messagingConnectionKeys.status(userId, organizationId, projectId, access.data?.permissions),
-    queryFn: async ({ signal }) => {
-      const scope = current.current;
-      requireCurrent(scope);
-      const result = await messagingAgentApi.status(signal);
-      requireCurrent(scope);
-      return result;
-    },
+    // A read of the caller's own connections: the server decides which projects
+    // they may connect, and the card renders only while `permitted` holds for
+    // the current access. Re-checking access here turned every access refetch
+    // during a poll into a reported error; the connect action keeps the check.
+    queryFn: ({ signal }) => messagingAgentApi.status(signal),
     enabled: permitted, retry: false, gcTime: 0,
     refetchInterval: permitted ? 5_000 : false,
     refetchOnWindowFocus: "always", refetchOnReconnect: "always",

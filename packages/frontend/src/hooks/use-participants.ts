@@ -33,11 +33,18 @@ export function usePermissionCatalog() {
  * Scoped to the current user and workspace; an invalid or expired snapshot
  * never grants access.
  */
+/** The access query's exact cache key: scoped to the signed-in user and active workspace. */
+export function useProjectAccessKey(projectId: string | undefined) {
+  const { data: session } = useSession();
+  const identity = `${session?.user.id ?? ""}:${session?.session.activeOrganizationId ?? ""}`;
+  return [...participantKeys.access(projectId ?? "__none__"), identity];
+}
+
 export function useProjectAccess(projectId: string | undefined) {
   const { data: session } = useSession();
   const identity = `${session?.user.id ?? ""}:${session?.session.activeOrganizationId ?? ""}`;
   const queryClient = useQueryClient();
-  const key = [...participantKeys.access(projectId ?? "__none__"), identity];
+  const key = useProjectAccessKey(projectId);
   const query = useQuery({ queryKey: key, queryFn: () => participantsApi.getAccess(projectId!), enabled: Boolean(projectId && session?.user.id), staleTime: 5 * 60_000, gcTime: 60 * 60_000 });
   // Only "updated" means data changed. Every useQuery also reports its options while it
   // renders; answering those restarted this layout's render without end and crashed the page.
