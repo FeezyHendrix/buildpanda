@@ -374,7 +374,7 @@ export const router = sentryCreateBrowserRouter([
     // org/participant checks are the real authorization.
     path: "/project/:projectId",
     element: (
-      <RequireAuth>
+      <RequireAuth projectRoute>
         <ProjectLayout />
       </RequireAuth>
     ),

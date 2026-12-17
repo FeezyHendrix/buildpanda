@@ -72,7 +72,9 @@ function ProjectSidebar({ project, className, access, open = false, onClose, onO
       return !prev;
     });
   };
-  const isClient = access?.relationship !== "company";
+  // Only the client gets the homeowner menu; an invited site agent or engineer
+  // gets the team menu, which already hides what their grants do not allow.
+  const isClient = access?.relationship?.toLowerCase() === "client";
   const { data: channels = [] } = useProjectChannels(project.id);
   const { data: allChannels = [] } = useAllChannels();
   // DMs are global (project_id null), so they are NOT returned by the per-project

@@ -75,7 +75,8 @@ export function useTour({ tourKey, steps, enabled }: UseTourOptions) {
   }, []);
 
   return {
-    active,
+    // Never drawn over the commitment dialog, even if it opens after the tour began.
+    active: active && !commitment.open,
     index,
     step: steps[index],
     total: steps.length,

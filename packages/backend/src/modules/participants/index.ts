@@ -1,6 +1,7 @@
 import type { Knex } from "knex";
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import { assertCanGrant, ROLE_PRESET_SIDES, type GrantValidationContext } from "../../lib/authorization.ts";
+import { presetRoleKey } from "../../lib/role-presets.ts";
 import { ConflictError, NotFoundError } from "../../lib/errors.ts";
 import { generateId } from "../../lib/ids.ts";
 import { sendEmail } from "../../lib/mail.ts";
@@ -219,7 +220,7 @@ const participantRoutes: FastifyPluginAsync = async (fastify) => {
       validateGrants(request, project, request.body.grants);
 
       const email = request.body.email.trim().toLowerCase();
-      const role = request.body.role?.trim() || "client";
+      const role = presetRoleKey(request.body.role?.trim() || "client");
 
       if (email === user.email.toLowerCase()) {
         throw new ConflictError("You already have access to this project — no need to invite yourself.");
@@ -262,6 +263,7 @@ const participantRoutes: FastifyPluginAsync = async (fastify) => {
           inviterName: user.name,
           projectName: project.name,
           url: inviteUrl,
+          joinsTeam: role !== "client",
         });
         await sendEmail({
           to: email,
@@ -289,8 +291,9 @@ const participantRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "participants", "manage");
       validateGrants(request, project, request.body.grants);
       const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
-      if (request.body.role) patch.role = request.body.role;
-      if (request.body.side) patch.side = request.body.side;
+      if (request.body.role) patch.role = presetRoleKey(request.body.role);
+      const presetSide = request.body.role ? ROLE_PRESET_SIDES[presetRoleKey(request.body.role)] : undefined;
+      if (request.body.side ?? presetSide) patch.side = request.body.side ?? presetSide;
       if (request.body.status) patch.status = request.body.status;
       if (request.body.permissions !== undefined) patch.permissions = JSON.stringify(request.body.permissions);
       if (request.body.grants !== undefined) patch.grants = JSON.stringify(request.body.grants);

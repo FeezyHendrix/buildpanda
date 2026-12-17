@@ -7,6 +7,7 @@ import { useProjectInvitation } from "@/hooks/use-project-invitation";
 import { errorMessage, getApiErrorStatus } from "@/lib/api-error";
 import { signInPath } from "@/lib/return-path";
 import logo from "@/assets/images/logo.svg";
+import { roleLabel } from "@/pages/project/team/shared";
 
 export default function AcceptProjectInvite() {
   const { token = "" } = useParams();
@@ -22,6 +23,7 @@ export default function AcceptProjectInvite() {
 function InvitationContent({ invitation }: { invitation: ReturnType<typeof useProjectInvitation> }) {
   const { preview, session, user, emailMatches, join, accept, switchAccount, destination } = invitation;
   const invite = preview.data;
+  const joinsTeam = invite ? invite.role.toLowerCase() !== "client" : false;
   if (preview.isPending || session.isPending) return <div className="flex justify-center"><Spinner size="md" /></div>;
   if (preview.error) {
     if (getApiErrorStatus(preview.error) === 404) return <p className="text-sm text-ink-muted">This invitation is invalid or has been withdrawn. Ask the person who invited you for a new link.</p>;
@@ -33,14 +35,14 @@ function InvitationContent({ invitation }: { invitation: ReturnType<typeof usePr
 
   return <div className="flex flex-col gap-6">
     <div>
-      <h1 className="text-2xl font-medium text-ink">Follow {invite.projectName}</h1>
+      <h1 className="text-2xl font-medium text-ink">{joinsTeam ? "Join" : "Follow"} {invite.projectName}</h1>
       <p className="mt-2 text-sm text-ink-muted">
-        {invite.inviterName ? `${invite.inviterName} invited you` : "You've been invited"} to follow this build as the {invite.role}.
+        {invite.inviterName ? `${invite.inviterName} invited you` : "You've been invited"} to {joinsTeam ? "join this build" : "follow this build"} as the {roleLabel(invite.role)}.
       </p>
     </div>
     {user && emailMatches ? <>
       <Button size="lg" loading={accept.isPending || session.isFetching} onClick={join}>
-        {accept.isError ? "Try again" : "Open my portal"}
+        {accept.isError ? "Try again" : joinsTeam ? "Open the project" : "Open my portal"}
       </Button>
       {accept.error ? <p role="alert" className="text-sm text-negative-600">{errorMessage(accept.error, "Could not accept the invitation. Please try again.")}</p> : null}
     </> : null}

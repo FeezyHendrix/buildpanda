@@ -10,7 +10,7 @@ import { useStageScope } from "@/contexts/stage-scope-context";
 import { useProjectUpdates } from "@/hooks/use-updates";
 import { useBuildings } from "@/hooks/use-buildings";
 import { useFeatureFlag, useFeatureFlagState } from "@/hooks/use-feature-flags";
-import { useReportingSnapshot } from "@/hooks/use-reporting-snapshot";
+import { useCanViewReporting, useReportingSnapshot } from "@/hooks/use-reporting-snapshot";
 import { useTour } from "@/hooks/use-tour";
 import { CONSTRUCTION_TOUR_KEY, CONSTRUCTION_TOUR_STEPS } from "@/lib/tour-steps";
 import { useProjectRiskFactors } from "@/hooks/use-risks";
@@ -62,8 +62,17 @@ function BuildingRow({ building, projectId }: { building: Building; projectId: s
   );
 }
 
+const TITLE = /^(mr|mrs|ms|miss|dr|engr|arc|qs|chief|prof|barr|pastor|alhaji|alhaja)\.?$/i;
+/** "Mrs Ngozi Okoro" is greeted as "Mrs Okoro", the way people address each other on site. */
+function greetingName(name: string | null | undefined): string {
+  const words = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (words.length > 1 && TITLE.test(words[0]!)) return `${words[0]} ${words[words.length - 1]}`;
+  return words[0] || "there";
+}
+
 export default function ProjectOverview() {
   const { project } = useProjectContext();
+  const canViewReporting = useCanViewReporting(project.id);
   const { selectedStageId } = useStageScope();
   const { data: session } = useSession();
   const { data: updates = [] } = useProjectUpdates(project.id, selectedStageId);
@@ -77,7 +86,7 @@ export default function ProjectOverview() {
   );
   const realBuildings = buildings.filter((b) => b.kind === "real");
 
-  const firstName = (session?.user?.name ?? "").trim().split(" ")[0] || "there";
+  const firstName = greetingName(session?.user?.name);
   const recent = updates.slice(0, RECENT_UPDATE_LIMIT);
   const finance = snapshot.data?.finance;
 
@@ -126,9 +135,11 @@ export default function ProjectOverview() {
         <ProgrammeCard project={project} />
       </div>
 
-      <div className="overview-rise mt-5.75" style={rise(2)}>
-        <HealthSection projectId={project.id} />
-      </div>
+      {canViewReporting ? (
+        <div className="overview-rise mt-5.75" style={rise(2)}>
+          <HealthSection projectId={project.id} />
+        </div>
+      ) : null}
 
       <FeatureGate flag="projects.weather">
         <div className="overview-rise mt-5.75" style={rise(3)}>

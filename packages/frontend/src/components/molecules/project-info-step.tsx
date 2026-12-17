@@ -247,7 +247,7 @@ function ProjectInfoStep({
             {/* City / Area */}
             <TextInput
               label="City / Area"
-              placeholder="Give a name to your project"
+              placeholder="e.g. Lekki"
               value={city}
               onChange={onCityChange}
               optional

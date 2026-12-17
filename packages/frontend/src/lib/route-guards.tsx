@@ -116,7 +116,7 @@ function FullScreenLoader() {
 }
 
 /** Any signed-in user (owners may be participants, staff may own builds). */
-export function RequireAuth({ children }: { children: ReactNode }) {
+export function RequireAuth({ children, projectRoute = false }: { children: ReactNode; projectRoute?: boolean }) {
   const { isPending, signedIn, accountType } = useGuardSession();
   const gate = useOnboardingGate(accountType);
   if (isPending) return <FullScreenLoader />;
@@ -127,7 +127,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   // The wizard names the company that brands every proposal and document, so an
   // un-onboarded workspace cannot use the app. The invite-acceptance routes are
   // deliberately NOT behind this guard, so an invitee can still join an org.
-  if (gate === "required") return <Navigate to="/onboarding" replace />;
+  // A project is opened through its own participant grant. Someone invited to
+  // another company's build has an empty workspace of their own, and must not
+  // be made to set it up before they can see the job they were invited to.
+  if (gate === "required" && !projectRoute) return <Navigate to="/onboarding" replace />;
   return (
     <>
       {children}

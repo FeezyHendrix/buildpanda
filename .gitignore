@@ -257,3 +257,4 @@ screenshots/
 # Programme links and feature flag coverage.
 !/packages/backend/src/modules/activities/dependency-loop.test.ts
 !/packages/backend/src/modules/feature-flags/coverage.test.ts
+!/packages/backend/src/lib/role-presets.test.ts

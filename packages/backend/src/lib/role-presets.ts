@@ -333,3 +333,13 @@ export const ROLE_PRESET_SIDES: Record<string, "client" | "contractor" | "consul
   materials_approver: "contractor",
   guest: "client",
 };
+
+/**
+ * The web form sends a preset's label ("Site Agent"). Every role rule keys on
+ * "site_agent", so a label stored as-is was never a client and had no side.
+ */
+export function presetRoleKey(role: string): string {
+  const trimmed = role.trim();
+  const key = trimmed.toLowerCase().replace(/[\s-]+/g, "_");
+  return key in ROLE_PRESET_SIDES ? key : trimmed;
+}
