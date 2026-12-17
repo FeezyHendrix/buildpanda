@@ -30,6 +30,7 @@ const projectListQuery = {
     sort: { type: "string", enum: PROJECT_SORTS },
     page: { type: "integer", minimum: 1 },
     pageSize: { type: "integer", minimum: 1, maximum: 100 },
+    invited: { type: "boolean" },
   },
 } as const;
 
@@ -137,8 +138,10 @@ const projectRoutes: FastifyPluginAsync = async (fastify) => {
       activeOrg !== null
         ? new Map([[activeOrg, request.orgRoles.get(activeOrg)!]])
         : new Map<string, string>();
-    const result = await service.listForUser(user.id, activeOrgRoles, request.query, { userId: user.id, orgRoles: activeOrgRoles, orgPermissions: request.orgPermissions, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions });
-    return Object.values(request.query).some((v) => v !== undefined) ? result : result.items;
+    const result = await service.listForUser(user.id, activeOrgRoles, request.query, { userId: user.id, orgRoles: activeOrgRoles, orgPermissions: request.orgPermissions, projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions }, [...request.orgRoles.keys()]);
+    // `invited` widens the list without asking for paging, so it keeps the plain array.
+    const { invited: _invited, ...filters } = request.query;
+    return Object.values(filters).some((v) => v !== undefined) ? result : result.items;
   });
 
   fastify.post<{ Body: CreateProjectInput }>(

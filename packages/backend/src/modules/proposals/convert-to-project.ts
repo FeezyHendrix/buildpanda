@@ -14,7 +14,7 @@ import { carryRisksAndStatementsToProject } from "../method-statements/handoff.t
 import { ADVANCE_MILESTONE } from "../finances/claim-chain.ts";
 import {
   areasToSelections,
-  buildBudgetCategories,
+  buildBudgetCategories, estimateGroupStages,
   formatBytes,
   plansToDocuments,
   programmeToSeed,
@@ -58,6 +58,7 @@ function buildSeeds(
       })
     : [];
   const budget = sources.estimate ? buildBudgetCategories(ids.projectId, sources.items, sources.estimate.contingencyPct) : [];
+  const groupStages = sources.estimate ? estimateGroupStages(sources.items, sources.estimate.contingencyPct) : [];
   const materials = rowsToMaterialOrders(sources.rows, {
     projectId: ids.projectId,
     currency: ids.currency,
@@ -72,7 +73,7 @@ function buildSeeds(
   const selections = areasToSelections(sources.rows, { projectId: ids.projectId, currency: ids.currency, createdBy: ids.ownerId });
   const weeks = sources.programme ? programmeWeeks(sources.programme.startDate, sources.programme.finishDate) : null;
   const setup = setupFromStructure(sources.session?.structureContext ?? null, sources.proposal.location, weeks);
-  return { programme, milestones, budget, materials, drawings, selections, setup, startDate };
+  return { programme, milestones, budget, groupStages, materials, drawings, selections, setup, startDate };
 }
 
 function previewSections(sources: ConvertSources, seeds: ReturnType<typeof buildSeeds>): ConvertPreviewSection[] {
@@ -85,7 +86,9 @@ function previewSections(sources: ConvertSources, seeds: ReturnType<typeof build
       p ? p.phases.length + p.activities.length + p.keyDates.length : 0,
       p
         ? `${p.phases.length} stages · ${p.activities.length} activities · ${p.keyDates.length} key dates${unverified > 0 ? ` · ${unverified} tasks not yet verified` : ""}`
-        : "No programme on the take-off: one placeholder stage will be created",
+        : seeds.groupStages.length > 0
+          ? `No programme: ${seeds.groupStages.length} stages from the estimate groups, priced from the estimate`
+          : "No programme on the take-off: one placeholder stage will be created",
       p !== null,
     ],
     [
@@ -149,8 +152,16 @@ export async function previewConversion(
   const warnings: string[] = [];
   if (proposal.status !== "Accepted" && !proposal.project_id) warnings.push("Only an accepted proposal can be converted.");
   if (!sources.estimate) warnings.push("The proposal has no estimate; contract sum will be zero.");
-  if (!sources.session) warnings.push("No take-off is linked to this proposal; stages and materials cannot be derived.");
-  if (seeds.programme === null && sources.session) warnings.push("The take-off has no programme; a single placeholder stage will be created.");
+  if (!sources.session) {
+    warnings.push(seeds.groupStages.length > 0
+      ? "No take-off is linked to this proposal; materials cannot be derived, and the stages come from the estimate groups."
+      : "No take-off is linked to this proposal; stages and materials cannot be derived.");
+  }
+  if (seeds.programme === null && sources.session) {
+    warnings.push(seeds.groupStages.length > 0
+      ? "The take-off has no programme; the stages come from the estimate groups."
+      : "The take-off has no programme; a single placeholder stage will be created.");
+  }
   if (sources.schedule.length === 0) warnings.push("No payment schedule; no milestones will be created.");
   return {
     proposalId: proposal.id,
@@ -238,6 +249,19 @@ export async function convertProposalToProject(
       await trx("project_phases").insert(seeds.programme.phases);
       if (seeds.programme.activities.length > 0) await trx("activities").insert(seeds.programme.activities);
       if (seeds.programme.keyDates.length > 0) await trx("key_dates").insert(seeds.programme.keyDates);
+    } else if (seeds.groupStages.length > 0) {
+      // No programme: the estimate's groups are the stages, priced net of VAT, so
+      // the budget and valuations start from the price the client signed.
+      await trx("project_phases").insert(seeds.groupStages.map((stage, index) => ({
+        id: generateId("phase"),
+        project_id: projectId,
+        building_id: buildingId,
+        name: stage.name,
+        status: "Pending",
+        date_range: null,
+        sort_order: index,
+        value: stage.value,
+      })));
     } else {
       // no programme to derive stages from: one honest placeholder, not a fixed list
       await trx("project_phases").insert({
@@ -334,7 +358,7 @@ export async function convertProposalToProject(
         clientInvited: Boolean(clientEmail),
         include,
         seeded: {
-          stages: seeds.programme?.phases.length ?? 1,
+          stages: seeds.programme?.phases.length ?? (seeds.groupStages.length || 1),
           activities: seeds.programme?.activities.length ?? 0,
           milestones: seeds.milestones.length,
           materials: seeds.materials.orders.length,

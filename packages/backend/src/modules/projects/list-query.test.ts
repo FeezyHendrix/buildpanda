@@ -48,3 +48,16 @@ test("project list defaults to recently updated", async () => {
   await projectsRepository(db).listForUser("user_1", new Map());
   assert.match(queries.at(-1)!.sql, /order by "updated_at" desc, "id" asc/);
 });
+
+test("invited projects in a company the caller does not belong to join the list only on request", async () => {
+  const workspace = new Map([["org_own", "owner"]]);
+  const plain = recordingDb();
+  await projectsRepository(plain.db).listForUser("user_1", workspace, {}, "UTC", 1, 1000, undefined, undefined, ["org_own"]);
+  const participants = plain.queries[0]!;
+  assert.doesNotMatch(participants.sql, /not in/);
+
+  const invited = recordingDb();
+  await projectsRepository(invited.db).listForUser("user_1", workspace, { invited: true }, "UTC", 1, 1000, undefined, undefined, ["org_own"]);
+  const widened = invited.queries[0]!;
+  assert.match(widened.sql, /"p"\."organization_id" in \(\$\d+\) or "p"\."organization_id" not in \(\$\d+\)/);
+});
