@@ -59,6 +59,9 @@ async function fixture() {
   app.get("/sent-error", async (_request, reply) =>
     reply.code(409).send({ error: "Conflict" }),
   );
+  app.post("/api/auth/*", async (_request, reply) =>
+    reply.code(401).send({ message: "Invalid email or password" }),
+  );
   await app.ready();
   return { app, reports, recorded, service };
 }
@@ -101,6 +104,9 @@ test("permission failures and explicit error replies remain unchanged and are re
     assert.equal(denied.statusCode, 403);
     const conflict = await f.app.inject("/sent-error");
     assert.equal(conflict.statusCode, 409);
+    // A wrong password is a person mistyping, not a fault: it does not alert.
+    const wrongPassword = await f.app.inject({ method: "POST", url: "/api/auth/sign-in/email" });
+    assert.equal(wrongPassword.statusCode, 401);
     await f.service.flush();
     assert.equal(f.reports.length, 2);
     assert.ok(f.reports.every((report) => report.level === "warning"));

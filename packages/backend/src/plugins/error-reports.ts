@@ -29,6 +29,15 @@ export function requestErrorContext(request: FastifyRequest): ErrorContext {
       : undefined,
   };
 }
+/**
+ * The auth library answers a wrong password or an expired sign-in link with 401.
+ * That is a person mistyping, not a fault, so it does not alert. Repeated
+ * attempts still alert through the rate limiter's 429.
+ */
+function isRejectedSignIn(request: FastifyRequest, status: number): boolean {
+  return status === 401 && (request.routeOptions.url ?? "").startsWith("/api/auth/");
+}
+
 const errorReportsPlugin: FastifyPluginAsync<ErrorReportPluginOptions> = async (
   app,
   options,
@@ -56,7 +65,8 @@ const errorReportsPlugin: FastifyPluginAsync<ErrorReportPluginOptions> = async (
     if (
       reply.statusCode < 400 ||
       reported.has(request) ||
-      request.routeOptions.url === "/error-reports"
+      request.routeOptions.url === "/error-reports" ||
+      isRejectedSignIn(request, reply.statusCode)
     )
       return;
     capture(new Error(`HTTP ${reply.statusCode} response`), {
