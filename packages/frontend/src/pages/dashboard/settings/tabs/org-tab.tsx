@@ -7,6 +7,7 @@ import { FormSection } from "@/components/atoms/form-section";
 import { TextInput } from "@/components/atoms/text-input";
 import { TextArea } from "@/components/atoms/text-area";
 import { cn } from "@/lib/utils";
+import { ChargesVatRow } from "@/components/molecules/charges-vat-row";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -24,6 +25,7 @@ export function OrgTab() {
   const [defaultCurrency, setDefaultCurrency] = useState("USD");
   const [defaultTaxLabel, setDefaultTaxLabel] = useState("Tax");
   const [defaultTaxPct, setDefaultTaxPct] = useState(0);
+  const [chargesVat, setChargesVat] = useState(false);
   const [paymentInstructions, setPaymentInstructions] = useState("");
 
   useEffect(() => {
@@ -36,6 +38,7 @@ export function OrgTab() {
       setDefaultCurrency(orgProfile.defaultCurrency ?? "USD");
       setDefaultTaxLabel(orgProfile.defaultTaxLabel ?? "Tax");
       setDefaultTaxPct(orgProfile.defaultTaxPct ?? 0);
+      setChargesVat(orgProfile.chargesVat ?? false);
       setPaymentInstructions(orgProfile.paymentInstructions ?? "");
     }
   }, [orgProfile]);
@@ -75,6 +78,7 @@ export function OrgTab() {
         defaultCurrency: defaultCurrency.trim(),
         defaultTaxLabel: defaultTaxLabel.trim(),
         defaultTaxPct: Number(defaultTaxPct) || 0,
+        chargesVat,
         paymentInstructions: paymentInstructions.trim() || undefined,
       },
       {
@@ -144,14 +148,17 @@ export function OrgTab() {
       </FormSection>
 
       <FormSection title="Financial Details">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <TextInput
-            label="Default currency"
-            placeholder="Enter your default currency"
-            value={defaultCurrency}
-            onChange={setDefaultCurrency}
-          />
+        <TextInput
+          label="Default currency"
+          placeholder="Enter your default currency"
+          value={defaultCurrency}
+          onChange={setDefaultCurrency}
+        />
 
+        <ChargesVatRow value={chargesVat} onChange={setChargesVat} />
+
+        {chargesVat ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextInput
             label="Tax label"
             placeholder="e.g. VAT, GST, Sales Tax"
@@ -167,6 +174,7 @@ export function OrgTab() {
             onChange={(v) => setDefaultTaxPct(Number(v))}
           />
         </div>
+        ) : null}
 
         <TextArea
           label="Payment instructions"

@@ -63,7 +63,7 @@ export function InvoiceDetailsPanel({ projectId, invoice, currency, canManage }:
         <DrawerSectionTitle>Amounts</DrawerSectionTitle>
         <div className="mt-3 grid grid-cols-2 gap-3">
           <DrawerMetric label="Subtotal" value={money(invoice.subtotal)} />
-          <DrawerMetric label={`VAT (${invoice.vatRate}%)`} value={money(invoice.vatAmount)} />
+          {invoice.vatAmount > 0 ? <DrawerMetric label={`VAT (${invoice.vatRate}%)`} value={money(invoice.vatAmount)} /> : null}
           <DrawerMetric label={`Retention (${invoice.retentionRate}%)`} value={money(invoice.retentionAmount)} />
           <DrawerMetric label={`WHT (${invoice.whtRate}%)`} value={money(invoice.whtAmount)} />
           {invoice.advanceRecovery && invoice.advanceRecovery > 0 ? (

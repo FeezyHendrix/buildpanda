@@ -61,7 +61,7 @@ function BidSummaryCard({ snapshot }: { snapshot: PreconSnapshot }) {
     { label: "Construction sum", value: summary.constructionSum },
     { label: `Contingency (${settings.contingencyPct}%)`, value: summary.contingency },
     { label: "Sub-total", value: summary.subTotal },
-    { label: `VAT (${settings.vatPct}%)`, value: summary.vat },
+    ...(settings.vatPct > 0 ? [{ label: `VAT (${settings.vatPct}%)`, value: summary.vat }] : []),
     { label: "Grand total", value: summary.grandTotal, strong: true },
   ];
 

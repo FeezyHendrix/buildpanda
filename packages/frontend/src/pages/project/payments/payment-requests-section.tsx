@@ -65,7 +65,7 @@ function InvoiceLines({ claim, currency }: { claim: PaymentClaim; currency: stri
     { label: "Certified", value: claim.amount },
     { label: "Retention", value: claim.retentionAmount ?? 0, sign: "−" },
     { label: "Advance recovery", value: claim.advanceRecoveryAmount ?? 0, sign: "−" },
-    { label: "VAT", value: claim.vatAmount ?? 0, sign: "+" },
+    ...(claim.vatAmount ? [{ label: "VAT", value: claim.vatAmount, sign: "+" }] : []),
     { label: claim.invoiceNumber ? `Invoice ${claim.invoiceNumber}` : "Invoice amount", value: claim.invoiceAmount ?? claim.amount, strong: true },
     { label: "WHT deducted by client", value: claim.whtAmount ?? 0, sign: "−" },
   ];

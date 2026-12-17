@@ -199,6 +199,9 @@ export function preconSessionRepository(db: Knex) {
     // summary settings
     settingsForSession: (sessionId: string) =>
       db<PreconSummarySettingsRow>("precon_summary_settings").where({ session_id: sessionId }).first(),
+    /** Whether the company charges VAT, and at what rate, for a new bill's summary. */
+    companyVat: (orgId: string) =>
+      db("organization").where({ id: orgId }).first<{ charges_vat: boolean; default_tax_pct: string | null } | undefined>("charges_vat", "default_tax_pct"),
     upsertSettings: (row: PreconSummarySettingsRow) =>
       db<PreconSummarySettingsRow>("precon_summary_settings").insert(row).onConflict("session_id").merge(),
 

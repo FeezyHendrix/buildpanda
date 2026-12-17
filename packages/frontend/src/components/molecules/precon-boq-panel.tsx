@@ -245,7 +245,7 @@ export function PreconBoqPanel({ sessionId, snapshot, selectedRowId, onSelectRow
         <p className="text-caption-m text-ink-muted">
           {plain
             ? "Quantities times your rates. No allowances or tax added."
-            : `Incl. prelims ${snapshot.settings.prelimsPct}%, contingency ${snapshot.settings.contingencyPct}%, VAT ${snapshot.settings.vatPct}%`}
+            : `Incl. prelims ${snapshot.settings.prelimsPct}%, contingency ${snapshot.settings.contingencyPct}%${snapshot.settings.vatPct > 0 ? `, VAT ${snapshot.settings.vatPct}%` : ""}`}
         </p>
       </div>
     </aside>

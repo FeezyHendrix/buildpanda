@@ -1,3 +1,4 @@
+import { billedVatPct } from "../../lib/company-vat.ts";
 import { canProjectPermission, type EnrichedAccessContext } from "../../lib/authorization.ts";
 import { mapAllows } from "../../lib/permissions.ts";
 import { config } from "../../config/index.ts";
@@ -145,12 +146,14 @@ export function projectsService(repository: ProjectsRepository) {
         ownerId,
         organizationId, actorId,
       );
+      const companyVat = await repository.companyVat(organizationId);
       await repository.create(
         project,
         buildings,
         phases,
         {
       project_id: project.id,
+      vat_rate: billedVatPct(companyVat) / 100,
       currency: financesCurrency,
       total_budget: project.budget_total,
       amount_paid_to_date: 0,

@@ -153,9 +153,11 @@ function lineItems(doc: Doc, invoice: Invoice): void {
 function totals(doc: Doc, invoice: Invoice): void {
   const x = doc.page.width - PAGE_MARGIN - 250;
   let y = doc.y + 10;
+  // A company that does not charge VAT prints no VAT line at all.
+  const vatRow = invoice.vatAmount ? [[`VAT (${invoice.vatRate}%)`, money(invoice.currency, invoice.vatAmount), false] as const] : [];
   const rows = [
     ["Subtotal", money(invoice.currency, invoice.subtotal), false],
-    [`VAT (${invoice.vatRate}%)`, money(invoice.currency, invoice.vatAmount), false],
+    ...vatRow,
     [`WHT deduction (${invoice.whtRate}%)`, `- ${money(invoice.currency, invoice.whtAmount)}`, false],
     [`Retention held (${invoice.retentionRate}%)`, `- ${money(invoice.currency, invoice.retentionAmount)}`, false],
     ["Total invoiced", money(invoice.currency, invoice.totalInvoiced), false],

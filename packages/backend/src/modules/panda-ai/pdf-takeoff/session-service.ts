@@ -1,4 +1,5 @@
 import { generateId } from "../../../lib/ids.ts";
+import { billedVatPct } from "../../../lib/company-vat.ts";
 import { BadRequestError, NotFoundError } from "../../../lib/errors.ts";
 import type { PreconRepository } from "./repository.ts";
 import { computeSummary, db_json, toBill, toGeometry, toRowsWithMeasurement, toSession, toSheet } from "./dto.ts";
@@ -89,7 +90,7 @@ export function sessionService({ repo, audit, staleLookup }: Deps) {
           error: null,
         })),
       );
-      await repo.upsertSettings({ session_id: session.id, prelims_pct: 5, contingency_pct: 5, vat_pct: 7.5 });
+      await repo.upsertSettings({ session_id: session.id, prelims_pct: 5, contingency_pct: 5, vat_pct: billedVatPct(await repo.companyVat(orgId)) });
       await audit(session.id, null, userId, "session_created", null, { title, scope });
       return toSession(session);
     },
@@ -119,7 +120,7 @@ export function sessionService({ repo, audit, staleLookup }: Deps) {
         title: "Bill No. 1",
         sort: 0,
       });
-      await repo.upsertSettings({ session_id: session.id, prelims_pct: 5, contingency_pct: 5, vat_pct: 7.5 });
+      await repo.upsertSettings({ session_id: session.id, prelims_pct: 5, contingency_pct: 5, vat_pct: billedVatPct(await repo.companyVat(orgId)) });
       await audit(session.id, null, userId, "session_created", null, { title, origin: "manual" });
       return toSession(session);
     },

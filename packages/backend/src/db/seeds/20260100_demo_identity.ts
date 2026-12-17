@@ -100,6 +100,10 @@ export async function seed(knex: Knex): Promise<void> {
     createdAt: isoDaysAgo(270),
     updatedAt: isoDaysAgo(1),
   });
+  // The sample company bills with VAT, as its sample certificates and estimates show.
+  if (await knex.schema.hasColumn("organization", "charges_vat")) {
+    await knex("organization").where({ id: ORG_ID }).update({ charges_vat: true });
+  }
   // A finished sample company: its people should land in the app, not the setup wizard.
   if (await knex.schema.hasColumn("organization", "onboarding_completed_at")) {
     await knex("organization").where({ id: ORG_ID }).update({ onboarding_completed_at: isoDaysAgo(270) });
