@@ -10,6 +10,7 @@ import { attachImportedDocument } from "../../../lib/project-documents.ts";
 import { programmeJobsRepository, type ProgrammeJobRow } from "./jobs-repository.ts";
 import { PROGRAMME_IMPORT_QUEUE, type ProgrammeImportJobData } from "./job.ts";
 import { applyProgramme } from "./apply.ts";
+import { PROGRAMME_FILE_PATTERN } from "./import.ts";
 import type { StructuredProgramme } from "./structure.ts";
 
 const jobIdParams = {
@@ -86,9 +87,14 @@ const programmeImportRoutes: FastifyPluginAsync = async (fastify) => {
 
       const part = await request.file();
       if (!part) throw new BadRequestError("Missing programme file upload");
-      if (!/\.(xml|xls|xlsx)$/i.test(part.filename)) {
+      if (/\.mpp$/i.test(part.filename)) {
         throw new BadRequestError(
-          "Programme file must be .xml, .xls or .xlsx. In Microsoft Project use File > Save As > XML (*.xml).",
+          "A .mpp file cannot be read here. In Microsoft Project use File > Save As > XML (*.xml), or print the programme to PDF, and upload that file.",
+        );
+      }
+      if (!PROGRAMME_FILE_PATTERN.test(part.filename)) {
+        throw new BadRequestError(
+          "Upload the programme as a PDF, a photo (.png, .jpg), Excel (.xls, .xlsx, .csv), Word (.docx) or Microsoft Project XML (.xml).",
         );
       }
 

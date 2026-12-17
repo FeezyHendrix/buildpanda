@@ -37,7 +37,7 @@ export function StartStep({ onSelect, isCreating }: StartStepProps) {
         {isProgrammeImportEnabled && (
           <OptionCard
             title="Start from a programme"
-            subtitle="Upload a Microsoft Project XML or Excel schedule. We'll extract activities, milestones, and build the project structure automatically."
+            subtitle="Upload your programme of work as a PDF, photo, Excel, Word or Microsoft Project XML file. Panda AI arranges it into phases, activities and milestones."
             icon={<img src={milestoneIcon} alt="" className="size-12" />}
             selected={false}
             onClick={() => {
