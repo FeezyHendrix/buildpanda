@@ -16,6 +16,7 @@ export interface AgentCaller {
   orgPermissions: ReadonlyMap<string, PermissionMap>;
   projectSectionPermissions: ReadonlyMap<string, ProjectSectionPermissions>;
   projectGrants: ReadonlyMap<string, Record<string, readonly string[]>>;
+  projectMemberships: ReadonlyMap<string, Record<string, readonly string[]> | null>;
 }
 
 export interface ToolContext {

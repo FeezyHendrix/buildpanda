@@ -4,7 +4,7 @@ import type { AccessContextRows } from "../../plugins/access-cache.ts";
 
 /** HTTP, AI and realtime consume the same authoritative participant overlay. */
 export function resolveAccessContext(userId: string, rows: AccessContextRows): EnrichedAccessContext {
-  const { memberRows, customRoleRows, participantRows } = rows;
+  const { memberRows, customRoleRows, participantRows, membershipRows } = rows;
   const byOrg = new Map<string, AccessContextRows["customRoleRows"]>();
   for (const role of customRoleRows) {
     const list = byOrg.get(role.organizationId) ?? [];
@@ -20,5 +20,6 @@ export function resolveAccessContext(userId: string, rows: AccessContextRows): E
     // {} is an explicit deny-all overlay. Only null means use legacy defaults.
     projectGrants: new Map(participantRows.filter((row) => row.grants != null)
       .map((row) => [row.project_id, row.grants!])),
+    projectMemberships: new Map((membershipRows ?? []).map((row) => [row.project_id, row.grants ?? null])),
   };
 }

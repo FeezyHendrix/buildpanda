@@ -1,3 +1,4 @@
+import { projectReach } from "../../lib/authorization.ts";
 import type { Knex } from "knex";
 import type { EnrichedAccessContext } from "../../lib/authorization.ts";
 import type { MessagingUserRow } from "./management-types.ts";
@@ -10,8 +11,7 @@ export function messagingAgentAccessRepository(db: Knex) {
     project: (id: string) => db<ProjectRow>("projects").where({ id }).first(),
     candidates: (context: EnrichedAccessContext) => db<ProjectRow>("projects").where((query) => {
       query.where("owner_id", context.userId);
-      const organizations = [...context.orgRoles.keys()];
-      const projects = [...(context.projectRoles?.keys() ?? [])];
+      const { companyIds: organizations, projectIds: projects } = projectReach(context);
       if (organizations.length) query.orWhereIn("organization_id", organizations);
       if (projects.length) query.orWhereIn("id", projects);
     }).orderBy("name"),

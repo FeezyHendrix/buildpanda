@@ -40,7 +40,7 @@ test("shared material-approval guards preserve named reviewer decisions and Pend
   let reviewer = "reviewer", permission = "", userId = "approver";
   let status: ApprovalStatus = "Pending";
   const project = { id: "site", owner_id: "owner", organization_id: "company" };
-  const request: FieldToolContext["request"] = { orgRoles: new Map(), orgPermissions: new Map(), projectRoles: new Map([["site", "site_agent"]]), projectGrants: new Map([["site", { materials: ["approve", "request"] }]]),
+  const request: FieldToolContext["request"] = { orgRoles: new Map(), orgPermissions: new Map(), projectRoles: new Map([["site", "site_agent"]]), projectMemberships: new Map(), projectGrants: new Map([["site", { materials: ["approve", "request"] }]]),
     requireAuth: () => ({ id: userId }), requireProjectAccess: async () => project,
     async requireProjectPermission(_id: string, resource: string, action: string) { assert.equal(resource, "materials"); permission = action; return project; },
   };

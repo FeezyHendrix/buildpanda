@@ -1,3 +1,4 @@
+import { companyPeopleOnProject } from "../../lib/project-company-people.ts";
 import type { Knex } from "knex";
 import type { UploadedFileRow } from "../files/types.ts";
 import type {
@@ -294,9 +295,7 @@ export function approvalsRepository(db: Knex) {
     // active participants who have an account. The service decides who may decide.
     async approverCandidates(projectId: string, organizationId: string | null, ownerId: string | null): Promise<ApproverCandidate[]> {
       const members = organizationId
-        ? await db("member as m")
-            .join("user as u", "u.id", "m.userId")
-            .where("m.organizationId", organizationId)
+        ? await companyPeopleOnProject(db, projectId, organizationId)
             .select<ApproverCandidate[]>("u.id", "u.name", "m.role as org_role")
         : [];
       const participants = await db("project_participants as p")

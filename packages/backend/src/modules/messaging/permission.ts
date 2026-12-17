@@ -11,7 +11,7 @@ export async function requireConversationPermission(request: AuthorizationReques
   }
   const organizationId = channel.organizationId ?? request.activeOrganizationId;
   if (!organizationId) throw new ForbiddenError("Choose a workspace to use messages.");
-  const context = { userId: request.requireAuth().id, orgRoles: request.orgRoles, orgPermissions: request.orgPermissions };
+  const context = { userId: request.requireAuth().id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, orgPermissions: request.orgPermissions };
   assertOrganizationPermission(organizationId, context, "messages", "view");
   if (action === "send") assertOrganizationPermission(organizationId, context, "messages", "send");
 }

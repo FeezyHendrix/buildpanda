@@ -25,7 +25,7 @@ function holdsApproval(
     { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
     {
       userId: request.user!.id,
-      orgRoles: request.orgRoles,
+      orgRoles: request.orgRoles, projectMemberships: request.projectMemberships,
       orgPermissions: request.orgPermissions,
       projectRoles: request.projectRoles,
       projectSectionPermissions: request.projectSectionPermissions,

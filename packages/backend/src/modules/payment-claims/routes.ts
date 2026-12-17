@@ -84,7 +84,7 @@ const paymentClaimRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: request.user!.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );
@@ -92,7 +92,7 @@ const paymentClaimRoutes: FastifyPluginAsync = async (fastify) => {
       if (requiresFinanceApproval(request.body.status)) {
         assertProjectPermission(
           { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-          { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+          { userId: user.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
           "finances", "approve",
         );
       }
@@ -108,7 +108,7 @@ const paymentClaimRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: request.user!.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );
@@ -116,7 +116,7 @@ const paymentClaimRoutes: FastifyPluginAsync = async (fastify) => {
       if (requiresFinanceApproval(request.body.status)) {
         assertProjectPermission(
           { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-          { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+          { userId: user.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
           "finances", "approve",
         );
       }
@@ -134,7 +134,7 @@ const paymentClaimRoutes: FastifyPluginAsync = async (fastify) => {
       const user = request.requireAuth();
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: user.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
         "finances",
         "approve",
       );
@@ -149,7 +149,7 @@ const paymentClaimRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "finances", "manage");
       assertProjectPermission(
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: request.user!.id, orgRoles: request.orgRoles, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
+        { userId: request.user!.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, projectRoles: request.projectRoles, orgPermissions: request.orgPermissions },
         "finances",
         "view",
       );

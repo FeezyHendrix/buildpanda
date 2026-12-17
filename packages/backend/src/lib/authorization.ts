@@ -38,17 +38,60 @@ export interface AccessContext {
   // truth. When a project has an entry here it is authoritative and the legacy
   // (role default ∪ section matrix) path is skipped entirely.
   projectGrants?: ReadonlyMap<string, Record<string, readonly string[]>>;
+  // Projects a company member has been added to, keyed by project id. Required
+  // so no caller can forget it: without it a member is on no project at all.
+  // The value is the access adjusted for that project, or null for what their
+  // company role allows.
+  projectMemberships: ReadonlyMap<string, Record<string, readonly string[]> | null>;
 }
 
 export interface EnrichedAccessContext extends AccessContext {
   orgPermissions: ReadonlyMap<string, PermissionMap>;
 }
 
-// Org membership grants read access to every project in the org. Mutating a
-// project still goes through WRITE_ROLES / resource-action checks below.
-function hasOrgWideProjectAccess(orgId: string | null, ctx: AccessContext): boolean {
-  if (orgId === null) return false;
-  return ctx.orgRoles.has(orgId);
+/** Owners and admins run the company: they see every company project. */
+export function isWorkspaceAdmin(roleField: string | undefined): boolean {
+  return (roleField ?? "").split(",").map((t) => t.trim()).some((t) => t === "owner" || t === "admin");
+}
+
+/**
+ * Where a person reaches projects in lists and search: every project of the
+ * companies they run, plus the projects they were added to or invited to.
+ */
+export function projectReach(ctx: Pick<AccessContext, "orgRoles" | "projectRoles" | "projectMemberships">): { companyIds: string[]; projectIds: string[] } {
+  return {
+    companyIds: [...ctx.orgRoles].filter(([, role]) => isWorkspaceAdmin(role)).map(([id]) => id),
+    projectIds: [...new Set([...(ctx.projectRoles?.keys() ?? []), ...ctx.projectMemberships.keys()])],
+  };
+}
+
+/**
+ * A company member reaches a company project when they run the company or have
+ * been added to that project. Mutating it still goes through the
+ * resource-action checks below.
+ */
+export function hasCompanyProjectAccess(project: ProjectScope, ctx: AccessContext): boolean {
+  if (project.organizationId === null) return false;
+  const role = ctx.orgRoles.get(project.organizationId);
+  if (role === undefined) return false;
+  if (isWorkspaceAdmin(role)) return true;
+  return project.id !== undefined && ctx.projectMemberships.has(project.id);
+}
+
+/**
+ * What the company role allows on this project: nothing when the member is not
+ * on it, exactly the adjusted set when an admin changed it for this project,
+ * otherwise the company role's own permissions.
+ */
+function companyAllows(project: ProjectScope & { id: string }, ctx: EnrichedAccessContext, resource: string, action: string): boolean {
+  if (!hasCompanyProjectAccess(project, ctx)) return false;
+  const orgId = project.organizationId!;
+  if (!isWorkspaceAdmin(ctx.orgRoles.get(orgId))) {
+    const adjusted = ctx.projectMemberships.get(project.id);
+    if (adjusted) return (adjusted[resource] ?? []).includes(action);
+  }
+  const perms = ctx.orgPermissions.get(orgId);
+  return perms ? mapAllows(perms, resource, action) : false;
 }
 
 /** The caller's participant role on this project, if any (e.g. "client"). */
@@ -64,7 +107,7 @@ function isParticipant(project: ProjectScope, ctx: AccessContext): boolean {
 // no org) are world-readable, so an org row whose owner was deleted stays gated.
 export function assertCanAccessProject(project: ProjectScope, ctx: AccessContext): void {
   if (project.ownerId === ctx.userId) return;
-  if (hasOrgWideProjectAccess(project.organizationId, ctx)) return;
+  if (hasCompanyProjectAccess(project, ctx)) return;
   if (isParticipant(project, ctx)) return; // homeowner / external stakeholder / employee
   if (project.ownerId === null && project.organizationId === null) return;
   throw new ForbiddenError("You do not have access to this resource");
@@ -73,7 +116,7 @@ export function assertCanAccessProject(project: ProjectScope, ctx: AccessContext
 // Seed/orphan rows are never writable through the org path.
 export function assertCanModifyProject(project: ProjectScope, ctx: AccessContext): void {
   if (project.ownerId === ctx.userId) return;
-  if (project.organizationId !== null) {
+  if (project.organizationId !== null && hasCompanyProjectAccess(project, ctx)) {
     const role = ctx.orgRoles.get(project.organizationId);
     if (role !== undefined && WRITE_ROLES.has(role)) return;
   }
@@ -183,10 +226,8 @@ export function assertProjectPermission(
   // Tenant gate: must have org or participant access
   assertCanAccessProject(project, ctx);
 
-  // Org-role permissions (bound to this project's org)
-  const orgId = project.organizationId;
-  const orgPerms = orgId ? ctx.orgPermissions.get(orgId) : undefined;
-  const orgAllowed = orgPerms ? mapAllows(orgPerms, resource, action) : false;
+  // Company-role permissions, for a member on this project.
+  const orgAllowed = companyAllows(project, ctx, resource, action);
 
   // Participant overlay: role defaults + section matrix composed with
   // matrix-override semantics (see composeParticipantPermissions).
@@ -332,7 +373,7 @@ export function canSeeAllExpenses(project: ProjectScope & { id: string }, ctx: E
 
 export function canRequestProjectPermission(request: AuthorizationRequest, project: { id: string; owner_id: string | null; organization_id: string | null }, resource: string, action: string) {
   return canProjectPermission({ id: project.id, ownerId: project.owner_id, organizationId: project.organization_id }, {
-    userId: request.requireAuth().id, orgRoles: request.orgRoles, orgPermissions: request.orgPermissions,
+    userId: request.requireAuth().id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships, orgPermissions: request.orgPermissions,
     projectRoles: request.projectRoles, projectGrants: request.projectGrants, projectSectionPermissions: request.projectSectionPermissions,
   }, resource, action);
 }

@@ -15,6 +15,6 @@ export function requestAccessContext(request: AuthorizationRequest): EnrichedAcc
   return {
     userId: request.requireAuth().id, orgRoles: request.orgRoles, orgPermissions: request.orgPermissions,
     projectRoles: request.projectRoles, projectSectionPermissions: request.projectSectionPermissions,
-    projectGrants: request.projectGrants,
+    projectGrants: request.projectGrants, projectMemberships: request.projectMemberships,
   };
 }

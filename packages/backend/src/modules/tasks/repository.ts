@@ -1,3 +1,4 @@
+import { companyPeopleOnProject } from "../../lib/project-company-people.ts";
 import type { Knex } from "knex";
 import type {
   SubtaskRow,
@@ -420,10 +421,7 @@ export function tasksRepository(db: Knex) {
       // People who can own a task: org members of the project's org, the
       // project owner, and active project participants who have a user account.
       const orgMembers = organizationId
-        ? db("member as m")
-            .join("user as u", "u.id", "m.userId")
-            .where("m.organizationId", organizationId)
-            .select("u.id", "u.name", "u.email")
+        ? companyPeopleOnProject(db, projectId, organizationId).select("u.id", "u.name", "u.email")
         : db("user").whereRaw("1 = 0").select("id", "name", "email");
 
       const participants = db("project_participants as p")

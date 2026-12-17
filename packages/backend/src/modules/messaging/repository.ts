@@ -1,3 +1,4 @@
+import { companyPeopleOnProject } from "../../lib/project-company-people.ts";
 import type { Knex } from "knex";
 import { generateId } from "../../lib/ids.ts";
 import type {
@@ -172,8 +173,9 @@ export function messagingRepository(db: Knex) {
         organizationId = project?.organization_id ?? null;
         ownerId = project?.owner_id ?? null;
       }
+      // On a project, only the company people who reach it; otherwise the whole company.
       const orgMemberIds = organizationId
-        ? await db("member").where({ organizationId }).pluck<string[]>("userId")
+        ? await (input.projectId ? companyPeopleOnProject(db, input.projectId, organizationId) : db("member as m").where("m.organizationId", organizationId)).pluck<string[]>("m.userId")
         : [];
       return [...new Set([...(ownerId ? [ownerId] : []), ...orgMemberIds])];
     },

@@ -1,3 +1,4 @@
+import { companyPeopleOnProject } from "../../../lib/project-company-people.ts";
 import type { Knex } from 'knex';
 import { runQueries } from "../../../lib/run-queries.ts";
 import type { VoiceOptions, VoiceOption } from '@buildpanda/voice-actions';
@@ -11,7 +12,7 @@ export function voiceContextRepository(db: Knex) {
     async options(projectId: string, caller: VoiceCaller): Promise<VoiceOptions> {
       const { can, workspaceCan, capabilities, userId, organizationId } = caller;
       const taskAccess = can('tasks', 'view') && capabilities.canAccessTaskBoard;
-      const people = () => db('member as m').join('user as u', 'u.id', 'm.userId').where('m.organizationId', organizationId)
+      const people = () => companyPeopleOnProject(db, projectId, organizationId)
         .select<VoiceOption[]>('u.id as value', 'u.name as label');
       const [tasks, taskColumns, assignees, approvals, documents, documentCategories, markups, updates, workspaceMembers, categories] = await runQueries(db, [
         async () => taskAccess ? db('tasks as t').where('t.project_id', projectId)

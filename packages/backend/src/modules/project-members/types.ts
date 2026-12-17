@@ -1,0 +1,36 @@
+export interface MemberProject {
+  id: string;
+  name: string;
+  organization_id: string | null;
+  owner_id: string | null;
+}
+
+/** A company member who could be added to a project: not on it yet, and not an owner or admin. */
+export interface MemberCandidate {
+  userId: string;
+  name: string;
+  email: string;
+  workspaceRole: string;
+}
+
+export interface MemberRow {
+  user_id: string;
+  name: string | null;
+  email: string;
+  role: string;
+  grants: Record<string, string[]> | null;
+}
+
+export interface ProjectMember {
+  userId: string;
+  name: string;
+  email: string;
+  workspaceRole: string;
+  /** Null while they have what their company role allows. */
+  grants: Record<string, string[]> | null;
+}
+
+export interface MembersDeps {
+  invalidateAccess(userId: string): Promise<void>;
+  notifyAdded(userId: string, project: MemberProject, actorName: string): Promise<void>;
+}

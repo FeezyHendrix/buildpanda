@@ -21,7 +21,7 @@ import type { Knex } from "knex";
 const project = { id: "site", ownerId: "owner", organizationId: "workspace" };
 const projectRow = { id: project.id, owner_id: project.ownerId, organization_id: project.organizationId };
 function context(grants: Record<string, string[]> = {}): EnrichedAccessContext {
-  return { userId: "crew", orgRoles: new Map(), orgPermissions: new Map(), projectRoles: new Map([["site", "client"]]),
+  return { userId: "crew", orgRoles: new Map(), orgPermissions: new Map(), projectRoles: new Map([["site", "client"]]), projectMemberships: new Map(),
     projectGrants: new Map([["site", grants]]), projectSectionPermissions: new Map() };
 }
 function requestFor(ctx: EnrichedAccessContext): FastifyRequest {
@@ -36,7 +36,7 @@ test("access response agrees with API authorization for owner, viewer, employee 
   const participant = context({ rfis: ["view"], materials: ["view", "approve"] });
   const hidden = context({});
   const legacy = { ...context(), projectGrants: new Map(), projectSectionPermissions: new Map([["site", { rfis: "hidden" as const }]]) };
-  const viewer = { ...context(), projectRoles: new Map(), orgRoles: new Map([["workspace", "viewer"]]), orgPermissions: new Map([["workspace", new Map([["documents", new Set(["view"])]])]]) };
+  const viewer = { ...context(), projectRoles: new Map(), projectMemberships: new Map(), orgRoles: new Map([["workspace", "viewer"]]), orgPermissions: new Map([["workspace", new Map([["documents", new Set(["view"])]])]]) };
   const employee = { ...viewer, orgRoles: new Map([["workspace", "employee"]]) };
   for (const ctx of [participant, hidden, legacy, viewer, employee, { ...context(), userId: "owner" }]) {
     const response = computeAccess(projectRow, requestFor(ctx));
@@ -52,9 +52,10 @@ test("access response agrees with API authorization for owner, viewer, employee 
 
 test("employees can read the building scope required by their permitted field records", () => {
   const orgPermissions = resolvePermissionMap("employee", []);
+  // An employee reaches a project once they are added to it.
   const employee = {
     ...context(),
-    projectRoles: new Map(),
+    projectRoles: new Map(), projectMemberships: new Map([["site", null]]),
     orgRoles: new Map([["workspace", "employee"]]),
     orgPermissions: new Map([["workspace", orgPermissions]]),
   };
@@ -64,6 +65,18 @@ test("employees can read the building scope required by their permitted field re
   assert.equal(canProjectPermission(project, employee, "buildings", "view"), true);
   assert.equal(canProjectPermission(project, employee, "buildings", "manage"), false);
   assert.equal(canProjectPermission(project, employee, "tasks", "viewAll"), false);
+});
+
+test("a company member who is not on a project has no access to it; an owner or admin does", () => {
+  const orgPermissions = resolvePermissionMap("member", []);
+  const member = { ...context(), projectRoles: new Map(), projectMemberships: new Map(), orgRoles: new Map([["workspace", "member"]]), orgPermissions: new Map([["workspace", orgPermissions]]) };
+  assert.equal(canProjectPermission(project, member, "project", "view"), false);
+  const added = { ...member, projectMemberships: new Map([["site", null]]) };
+  assert.equal(canProjectPermission(project, added, "project", "view"), true);
+  const narrowed = { ...member, projectMemberships: new Map([["site", { project: ["view"] }]]) };
+  assert.equal(canProjectPermission(project, narrowed, "finances", "view"), false);
+  const admin = { ...member, orgRoles: new Map([["workspace", "admin"]]), orgPermissions: new Map([["workspace", resolvePermissionMap("admin", [])]]) };
+  assert.equal(canProjectPermission(project, admin, "finances", "view"), true);
 });
 
 test("direct message reads require workspace view; sends also require send, independent of project grants", async () => {
@@ -140,7 +153,7 @@ test("voice classification never reads denied resource tables", async () => {
 
 
 test("empty participant grants survive context resolution as authoritative denial", () => {
-  const rows = { memberRows: [], customRoleRows: [], participantRows: [{ project_id: "site", role: "client", permissions: null, grants: {} }] };
+  const rows = { memberRows: [], customRoleRows: [], membershipRows: [], participantRows: [{ project_id: "site", role: "client", permissions: null, grants: {} }] };
   const ctx = resolveAccessContext("crew", rows);
   assert.equal(ctx.projectGrants?.has("site"), true);
   for (const [resource, actions] of Object.entries(statement)) for (const action of actions) assert.equal(canProjectPermission(project, ctx, resource, action), false);

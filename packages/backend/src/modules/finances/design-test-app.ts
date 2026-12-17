@@ -65,7 +65,7 @@ export async function buildFinanceTestApp() {
   });
   app.decorateRequest("requireProjectPermission", async function (id: string, resource: string, action: string) {
     const row = await this.requireProjectAccess(id);
-    assertProjectPermission({ id, ownerId: row.owner_id, organizationId: row.organization_id }, { userId: this.requireAuth().id, orgRoles: this.orgRoles, orgPermissions: this.orgPermissions, projectRoles: this.projectRoles, projectGrants: this.projectGrants, projectSectionPermissions: this.projectSectionPermissions }, resource, action); return row;
+    assertProjectPermission({ id, ownerId: row.owner_id, organizationId: row.organization_id }, { userId: this.requireAuth().id, orgRoles: this.orgRoles, projectMemberships: this.projectMemberships, orgPermissions: this.orgPermissions, projectRoles: this.projectRoles, projectGrants: this.projectGrants, projectSectionPermissions: this.projectSectionPermissions }, resource, action); return row;
   });
   try {
   for (const routes of [projectsRoutes, stageRoutes, phaseRoutes, financeRoutes, transactionRoutes, purchaseOrderRoutes, changeRoutes, contractRoutes, invoiceRoutes, invoicePaymentsRoutes, fileRoutes]) await app.register(routes);

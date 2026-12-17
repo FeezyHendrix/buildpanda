@@ -52,6 +52,10 @@ export interface TeamEntry {
    * to people who may manage the team. Only the invited email can accept it.
    */
   inviteUrl?: string | null;
+  /** "workspace" for a member of the company's workspace: on every company project through their role. */
+  source?: "workspace";
+  /** A company member added to this project, as opposed to an owner or admin who sees every project. */
+  addedToProject?: boolean;
   createdAt: string;
 }
 

@@ -94,7 +94,7 @@ const inspectionCategoryRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "inspections", "view");
       assertCanManageOrgReference(
         { ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: request.orgRoles },
+        { userId: user.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships },
       );
       const category = await service.create(ownerOf(project), request.body, user.id);
       return reply.status(201).send(category);
@@ -109,7 +109,7 @@ const inspectionCategoryRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "inspections", "view");
       assertCanManageOrgReference(
         { ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: request.orgRoles },
+        { userId: user.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships },
       );
       return service.update(ownerOf(project), request.params.categoryId, request.body);
     },
@@ -130,7 +130,7 @@ const inspectionCategoryRoutes: FastifyPluginAsync = async (fastify) => {
       const project = await request.requireProjectPermission(request.params.id, "inspections", "view");
       assertCanManageOrgReference(
         { ownerId: project.owner_id, organizationId: project.organization_id },
-        { userId: user.id, orgRoles: request.orgRoles },
+        { userId: user.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships },
       );
       return service.remove(ownerOf(project), request.params.categoryId);
     },

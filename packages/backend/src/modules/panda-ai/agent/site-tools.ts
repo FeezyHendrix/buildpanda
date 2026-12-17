@@ -12,6 +12,8 @@ import { assertCanManageOrgReference } from "../../../lib/authorization.ts";
 import { reportScheduleRepository } from "../../daily-log-report-schedules/repository.ts";
 import { reportScheduleService } from "../../daily-log-report-schedules/service.ts";
 import { dayLabel } from "../../daily-log-report-schedules/email.ts";
+import { activityProgressRepository } from "../../activity-progress/repository.ts";
+import { toEvent } from "../../activity-progress/service.ts";
 
 const WORK_RECORD_SECTIONS = [
   { key: "activity", resource: "schedule", action: "view" },
@@ -82,7 +84,7 @@ export function siteTools(): AgentTool[] {
       // The schedule is the company's business, as on its settings page.
       const project = ctx.caller.project;
       try {
-        assertCanManageOrgReference({ ownerId: project.ownerId, organizationId: project.organizationId }, { userId: ctx.caller.user.id, orgRoles: ctx.caller.orgRoles });
+        assertCanManageOrgReference({ ownerId: project.ownerId, organizationId: project.organizationId }, { userId: ctx.caller.user.id, orgRoles: ctx.caller.orgRoles, projectMemberships: ctx.caller.projectMemberships });
       } catch {
         return { output: { error: "Only the contractor's managers can see the daily log report schedule." } };
       }
@@ -108,6 +110,19 @@ export function siteTools(): AgentTool[] {
             daysLogged: d.daysLogged,
             missed: d.missed.map((m) => ({ name: m.name, days: m.dates.map((date) => dayLabel(date)) })),
           })),
+        },
+      };
+    }),
+
+    tool(fn("get_activity_progress", "How the project turns its daily logs into activity percentages (method: Panda AI reading the entries, quantity done against planned, or hours logged against planned) and the most recent changes to activity percentages, each with the activity, before and after, its source (panda_ai, quantity, hours, or manual for a person's edit), the log date, who wrote the log, and the words in the entry it was read from. Use for 'why is blockwork at 60%', 'what moved progress this week', 'who changed the roof to complete'.", { activity: { type: "string", description: "Optional words from an activity name to narrow the list" } }), async (ctx, args) => {
+      const repo = activityProgressRepository(ctx.db);
+      const [settings, rows] = await Promise.all([repo.settings(ctx.projectId), repo.events(ctx.projectId, 60)]);
+      const filter = typeof args.activity === "string" ? args.activity.toLowerCase().trim() : "";
+      const changes = rows.map(toEvent).filter((e) => !filter || (e.activityName ?? "").toLowerCase().includes(filter)).slice(0, 25);
+      return {
+        output: {
+          method: settings?.method ?? "ai_log",
+          changes: changes.map((e) => ({ activity: e.activityName, from: e.percentBefore, to: e.percentAfter, source: e.source, logDate: e.logDate, by: e.actorName, quantityDone: e.quantityDone, words: e.evidence, at: e.createdAt })),
         },
       };
     }),

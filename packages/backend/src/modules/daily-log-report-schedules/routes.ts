@@ -15,7 +15,7 @@ const reportScheduleRoutes: FastifyPluginAsync = async (fastify) => {
     const project = await request.requireProjectPermission(projectId, "dailyLog", "report");
     assertCanManageOrgReference(
       { ownerId: project.owner_id, organizationId: project.organization_id },
-      { userId: user.id, orgRoles: request.orgRoles },
+      { userId: user.id, orgRoles: request.orgRoles, projectMemberships: request.projectMemberships },
     );
     return { user, project };
   }

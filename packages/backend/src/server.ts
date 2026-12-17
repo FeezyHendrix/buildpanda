@@ -55,6 +55,8 @@ import activityReferencesRoutes from "./modules/activities/references-routes.ts"
 import dailyLogRoutes from "./modules/daily-logs/routes.ts";
 import dailyLogTemplateRoutes from "./modules/daily-log-templates/routes.ts";
 import dailyLogReportScheduleRoutes from "./modules/daily-log-report-schedules/routes.ts";
+import activityProgressRoutes from "./modules/activity-progress/routes.ts";
+import projectMembersRoutes from "./modules/project-members/routes.ts";
 import teamMemberRoutes from "./modules/team-members/routes.ts";
 import invoiceRoutes from "./modules/invoices/routes.ts";
 import publicInvoiceRoutes from "./modules/invoices/public-routes.ts";
@@ -229,6 +231,8 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(dailyLogRoutes);
   await app.register(dailyLogTemplateRoutes);
   await app.register(dailyLogReportScheduleRoutes);
+  await app.register(activityProgressRoutes);
+  await app.register(projectMembersRoutes);
   await app.register(teamMemberRoutes);
   await app.register(invoicePaymentRoutes);
   await app.register(invoiceRoutes);

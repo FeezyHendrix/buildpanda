@@ -1,3 +1,4 @@
+import { isWorkspaceAdmin } from "../../lib/authorization.ts";
 import type { ProjectStatus, RiskLevel } from "./types.ts";
 import type { BuildingPhaseRow } from "../building-phases/types.ts";
 import type { Knex } from "knex";
@@ -151,8 +152,12 @@ export function projectsRepository(db: Knex) {
       readableOrgIds?: readonly string[],
       readableParticipantIds?: readonly string[],
       memberOrgIds: readonly string[] = [],
+      memberProjectIds: readonly string[] = [],
     ): Promise<{ rows: ProjectRow[]; total: number }> {
       const activeOrgIds = [...orgRoles.keys()];
+      // Only an owner or admin sees every company project; others see the ones they were added to.
+      const companyWideOrgIds = (readableOrgIds ?? activeOrgIds).filter((id) => isWorkspaceAdmin(orgRoles.get(id)));
+      const memberOrgsInScope = activeOrgIds.filter((id) => !isWorkspaceAdmin(orgRoles.get(id)));
 
       const participantQuery = db("project_participants as pp")
         .join("projects as p", "p.id", "pp.project_id")
@@ -181,7 +186,10 @@ export function projectsRepository(db: Knex) {
             this.whereNull("owner_id").whereNull("organization_id");
             if (readableOrgIds) this.whereRaw("false");
           });
-          if ((readableOrgIds ?? activeOrgIds).length) this.orWhereIn("organization_id", readableOrgIds ?? activeOrgIds);
+          if (companyWideOrgIds.length) this.orWhereIn("organization_id", companyWideOrgIds);
+          if (memberProjectIds.length && memberOrgsInScope.length) {
+            this.orWhere((b) => b.whereIn("id", memberProjectIds).whereIn("organization_id", memberOrgsInScope));
+          }
           if (participantProjectIds.length) this.orWhereIn("id", participantProjectIds);
         });
       if (query.q) {

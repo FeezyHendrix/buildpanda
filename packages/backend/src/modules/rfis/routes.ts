@@ -88,7 +88,7 @@ const rfiRoutes: FastifyPluginAsync = async (fastify) => {
         { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id },
         {
           userId: user.id,
-          orgRoles: request.orgRoles,
+          orgRoles: request.orgRoles, projectMemberships: request.projectMemberships,
           projectRoles: request.projectRoles,
           orgPermissions: request.orgPermissions,
           projectSectionPermissions: request.projectSectionPermissions,

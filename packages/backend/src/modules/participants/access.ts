@@ -1,4 +1,4 @@
-import { effectiveParticipantGrants, participantRole } from "../../lib/authorization.ts";
+import { effectiveParticipantGrants, hasCompanyProjectAccess, isWorkspaceAdmin, participantRole } from "../../lib/authorization.ts";
 import { statement } from "../../lib/permissions.ts";
 import type { AccessComputationRequest, ParticipantRole } from "./types.ts";
 import { canSeeFullTaskBoard } from "../tasks/access.ts";
@@ -15,14 +15,16 @@ export function computeAccess(
 ) {
   const ctx = {
     userId: request.user!.id,
-    orgRoles: request.orgRoles,
+    orgRoles: request.orgRoles, projectMemberships: request.projectMemberships,
     orgPermissions: request.orgPermissions,
     projectRoles: request.projectRoles,
     projectSectionPermissions: request.projectSectionPermissions,
     projectGrants: request.projectGrants,
   };
   const scope = { id: project.id, ownerId: project.owner_id, organizationId: project.organization_id };
-  const orgRole = project.organization_id ? request.orgRoles.get(project.organization_id) : undefined;
+  // A company role counts here only when it reaches this project: owner, admin, or added to it.
+  const orgRole = project.organization_id && hasCompanyProjectAccess(scope, ctx) ? request.orgRoles.get(project.organization_id) : undefined;
+  const adjusted = orgRole && !isWorkspaceAdmin(orgRole) ? request.projectMemberships.get(project.id) ?? null : null;
   const pRole = participantRole(scope, ctx);
   const sections = request.projectSectionPermissions?.get(project.id);
 
@@ -43,10 +45,12 @@ export function computeAccess(
       permissions[res] = [...actions];
     }
   } else {
-    const orgPerms = project.organization_id
+    const orgPerms = orgRole && project.organization_id
       ? request.orgPermissions.get(project.organization_id)
       : undefined;
-    if (orgPerms) {
+    if (adjusted) {
+      for (const [res, actions] of Object.entries(adjusted)) permissions[res] = [...actions];
+    } else if (orgPerms) {
       for (const [res, actions] of orgPerms) permissions[res] = [...actions];
     }
     // Participant overlay (stored grants when present, else legacy compose) —
