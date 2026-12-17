@@ -200,7 +200,9 @@ export function financesService(repository: FinancesRepository, deps: FinancesDe
         entryDate: input.entryDate ?? new Date().toISOString().slice(0, 10),
         ledgerId, proofFileId: input.proofFileId, createdById: actor?.id ?? null,
       });
-      await recordEvent(projectId, "deposit", actor ?? null, "Funded project", input.amount, ledgerId);
+      // The trail is the audit record people read; "Funded project" alone hid what the money was for.
+      const covers = input.description?.trim();
+      await recordEvent(projectId, "deposit", actor ?? null, covers ? `Funded project: ${covers.slice(0, 160)}` : "Funded project", input.amount, ledgerId);
       return this.getByProject(projectId);
     },
 
