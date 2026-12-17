@@ -209,7 +209,9 @@ function CreateProposalDrawer({
         <JobProfilePicker value={jobProfile} onChange={setJobProfile} />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="prop-brief">Brief / notes</Label>
+        {/* This text is printed on the client's proposal as the scope of works, so it must not read as private notes. */}
+        <Label htmlFor="prop-brief">Scope of works</Label>
+        <p className="text-xs text-gray-500">The client sees this on the proposal. Keep private notes in the activity log.</p>
         <ImageTextarea
           id="prop-brief"
           rows={3}

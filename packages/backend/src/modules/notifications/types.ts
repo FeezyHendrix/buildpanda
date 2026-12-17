@@ -51,6 +51,7 @@ export const NOTIFICATION_TYPES = [
   { type: "material_negative_stock", label: "Material stock went negative", group: "Materials" },
   { type: "material_low_stock", label: "Material is running low", group: "Materials" },
   { type: "material_reorder_created", label: "An automatic reorder request was created", group: "Materials" },
+  { type: "proposal_responded", label: "A client accepted, declined or asked to change a proposal", group: "Proposals" },
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]["type"];

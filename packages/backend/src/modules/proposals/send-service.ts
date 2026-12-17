@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { Readable } from "node:stream";
 import type { Knex } from "knex";
-import { ForbiddenError, NotFoundError } from "../../lib/errors.ts";
+import { BadRequestError, ForbiddenError, NotFoundError } from "../../lib/errors.ts";
 import { saveStream } from "../../lib/file-storage.ts";
 import { generateId } from "../../lib/ids.ts";
 import type { EstimateItemsService } from "./estimate-items-service.ts";
@@ -75,6 +75,10 @@ export function proposalSendService(
         companyIdentity(orgId),
       ]);
       const proposal = repo.toProposal(proposalRow);
+      // A sent revision is the price the client signs. Nothing priced means nothing to sign.
+      if (items.length === 0 || !(Number(estimate.total) > 0)) {
+        throw new BadRequestError("Add at least one priced line and save it before sending.");
+      }
 
       const pdf = await renderProposalSnapshot({ proposal, estimate, items, schedule, sections, company });
       const pdfHash = createHash("sha256").update(pdf).digest("hex");

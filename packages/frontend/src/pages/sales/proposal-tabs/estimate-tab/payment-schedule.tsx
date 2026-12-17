@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/atoms/button";
 import { Input, INPUT_SM_CLASS } from "@/components/atoms/input";
@@ -132,7 +133,8 @@ export function PaymentSchedulePanel({ proposalId, estimate, currency, isDraft, 
                 <div className="flex items-center gap-2">
                   <select
                     aria-label="Stage kind"
-                    className={INPUT_SM_CLASS}
+                    // A fixed width for two short words leaves the name its room ("Advance on signing", not "Advance on sigr").
+                    className={cn(INPUT_SM_CLASS, "w-28 shrink-0")}
                     value={stage.kind}
                     disabled={!editable}
                     onChange={(e) => update(stage.key, { kind: e.target.value as ScheduleKind })}
@@ -140,7 +142,7 @@ export function PaymentSchedulePanel({ proposalId, estimate, currency, isDraft, 
                     <option value="stage">Stage</option>
                     <option value="advance">Advance</option>
                   </select>
-                  <Input value={stage.label} placeholder="Roof on" disabled={!editable} onChange={(e) => update(stage.key, { label: e.target.value })} />
+                  <Input value={stage.label} placeholder="Roof on" aria-label="Stage name" className="min-w-0 flex-1" disabled={!editable} onChange={(e) => update(stage.key, { label: e.target.value })} />
                 </div>
                 <Input type="number" min="0" max="100" step="0.5" value={stage.percent} disabled={!editable} onChange={(e) => update(stage.key, { percent: e.target.value })} className="text-right" aria-label="Percent" />
                 <select
