@@ -1,4 +1,5 @@
 import type { Knex } from "knex";
+import { UnrecoverableError } from "bullmq";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -28,7 +29,9 @@ export async function runProgrammeImport(db: Knex, data: ProgrammeImportJobData)
   } catch (error) {
     const message = error instanceof Error ? error.message : "Programme extraction failed";
     await repo.markFailed(job.id, message);
-    throw error;
+    // A file that cannot be read fails the same way again, and each retry would
+    // pay for another full Panda AI read; the person uploads again instead.
+    throw new UnrecoverableError(message);
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }

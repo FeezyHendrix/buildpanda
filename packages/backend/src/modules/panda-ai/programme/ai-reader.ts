@@ -5,9 +5,9 @@ import { chatLongJsonValidated } from "../../../lib/llm-long-text.ts";
 import { chatVisionJsonValidated, isVisionConfigured } from "../../../lib/llm-vision.ts";
 import { isPandaAiConfigured } from "../engine.ts";
 import { aiPageSchema, indentLevels, rowsToProgramme, type AiRow } from "./ai-rows.ts";
-import type { PdfCell } from "./pdf-lines.ts";
+import type { PdfCell } from "../../../lib/pdf-table-text.ts";
 import type { ParsedProgramme } from "./parser.ts";
-import { pdfTextPages } from "./pdf-lines.ts";
+import { pdfTextPages } from "../../../lib/pdf-table-text.ts";
 
 const MAX_TEXT_PAGES = 30;
 const MAX_IMAGE_PAGES = 12;

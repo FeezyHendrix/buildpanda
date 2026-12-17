@@ -266,3 +266,4 @@ screenshots/
 !/packages/backend/src/modules/daily-log-report-schedules/service.test.ts
 !/packages/backend/src/modules/daily-log-report-schedules/window.test.ts
 !/packages/backend/src/modules/panda-ai/programme/ai-rows.test.ts
+!/packages/backend/src/modules/materials-equipment/boq-readers.test.ts

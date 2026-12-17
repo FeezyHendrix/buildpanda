@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } fro
 import { getApiErrorMessage } from "@/lib/api-error";
 import { cn } from "@/lib/utils";
 
-const ACCEPT = ".csv,.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv";
+import { BOQ_ACCEPT, BOQ_FORMATS } from "@/lib/programme-files";
 
 interface BoqStepProps {
   sessionId: string;
@@ -77,7 +77,7 @@ export function BoqStep({ sessionId, projectId, onNext }: BoqStepProps) {
   return (
     <div className="flex flex-col max-w-xl mx-auto mt-8">
       <h2 className="text-2xl font-semibold text-ink mb-2">Upload Bill of Quantities (BoQ)</h2>
-      <p className="text-ink-muted mb-8">Optional. Upload an Excel or CSV file to import your materials and equipment list.</p>
+      <p className="text-ink-muted mb-8">Optional. Upload your BoQ as a PDF, a photo, Excel, CSV or Word file. Panda AI reads the priced items and leaves out headings and summary lines; you review the list before anything is added.</p>
       
       {successMsg ? (
         <div className="flex flex-col items-center p-12 text-center">
@@ -113,9 +113,9 @@ export function BoqStep({ sessionId, projectId, onNext }: BoqStepProps) {
                 </svg>
               </div>
               <p className="mb-1 text-sm font-medium text-ink">Click to upload or drag and drop</p>
-              <p className="mb-4 text-xs text-ink-muted">.xls, .xlsx, or .csv files</p>
+              <p className="mb-4 text-xs text-ink-muted">{BOQ_FORMATS}</p>
               <Button onClick={() => fileInputRef.current?.click()} variant="secondary">Select File</Button>
-              <input type="file" className="hidden" accept={ACCEPT} ref={fileInputRef} onChange={(e) => {
+              <input type="file" className="hidden" accept={BOQ_ACCEPT} ref={fileInputRef} onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (file) void handleFile(file);
                 e.target.value = "";

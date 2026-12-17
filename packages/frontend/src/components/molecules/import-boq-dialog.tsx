@@ -1,3 +1,4 @@
+import { BOQ_ACCEPT } from "@/lib/programme-files";
 import { useEffect, useState } from "react";
 import { FormDrawer } from "@/components/molecules/form-drawer";
 import { FileUpload } from "@/components/atoms/file-upload";
@@ -112,7 +113,7 @@ function ImportBoqDialog({ open, onOpenChange, projectId, currency, onImported }
       open={open}
       onOpenChange={onOpenChange}
       title="Import materials from a BoQ"
-      description="Upload a PDF, Excel or CSV bill of quantities. We'll extract the materials in the background so you can review and add them."
+      description="Upload your bill of quantities as a PDF, a photo, Excel, CSV or Word file. Panda AI reads the priced items in the background so you can review and add them."
       submitLabel={hasRows ? `Add ${rows.length} material${rows.length === 1 ? "" : "s"}` : "Add materials"}
       submitDisabled={!hasRows}
       submitting={bulkCreate.isPending}
@@ -122,7 +123,7 @@ function ImportBoqDialog({ open, onOpenChange, projectId, currency, onImported }
     >
       {!hasRows && !processing && (
         <div className="flex flex-1 flex-col justify-center">
-          <FileUpload accept=".pdf,.xlsx,.xls,.csv" onChange={handleFile} />
+          <FileUpload accept={BOQ_ACCEPT} onChange={handleFile} />
         </div>
       )}
 

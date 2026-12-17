@@ -12,3 +12,13 @@ export const PROGRAMME_FORMATS = "PDF, photo, Excel, Word or Microsoft Project X
 export function isReadByPandaAi(fileName: string | null | undefined): boolean {
   return Boolean(fileName) && !/\.(xml|xls|xlsx|csv)$/i.test(fileName!);
 }
+
+/** What the BoQ import accepts: spreadsheets are read by column, Panda AI reads the rest. */
+export const BOQ_ACCEPT = [
+  ".pdf", ".png", ".jpg", ".jpeg", ".webp", ".xls", ".xlsx", ".csv", ".docx", ".txt",
+  "application/pdf", "image/png", "image/jpeg", "image/webp", "text/csv",
+  "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+].join(",");
+
+export const BOQ_FORMATS = "PDF, photo, Excel, CSV or Word";

@@ -1,5 +1,6 @@
 import * as XLSX from "xlsx";
 import { chatJson, isLlmConfigured, type LlmMessage } from "../../lib/llm.ts";
+import { BOQ_IMAGE, documentBoqRows, pdfBoqRows, visionBoqMaterials } from "./boq-readers.ts";
 
 export interface ParsedMaterial {
   materialName: string;
@@ -14,21 +15,23 @@ export interface BoqExtractionResult {
   usedAi: boolean;
 }
 
-interface BoqRow {
+export interface BoqRow {
   code: string;
   description: string;
   quantity: number;
   unit: string;
   rate: number;
   amount: number;
+  /** The printed line, columns split by " | ", when the row came from a PDF or a document. */
+  line?: string;
 }
 
-const SYSTEM_PROMPT = `You are a quantity surveyor extracting materials from a construction Bill of Quantities (BoQ). You receive structured rows with columns: code, description, quantity, unit, rate, amount. Return ONLY genuine physical material or work items that a contractor would procure or build. EXCLUDE: section titles and headings (e.g. "FRAME", "ROOF", "SUBSTRUCTURE"), NRM/SMM work-section codes (e.g. "G10 STRUCTURAL STEEL WORK"), preamble/clause/condition text, "to Summary" and subtotal rows, page totals, and pure preliminaries items with no material. When a description says "Ditto" or "as above", infer the full material from the most recent real item. Normalise each kept item to: a clear material name, a numeric quantity (use 1 if only a lump sum), a unit (default "item"), an estimated cost as the amount if present else the rate, and supplier null. Respond ONLY with JSON of this exact shape:
+const SYSTEM_PROMPT = `You are a quantity surveyor extracting materials from a construction Bill of Quantities (BoQ). You receive rows either as structured columns (code, description, quantity, unit, rate, amount) or as printed lines with the columns separated by " | ", from which you read the quantity, unit, rate and amount; Nigerian BoQs often print the quantity before the unit. You may instead receive an image of one BoQ page. Return ONLY genuine physical material or work items that a contractor would procure or build. EXCLUDE: section titles and headings (e.g. "FRAME", "ROOF", "SUBSTRUCTURE"), NRM/SMM work-section codes (e.g. "G10 STRUCTURAL STEEL WORK"), preamble/clause/condition text, "to Summary" and subtotal rows, page totals, and pure preliminaries items with no material or equipment. KEEP plant and equipment hire (a concrete mixer, a vibrator, scaffolding, a generator) even in the preliminaries: it is equipment the contractor procures. When a description says "Ditto" or "as above", infer the full material from the most recent real item. Normalise each kept item to: a clear material name, a numeric quantity (use 1 if only a lump sum), a unit (default "item"), an estimated cost as the amount if present else the rate, and supplier null. Respond ONLY with JSON of this exact shape:
 { "materials": [ { "materialName": string, "quantity": number, "unit": string, "estimatedCost": number, "supplier": null } ] }
 Return { "materials": [] } if a chunk contains no real materials.`;
 
 const ROWS_PER_CHUNK = 60;
-const MAX_CHUNKS = 12;
+const MAX_CHUNKS = 30;
 const MAX_MATERIALS = 500;
 
 function num(value: unknown): number {
@@ -108,29 +111,6 @@ function parseWorkbook(buffer: Buffer): BoqRow[] {
   return rows;
 }
 
-async function parsePdfRows(buffer: Buffer): Promise<BoqRow[]> {
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  const doc = await pdfjs.getDocument({
-    data: new Uint8Array(buffer),
-    useSystemFonts: true,
-  }).promise;
-  const out: BoqRow[] = [];
-  for (let p = 1; p <= doc.numPages; p++) {
-    const page = await doc.getPage(p);
-    const content = await page.getTextContent();
-    const text = content.items
-      .map((item) => ("str" in item ? (item as { str: string }).str : ""))
-      .join(" ");
-    for (const line of text.split(/\s{3,}/)) {
-      const desc = line.trim();
-      if (desc.length > 6) {
-        out.push({ code: "", description: desc, quantity: 0, unit: "", rate: 0, amount: 0 });
-      }
-    }
-  }
-  return out;
-}
-
 const NOISE =
   /\b(to summary|summary|sub-?total|carried (to|forward)|brought forward|collection|grand total|preliminaries and general|conditions of contract|preamble)\b/i;
 const SECTION_HEADING = /^[A-Z0-9 ./&'"-]{4,}$/;
@@ -194,9 +174,8 @@ function chunkRows(rows: BoqRow[]): BoqRow[][] {
 
 function chunkToText(chunk: BoqRow[]): string {
   return chunk
-    .map(
-      (r) =>
-        `${r.code || "-"} | ${r.description} | qty=${r.quantity || ""} | unit=${r.unit || ""} | rate=${r.rate || ""} | amount=${r.amount || ""}`,
+    .map((r) =>
+      r.line ?? `${r.code || "-"} | ${r.description} | qty=${r.quantity || ""} | unit=${r.unit || ""} | rate=${r.rate || ""} | amount=${r.amount || ""}`,
     )
     .join("\n");
 }
@@ -250,7 +229,15 @@ export async function extractMaterialsFromBoq(
 ): Promise<BoqExtractionResult> {
   const lower = fileName.toLowerCase();
   const isPdf = mimeType.includes("pdf") || lower.endsWith(".pdf");
-  const rows = isPdf ? await parsePdfRows(buffer) : parseWorkbook(buffer);
+  // A scanned PDF or a photo has no text to split into rows: the vision model reads the page.
+  if (BOQ_IMAGE.test(lower)) {
+    return { materials: dedupe(normalize(await visionBoqMaterials(buffer, fileName, SYSTEM_PROMPT))), usedAi: true };
+  }
+  const pdfRows = isPdf ? await pdfBoqRows(buffer) : undefined;
+  if (pdfRows === null) {
+    return { materials: dedupe(normalize(await visionBoqMaterials(buffer, fileName, SYSTEM_PROMPT))), usedAi: true };
+  }
+  const rows = pdfRows ?? (/\.(docx|txt)$/.test(lower) ? await documentBoqRows(buffer, fileName) : parseWorkbook(buffer));
 
   if (rows.length === 0) return { materials: [], usedAi: false };
 
