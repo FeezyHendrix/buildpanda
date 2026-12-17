@@ -7,10 +7,9 @@ import { Button, Field, Spinner, Text } from "@/components/atoms";
 import { Page } from "@/components/molecules/page";
 import type { Db } from "@/db/client";
 import { useLocalDb } from "@/db/provider";
-import { useLocalMaterialOrder, useUpdateMaterialOrder } from "@/hooks/use-local-materials";
+import { useLocalMaterialOrder, useLocalMaterialOrders, useUpdateMaterialOrder } from "@/hooks/use-local-materials";
 import { isIsoDate } from "@/lib/dates";
 import { useFieldSession } from "@/lib/field-session";
-import { useSyncState } from "@/lib/sync-provider";
 const TITLE = "Edit material order";
 function Editor({ db, projectId, orderId }: {
     db: Db;
@@ -18,8 +17,9 @@ function Editor({ db, projectId, orderId }: {
     orderId: string;
 }) {
     const { data: existing } = useLocalMaterialOrder(db, orderId);
+    // Opened straight from a link or after a reload, nothing has loaded this record yet.
+    useLocalMaterialOrders(db, projectId, false);
     const update = useUpdateMaterialOrder(db, projectId);
-    const { isOnline } = useSyncState();
     const [title, setTitle] = useState<string | null>(null);
     const [materialName, setMaterialName] = useState<string | null>(null);
     const [quantity, setQuantity] = useState<string | null>(null);
@@ -78,11 +78,6 @@ function Editor({ db, projectId, orderId }: {
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-sm">
-            You&apos;re offline. This is saved on your device and uploads when you get signal.
-          </Text>
-        </div>) : null}
 
       {!existing ? (<div className="field-stack items-center py-12">
           <Spinner size="md"/>

@@ -14,7 +14,6 @@ import { useLocalDb } from "@/db/provider";
 import { useCreateProjectUpdate } from "@/hooks/use-updates";
 import { useFieldSession } from "@/lib/field-session";
 import { readCachedUser } from "@/lib/session-cache";
-import { useSyncState } from "@/lib/sync-provider";
 const CATEGORIES: readonly UpdateCategory[] = [
     "Progress",
     "Material Delivery",
@@ -29,7 +28,6 @@ function NewProjectUpdate() {
     const { projectId } = useFieldSession();
     const scope = useStageScope();
     const { db, ready } = useLocalDb();
-    const { isOnline } = useSyncState();
     const createUpdate = useCreateProjectUpdate(db, projectId);
     const [stageId, setStageId] = useState<string | null>(scope.stageId ?? null);
     const [category, setCategory] = useState<UpdateCategory | "">("");
@@ -52,7 +50,7 @@ function NewProjectUpdate() {
         setSaving(true);
         try {
             // Writes to SQLite and queues the push; it does not wait on the network,
-            // so this succeeds with no signal and the photos go up later.
+            // and the local store refuses it when there is no connection.
             await createUpdate({
                 category,
                 title: title.trim(),
@@ -70,7 +68,7 @@ function NewProjectUpdate() {
         }
     }
     return (<Page title="New update" onBack={() => goBack()} footer={<Button onPress={handleSubmit} disabled={!canSubmit} loading={saving}>
-          {isOnline ? "Post update" : "Queue update"}
+          Post update
         </Button>}>
       {error ? (<div className="field-stack mb-4 border border-error-100 bg-error-50 px-4 py-3">
           <Text tone="danger" className="text-sm">
@@ -78,12 +76,6 @@ function NewProjectUpdate() {
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-sm">
-            You&apos;re offline. This update and its photos are saved on your device and are posted
-            when you get signal.
-          </Text>
-        </div>) : null}
 
       <div className="field-stack gap-5">
         <StageField value={stageId} onChange={setStageId}/>

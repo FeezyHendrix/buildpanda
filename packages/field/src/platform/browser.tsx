@@ -34,7 +34,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function I
                 onSubmitEditing?.();
             }
         } };
-    return multiline ? <textarea {...common as React.TextareaHTMLAttributes<HTMLTextAreaElement>} ref={ref as React.Ref<HTMLTextAreaElement>}/> : <input {...common} type={secureTextEntry ? 'password' : keyboardType === 'email-address' ? 'email' : props.type ?? 'text'} ref={ref}/>;
+    return multiline ? <textarea rows={1} {...common as React.TextareaHTMLAttributes<HTMLTextAreaElement>} ref={ref as React.Ref<HTMLTextAreaElement>}/> : <input {...common} type={secureTextEntry ? 'password' : keyboardType === 'email-address' ? 'email' : props.type ?? 'text'} ref={ref}/>;
 });
 export type NativeScrollEvent = {
     contentOffset: {

@@ -1,4 +1,4 @@
-import { Card, Text } from "@/components/atoms";
+import { Card } from "@/components/atoms";
 export interface DetailField {
     label: string;
     value: string | null | undefined;
@@ -13,12 +13,10 @@ export const ABSENT_VALUE = "Not set";
 export function DetailFields({ fields }: {
     fields: readonly DetailField[];
 }) {
-    return (<Card className="gap-3 p-4">
-      {fields.map((field) => (<div key={field.label} className="field-stack gap-0.5">
-          <Text tone="muted" weight="semibold" className="text-xs">
-            {field.label}
-          </Text>
-          <Text className="text-sm">{field.value || ABSENT_VALUE}</Text>
+    return (<Card>
+      {fields.map((field) => (<div key={field.label} className="flex min-h-12 items-baseline justify-between gap-6 px-4 py-3">
+          <span className="shrink-0 text-sm text-ink-muted">{field.label}</span>
+          <span className={`min-w-0 break-words text-right text-base ${field.value ? "font-medium text-ink" : "text-grey-400"}`}>{field.value || ABSENT_VALUE}</span>
         </div>))}
     </Card>);
 }

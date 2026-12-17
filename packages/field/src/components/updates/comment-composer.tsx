@@ -87,13 +87,13 @@ export function CommentComposer({ projectId, updateId, onPost }: {
       <Button variant="secondary" onPress={() => void convert()} loading={converting} disabled={!validAudio || !isOnline || saving || converted || updateId.startsWith("local_")}>
         {converted ? "Text added for review" : "Convert to text"}
       </Button>
-      <Text tone="secondary" className="text-xs">{!isOnline ? "You can post the recording offline. Connect to convert it to text." : updateId.startsWith("local_") ? "Text conversion is available once the update has uploaded." : "The recording stays playable. Review any converted text before posting."}</Text>
+      <Text tone="secondary" className="text-xs">{!isOnline ? "Connect to convert the recording to text." : updateId.startsWith("local_") ? "Text conversion is available once the update has uploaded." : "The recording stays playable. Review any converted text before posting."}</Text>
     </div> : <Text tone="secondary" className="text-xs">Voice notes can be up to 5 minutes.</Text>}
     {!validAudio ? <Text tone="danger">Record between 1 second and 5 minutes.</Text> : null}
     {length > 2000 ? <Text tone="danger">Keep your comment within 2,000 characters ({length}/2,000).</Text> : null}
     {error || recorder.error ? <Text tone="danger">{error || recorder.error}</Text> : null}
     <Button permission={features.updates.actions.comment} disabled={!canPost} loading={saving} onPress={() => void post()}>
-      {isOnline ? "Post comment" : "Queue comment"}
+      Post comment
     </Button>
   </div>;
 }

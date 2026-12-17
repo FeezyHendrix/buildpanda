@@ -57,8 +57,10 @@ export function RfiFormFields({ dueDate, onDueDateChange, costImpact, onCostImpa
     return (<>
       <BallInCourtPicker assignees={assignees} valueId={ballInCourtId} valueName={ballInCourtName} onChange={onBallInCourtChange}/>
       <DateField label="Due date" value={dueDate} onChange={onDueDateChange} optional/>
-      <ImpactRow label="Cost impact" value={costImpact} onChange={onCostImpactChange}/>
-      <ImpactRow label="Schedule impact" value={scheduleImpact} onChange={onScheduleImpactChange}/>
+      <div className="grid grid-cols-2 gap-4">
+        <ImpactRow label="Affects cost?" value={costImpact} onChange={onCostImpactChange}/>
+        <ImpactRow label="Affects schedule?" value={scheduleImpact} onChange={onScheduleImpactChange}/>
+      </div>
     </>);
 }
 RfiFormFields.displayName = "RfiFormFields";

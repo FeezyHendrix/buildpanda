@@ -1,8 +1,9 @@
+import { RecordHeader } from "@/components/molecules/record-header";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { goBack } from "@/lib/navigation";
 import { useLocalSearchParams } from "@/navigation";
 import { useMemo } from "react";
-import { EmptyState, Spinner, Text } from "@/components/atoms";
+import { EmptyState, Spinner } from "@/components/atoms";
 import { DetailFields } from "@/components/molecules/schedule/detail-fields";
 import { BuildingLabel } from "@/components/molecules/building-label";
 import { Page } from "@/components/molecules/page";
@@ -20,10 +21,8 @@ function ActivityDetail() {
       {query.isPending && !record ? (<div className="field-stack items-center py-12">
           <Spinner size="md"/>
         </div>) : record ? (<div className="field-stack gap-4">
-          <BuildingLabel buildingId={record.buildingId}/>
-          <Text weight="bold" className="text-lg">
-            {record.name}
-          </Text>
+          
+          <RecordHeader title={record.name} status={record.status}><BuildingLabel buildingId={record.buildingId}/></RecordHeader>
           <DetailFields fields={[
                 { label: "Status", value: record.isDelayed ? `${record.status} · delayed` : record.status },
                 { label: "Phase", value: record.phaseName },

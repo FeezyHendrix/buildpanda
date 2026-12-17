@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useFeatureFlag } from "@/hooks/use-feature-flags";
 import { ChevronDown, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/atoms/button";
@@ -45,6 +46,7 @@ const SORT_PARAM: Record<ProjectSort, "recent" | "name_asc" | "name_desc" | "new
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function Dashboard() {
+  const importWizard = useFeatureFlag("projects.importWizard");
   const navigate = useNavigate();
   const { data: session } = useSession();
   const canCreateProject = useHasOrgPermission("project", "create");
@@ -119,13 +121,13 @@ export default function Dashboard() {
                   <span className="text-caption-m font-medium text-grey-450">Spin up a new construction project from scratch</span>
                 </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => navigate("/import")} className="flex items-center gap-2">
+              {importWizard ? (<DropdownMenuItem onSelect={() => navigate("/import")} className="flex items-center gap-2">
                 <ReactSVG src={icons2.folderImport} />
                 <div className="flex flex-col">
                   <span className="text-caption-l font-semibold text-black-700">Import Project</span>
                   <span className="text-caption-m font-medium text-grey-450">Import a programme, BOQ, drawings or BIM and we'll build the project for you</span>
                 </div>
-              </DropdownMenuItem>
+              </DropdownMenuItem>) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         )}

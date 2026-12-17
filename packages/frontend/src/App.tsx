@@ -277,7 +277,7 @@ export const router = sentryCreateBrowserRouter([
       },
       { path: "settings", element: <SalesSettings /> },
       { path: "settings/rate-library", element: <SalesRateLibrary /> },
-      { path: "settings/compliance-docs", element: <SalesComplianceDocs /> },
+      { path: "settings/compliance-docs", element: sf("compliance.companyDocuments", <SalesComplianceDocs />) },
       { path: "settings/templates", element: sf("sales.proposals", <SalesProposalTemplates />) },
     ],
   },
@@ -364,7 +364,7 @@ export const router = sentryCreateBrowserRouter([
     path: "/import",
     element: (
       <RequireCompany>
-        <ImportWizard />
+        {sf("projects.importWizard", <ImportWizard />)}
       </RequireCompany>
     ),
   },
@@ -407,7 +407,7 @@ export const router = sentryCreateBrowserRouter([
       { path: "selections", element: pf("projects.selections", <ProjectSelections />) },
       { path: "change-requests", element: pf("workflow.changeRequests", <ProjectChangeRequests />) },
       { path: "permits", element: pf("compliance.permits", <ProjectPermits />) },
-      { path: "risks", element: <ProjectRisks /> },
+      { path: "risks", element: pf("quality.risks", <ProjectRisks />) },
       { path: "key-dates", element: <LegacySchedulesRedirect tail="key-dates" /> },
 
       // Finance: an overview plus three tabbed pages (Contract, Billing, Costs). Every

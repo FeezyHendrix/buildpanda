@@ -5,6 +5,7 @@ import { getDbOwner, type Db } from "@/db/client";
 import { homeToolsRepository } from "@/db/home-tools-repository";
 import { useLocalDb } from "@/db/provider";
 import { defaultOrder, HOME_TOOLS, rankTools, toolForPath, type HomeTool, type HomeToolKey } from "@/lib/home-tools";
+import { useModuleFlags } from "@/lib/module-flags";
 import { useProjectAccess } from "./use-project-access";
 /** Counts one open each time the user goes into a tool, not every screen inside it. */
 export function useTrackToolOpens() {
@@ -23,7 +24,8 @@ export function useTrackToolOpens() {
 }
 export function useAllowedTools(): HomeTool[] {
     const { allows } = useProjectAccess();
-    return useMemo(() => HOME_TOOLS.filter((tool) => allows(tool.permission)), [allows]);
+    const { isOn } = useModuleFlags();
+    return useMemo(() => HOME_TOOLS.filter((tool) => allows(tool.permission) && isOn(tool.href)), [allows, isOn]);
 }
 /**
  * The order Home shows tools in. Worked out once per day and then held for

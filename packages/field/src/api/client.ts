@@ -133,7 +133,7 @@ async function attempt<T>(path: string, init?: RequestOptions): Promise<T> {
     }
     catch (error) {
         if (timedOut)
-            throw new ApiError(0, "The connection timed out. Your saved changes are still on this device.");
+            throw new ApiError(0, "The connection timed out. Try again.");
         throw error;
     }
     finally {

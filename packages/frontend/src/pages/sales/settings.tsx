@@ -7,6 +7,8 @@ import { Label } from "@/components/atoms/label";
 import { Button } from "@/components/atoms/button";
 import { useOrgProfile, useUpdateOrgProfile } from "@/hooks/use-org-profile";
 import { SUPPORTED_CURRENCIES, currencyLabel } from "@/lib/currency";
+import { useFeatureFlag } from "@/hooks/use-feature-flags";
+import type { FeatureFlagKey } from "@/lib/feature-flags";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -14,19 +16,20 @@ const selectClass = INPUT_CLASS;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const LIBRARY_LINKS = [
+const LIBRARY_LINKS: readonly { to: string; title: string; hint: string; flag?: FeatureFlagKey }[] = [
   { to: "/sales/settings/rate-library", title: "Rate library", hint: "Rate cards, build-ups and supplier quotes your estimates price against." },
   { to: "/sales/settings/templates", title: "Proposal templates", hint: "Payment stages, terms and pack text saved from a proposal for the next one." },
-  { to: "/sales/settings/compliance-docs", title: "Compliance documents", hint: "Insurance, bonds and guarantees with expiry reminders." },
-] as const;
+  { to: "/sales/settings/compliance-docs", title: "Compliance documents", hint: "Insurance, bonds and guarantees with expiry reminders.", flag: "compliance.companyDocuments" },
+];
 
 function LibraryLinks() {
+  const complianceOn = useFeatureFlag("compliance.companyDocuments");
   return (
     <section className="flex flex-col gap-3 border border-line bg-white p-6">
       <h2 className="text-sm font-semibold text-gray-900">Library</h2>
       <p className="text-xs text-gray-500">What every proposal reuses. Kept once for the company.</p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {LIBRARY_LINKS.map((link) => (
+        {LIBRARY_LINKS.filter((link) => complianceOn || link.flag !== "compliance.companyDocuments").map((link) => (
           <Link
             key={link.to}
             to={link.to}

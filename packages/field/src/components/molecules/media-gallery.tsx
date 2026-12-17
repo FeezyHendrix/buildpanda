@@ -38,7 +38,7 @@ function MediaPreview({ media, position, total, }: {
             })
                 .catch(() => {
                 if (active)
-                    setLocal({ key, uri: "", error: "This attachment is no longer on this device." });
+                    setLocal({ key, uri: "", error: "This attachment is no longer open." });
             });
         return () => { active = false; };
     }, [key, media.staged, media.url, permitted]);
@@ -47,7 +47,7 @@ function MediaPreview({ media, position, total, }: {
     if (media.type === "video")
         return <div className="field-stack min-h-56 items-center justify-center gap-2 bg-surface-alt p-4">
     <Text weight="semibold">Video attachment</Text>
-    {fileId ? <Button variant="secondary" onPress={() => void file.open(fileId)}>Open video</Button> : <Text tone="secondary">Video saved on this device. Playback is available after upload.</Text>}
+    {fileId ? <Button variant="secondary" onPress={() => void file.open(fileId)}>Open video</Button> : <Text tone="secondary">Playback is available after upload.</Text>}
     {file.error ? <Text tone="danger">{file.error}</Text> : null}
   </div>;
     const uri = media.staged ? local.key === key ? local.uri : "" : fileId ? image.url : /^https:\/\//.test(media.url) ? media.url : "";

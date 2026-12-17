@@ -42,7 +42,7 @@ function Editor({ db }: {
         setHidden(new Set(current.hiddenKeys));
     }, [order, current.isPending, current.tools, current.hiddenKeys, allowed]);
     if (!order)
-        return <Page title="Customise Home" onBack={() => goBack()}><div className="field-stack items-center py-12"><Spinner size="md"/></div></Page>;
+        return <Page title="Arrange Home" onBack={() => goBack()}><div className="field-stack items-center py-12"><Spinner size="md"/></div></Page>;
     const byKey = new Map(allowed.map((tool) => [tool.key, tool]));
     const tools = order.flatMap((key) => byKey.get(key) ?? []);
     const quickKeys = new Set(tools.filter((tool) => !hidden.has(tool.key)).slice(0, QUICK_TOOL_SLOTS).map((tool) => tool.key));
@@ -75,7 +75,7 @@ function Editor({ db }: {
             setSaving(false);
         }
     }
-    return (<Page scroll={false} title="Customise Home" onBack={() => goBack()} footer={<Button onPress={() => void save(false)} loading={saving}>Save layout</Button>}>
+    return (<Page scroll={false} title="Arrange Home" onBack={() => goBack()} footer={<Button onPress={() => void save(false)} loading={saving}>Save layout</Button>}>
       <SortableList data={tools} rowHeight={76} keyExtractor={(tool) => tool.key} labelExtractor={(tool) => tool.label} disabled={saving} onReorder={(next) => setOrder(next.map((tool) => tool.key))} header={<div className="field-stack gap-3 pb-4">
           <Text tone="secondary" className="text-sm">
             Drag a handle to rearrange your tools. The first {QUICK_TOOL_SLOTS} visible tools appear in the quick bar. Tap the eye to show or hide a tool.
@@ -101,7 +101,7 @@ function Editor({ db }: {
 function CustomiseHome() {
     const { db, ready } = useLocalDb();
     if (!ready || !db) {
-        return <Page title="Customise Home" onBack={() => goBack()}><div className="field-stack items-center py-12"><Spinner size="md"/></div></Page>;
+        return <Page title="Arrange Home" onBack={() => goBack()}><div className="field-stack items-center py-12"><Spinner size="md"/></div></Page>;
     }
     return <Editor db={db}/>;
 }

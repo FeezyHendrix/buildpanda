@@ -280,16 +280,16 @@ const SUPPLIERS = [
 ];
 
 const TASKS = [
-  { columnStatus: "done" as const, title: "Site handover and setup", description: "Formal handover from client, site fencing, mobilise cabin.", priority: "High" as const, labels: ["setup"], dueDaysAhead: -50 },
-  { columnStatus: "done" as const, title: "Foundations concrete pour", description: "Ready-mix pour with mesh reinforcement.", priority: "High" as const, labels: ["concrete", "milestone"], dueDaysAhead: -32 },
-  { columnStatus: "done" as const, title: "Ground floor block work — east wing", description: "9-inch block work up to lintel level.", priority: "Medium" as const, dueDaysAhead: -14 },
-  { columnStatus: "in_progress" as const, title: "Slab shuttering — first floor", description: "Plywood + hardwood props for suspended slab.", priority: "High" as const, labels: ["formwork"], dueDaysAhead: 3 },
-  { columnStatus: "in_progress" as const, title: "Rebar cage — first floor columns", description: "12mm main + 8mm stirrups tied and inspected.", priority: "High" as const, labels: ["rebar"], dueDaysAhead: 5 },
-  { columnStatus: "in_progress" as const, title: "Order roofing accessories", description: "Ridge caps, valleys, drip edges.", priority: "Medium" as const, dueDaysAhead: 2 },
-  { columnStatus: "todo" as const, title: "Confirm tile selections with client", description: "Master bath + guest suite — decide by Friday.", priority: "Medium" as const, labels: ["client"], dueDaysAhead: 4 },
-  { columnStatus: "todo" as const, title: "Award electrical subcontract", description: "Three bids in — awaiting client sign-off.", priority: "High" as const, labels: ["subcontract"], dueDaysAhead: 7 },
-  { columnStatus: "todo" as const, title: "Book structural inspection — first floor", description: "Coordinate with Arup for post-pour inspection.", priority: "Medium" as const, labels: ["inspection"], dueDaysAhead: 10 },
-  { columnStatus: "todo" as const, title: "Draft roofing method statement", description: "Method + safety plan for aluzinc install.", priority: "Low" as const, dueDaysAhead: 14 },
+  { columnStatus: "Done" as const, title: "Site handover and setup", description: "Formal handover from client, site fencing, mobilise cabin.", priority: "High" as const, labels: ["setup"], dueDaysAhead: -50 },
+  { columnStatus: "Done" as const, title: "Foundations concrete pour", description: "Ready-mix pour with mesh reinforcement.", priority: "High" as const, labels: ["concrete", "milestone"], dueDaysAhead: -32 },
+  { columnStatus: "Done" as const, title: "Ground floor block work — east wing", description: "9-inch block work up to lintel level.", priority: "Medium" as const, dueDaysAhead: -14 },
+  { columnStatus: "Doing" as const, title: "Slab shuttering — first floor", description: "Plywood + hardwood props for suspended slab.", priority: "High" as const, labels: ["formwork"], dueDaysAhead: 3 },
+  { columnStatus: "Doing" as const, title: "Rebar cage — first floor columns", description: "12mm main + 8mm stirrups tied and inspected.", priority: "High" as const, labels: ["rebar"], dueDaysAhead: 5 },
+  { columnStatus: "Doing" as const, title: "Order roofing accessories", description: "Ridge caps, valleys, drip edges.", priority: "Medium" as const, dueDaysAhead: 2 },
+  { columnStatus: "Todo" as const, title: "Confirm tile selections with client", description: "Master bath + guest suite — decide by Friday.", priority: "Medium" as const, labels: ["client"], dueDaysAhead: 4 },
+  { columnStatus: "Todo" as const, title: "Award electrical subcontract", description: "Three bids in — awaiting client sign-off.", priority: "High" as const, labels: ["subcontract"], dueDaysAhead: 7 },
+  { columnStatus: "Todo" as const, title: "Book structural inspection — first floor", description: "Coordinate with Arup for post-pour inspection.", priority: "Medium" as const, labels: ["inspection"], dueDaysAhead: 10 },
+  { columnStatus: "Todo" as const, title: "Draft roofing method statement", description: "Method + safety plan for aluzinc install.", priority: "Low" as const, dueDaysAhead: 14 },
 ];
 
 const RFIS = [
@@ -621,9 +621,9 @@ export async function seed(knex: Knex): Promise<void> {
   });
 
   const columns = [
-    { id: `tc_${randomUUID()}`, name: "To do", status: "todo", position: 0 },
-    { id: `tc_${randomUUID()}`, name: "In progress", status: "in_progress", position: 1 },
-    { id: `tc_${randomUUID()}`, name: "Done", status: "done", position: 2 },
+    { id: `tc_${randomUUID()}`, name: "To do", status: "Todo", position: 0 },
+    { id: `tc_${randomUUID()}`, name: "In progress", status: "Doing", position: 1 },
+    { id: `tc_${randomUUID()}`, name: "Done", status: "Done", position: 2 },
   ];
   await knex("task_columns").insert(columns.map((c) => ({
     id: c.id,

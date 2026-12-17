@@ -1,36 +1,18 @@
-import Ionicons from "@/components/atoms/icon";
 import { router } from "@/navigation";
 import { useState } from "react";
-import { Button, Card, Spinner, Text } from "@/components/atoms";
+import { Button, Card } from "@/components/atoms";
+import { ListRow, Section } from "@/components/molecules/list-row";
+import { useSyncState } from "@/lib/sync-provider";
 import { Page } from "@/components/molecules/page";
-import { ICON_MUTED } from "@/constants/colors";
 import { useOrganizations } from "@/hooks/use-organizations";
 import { useProject } from "@/hooks/use-projects";
 import { useAuthGate } from "@/lib/use-auth-gate";
 import { useQueryClient } from "@tanstack/react-query";
 import { signOutAndClearScope, useFieldSession } from "@/lib/field-session";
-function ScopeRow({ label, value, onPress, }: {
-    label: string;
-    value: string | undefined;
-    onPress: () => void;
-}) {
-    return (<button onClick={onPress} role="button" className="min-h-16 flex-row items-center border-b border-hairline px-4 active:bg-surface-alt" type="button">
-      <div className="field-stack min-w-0 flex-1">
-        <Text weight="semibold" tone="muted" className="text-xs">
-          {label}
-        </Text>
-        {value === undefined ? (<div className="field-stack self-start pt-1">
-            <Spinner size="xs"/>
-          </div>) : (<Text weight="medium" className="pt-0.5 text-sm" numberOfLines={1}>
-            {value}
-          </Text>)}
-      </div>
-      <Ionicons name="chevron-forward" size={18} color={ICON_MUTED}/>
-    </button>);
-}
 export default function Account() {
     const { user } = useAuthGate();
     const queryClient = useQueryClient();
+    const sync = useSyncState();
     const { projectId, organizationId } = useFieldSession();
     const [signingOut, setSigningOut] = useState(false);
     const { data: organizations, isPending: orgsPending } = useOrganizations();
@@ -40,18 +22,21 @@ export default function Account() {
         ? undefined
         : ((organizations ?? []).find((org) => org.id === organizationId)?.name ?? "No workspace");
     return (<Page title="Account">
-      <Card>
-        <div className="field-stack border-b border-hairline p-4">
-          <Text weight="semibold" className="text-base">
-            {user?.name ?? "Signed in"}
-          </Text>
-          <Text tone="secondary" className="pt-0.5 text-sm" numberOfLines={1}>
-            {user?.email}
-          </Text>
-        </div>
-        <ScopeRow label="Workspace" value={workspaceName} onPress={() => router.push("/select-workspace")}/>
-        <ScopeRow label="Project" value={project?.name} onPress={() => router.push("/select-project")}/>
-      </Card>
+      <div className="flex flex-col gap-4">
+        <Card><ListRow title={user?.name ?? "Signed in"} titleClassName="text-lg font-semibold" meta={user?.email}/></Card>
+        <Section title="Working in">
+          <Card>
+            <ListRow title={workspaceName ?? "Loading…"} meta="Workspace" onPress={() => router.push("/select-workspace")}/>
+            <ListRow title={project?.name ?? "Choose a project"} meta="Project" onPress={() => router.push("/select-project")}/>
+          </Card>
+        </Section>
+        <Section title="This device">
+          <Card>
+            <ListRow title="Uploads and sync" meta={sync.state === "error" ? "Some records did not upload" : sync.pendingCount ? `${sync.pendingCount} waiting to upload` : "Everything is uploaded"} onPress={() => router.push("/sync")}/>
+            <ListRow title="Arrange Home" meta="Choose the tools you see first" onPress={() => router.push("/tools/customise-home")}/>
+          </Card>
+        </Section>
+      </div>
 
       <Button variant="danger" className="mt-6" loading={signingOut} onPress={async () => {
             setSigningOut(true);

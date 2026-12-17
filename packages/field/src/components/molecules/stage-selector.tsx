@@ -1,29 +1,42 @@
-import Ionicons from "@/components/atoms/icon";
 import { useState } from "react";
-import { Text } from "@/components/atoms";
-import { ICON_BRAND, ICON_MUTED } from "@/constants/colors";
+import Icon from "@/components/atoms/icon";
 import { useStageScope } from "@/lib/stage-scope";
 import { WorkspaceSheet } from "./workspace-sheet";
-export function StageSelector() {
+
+/** The stage filter costs one header icon until it is used. */
+export function StageFilterButton() {
     const scope = useStageScope();
     const [open, setOpen] = useState(false);
     if (!scope.canView)
         return null;
+    const unavailable = Boolean(scope.error) && scope.stages.length === 0;
     const label = scope.stage?.name ?? (scope.stageId ? "Selected build stage" : "All build stages");
-    return (<div className="field-stack border-b border-line bg-surface px-4 py-2">
-      <div className="field-stack flex-row items-center gap-2">
-        <button role="button" aria-label={`Build stage: ${label}`} aria-expanded={open} onClick={() => setOpen(true)} className="min-h-11 flex-1 flex-row items-center gap-2 border-[0.5px] border-border px-3 active:bg-surface-alt" type="button">
-          <Ionicons name="layers-outline" size={18} color={scope.stageId ? ICON_BRAND : ICON_MUTED}/>
-          <Text className="min-w-0 flex-1 text-sm" weight="medium" numberOfLines={1}>{label}</Text>
-          <Ionicons name="chevron-down" size={16} color={ICON_MUTED}/>
-        </button>
-        {scope.stageId ? (<button role="button" aria-label="Clear build stage filter" onClick={() => scope.selectStage(undefined)} className="h-11 w-11 items-center justify-center bg-primary-50" type="button">
-            <Ionicons name="close" size={20} color={ICON_BRAND}/>
-          </button>) : null}
-      </div>
-      {scope.error && scope.stages.length === 0 ? (<button role="button" onClick={scope.refetch} className="min-h-11 justify-center" type="button">
-          <Text tone="secondary" className="text-xs">Build stages unavailable. Tap to retry.</Text>
-        </button>) : null}
-      <WorkspaceSheet title="Filter by build stage" visible={open} loading={scope.isLoading} workspaces={[{ id: "", name: "All build stages" }, ...scope.stages]} activeId={scope.stageId ?? ""} onSelect={(id) => { scope.selectStage(id || undefined); setOpen(false); }} onClose={() => setOpen(false)}/>
-    </div>);
+    return (
+        <>
+            <button
+                type="button"
+                aria-label={unavailable ? "Build stages unavailable. Tap to retry." : `Build stage: ${label}`}
+                aria-expanded={open}
+                onClick={() => unavailable ? scope.refetch() : setOpen(true)}
+                className={`relative h-11 w-11 active:bg-surface-alt ${scope.stageId ? "text-primary-500" : "text-ink"}`}
+            >
+                <Icon name="layers-outline" size={23} />
+                {scope.stageId ? <span className="absolute right-2 top-2 size-2.5 rounded-full border-2 border-surface bg-primary-500" /> : null}
+            </button>
+            <WorkspaceSheet title="Show records for" visible={open} loading={scope.isLoading} workspaces={[{ id: "", name: "All build stages" }, ...scope.stages]} activeId={scope.stageId ?? ""} onSelect={(id) => { scope.selectStage(id || undefined); setOpen(false); }} onClose={() => setOpen(false)} />
+        </>
+    );
+}
+
+/** Shown only while a filter is on, so nobody reads a short list as the whole list. */
+export function ActiveStageBar() {
+    const scope = useStageScope();
+    if (!scope.canView || !scope.stageId)
+        return null;
+    return (
+        <div className="flex min-h-11 shrink-0 items-center gap-2 border-b border-primary-100 bg-primary-50 pl-4 text-sm text-primary-700">
+            <span className="min-w-0 flex-1 truncate">Showing <strong className="font-semibold">{scope.stage?.name ?? "one build stage"}</strong> only</span>
+            <button type="button" aria-label="Clear build stage filter" onClick={() => scope.selectStage(undefined)} className="min-h-11 px-4 font-semibold active:bg-primary-100">Show all</button>
+        </div>
+    );
 }

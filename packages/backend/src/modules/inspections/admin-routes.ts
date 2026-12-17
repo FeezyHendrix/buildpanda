@@ -127,8 +127,12 @@ const adminInspectionRoutes: FastifyPluginAsync = async (fastify) => {
         response: { 200: summaryResponse },
       },
     },
-    async (request) =>
-      service.assignInspector(request.params.inspectionId, request.body, adminActor(request)),
+    async (request) => {
+      const assigned = await service.assignInspector(request.params.inspectionId, request.body, adminActor(request));
+      // Assignment adds them to the project; without this they are refused until the cache expires.
+      await fastify.accessCache.invalidate(request.body.inspectorUserId);
+      return assigned;
+    },
   );
 };
 

@@ -1,10 +1,12 @@
+import { features } from "@/lib/feature-access";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { router } from "@/navigation";
 import { useCallback, useState } from "react";
 import { Spinner, Text } from "@/components/atoms";
 import { DocumentFileRow } from "@/components/molecules/document-file-row";
 import { HeaderIconButton } from "@/components/molecules/header-icon-button";
-import { OfflinePlansStatus } from "@/components/molecules/offline-plans-status";
+import { StaleBanner } from "@/components/molecules/stale-banner";
+import { useProjectFilesFailed } from "@/lib/project-files-provider";
 import { Page } from "@/components/molecules/page";
 import { SearchableList } from "@/components/molecules/searchable-list";
 import type { Db } from "@/db/client";
@@ -21,6 +23,7 @@ function FileList({ db, projectId }: {
     projectId: string;
 }) {
     const files = useLocalDocuments(db, projectId);
+    const filesFailed = useProjectFilesFailed();
     const [error, setError] = useState<string | null>(null);
     const openFile = useCallback(async (id: string) => {
         setError(null);
@@ -37,7 +40,7 @@ function FileList({ db, projectId }: {
           {error || files.error ? (<Text tone="danger" className="pb-3 text-sm">
               {error ?? files.error?.message}
             </Text>) : null}
-          <OfflinePlansStatus />
+          {filesFailed ? <StaleBanner what="file list"/> : null}
         </>}/>);
 }
 function Files() {
@@ -45,7 +48,7 @@ function Files() {
     const { db, ready } = useLocalDb();
     const { data: organizations } = useOrganizations();
     const { data: project } = useProject(projectId);
-    return (<Page title="Files" scroll={false} workspaceName={(organizations ?? []).find((organization) => organization.id === organizationId)?.name} projectName={project?.name} projectPending={Boolean(projectId) && !project} onPressProject={() => router.push("/select-project")} rightButtons={<HeaderIconButton icon="add" label="Add file" disabled={!ready || !projectId} onPress={() => router.push("/tools/documents/upload")}/>}>
+    return (<Page title="Files" scroll={false} projectName={project?.name} projectPending={Boolean(projectId) && !project} onPressProject={() => router.push("/select-project")} create={ready && projectId ? { label: "Add file", permission: features.documents.actions.create, onPress: () => router.push("/tools/documents/upload") } : undefined}>
       {ready && db && projectId ? (<FileList key={projectId} db={db} projectId={projectId}/>) : (<div className="field-stack items-center py-12">
           <Spinner size="md"/>
         </div>)}

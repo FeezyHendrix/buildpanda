@@ -68,7 +68,7 @@ function FillForm({ db, projectId, logDate, buildingId }: {
       <Button onPress={handleSubmit} loading={saving} disabled={missing.length > 0}>Add to daily log</Button>
     </div>) : null;
     return (<Page title={template?.name ?? "Daily log form"} description={formatLongDayLabel(logDate) || logDate} onBack={() => goBack()} footer={footer}>
-      {templates.isPending ? (<div className="field-stack items-center py-12"><Spinner size="md"/></div>) : !template ? (<EmptyState title="No daily log form yet" description="An admin can set one up on the web under Settings, Daily log. Connect once to download it."/>) : (<div className="field-stack gap-5">
+      {templates.isPending ? (<div className="field-stack items-center py-12"><Spinner size="md"/></div>) : !template ? (<EmptyState title="No daily log form yet" description="An admin can set one up on the web under Settings, Daily log."/>) : (<div className="field-stack gap-5">
           {error ? (<div className="field-stack border border-error-100 bg-error-50 px-4 py-3"><Text tone="danger" className="text-sm">{error}</Text></div>) : null}
           {templates.data.length > 1 ? (<OptionRow label="Form" options={templates.data.map((t) => ({ value: t.id, label: t.name }))} value={template.id} onChange={(next) => {
                     setChosenId(next);

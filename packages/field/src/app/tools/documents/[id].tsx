@@ -34,7 +34,7 @@ function VersionRow({ version, projectId, documentId, onError, }: {
             console.error("version download failed", err);
             onError(err instanceof Error && err.message
                 ? `Couldn't open this version: ${err.message}`
-                : "Couldn't open this version. Try again when you have signal.");
+                : "Couldn't open this version. Try again.");
         }
         finally {
             setBusy(false);
@@ -66,25 +66,8 @@ function DocumentDetail() {
     const { isOnline } = useSyncState();
     const [versions, setVersions] = useState<DocumentVersion[]>([]);
     const [loading, setLoading] = useState(true);
-    // Version history is read from the server; there is no local copy of it yet.
-    // Losing signal is the normal case here, so it gets a sentence, not silence.
     const [historyUnavailable, setHistoryUnavailable] = useState(false);
-    const [caching, setCaching] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [savedCopy, setSavedCopy] = useState<{
-        uri: string;
-        name: string;
-    } | null>(null);
-    useEffect(() => {
-        let cancelled = false;
-        setSavedCopy(null);
-        if (db && id)
-            void documentsRepository.findById(db, id).then((row) => {
-                if (!cancelled && row?.localUri)
-                    setSavedCopy({ uri: row.localUri, name: row.fileName });
-            }).catch(() => undefined);
-        return () => { cancelled = true; };
-    }, [db, id, caching]);
     useEffect(() => {
         if (!projectId || !id)
             return;
@@ -110,37 +93,12 @@ function DocumentDetail() {
             cancelled = true;
         };
     }, [projectId, id, isOnline]);
-    async function handleCacheForOffline() {
-        if (!db || !projectId || !id)
-            return;
-        setCaching(true);
-        setError(null);
-        try {
-            await cacheDocument(db, projectId, id);
-            const { documentsRepository } = await import("@/db/documents-repository");
-            await documentsRepository.trackAccess(db, id);
-        }
-        catch (err) {
-            console.error("offline cache failed", err);
-            setError(err instanceof Error && err.message ? err.message : "Couldn't save this document for offline.");
-        }
-        finally {
-            setCaching(false);
-        }
-    }
-    return (<Page title="Document" onBack={() => goBack()} rightButtons={<HeaderIconButton icon="cloud-download-outline" label="Save for offline" onPress={handleCacheForOffline} busy={caching}/>}>
-      {savedCopy ? (<div className="field-stack pb-4">
-          <Button variant="secondary" onPress={() => router.push(`/tools/documents/view?uri=${encodeURIComponent(savedCopy.uri)}&name=${encodeURIComponent(savedCopy.name)}` as never)}>
-            Open saved copy
-          </Button>
-        </div>) : null}
+    return (<Page title="Document" onBack={() => goBack()}>
       {error ? (<div className="field-stack mb-4 border border-error-100 bg-error-50 px-4 py-3">
           <Text tone="danger" className="text-sm">{error}</Text>
         </div>) : null}
 
-      {loading ? (<div className="field-stack items-center py-12"><Spinner size="md"/></div>) : historyUnavailable ? (<EmptyState title="Version history needs signal" description={isOnline
-                ? "Couldn't load this document's versions. Pull back to the list and try again."
-                : "You're offline. The versions load on their own once you're back online; a copy saved for offline still opens from the list."}/>) : versions.length === 0 ? (<EmptyState title="No versions yet" description="Versions appear here each time this document is re-uploaded."/>) : (<div className="field-stack gap-3">
+      {loading ? (<div className="field-stack items-center py-12"><Spinner size="md"/></div>) : historyUnavailable ? (<EmptyState title="Could not load the versions" description="Check your connection. They load on their own when it returns."/>) : versions.length === 0 ? (<EmptyState title="No versions yet" description="Versions appear here each time this document is re-uploaded."/>) : (<div className="field-stack gap-3">
           <Text weight="bold" className="text-base">Version history</Text>
           <Card>
             {versions.map((v) => (<VersionRow key={v.id} version={v} projectId={projectId!} documentId={id!} onError={setError}/>))}

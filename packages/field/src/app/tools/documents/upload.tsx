@@ -10,7 +10,6 @@ import { DOCUMENT_GROUP, documentsRepository } from "@/db/documents-repository";
 import { flushOutbox } from "@/db/outbox";
 import { useLocalDb } from "@/db/provider";
 import { useFieldSession } from "@/lib/field-session";
-import { useSyncState } from "@/lib/sync-provider";
 // Files are saved locally first and uploaded when the device reconnects.
 interface PickedFile {
     uri: string;
@@ -21,7 +20,6 @@ interface PickedFile {
 function UploadDocument() {
     const { projectId } = useFieldSession();
     const { db, ready } = useLocalDb();
-    const { isOnline } = useSyncState();
     const [file, setFile] = useState<PickedFile | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -50,7 +48,6 @@ function UploadDocument() {
                 sizeBytes: file.size,
                 group: DOCUMENT_GROUP.DOCUMENT,
             });
-            // the row is safe on disk; the push is a bonus if there is signal right now
             void flushOutbox(db).catch(() => undefined);
             goBack();
         }
@@ -63,14 +60,8 @@ function UploadDocument() {
     }
     const canSubmit = Boolean(file && projectId && db && ready && !saving);
     return (<Page title="Add file" onBack={() => goBack()} footer={<Button onPress={handleQueue} disabled={!canSubmit} loading={saving}>
-          {isOnline ? "Upload" : "Queue upload"}
+          Upload
         </Button>}>
-      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-sm">
-            No signal. The file is kept on this device and uploads on its own once you are back
-            online.
-          </Text>
-        </div>) : null}
 
       {error ? (<div className="field-stack mb-4 border border-error-100 bg-error-50 px-4 py-3">
           <Text tone="danger" className="text-sm">

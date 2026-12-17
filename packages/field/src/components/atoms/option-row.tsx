@@ -1,4 +1,6 @@
-import { memo } from "react";
+import { memo, useState } from "react";
+import { WorkspaceSheet } from "@/components/molecules/workspace-sheet";
+import { SelectButton } from "./select-button";
 import { FieldLabel } from "./input";
 import { Text } from "./text";
 import { cn } from "@/lib/utils";
@@ -20,6 +22,23 @@ function normalise<T extends string>(option: Option<T>): {
 } {
     return typeof option === "string" ? { value: option, label: option } : option;
 }
+/** Past this many, pills turn into a wall; a list in a sheet scans faster. */
+const PILL_LIMIT = 6;
+function OptionSheet<T extends string>({ label, options, value, onChange, disabled }: {
+    label: string;
+    options: readonly { value: T; label: string }[];
+    value: T;
+    onChange: (next: T) => void;
+    disabled: boolean;
+}) {
+    const [open, setOpen] = useState(false);
+    const current = options.find((option) => option.value === value)?.label ?? "Choose one";
+    return (<div className="field-stack gap-2">
+      <FieldLabel>{label}</FieldLabel>
+      <SelectButton label={`${label}: ${current}`} disabled={disabled} onPress={() => setOpen(true)}>{current}</SelectButton>
+      <WorkspaceSheet title={label} visible={open} workspaces={options.map((option) => ({ id: option.value, name: option.label }))} activeId={value} onSelect={(id) => { onChange(id as T); setOpen(false); }} onClose={() => setOpen(false)}/>
+    </div>);
+}
 /**
  * The one chip-row picker: short enums (priority, status), and any list of
  * choices that fits on a form (a reviewer, a folder, a delay reason). Chips
@@ -27,6 +46,8 @@ function normalise<T extends string>(option: Option<T>): {
  * chip is a 44px target.
  */
 function OptionRowInner<T extends string>({ label, options, value, onChange, disabled = false }: OptionRowProps<T>) {
+    if (options.length > PILL_LIMIT)
+        return <OptionSheet label={label} options={options.map(normalise)} value={value} onChange={onChange} disabled={disabled}/>;
     return (<div className="field-stack gap-2">
       <FieldLabel>{label}</FieldLabel>
       <div className="field-stack flex-row flex-wrap gap-2">

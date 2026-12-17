@@ -5,6 +5,7 @@ import { router } from "@/navigation";
 import { Badge, PendingBadge, Spinner, Text } from "@/components/atoms";
 import { ICON_BRAND, ICON_FAINT } from "@/constants/colors";
 import { UnassignedLogs } from "@/components/molecules/unassigned-logs";
+import { ListRow } from "@/components/molecules/list-row";
 import { Page } from "@/components/molecules/page";
 import { SearchableList } from "@/components/molecules/searchable-list";
 import type { Db } from "@/db/client";
@@ -30,36 +31,12 @@ function DayList({ db, projectId }: {
             day.logDate === today ? "Today" : "",
         ]} placeholder="Search logs by date or summary" emptyTitle="No logs yet" emptyBody="A daily log records weather, crew and what happened on site." header={<>
           <UnassignedLogs db={db} projectId={projectId}/>
-          {!hasToday && allows(features.dailyLog.actions.create) ? (<button onClick={() => router.push(`/tools/daily-log/new?date=${today}`)} role="button" className="mb-3 min-h-16 flex-row items-center gap-3 border border-primary-100 bg-primary-50 px-4 py-3 active:bg-primary-100" type="button">
-              <Ionicons name="add-circle-outline" size={22} color={ICON_BRAND}/>
-              <div className="field-stack flex-1">
-                <Text weight="semibold" tone="brand" className="text-sm">
-                  Start today&apos;s log
-                </Text>
-                <Text tone="secondary" className="pt-0.5 text-xs">
-                  {formatDayLabel(today)}
-                </Text>
-              </div>
-            </button>) : null}
-        </>} renderItem={(day) => (<button key={day.id} onClick={() => router.push(`/tools/daily-log/${day.logDate}`)} role="button" className="min-h-16 flex-row items-center gap-3 border-b border-hairline px-4 py-3 active:bg-surface-alt" type="button">
-          <div className="field-stack min-w-0 flex-1">
-            <Text weight="semibold" className="text-sm">
-              {formatDayLabel(day.logDate) || day.logDate}
-              {day.logDate === today ? " · Today" : ""}
-            </Text>
-            <Text tone="secondary" className="pt-0.5 text-xs">
-              {day.totalHours}h logged
-            </Text>
-          </div>
-
-          {day.isVoided ? (<Badge>Void</Badge>) : day.isPendingSync ? (<PendingBadge />) : null}
-          <Ionicons name="chevron-forward" size={18} color={ICON_FAINT}/>
-        </button>)}/>);
+        </>} renderItem={(day) => (<ListRow title={`${formatDayLabel(day.logDate) || day.logDate}${day.logDate === today ? " · Today" : ""}`} meta={[`${day.totalHours}h logged`, day.summary].filter(Boolean).join(" · ")} onPress={() => router.push(`/tools/daily-log/${day.logDate}`)} trailing={day.isVoided ? <Badge>Void</Badge> : day.isPendingSync ? <PendingBadge /> : undefined}/>)}/>);
 }
 function DailyLogIndex() {
     const { projectId } = useFieldSession();
     const { db, ready } = useLocalDb();
-    return (<Page stageScope scroll={false} buildingScope title="Daily log" onBack={() => goBack()}>
+    return (<Page stageScope scroll={false} buildingScope title="Daily log" onBack={() => goBack()} create={{ label: "Write today's log", permission: features.dailyLog.actions.create, onPress: () => router.push(`/tools/daily-log/new?date=${todayIso()}`) }}>
       {ready && db && projectId ? (<DayList key={projectId} db={db} projectId={projectId}/>) : (<div className="field-stack items-center py-12">
           <Spinner size="md"/>
         </div>)}

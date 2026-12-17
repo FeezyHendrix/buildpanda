@@ -16,6 +16,8 @@ const fileReferenceAccess: FastifyPluginAsync = async (app) => {
     // These handlers resolve their own conversation/share-link scope and run
     // the same reference check after authorizing that destination.
     if (route.startsWith('/channels/:id') || route.startsWith('/messages/:id') || route === '/proposals/public/:token/respond') return;
+    // An error report quotes file addresses in its text; it links nothing, and refusing it hid real failures.
+    if (route.startsWith('/error-reports')) return;
     const segments = route.split('/');
     const projectId = segments[1] === "projects" && segments[2]?.startsWith(":")
       ? (request.params as Record<string, string>)[segments[2].slice(1)] : undefined;

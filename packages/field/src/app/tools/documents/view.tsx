@@ -1,7 +1,7 @@
 import { CachedDocumentImage } from '@/components/molecules/cached-document-image';
 import { requireCurrentAccess } from "@/lib/project-access-store";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
-import { useLocalSearchParams } from "@/navigation";
+import { router, useLocalSearchParams } from "@/navigation";
 import { useEffect, useState } from "react";
 import { Image } from "@/components/atoms/image";
 import { readCachedFileBase64 } from "@/lib/download-file";
@@ -16,7 +16,7 @@ import { useSyncState } from "@/lib/sync-provider";
 import { palette } from "@/constants/colors";
 import { goBack } from "@/lib/navigation";
 const ignore = async () => { };
-/** Uses the plan renderer for PDFs, including offline files on Android. */
+/** Uses the plan renderer for PDFs, the same one the plan review uses. */
 function PdfViewer({ uri }: {
     uri: string;
 }) {
@@ -36,7 +36,7 @@ function PdfViewer({ uri }: {
                 setBytes(value);
         }).catch(() => {
             if (!cancelled)
-                setError("This saved file could not be opened. Download it again when you have signal.");
+                setError("This file could not be opened.");
         });
         return () => { cancelled = true; };
     }, [uri, attempt]);
@@ -79,7 +79,7 @@ function DocumentViewer() {
     }
     catch { /* Invalid deep links never open local files. */ }
     return (<Page title={name || "Document"} onBack={goBack} scroll={false} showSync={false}>
-      {!available ? (<div className="field-stack items-center py-12"><Text tone="secondary">This file isn&apos;t available offline yet.</Text></div>) : isPdf ? <PdfViewer key={uri} uri={uri}/> : webError ? (<div className="field-stack gap-4 py-8">
+      {!available ? (<div className="field-stack items-center py-12"><Text tone="secondary">This file is no longer open.</Text><Button className="mt-4" onPress={() => router.replace("/files")}>Go to Files</Button></div>) : isPdf ? <PdfViewer key={uri} uri={uri}/> : webError ? (<div className="field-stack gap-4 py-8">
           <Text tone="danger">This file could not be previewed on this device.</Text>
           <Button onPress={() => { setWebError(false); setAttempt((value) => value + 1); }}>Try again</Button>
         </div>) : isImage ? (<CachedDocumentImage key={`${uri}:${attempt}`} uri={uri} onError={() => setWebError(true)}/>) : (<DocumentPreview uri={uri} attempt={attempt} onError={() => setWebError(true)}/>)}

@@ -13,7 +13,6 @@ import { useLocalDb } from "@/db/provider";
 import { useCreateMaterialApproval } from "@/hooks/use-material-approvals";
 import { useProjectAssignees } from "@/hooks/use-participants";
 import { useFieldSession } from "@/lib/field-session";
-import { useSyncState } from "@/lib/sync-provider";
 const ANYONE = "anyone";
 function reviewerOptions(assignees: readonly CommentAssignee[]): {
     value: string;
@@ -29,7 +28,6 @@ function NewMaterialApproval() {
     const scope = useStageScope();
     const [stageId, setStageId] = useState<string | null>(scope.stageId ?? null);
     const { db } = useLocalDb();
-    const { isOnline } = useSyncState();
     const assignees = useProjectAssignees(projectId);
     const createApproval = useCreateMaterialApproval(db, projectId);
     const [title, setTitle] = useState("");
@@ -53,7 +51,7 @@ function NewMaterialApproval() {
         setSaving(true);
         try {
             // Writes to SQLite and queues the push; it does not wait on the network,
-            // so this succeeds with no signal.
+            // and the local store refuses it when there is no connection.
             await createApproval({
                 title: title.trim(),
                 phaseId: stageId,
@@ -83,12 +81,6 @@ function NewMaterialApproval() {
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-sm">
-            You&apos;re offline. This request is saved on your device and is sent for approval when
-            you get signal.
-          </Text>
-        </div>) : null}
 
       <div className="field-stack gap-5">
         <StageField value={stageId} onChange={setStageId}/>

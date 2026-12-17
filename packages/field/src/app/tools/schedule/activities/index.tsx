@@ -8,8 +8,6 @@ function Activities() {
     const { projectId } = useFieldSession();
     const activities = useActivities(projectId);
     const data = activities.data ?? [];
-    return (<ScheduleListScreen title="Site activity" isPending={activities.isPending} isStale={activities.isStale} key={projectId} data={data} fields={(activity) => [activity.name, activity.phaseName, activity.location, activity.status]} emptyTitle="Nothing scheduled" emptyBody="Site activities for this project will appear here." renderItem={(activity) => (<button key={activity.id} onClick={() => router.push(`/tools/schedule/activities/${activity.id}` as never)} role="button" type="button">
-          <ActivityRow activity={activity}/>
-        </button>)}/>);
+    return (<ScheduleListScreen title="Site activity" isPending={activities.isPending} isStale={activities.isStale} key={projectId} data={data} fields={(activity) => [activity.name, activity.phaseName, activity.location, activity.status]} emptyTitle="Nothing scheduled" emptyBody="Site activities for this project will appear here." renderItem={(activity) => <ActivityRow activity={activity} onPress={() => router.push(`/tools/schedule/activities/${activity.id}` as never)}/>}/>);
 }
 export default withProjectPermission(Activities, "/tools/schedule/activities");

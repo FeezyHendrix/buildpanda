@@ -174,7 +174,7 @@ function Capture() {
             {savedCount} {savedCount === 1 ? "action" : "actions"} applied
           </Text>
           <Text tone="secondary" className="pt-1 text-center text-sm">
-            {queuedCount > 0 ? `${queuedCount} saved on this device for sync. Other actions completed online.` : "Your actions completed online."}
+            {queuedCount > 0 ? `${queuedCount} still uploading. Keep this page open until they finish.` : "Your actions completed online."}
           </Text>
           {[...new Set([...completed.current.values()].flatMap((result) => result?.notice ? [result.notice] : []))].map((notice) => <Text key={notice} tone="secondary" className="pt-2 text-center">{notice}</Text>)}
           {awaitingCount > 0 ? (<Text className="pt-2 text-center text-sm text-amber-600">
@@ -251,8 +251,7 @@ function Capture() {
             </Button>) : null}
           {!isOnline ? (<div className="field-stack bg-surface-alt px-4 py-3">
               <Text tone="secondary" className="text-center text-sm">
-                Panda AI needs a connection to turn a recording into records. Reconnect to capture by voice. Your typed
-                tools keep working offline.
+                Panda AI needs a connection to turn a recording into records. Reconnect to capture by voice.
               </Text>
             </div>) : null}
           {error || recorder.error ? (<div className="field-stack mt-2 border border-error-100 bg-error-50 px-4 py-3">

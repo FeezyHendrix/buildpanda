@@ -1,8 +1,8 @@
 import Ionicons from "@/components/atoms/icon";
 import { router } from "@/navigation";
 import { useState } from "react";
-import { Badge, PendingBadge, Spinner, Text } from "@/components/atoms";
-import { ICON_BRAND, ICON_FAINT, ICON_SUCCESS } from "@/constants/colors";
+import { PendingBadge, Spinner } from "@/components/atoms";
+import { ListRow, StatusBadge } from "./list-row";
 import type { LocalDocument } from "@/db/documents-repository";
 import { isReviewableFile } from "@/lib/reviewable-file";
 function iconFor(fileName: string): React.ComponentProps<typeof Ionicons>["name"] {
@@ -54,29 +54,9 @@ export function DocumentFileRow({ doc, onOpen, }: {
             return;
         }
     }
-    return (<button onClick={handlePress} disabled={busy || missingFile} role="button" className="min-h-16 flex-row items-center gap-3 border-b border-hairline px-4 py-3 active:bg-surface-alt" type="button">
-      <div className="field-stack h-10 w-10 items-center justify-center bg-primary-50">
-        <Ionicons name={iconFor(doc.fileName)} size={18} color={ICON_BRAND}/>
-      </div>
-      <div className="field-stack min-w-0 flex-1">
-        <Text weight="semibold" className="text-sm" numberOfLines={1}>
-          {doc.fileName}
-        </Text>
-        <div className="field-stack flex-row items-center gap-2 pt-0.5">
-          <Text tone="secondary" className="text-xs">
-            {[doc.size, doc.versionNo > 0 ? `v${doc.versionNo}` : null].filter(Boolean).join(" · ")}
-          </Text>
-          {doc.status ? (<Badge tone={doc.status === "Verified" ? "success" : doc.status === "Expired" ? "danger" : "neutral"}>{doc.status}</Badge>) : null}
-        </div>
-        <Text tone="secondary" className="pt-1 text-xs">
-          {missingFile
-            ? "No file attached"
-            : doc.isAvailableOffline || doc.stagedUri
-                ? "Available offline"
-                : "Not downloaded yet"}
-        </Text>
-      </div>
-      {missingFile ? null : doc.isPendingSync ? (<PendingBadge />) : busy ? (<Spinner size="xs"/>) : doc.isAvailableOffline ? (<Ionicons name="cloud-done-outline" size={18} color={ICON_SUCCESS}/>) : (<Ionicons name="cloud-download-outline" size={18} color={ICON_FAINT}/>)}
-    </button>);
+    const facts = [doc.size, doc.versionNo > 1 ? `Version ${doc.versionNo}` : null, missingFile ? "No file attached" : null].filter(Boolean).join(" · ");
+    return (<ListRow title={doc.fileName} titleClassName="break-all" meta={facts} onPress={handlePress} disabled={busy || missingFile}
+        leading={<span className="flex w-7 justify-center text-primary-500"><Ionicons name={iconFor(doc.fileName)} size={25}/></span>}
+        trailing={doc.isPendingSync ? <PendingBadge /> : busy ? <Spinner size="sm"/> : doc.status && doc.status !== "Verified" ? <StatusBadge status={doc.status}/> : undefined}/>);
 }
 DocumentFileRow.displayName = "DocumentFileRow";

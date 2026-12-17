@@ -1,3 +1,4 @@
+import { statusLabel } from "@/lib/status";
 import { Scroller } from "@/components/atoms/scroller";
 import type { Activity } from "@/api/activities";
 import { Card, EmptyState, Text } from "@/components/atoms";
@@ -42,7 +43,7 @@ export function GanttChart({ activities }: {
     const days = Math.max(1, Math.round((max - min) / DAY_MS) + 1);
     const timelineWidth = days * DAY_WIDTH;
     const ticks = Array.from({ length: Math.ceil(days / 7) + 1 }, (_, index) => min + index * 7 * DAY_MS).filter((time) => time <= max + 7 * DAY_MS);
-    return (<Card className="overflow-hidden">
+    return (<Card className="divide-y-0">
       <Scroller horizontal showsHorizontalScrollIndicator>
         <div className="field-stack" style={{ width: LEFT_WIDTH + timelineWidth }}>
           <div className="field-stack flex-row border-b border-hairline bg-surface-alt">
@@ -69,14 +70,14 @@ export function GanttChart({ activities }: {
                     {activity.name}
                   </Text>
                   <Text tone="secondary" className="pt-0.5 text-xs" numberOfLines={1}>
-                    {[activity.phaseName, activity.location].filter(Boolean).join(" · ") || activity.status}
+                    {[activity.phaseName, activity.location].filter(Boolean).join(" · ") || statusLabel(activity.status)}
                   </Text>
                 </div>
                 <div className="field-stack relative justify-center" style={{ width: timelineWidth }}>
                   {ticks.map((tick) => (<div key={`${activity.id}-${tick}`} className="field-stack absolute h-full border-l border-hairline" style={{ left: Math.round((tick - min) / DAY_MS) * DAY_WIDTH }}/>))}
                   <div className={"field-stack " + (cn("h-8 justify-center px-3", activity.isDelayed ? "bg-error-500" : "bg-primary-500"))} style={{ marginLeft: left, width }}>
                     <Text weight="semibold" tone="inverse" className="text-xs" numberOfLines={1}>
-                      {activity.status}
+                      {statusLabel(activity.status)}
                     </Text>
                   </div>
                 </div>

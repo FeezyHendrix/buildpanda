@@ -10,12 +10,10 @@ import { useCreateLocalRfi } from "@/hooks/use-local-rfis";
 import { useProjectAssignees } from "@/hooks/use-participants";
 import { useFieldSession } from "@/lib/field-session";
 import { htmlToText } from "@/lib/html";
-import { useSyncState } from "@/lib/sync-provider";
 function NewRfi() {
     const { projectId } = useFieldSession();
     const createRfi = useCreateLocalRfi();
     const assignees = useProjectAssignees(projectId);
-    const { isOnline } = useSyncState();
     const [subject, setSubject] = useState("");
     const [questionHtml, setQuestionHtml] = useState("");
     const [priority, setPriority] = useState<RfiPriority>("Normal");
@@ -40,7 +38,7 @@ function NewRfi() {
         setError(null);
         try {
             // Writes to SQLite and queues the push; it does not wait on the network,
-            // so this succeeds with no signal.
+            // and the local store refuses it when there is no connection.
             await createRfi({
                 subject: subject.trim(),
                 question: questionText,
@@ -68,11 +66,6 @@ function NewRfi() {
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-sm">
-            You&apos;re offline. This RFI is saved on your device and uploads when you get signal.
-          </Text>
-        </div>) : null}
 
       <div className="field-stack gap-5">
         <Field label="Subject" value={subject} onChangeText={setSubject} placeholder="What do you need answered?" autoFocus/>

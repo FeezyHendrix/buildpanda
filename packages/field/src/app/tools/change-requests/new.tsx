@@ -9,7 +9,6 @@ import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
 import { useLocalDb } from "@/db/provider";
 import { useCreateChangeRequest } from "@/hooks/use-local-change-requests";
 import { useFieldSession } from "@/lib/field-session";
-import { useSyncState } from "@/lib/sync-provider";
 import { htmlToText } from "@/lib/html";
 function NewChangeRequest() {
     const { projectId } = useFieldSession();
@@ -17,7 +16,6 @@ function NewChangeRequest() {
     const [stageId, setStageId] = useState<string | null>(scope.stageId ?? null);
     const { db } = useLocalDb();
     const create = useCreateChangeRequest(db, projectId);
-    const { isOnline } = useSyncState();
     const [title, setTitle] = useState("");
     const [descriptionHtml, setDescriptionHtml] = useState("");
     const [cost, setCost] = useState("");
@@ -57,11 +55,6 @@ function NewChangeRequest() {
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-sm">
-            You&apos;re offline. This is saved on your device and uploads when you get signal.
-          </Text>
-        </div>) : null}
 
       <div className="field-stack gap-5">
         <StageField value={stageId} onChange={setStageId}/>

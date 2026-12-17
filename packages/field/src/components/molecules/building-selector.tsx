@@ -33,7 +33,7 @@ export function BuildingSelector() {
       <WorkspaceSheet title="Choose a building" visible={open} loading={scope.isLoading} workspaces={scope.buildings.map((b) => ({ id: b.id, name: b.code ? `${b.name} (${b.code})` : b.name }))} activeId={scope.buildingId} onSelect={(id) => { scope.selectBuilding(id); setOpen(false); }} onClose={() => setOpen(false)}/>
       {!scope.isLoading && scope.buildings.length === 0 ? (<div className="field-stack pt-2">
           <Text tone="secondary" className="text-xs">
-            {scope.error ? "Buildings are not available on this device yet. Reconnect to load them." : "No buildings have been added to this project yet."}
+            {scope.error ? "Could not load the buildings. Check your connection and try again." : "No buildings have been added to this project yet."}
           </Text>
           <button role="button" onClick={() => void scope.refetch()} className="min-h-11 justify-center" type="button">
             <Text tone="default" weight="semibold">Reload buildings</Text>

@@ -1,13 +1,12 @@
 import { features } from "@/lib/feature-access";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { goBack } from "@/lib/navigation";
-import Ionicons from "@/components/atoms/icon";
 import { router } from "@/navigation";
 import { RFI_STATUS_LABELS } from "@/api/rfis";
 import type { LocalRfi } from "@/db/rfis-repository";
-import { Badge, PendingBadge, Spinner, Text } from "@/components/atoms";
-import { ICON_FAINT } from "@/constants/colors";
-import { HeaderIconButton } from "@/components/molecules/header-icon-button";
+import { PendingBadge, Spinner } from "@/components/atoms";
+
+import { ListRow, StatusBadge } from "@/components/molecules/list-row";
 import { Page } from "@/components/molecules/page";
 import { SearchableList } from "@/components/molecules/searchable-list";
 import type { Db } from "@/db/client";
@@ -17,21 +16,11 @@ import { useFieldSession } from "@/lib/field-session";
 function RfiRow({ rfi }: {
     rfi: LocalRfi;
 }) {
-    return (<button onClick={() => router.push(`/tools/rfis/${rfi.id}`)} role="button" className="min-h-16 flex-row items-center gap-3 border-b border-hairline px-4 py-3 active:bg-surface-alt" type="button">
-      <div className="field-stack min-w-0 flex-1">
-        <Text weight="semibold" className="text-sm" numberOfLines={1}>
-          {rfi.number > 0 ? `#${rfi.number} · ` : ""}
-          {rfi.subject}
-        </Text>
-        <Text tone="secondary" className="pt-0.5 text-xs" numberOfLines={1}>
-          {RFI_STATUS_LABELS[rfi.status]}
-          {rfi.ballInCourtName ? ` · Ball in court: ${rfi.ballInCourtName}` : ""}
-        </Text>
-      </div>
-
-      {rfi.isPendingSync ? (<PendingBadge />) : (<Badge tone={rfi.priority === "High" ? "danger" : "neutral"}>{rfi.priority}</Badge>)}
-      <Ionicons name="chevron-forward" size={18} color={ICON_FAINT}/>
-    </button>);
+    return (<ListRow title={rfi.subject} meta={<>
+          {rfi.number > 0 ? `RFI-${rfi.number}` : "Not numbered yet"}
+          {rfi.priority === "High" ? <span className="font-medium text-error-500"> · High priority</span> : null}
+          {rfi.ballInCourtName ? ` · With ${rfi.ballInCourtName}` : ""}
+        </>} onPress={() => router.push(`/tools/rfis/${rfi.id}`)} trailing={rfi.isPendingSync ? <PendingBadge /> : <StatusBadge status={rfi.status}/>}/>);
 }
 /** Split out so the live query only mounts once the database is open. */
 function RfiList({ db, projectId }: {
@@ -50,7 +39,7 @@ function RfiList({ db, projectId }: {
 function Rfis() {
     const { projectId } = useFieldSession();
     const { db, ready } = useLocalDb();
-    return (<Page stageScope scroll={false} title="RFIs" onBack={() => goBack()} rightButtons={<HeaderIconButton permission={features.rfis.actions.create} icon="add" label="New RFI" onPress={() => router.push("/tools/rfis/new")}/>}>
+    return (<Page stageScope scroll={false} title="RFIs" onBack={() => goBack()} create={{ label: "New RFI", permission: features.rfis.actions.create, onPress: () => router.push("/tools/rfis/new") }}>
       {ready && db && projectId ? (<RfiList key={projectId} db={db} projectId={projectId}/>) : (<div className="field-stack items-center py-12">
           <Spinner size="md"/>
         </div>)}

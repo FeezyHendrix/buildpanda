@@ -17,7 +17,6 @@ import { useSession } from "@/lib/auth-client";
 import { useFieldSession } from "@/lib/field-session";
 import { goBack } from "@/lib/navigation";
 import { useStageScope } from "@/lib/stage-scope";
-import { useSyncState } from "@/lib/sync-provider";
 type Movement = "IN" | "USED";
 const MOVEMENTS = [
     { value: "IN", label: "Received" },
@@ -34,7 +33,6 @@ function LogForm({ db, projectId }: {
     const known = useKnownMaterials(db, projectId);
     const logMaterial = useLogMaterial(db, projectId);
     const { data: session } = useSession();
-    const { isOnline } = useSyncState();
     const scope = useStageScope();
     const params = useLocalSearchParams<{
         orderId?: string;
@@ -107,9 +105,6 @@ function LogForm({ db, projectId }: {
         </Button>}>
       <div className="field-stack gap-5">
         {error ? (<div className="field-stack border border-error-100 bg-error-50 px-4 py-3"><Text tone="danger" className="text-sm">{error}</Text></div>) : null}
-        {!isOnline ? (<div className="field-stack bg-surface-alt px-4 py-3">
-            <Text tone="secondary" className="text-sm">You&apos;re offline. This is saved on your device and uploads when you get signal.</Text>
-          </div>) : null}
         {canLogUsage ? <OptionRow label="Movement" options={MOVEMENTS} value={entryType} onChange={setEntryType}/> : null}
         {entryType === "IN" ? (<ReceiptOrderPicker orders={orders} materialName={materialName} value={order?.id ?? null} onChange={pickOrder}/>) : null}
         <MaterialNameField value={materialName} onChange={pickMaterial} options={known} autoFocus/>

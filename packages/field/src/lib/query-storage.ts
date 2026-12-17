@@ -1,10 +1,12 @@
+// The last answers and message drafts last as long as the page does. Nothing is written to the device.
+const values = new Map<string, string>();
 export const queryStorage = {
-    getItem(key: string) { return localStorage.getItem(key); },
-    setItem(key: string, value: string) { localStorage.setItem(key, value); },
-    removeItem(key: string) { localStorage.removeItem(key); },
+    getItem(key: string) { return values.get(key) ?? null; },
+    setItem(key: string, value: string) { values.set(key, value); },
+    removeItem(key: string) { values.delete(key); },
     clearProtected() {
-        for (const key of Object.keys(localStorage))
+        for (const key of values.keys())
             if (key.startsWith("buildpanda_cache"))
-                localStorage.removeItem(key);
+                values.delete(key);
     }
 };

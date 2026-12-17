@@ -35,7 +35,7 @@ export const EXPENSES_TABS = [
 export type ExpensesTab = (typeof EXPENSES_TABS)[number]["id"];
 
 export const BUDGET_INVOICES_TABS = [
-  { id: "budget", label: "Budget", flag: "commercial.finances" },
+  { id: "budget", label: "Budget", flag: "commercial.budget" },
   { id: "invoices", label: "Invoices", flag: "commercial.invoices" },
   { id: "payments", label: "Payments", flag: "commercial.invoices" },
 ] as const satisfies readonly FinanceTab[];

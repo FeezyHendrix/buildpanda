@@ -5,10 +5,9 @@ import { Button, Field, Spinner, Text } from "@/components/atoms";
 import { Page } from "@/components/molecules/page";
 import type { Db } from "@/db/client";
 import { useLocalDb } from "@/db/provider";
-import { useLocalMaterialOrder, useRecordDelivery } from "@/hooks/use-local-materials";
+import { useLocalMaterialOrder, useLocalMaterialOrders, useRecordDelivery } from "@/hooks/use-local-materials";
 import { useFieldSession } from "@/lib/field-session";
 import { goBack } from "@/lib/navigation";
-import { useSyncState } from "@/lib/sync-provider";
 type LocalOrder = NonNullable<ReturnType<typeof useLocalMaterialOrder>["data"]>;
 // Signing for goods is a contractual record — it books the stock and the cost
 // against the order — so it is authored on a full page, not a tap.
@@ -18,7 +17,6 @@ function DeliveryForm({ db, projectId, order }: {
     order: LocalOrder;
 }) {
     const record = useRecordDelivery(db, projectId);
-    const { isOnline } = useSyncState();
     const [quantity, setQuantity] = useState(order.outstandingQuantity > 0 ? String(order.outstandingQuantity) : "");
     const [note, setNote] = useState("");
     const [saving, setSaving] = useState(false);
@@ -49,9 +47,6 @@ function DeliveryForm({ db, projectId, order }: {
           </Text>
         </div>
         {error ? (<div className="field-stack border border-error-100 bg-error-50 px-4 py-3"><Text tone="danger" className="text-sm">{error}</Text></div>) : null}
-        {!isOnline ? (<div className="field-stack bg-surface-alt px-4 py-3">
-            <Text tone="secondary" className="text-sm">You&apos;re offline. This is saved on your device and uploads when you get signal.</Text>
-          </div>) : null}
         <Field label={`Quantity received (${order.unit})`} value={quantity} onChangeText={setQuantity} keyboardType="decimal-pad" autoFocus error={over ? `More than the ${order.outstandingQuantity} ${order.unit} still to come. It is recorded as an over-delivery.` : undefined}/>
         <Field label="Delivery note number (optional)" value={note} onChangeText={setNote} placeholder="e.g. DN-4471" autoCapitalize="characters"/>
         <Text tone="secondary" className="text-xs">
@@ -66,6 +61,8 @@ function Loaded({ db, projectId, orderId }: {
     orderId: string;
 }) {
     const { data: order } = useLocalMaterialOrder(db, orderId);
+    // Opened straight from a link or after a reload, nothing has loaded this record yet.
+    useLocalMaterialOrders(db, projectId, false);
     if (!order) {
         return (<Page title="Record a delivery" onBack={() => goBack()}>
         <div className="field-stack items-center py-12"><Spinner size="md"/></div>

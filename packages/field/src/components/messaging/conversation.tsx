@@ -28,6 +28,9 @@ function useActiveConversation() {
     }, []);
     return focused && foreground;
 }
+const dayFormatter = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
+const dayOf = (message: Message) => dayFormatter.format(new Date(message.createdAt));
+
 export function Conversation({ channelId, threadId }: {
     channelId: string;
     threadId?: string;
@@ -96,7 +99,7 @@ export function Conversation({ channelId, threadId }: {
             setDraftError("");
         }
         catch {
-            setDraftError("Your draft could not be saved on this device. Keep this conversation open until it sends.");
+            setDraftError("Your draft could not be kept. Keep this conversation open until it sends.");
         }
     }
     async function submit() {
@@ -135,14 +138,21 @@ export function Conversation({ channelId, threadId }: {
     const openThread = useCallback((message: Message) => {
         router.push({ pathname: "/messages/[id]", params: { id: channelId, thread: message.id } });
     }, [channelId]);
-    const renderMessage = useCallback(({ item }: ListRenderItemInfo<Message>) => <MessageBubble message={item} ownerId={storageOwnerId} onReply={threadId || !canCompose ? undefined : openThread}/>, [storageOwnerId, threadId, openThread, canCompose]);
-    return (<Page title={threadId ? "Thread" : name} description={threadId ? name : channel.data?.topic || undefined} onBack={goBack} scroll={false} showSync={false} footer={canCompose ? <div className="field-stack gap-2 border-t border-line bg-surface pt-2">
-        {!isOnline ? <Text tone="secondary" className="text-xs">Offline · Draft saved here. Reconnect to send.</Text> : null}
+    const renderMessage = useCallback(({ item, index }: ListRenderItemInfo<Message>) => {
+        const before = messages[index - 1];
+        const newDay = !before || dayOf(before) !== dayOf(item);
+        return <>
+          {newDay ? <p className="pt-5 text-center text-sm font-medium text-ink-muted">{dayOf(item)}</p> : null}
+          <MessageBubble message={item} showAuthor={newDay || before.authorId !== item.authorId} ownerId={storageOwnerId} onReply={threadId || !canCompose ? undefined : openThread}/>
+        </>;
+    }, [messages, storageOwnerId, threadId, openThread, canCompose]);
+    return (<Page title={threadId ? "Thread" : name} description={threadId ? name : channel.data?.topic || undefined} onBack={goBack} scroll={false} showSync={false} footer={canCompose ? <div className="field-stack gap-2">
+        {!isOnline ? <Text tone="secondary" className="text-xs">Reconnect to send this message.</Text> : null}
         {send.error ? <Text role="alert" tone="danger" className="text-sm">Message not confirmed. Your draft is saved. Check the conversation before trying again.</Text> : null}
         {draftError ? <Text role="alert" tone="danger" className="text-xs">{draftError}</Text> : null}
         <div className="field-stack flex-row items-end gap-2">
-          <TextInput aria-label={threadId ? "Write a reply" : "Write a message"} placeholder={threadId ? "Write a reply…" : "Write a message…"} placeholderTextColor={ICON_MUTED} multiline maxLength={MESSAGE_LIMIT} editable={!send.isPending} value={body} onChangeText={changeBody} className="max-h-36 min-h-12 flex-1 border border-line bg-surface px-4 py-3 text-base text-ink"/>
-          <button role="button" aria-label={threadId ? "Send reply" : "Send message"} aria-disabled={!isOnline || !isSendableMessage(body) || send.isPending} aria-busy={send.isPending} disabled={!isOnline || !isSendableMessage(body) || send.isPending} onClick={() => { void submit(); }} className="h-12 w-12 items-center justify-center bg-primary-500 disabled:opacity-40" type="button">
+          <TextInput aria-label={threadId ? "Write a reply" : "Write a message"} placeholder={threadId ? "Write a reply…" : "Write a message…"} placeholderTextColor={ICON_MUTED} multiline maxLength={MESSAGE_LIMIT} editable={!send.isPending} value={body} onChangeText={changeBody} className="max-h-36 min-h-12 flex-1 border border-border bg-surface px-4 py-3 text-base text-ink outline-none placeholder:text-grey-450 focus:border-black-500"/>
+          <button role="button" aria-label={threadId ? "Send reply" : "Send message"} aria-disabled={!isOnline || !isSendableMessage(body) || send.isPending} aria-busy={send.isPending} disabled={!isOnline || !isSendableMessage(body) || send.isPending} onClick={() => { void submit(); }} className="h-12 w-12 bg-primary-500 disabled:bg-grey-300" type="button">
             {send.isPending ? <Spinner tone="current"/> : <Ionicons name="arrow-up" size={24} color={ICON_INVERSE}/>}
           </button>
         </div>

@@ -3,17 +3,19 @@ import { useProjectAccess } from "@/lib/project-access-provider";
 import { features } from "@/lib/feature-access";
 import { goBack } from "@/lib/navigation";
 import { router, useLocalSearchParams } from "@/navigation";
-import { useState } from "react";
-import { WEATHER_CONDITIONS, WEATHER_CONDITION_LABELS, type WeatherCondition } from "@/api/daily-logs";
-import { Button, Field, OptionRow, Spinner, Text } from "@/components/atoms";
+import { useEffect, useState } from "react";
+import { dailyLogsApi, WEATHER_CONDITIONS, WEATHER_CONDITION_LABELS, type WeatherCondition } from "@/api/daily-logs";
+import { Button, EmptyState, Field, OptionRow, Spinner, Text } from "@/components/atoms";
 import { BuildingUnavailable } from "@/components/molecules/building-unavailable";
 import { Page } from "@/components/molecules/page";
 import type { Db } from "@/db/client";
+import { dailyLogsRepository } from "@/db/daily-logs-repository";
 import { useLocalDb } from "@/db/provider";
 import { useDailyLogDay, useSaveDailyLog } from "@/hooks/use-daily-logs";
 import { useProjectBuilding } from "@/hooks/use-project-building";
 import { formatLongDayLabel, isIsoDate, localIsoDate } from "@/lib/dates";
 import { useFieldSession } from "@/lib/field-session";
+import { useSyncState } from "@/lib/sync-provider";
 import { cn } from "@/lib/utils";
 function numberOrZero(value: string): number {
     const parsed = Number.parseInt(value, 10);
@@ -39,7 +41,7 @@ function DayEditor({ db, projectId, logDate, buildingId, creating }: {
     buildingId: string;
     creating: boolean;
 }) {
-    const { day, entries, activities, isPending } = useDailyLogDay(db, projectId, logDate, buildingId, !creating);
+    const { day, entries, activities, isPending } = useDailyLogDay(db, projectId, logDate, buildingId, false);
     const save = useSaveDailyLog(db, projectId);
     // Untouched fields (`undefined` for weather, whose `null` means "no weather";
     // `null` for the strings) show the stored day, so the form fills in as soon
@@ -127,6 +129,37 @@ function DayEditor({ db, projectId, logDate, buildingId, creating }: {
 
     </div>);
 }
+/**
+ * Saving replaces the whole day. The form waits for the server's copy, so nobody saves an empty
+ * form over a log that a colleague already filled in.
+ */
+function LoadedDay(props: React.ComponentProps<typeof DayEditor>) {
+    const { db, projectId, logDate, buildingId } = props;
+    const { isOnline } = useSyncState();
+    const [loaded, setLoaded] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
+    useEffect(() => {
+        if (!isOnline)
+            return;
+        let active = true;
+        setFailed(false);
+        dailyLogsApi.day(projectId, logDate, buildingId)
+            .then((day) => active ? dailyLogsRepository.upsertFromServer(db, projectId, [day]) : undefined)
+            .then(() => { if (active)
+            setLoaded(true); })
+            .catch(() => { if (active)
+            setFailed(true); });
+        return () => { active = false; };
+    }, [db, projectId, logDate, buildingId, isOnline, attempt]);
+    if (loaded)
+        return <DayEditor {...props}/>;
+    if (failed || !isOnline)
+        return (<EmptyState title="Could not load this day" description="Check your connection, then try again.">
+      <Button variant="secondary" disabled={!isOnline} onPress={() => setAttempt((value) => value + 1)}>Try again</Button>
+    </EmptyState>);
+    return <div className="field-stack items-center py-12"><Spinner size="md"/></div>;
+}
 export function DailyLogPage({ creating = false }: {
     creating?: boolean;
 }) {
@@ -140,7 +173,7 @@ export function DailyLogPage({ creating = false }: {
     const validDate = isIsoDate(date) && date <= localIsoDate();
     const label = validDate ? formatLongDayLabel(date) : undefined;
     return (<Page buildingScope title={creating ? "New daily log" : "Daily log"} description={label} onBack={() => goBack()}>
-      {!validDate ? <Text tone="danger">Choose today or an earlier date for a daily log.</Text> : ready && db && projectId && buildingId ? (<DayEditor key={`${projectId}:${buildingId}:${date}`} db={db} projectId={projectId} logDate={date} buildingId={buildingId} creating={creating}/>) : !ready || buildingsLoading ? (<div className="field-stack items-center py-12">
+      {!validDate ? <Text tone="danger">Choose today or an earlier date for a daily log.</Text> : ready && db && projectId && buildingId ? (<LoadedDay key={`${projectId}:${buildingId}:${date}`} db={db} projectId={projectId} logDate={date} buildingId={buildingId} creating={creating}/>) : !ready || buildingsLoading ? (<div className="field-stack items-center py-12">
           <Spinner size="md"/>
         </div>) : (<BuildingUnavailable denied={buildingsDenied} onReload={() => void reloadBuildings()}/>)}
     </Page>);

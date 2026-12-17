@@ -95,7 +95,7 @@ export function AttachmentButtons({ projectId, onUploaded, onError, imagesOnly =
     }
     if (scope?.projectId !== projectId || !allows(uploadAccess))
         return null;
-    return (<div className="field-stack flex-row flex-wrap gap-2 pt-2">
+    return (<div className="field-stack flex-row flex-wrap gap-2">
       <AttachmentButton disabled={busy !== null} icon="camera-outline" label="Camera" busy={busy === "camera"} onPress={() => handlePick("camera")}/>
       <AttachmentButton disabled={busy !== null} icon="images-outline" label="Library" busy={busy === "library"} onPress={() => handlePick("library")}/>
       {!imagesOnly ? <AttachmentButton disabled={busy !== null} icon="document-attach-outline" label="File" busy={busy === "file"} onPress={() => handlePick("file")}/> : null}

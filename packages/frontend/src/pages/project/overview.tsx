@@ -9,7 +9,7 @@ import { useProjectContext } from "@/layouts/project-layout";
 import { useStageScope } from "@/contexts/stage-scope-context";
 import { useProjectUpdates } from "@/hooks/use-updates";
 import { useBuildings } from "@/hooks/use-buildings";
-import { useFeatureFlagState } from "@/hooks/use-feature-flags";
+import { useFeatureFlag, useFeatureFlagState } from "@/hooks/use-feature-flags";
 import { useReportingSnapshot } from "@/hooks/use-reporting-snapshot";
 import { useTour } from "@/hooks/use-tour";
 import { CONSTRUCTION_TOUR_KEY, CONSTRUCTION_TOUR_STEPS } from "@/lib/tour-steps";
@@ -69,6 +69,7 @@ export default function ProjectOverview() {
   const { data: updates = [] } = useProjectUpdates(project.id, selectedStageId);
   const { data: risks = [] } = useProjectRiskFactors(project.id);
   const snapshot = useReportingSnapshot(project.id);
+  const siteAssistant = useFeatureFlag("collaboration.siteAssistant");
   const multiBuilding = useFeatureFlagState("projects.multiBuilding");
   const { data: buildings = [] } = useBuildings(
     project.id,
@@ -95,7 +96,7 @@ export default function ProjectOverview() {
         <ProjectRiskBadge projectId={project.id} />
       </div>
 
-      {MESSAGING_CHANNELS.map((channel) => (
+      {siteAssistant && MESSAGING_CHANNELS.map((channel) => (
         <MessagingConnectionCard key={`${project.id}:${channel.id}`} projectId={project.id} projectName={project.name} channel={channel} />
       ))}
 

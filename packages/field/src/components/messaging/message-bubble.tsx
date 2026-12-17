@@ -7,7 +7,7 @@ import { Spinner, Text } from "@/components/atoms";
 import { ICON_BRAND } from "@/constants/colors";
 import { API_BASE_URL } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
-const timeFormatter = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const timeFormatter = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 function Attachment({ file }: {
     file: Message["attachments"][number];
 }) {
@@ -32,24 +32,28 @@ function Attachment({ file }: {
     {busy ? <Spinner size="xs"/> : <Ionicons name="attach-outline" size={18} color={ICON_BRAND}/>}<Text tone="brand" className="shrink text-sm">{file.name}</Text>
   </button>{error ? <Text tone="danger" className="pt-1 text-xs">{error}</Text> : null}</div>;
 }
-export const MessageBubble = memo(function MessageBubble({ message, ownerId, onReply }: {
+export const MessageBubble = memo(function MessageBubble({ message, ownerId, showAuthor = true, onReply }: {
     message: Message;
     ownerId: string | undefined;
+    /** False when the message before it came from the same person. */
+    showAuthor?: boolean;
     onReply?: (message: Message) => void;
 }) {
     const mine = message.authorId === ownerId;
-    return (<div className={"field-stack " + (cn("mb-4 max-w-[92%]", mine ? "self-end" : "self-start"))}>
-      <Text tone="secondary" weight="medium" className={cn("pb-1 text-xs", mine && "text-right")}>{mine ? "You" : message.authorName || "Teammate"}</Text>
-      <div className={"field-stack " + (cn("border px-4 py-3", mine ? "border-primary-100 bg-primary-50" : "border-line bg-surface"))}>
+    return (<div className={cn("flex max-w-[84%] flex-col", showAuthor ? "pt-4" : "pt-1.5", mine ? "items-end self-end" : "items-start self-start")}>
+      {showAuthor && !mine ? <span className="pb-1 text-sm font-medium text-ink-muted">{message.authorName || "Teammate"}</span> : null}
+      <div className={cn("flex min-w-0 max-w-full flex-col px-3.5 py-2.5", mine ? "bg-primary-100" : "border border-line bg-surface")}>
         {message.deletedAt ? <Text tone="secondary" className="text-sm italic">Message deleted</Text> : <>
-          {message.quotedMessage ? <div className="field-stack mb-2 border-l-2 border-primary-500 pl-3"><Text weight="semibold" className="text-xs">{message.quotedMessage.authorName || "Teammate"}</Text><Text tone="secondary" numberOfLines={3} className="pt-1 text-xs">{message.quotedMessage.deleted ? "Message deleted" : message.quotedMessage.body}</Text></div> : null}
-          {message.body ? <ContentText selectable className="text-base leading-6" value={message.body}/> : null}
+          {message.quotedMessage ? <div className="mb-2 bg-surface-alt px-3 py-2 text-sm"><span className="font-semibold">{message.quotedMessage.authorName || "Teammate"}</span><p className="line-clamp-3 text-ink-muted">{message.quotedMessage.deleted ? "Message deleted" : message.quotedMessage.body}</p></div> : null}
+          {message.body ? <ContentText selectable className="break-words text-base leading-6" value={message.body}/> : null}
           {(message.attachments ?? []).map((file) => <Attachment key={file.fileId} file={file}/>)}
-          {message.resolvedReferences?.map((reference) => <Text key={`${reference.type}:${reference.id}`} tone="secondary" className="pt-2 text-xs">{reference.restricted ? "Restricted project record" : reference.title || "Project record"}</Text>)}
-          {message.reactions?.length ? <div className="field-stack mt-2 flex-row flex-wrap gap-2">{message.reactions.map((reaction) => <div key={reaction.emoji} className="field-stack rounded-full border border-line bg-surface px-2 py-1"><Text className="text-xs">{reaction.emoji} {reaction.count}</Text></div>)}</div> : null}
+          {message.resolvedReferences?.map((reference) => <span key={`${reference.type}:${reference.id}`} className="pt-2 text-sm font-medium text-primary-700">{reference.restricted ? "Restricted project record" : reference.title || "Project record"}</span>)}
+          {message.reactions?.length ? <div className="mt-2 flex flex-wrap gap-1.5">{message.reactions.map((reaction) => <span key={reaction.emoji} className="rounded-full border border-line bg-surface px-2 py-0.5 text-sm">{reaction.emoji} {reaction.count}</span>)}</div> : null}
         </>}
-        <Text tone="secondary" className="pt-2 text-xs">{timeFormatter.format(new Date(message.createdAt))}{message.editedAt ? " · Edited" : ""}{mine && message.readAt ? " · Read" : ""}</Text>
       </div>
-      {onReply ? <button role="button" aria-label={`Reply to ${message.authorName || "message"}`} onClick={() => onReply(message)} className="min-h-11 justify-center self-start px-2" type="button"><Text tone="brand" weight="medium" className="text-xs">{message.replyCount ? `${message.replyCount} ${message.replyCount === 1 ? "reply" : "replies"}` : "Reply"}</Text></button> : null}
+      <div className="flex min-h-7 items-center gap-1 text-xs text-ink-muted">
+        <span>{timeFormatter.format(new Date(message.createdAt))}{message.editedAt ? " · Edited" : ""}{mine && message.readAt ? " · Read" : ""}</span>
+        {onReply ? <button type="button" aria-label={`Reply to ${message.authorName || "message"}`} onClick={() => onReply(message)} className="relative min-h-7 px-2 text-sm font-semibold text-primary-500 after:absolute after:-inset-y-2 after:inset-x-0 active:opacity-60">{message.replyCount ? `${message.replyCount} ${message.replyCount === 1 ? "reply" : "replies"}` : "Reply"}</button> : null}
+      </div>
     </div>);
 });

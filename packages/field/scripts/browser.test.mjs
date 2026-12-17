@@ -83,15 +83,37 @@ test('a failed session refresh or a second 401 sends Field back to sign-in', asy
  }
 });
 
-test('Field UI queues a rich RFI offline and reconnects without duplicate writes',async()=>{
+test('with no connection a save is refused, the text stays, and it sends once after reconnecting',async()=>{
  const f=await fixture(browser,base);try{
   await f.page.goto(base+'/tools/rfis');await ready(f.page);await f.page.evaluate(()=>import('/scripts/browser-entry.ts'));await f.page.getByRole('button',{name:'New RFI',exact:true}).click();
-  await f.page.getByLabel('Subject',{exact:true}).fill('Clarify beam reinforcement');const editor=f.page.locator('[contenteditable=true]');await editor.fill('Confirm lap length before casting.');
-  await f.setOffline(true);await f.page.getByRole('button',{name:'Raise RFI',exact:true}).click();await f.page.getByText('Clarify beam reinforcement',{exact:true}).waitFor();assert.equal(f.posts.length,0);
-  const queued=await f.page.evaluate(async()=>{const {openDb}=await import('/scripts/browser-entry.ts');const db=await openDb('u1');return db.$client.getAllSync('select * from outbox');});assert.equal(queued.length,1);
-  await f.setOffline(false);await f.page.waitForFunction(async()=>{const {openDb}=await import('/scripts/browser-entry.ts');const db=await openDb('u1');return db.$client.getAllSync('select * from outbox').length===0;});
-  await f.page.waitForFunction(async()=>{const {openDb}=await import('/scripts/browser-entry.ts');const db=await openDb('u1');return db.$client.getAllSync('select * from rfis').some(row=>row.id==='rfi-1');});assert.equal(f.posts.length,1);assert.equal(f.posts[0].subject,'Clarify beam reinforcement');assert.match(f.posts[0].questionHtml,/<p>Confirm lap length before casting\.<\/p>/);
+  await f.page.getByLabel('Subject',{exact:true}).fill('Clarify beam reinforcement');await f.page.locator('[contenteditable=true]').fill('Confirm lap length before casting.');
+  const rows=table=>f.page.evaluate(async table=>{const {openDb}=await import('/scripts/browser-entry.ts');const db=await openDb('u1');return db.$client.getAllSync(`select * from ${table}`).length;},table);
+  await f.setOffline(true);await f.page.getByText('No connection. You cannot save until you are back online.').waitFor();
+  await f.page.getByRole('button',{name:'Raise RFI',exact:true}).click();await f.page.getByText(/Nothing was saved/).waitFor();
+  assert.equal(await rows('outbox'),0);assert.equal(await rows('rfis'),0);assert.equal(f.posts.length,0);
+  assert.equal(await f.page.getByLabel('Subject',{exact:true}).inputValue(),'Clarify beam reinforcement');
+  await f.setOffline(false);await f.page.getByText('No connection. You cannot save until you are back online.').waitFor({state:'detached'});
+  await f.page.getByRole('button',{name:'Raise RFI',exact:true}).click();await f.page.getByText('Clarify beam reinforcement',{exact:true}).waitFor();
+  for(let tries=0;tries<50&&await rows('outbox');tries++)await f.page.waitForTimeout(100);
+  assert.equal(await rows('outbox'),0);assert.equal(f.posts.length,1);assert.match(f.posts[0].questionHtml,/<p>Confirm lap length before casting\.<\/p>/);
   assert.equal(await f.page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(f.errors,[]);
+ }finally{await f.context.close();}
+});
+test('typed text survives leaving the app and coming back, and goes when the grant is removed',async()=>{
+ const f=await fixture(browser,base);try{
+  await f.page.goto(base+'/tools/rfis');await ready(f.page);await f.page.evaluate(()=>import('/scripts/browser-entry.ts'));await f.page.getByRole('button',{name:'New RFI',exact:true}).click();
+  const subject=f.page.getByLabel('Subject',{exact:true});await subject.fill('Half written');await f.page.locator('[contenteditable=true]').fill('Still thinking.');
+  const checks=()=>f.requests.filter(request=>request.path==='/projects/p1/access').length;
+  for(let count=0;count<3;count++){const before=checks();await f.page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));for(let tries=0;tries<50&&checks()===before;tries++)await f.page.waitForTimeout(50);assert.ok(checks()>before,'coming back rechecks access');await subject.waitFor();}
+  assert.equal(await subject.inputValue(),'Half written');assert.equal((await f.page.locator('[contenteditable=true]').innerText()).trim(),'Still thinking.');
+  f.setGrants({...allGrants,rfis:['view']});await refresh(f.page);await f.page.getByText('You do not have permission to open this view.').waitFor();assert.equal(await subject.count(),0);assert.deepEqual(f.errors,[]);
+ }finally{await f.context.close();}
+});
+test('the next person to sign in on the same page gets an empty store',async()=>{
+ const f=await fixture(browser,base);try{
+  await f.page.goto(base+'/tools/rfis');await ready(f.page);
+  const tables=await f.page.evaluate(async()=>{const {openDb}=await import('/scripts/browser-entry.ts');await (await openDb('u1')).$client.execAsync('create table secret(id)');const other=await openDb('u2');return other.$client.getAllSync("select name from sqlite_master where type='table'").length;});
+  assert.equal(tables,0);assert.deepEqual(f.errors,[]);
  }finally{await f.context.close();}
 });
 test('read-only, denied deep links, unknown access and revocation hide protected data',async()=>{
@@ -109,7 +131,7 @@ test('downloaded plans render with a real PDF worker and respect the selected sc
   await f.page.goto(base+'/tools/rfis');await ready(f.page);
   const document=makePdf();
   const uri=await f.page.evaluate(async bytes=>{const {cacheVersionBytes,projectAccess}=await import('/scripts/browser-entry.ts');return cacheVersionBytes(projectAccess.getState().scope,'version-1',new Blob([new Uint8Array(bytes)],{type:'application/pdf'}));},[...document]);
-  await f.page.goto(base+'/tools/documents/view?'+new URLSearchParams({uri,name:'Site plan.pdf'}));await f.page.waitForFunction(()=>{const canvas=document.querySelector('canvas');if(!canvas)return false;const pixel=canvas.getContext('2d').getImageData(canvas.width/4,canvas.height*3/4,1,1).data;return pixel[2]>200&&pixel[0]<100;});
+  await f.page.evaluate(path=>{history.pushState({},'',path);dispatchEvent(new PopStateEvent('popstate'));},'/tools/documents/view?'+new URLSearchParams({uri,name:'Site plan.pdf'}));await f.page.waitForFunction(()=>{const canvas=document.querySelector('canvas');if(!canvas)return false;const pixel=canvas.getContext('2d').getImageData(canvas.width/4,canvas.height*3/4,1,1).data;return pixel[2]>200&&pixel[0]<100;});
   assert.ok(f.page.workers().some(worker=>worker.url().includes('pdf.worker')),'PDF parsing uses a separate browser worker');
   await f.page.evaluate(async()=>{const {projectAccess}=await import('/scripts/browser-entry.ts');projectAccess.setScope({userId:'u1',organizationId:'o1',projectId:'other-project'});});
   assert.equal(await f.page.locator('canvas').count(),0);assert.deepEqual(f.errors,[]);
@@ -128,7 +150,7 @@ test('conversation files require online membership even with a cached project sn
 test('Field Tools detects backend recovery while the browser stays connected to Wi-Fi',async()=>{
  const f=await fixture(browser,base);try{
   await f.page.goto(base+'/tools/rfis');await ready(f.page);f.failHealth(true);await f.page.evaluate(async()=>{await(await import('/scripts/browser-entry.ts')).netInfo.refresh();});
-  await f.page.goto(base+'/tools');await f.page.getByText('Offline. Saved on this device',{exact:true}).waitFor();f.failHealth(false);await f.page.getByText('Back online',{exact:true}).waitFor({timeout:12000});assert.deepEqual(f.errors,[]);
+  await f.page.goto(base+'/tools');const strip=f.page.getByText('No connection. You cannot save until you are back online.');await strip.waitFor();f.failHealth(false);await strip.waitFor({state:'detached',timeout:12000});assert.deepEqual(f.errors,[]);
  }finally{await f.context.close();}
 });
 
@@ -152,12 +174,11 @@ test('recorder controls pause, resume, release the microphone and hand audio to 
  }finally{await f.context.close();}
 });
 
-test('offline rich text keeps image originals and canonical references in the queued form',async()=>{
+test('a picture stays in the text after a refused save',async()=>{
  const f=await fixture(browser,base);try{
   await f.page.goto(base+'/tools/rfis');await ready(f.page);await f.page.getByRole('button',{name:'New RFI',exact:true}).click();await f.page.getByLabel('Subject',{exact:true}).fill('Site photo');await f.page.locator('[contenteditable=true]').fill('Check this beam.');await f.page.evaluate(()=>import('/scripts/browser-entry.ts'));await f.setOffline(true);
   await f.page.locator('input[type=file]').setInputFiles({name:'site.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jK1sAAAAASUVORK5CYII=','base64')});
-  await f.page.locator('[contenteditable=true] img[data-file-id]').waitFor();await f.page.getByRole('button',{name:'Raise RFI',exact:true}).click();await f.page.getByText('Site photo',{exact:true}).waitFor();
-  const saved=await f.page.evaluate(async()=>{const {openDb}=await import('/scripts/browser-entry.ts');const db=await openDb('u1');const row=db.$client.getAllSync('select question_html from rfis')[0];const id=row.question_html.match(/data-file-id="([^"]+)"/)[1];const data=await new Promise((resolve,reject)=>{const request=indexedDB.open('buildpanda-content-images-v1',1);request.onsuccess=()=>{const db=request.result;const read=db.transaction('images').objectStore('images').getAll();read.onsuccess=()=>{db.close();resolve(read.result.find(image=>image.id===id));};read.onerror=()=>reject(read.error);};request.onerror=()=>reject(request.error);});return{html:row.question_html,image:data};});
-  assert.match(saved.html,/data-file-id="local_image_/);assert.doesNotMatch(saved.html,/src="(?:blob:|data:)/);assert.match(saved.image.dataUrl,/^data:image\/png;base64,/);assert.equal(f.posts.length,0);assert.deepEqual(f.errors,[]);
+  const picture=f.page.locator('[contenteditable=true] img[data-file-id^=local_image_]');await picture.waitFor();await f.page.getByRole('button',{name:'Raise RFI',exact:true}).click();await f.page.getByText(/Nothing was saved/).waitFor();
+  assert.equal(await picture.count(),1);assert.equal(f.posts.length,0);assert.deepEqual(f.errors,[]);
  }finally{await f.context.close();}
 });

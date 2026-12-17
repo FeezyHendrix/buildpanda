@@ -9,9 +9,8 @@ import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
 import { htmlToText, textToParagraphHtml } from "@/lib/html";
 import type { Db } from "@/db/client";
 import { useLocalDb } from "@/db/provider";
-import { useLocalChangeRequest, useUpdateChangeRequest } from "@/hooks/use-local-change-requests";
+import { useLocalChangeRequest, useLocalChangeRequests, useUpdateChangeRequest } from "@/hooks/use-local-change-requests";
 import { useFieldSession } from "@/lib/field-session";
-import { useSyncState } from "@/lib/sync-provider";
 interface Draft {
     title: string;
     descriptionHtml: string;
@@ -26,7 +25,6 @@ function EditorForm({ db, projectId, changeId, initial, }: {
     initial: Draft;
 }) {
     const update = useUpdateChangeRequest(db, projectId);
-    const { isOnline } = useSyncState();
     const [title, setTitle] = useState(initial.title);
     const [descriptionHtml, setDescriptionHtml] = useState(initial.descriptionHtml);
     const [status, setStatus] = useState<ChangeStatus>(initial.status);
@@ -67,11 +65,6 @@ function EditorForm({ db, projectId, changeId, initial, }: {
           </Text>
         </div>) : null}
 
-      {!isOnline ? (<div className="field-stack mb-4 bg-surface-alt px-4 py-3">
-          <Text tone="secondary" className="text-sm">
-            You&apos;re offline. This is saved on your device and uploads when you get signal.
-          </Text>
-        </div>) : null}
 
       <div className="field-stack gap-5">
         <Field label="Title" value={title} onChangeText={setTitle}/>
@@ -93,6 +86,8 @@ function Editor({ db, projectId, changeId }: {
     changeId: string;
 }) {
     const { data: existing } = useLocalChangeRequest(db, changeId);
+    // Opened straight from a link or after a reload, nothing has loaded this record yet.
+    useLocalChangeRequests(db, projectId);
     if (!existing) {
         return (<Page title="Edit change request" onBack={() => goBack()}>
         <div className="field-stack items-center py-12">

@@ -102,7 +102,7 @@ export function PickerScreen({ title, description, items, activeId, loading = fa
           {onRetry ? <Button variant="secondary" onPress={onRetry} className="mt-3">Try again</Button> : null}
         </div>) : null}
 
-      {showSearch ? (<SearchField value={term} onChange={setTerm} placeholder={searchPlaceholder}/>) : null}
+      {showSearch ? (<div className="-mx-4 -mt-4 mb-2 shrink-0 border-b border-line bg-surface px-4 py-3"><SearchField value={term} onChange={setTerm} placeholder={searchPlaceholder}/></div>) : null}
 
       {loading ? (<div className="field-stack flex-1 items-center justify-center">
           <Spinner size="lg"/>

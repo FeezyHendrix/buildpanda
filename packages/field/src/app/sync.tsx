@@ -1,3 +1,4 @@
+import { Section } from "@/components/molecules/list-row";
 import { withProjectPermission } from "@/components/molecules/permission-gate";
 import { goBack } from "@/lib/navigation";
 import { outboxRecordPath } from "@/db/outbox-context";
@@ -62,7 +63,7 @@ function QueueList({ db, ready }: {
     // Native confirm: discarding drops a record the crew member wrote and the
     // app has no dialog molecule; the same pattern the delete screens use.
     function confirmDiscard(id: string, label: string) {
-        Alert.alert("Discard this change?", `The ${label.toLowerCase()} change on this device will be removed and will not reach the server.`, [
+        Alert.alert("Discard this change?", `The ${label.toLowerCase()} change will be removed and will not reach the server.`, [
             { text: "Keep", style: "cancel" },
             {
                 text: "Discard",
@@ -83,7 +84,7 @@ function QueueList({ db, ready }: {
     }
     if (rows.length === 0) {
         return (<Text tone="secondary" className="border border-line bg-surface px-4 py-3 text-sm">
-        Nothing is waiting to sync on this device.
+        Nothing is waiting to upload.
       </Text>);
     }
     return (<Card>
@@ -132,7 +133,7 @@ function SyncPage() {
             await sync.syncNow();
         }
         catch (cause) {
-            setError(cause instanceof Error ? cause.message : "Could not sync. Your changes are still saved.");
+            setError(cause instanceof Error ? cause.message : "Could not upload. Keep this page open and try again.");
         }
         finally {
             setFlushing(false);
@@ -142,7 +143,7 @@ function SyncPage() {
           Sync now
         </Button>}>
       {sync.needsSignIn ? (<div className="field-stack mb-4 gap-3 bg-warning-50 p-4">
-          <Text>Your session has expired. Sign in again to sync. Your saved changes remain on this device.</Text>
+          <Text>Your session has expired. Sign in again and keep this page open so your changes can upload.</Text>
           <Button onPress={() => router.push("/sign-in")}>Sign in again</Button>
         </div>) : null}
       {error ? <Text tone="danger" className="pb-4">{error}</Text> : null}
@@ -153,23 +154,16 @@ function SyncPage() {
           </div>
           <div className="field-stack min-w-0 flex-1">
             <Text weight="bold" className="text-base">
-              {sync.isOnline ? "Ready to sync" : "Offline"}
+              {sync.failedCount ? "Some records did not upload" : sync.pendingCount ? (sync.isOnline ? "Uploading your records" : "Waiting for a connection") : "Everything is uploaded"}
             </Text>
             <Text tone="secondary" className="pt-0.5 text-sm">
-              {sync.pendingCount} pending · {sync.failedCount} failed
+              {sync.isOnline ? "Connected" : "No connection. Keep this page open until it returns"}{sync.pendingCount ? ` · ${sync.pendingCount} waiting` : ""}{sync.failedCount ? ` · ${sync.failedCount} failed` : ""}
             </Text>
           </div>
         </div>
       </Card>
 
-      <div className="field-stack pt-4">
-        <Text weight="bold" className="pb-2 text-base">
-          Queue
-        </Text>
-        {db ? (<QueueList db={db} ready={ready}/>) : (<Text tone="secondary" className="border border-line bg-surface px-4 py-3 text-sm">
-            Nothing is waiting to sync on this device.
-          </Text>)}
-      </div>
+      {db && sync.pendingCount + sync.failedCount > 0 ? <div className="pt-4"><Section title="In the queue"><QueueList db={db} ready={ready}/></Section></div> : null}
     </Page>);
 }
 export default withProjectPermission(SyncPage, "/sync");

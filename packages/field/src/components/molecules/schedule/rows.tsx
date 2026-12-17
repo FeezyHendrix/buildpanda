@@ -1,4 +1,5 @@
-import { Badge, PendingBadge, Text, type BadgeTone } from "@/components/atoms";
+import { PendingBadge } from "@/components/atoms";
+import { ListRow, StatusBadge } from "@/components/molecules/list-row";
 import type { Activity } from "@/api/activities";
 import type { KeyDate } from "@/api/key-dates";
 import type { Stage } from "@/api/stages";
@@ -11,50 +12,29 @@ interface LookAheadListItem {
     status: string;
     isPendingSync?: boolean;
 }
-function Chip({ label, tone }: {
-    label: string;
-    tone: BadgeTone;
-}) {
-    return (<Badge tone={tone}>{label}</Badge>);
-}
-const Row = ({ title, subtitle, right }: {
-    title: string;
-    subtitle: string;
-    right: React.ReactNode;
-}) => (<div className="field-stack min-h-16 w-full flex-row text-left items-center gap-3 border-b border-hairline px-4 py-3">
-    <div className="field-stack min-w-0 flex-1">
-      <Text weight="semibold" className="text-sm" numberOfLines={1}>
-        {title}
-      </Text>
-      <Text tone="secondary" className="pt-0.5 text-xs" numberOfLines={1}>
-        {subtitle}
-      </Text>
-    </div>
-    {right}
-  </div>);
-export function ActivityRow({ activity }: {
+export function ActivityRow({ activity, onPress }: {
     activity: Activity;
+    onPress?: () => void;
 }) {
-    return (<Row title={activity.name} subtitle={[activity.phaseName, activity.location].filter(Boolean).join(" · ") ||
-            formatDateRange(activity.plannedStartAt, activity.plannedEndAt)} right={activity.isDelayed ? (<Chip label="Delayed" tone="danger"/>) : (<Chip label={activity.status} tone="neutral"/>)}/>);
+    return (<ListRow onPress={onPress} title={activity.name} meta={[activity.phaseName, activity.location].filter(Boolean).join(" · ") || formatDateRange(activity.plannedStartAt, activity.plannedEndAt)} trailing={<StatusBadge status={activity.isDelayed ? "Delayed" : activity.status}/>}/>);
 }
-export function StageRow({ stage }: {
+export function StageRow({ stage, onPress }: {
     stage: Stage;
+    onPress?: () => void;
 }) {
-    return (<Row title={stage.name} subtitle={stage.dateRange ?? formatDateRange(stage.startDate, stage.endDate)} right={<Chip label={`${stage.progressPercent}%`} tone="info"/>}/>);
+    return (<ListRow onPress={onPress} title={stage.name} meta={stage.dateRange ?? formatDateRange(stage.startDate, stage.endDate)} trailing={<span className="text-base font-semibold tabular-nums text-ink">{stage.progressPercent}%</span>}>
+            <span className="mt-2 block h-1.5 overflow-hidden bg-grey-100"><span className="block h-1.5 bg-primary-500" style={{ width: `${stage.progressPercent}%` }}/></span>
+        </ListRow>);
 }
-export function KeyDateRow({ keyDate }: {
+export function KeyDateRow({ keyDate, onPress }: {
     keyDate: KeyDate;
+    onPress?: () => void;
 }) {
-    return (<Row title={keyDate.label} subtitle={keyDate.actualDate
-            ? `Actual ${formatShortDate(keyDate.actualDate) || "not set"}`
-            : `Target ${formatShortDate(keyDate.targetDate) || "not set"}`} right={<Chip label={keyDate.status} tone="neutral"/>}/>);
+    return (<ListRow onPress={onPress} title={keyDate.label} meta={keyDate.actualDate ? `Actual ${formatShortDate(keyDate.actualDate) || "not set"}` : `Target ${formatShortDate(keyDate.targetDate) || "not set"}`} trailing={<StatusBadge status={keyDate.status}/>}/>);
 }
 export function LookAheadRow({ lookAhead, onPress, }: {
     lookAhead: LookAheadListItem;
     onPress: () => void;
 }) {
-    return (<button onClick={onPress} role="button" className="active:bg-surface-alt" type="button">
-      <Row title={lookAhead.name} subtitle={`${formatDateRange(lookAhead.startDate, lookAhead.endDate)}${lookAhead.totalWorkers ? ` · ${lookAhead.totalWorkers} workers` : ""}`} right={lookAhead.isPendingSync ? <PendingBadge /> : <Chip label={lookAhead.status} tone="neutral"/>}/>
-    </button>);
+    return (<ListRow title={lookAhead.name} meta={`${formatDateRange(lookAhead.startDate, lookAhead.endDate)}${lookAhead.totalWorkers ? ` · ${lookAhead.totalWorkers} crew` : ""}`} onPress={onPress} trailing={lookAhead.isPendingSync ? <PendingBadge /> : <StatusBadge status={lookAhead.status}/>}/>);
 }

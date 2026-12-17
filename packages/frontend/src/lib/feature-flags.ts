@@ -9,6 +9,7 @@ export const FEATURE_FLAGS = [
   "projects.documents",
   "projects.schedule",
   "projects.multiBuilding",
+  "projects.importWizard",
   "projects.bim",
   "projects.bimDashboard",
   "projects.bimIfcUpload",
@@ -36,6 +37,8 @@ export const FEATURE_FLAGS = [
   "workflow.changeRequests",
   "compliance.permits",
   "compliance.keyDates",
+  "compliance.companyDocuments",
+  "collaboration.siteAssistant",
 ] as const;
 
 export type FeatureFlagKey = (typeof FEATURE_FLAGS)[number];
