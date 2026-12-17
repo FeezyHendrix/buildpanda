@@ -43,6 +43,10 @@ export interface StructuredProgramme {
   phases: ProgrammePhase[];
   activities: ProgrammeActivity[];
   usedAi: boolean;
+  /** "panda-ai" when Panda AI copied the rows from a PDF, scan, photo or document. */
+  readBy?: "file" | "panda-ai";
+  /** What to check against the file before relying on the import. */
+  warnings?: string[];
 }
 
 export interface ProgrammeImportJob {

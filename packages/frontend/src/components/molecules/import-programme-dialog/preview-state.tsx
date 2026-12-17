@@ -7,6 +7,7 @@ import { INPUT_CLASS } from "@/components/atoms/input";
 import { CURRENCY_CODES } from "@/lib/currency";
 import type { StructuredProgramme } from "@/hooks/use-programme-import";
 import { PhasePreview } from "./phase-preview";
+import { ProgrammeReadNotice } from "./read-notice";
 
 const CURRENCY_CHOICES = CURRENCY_CODES.slice(0, 5);
 
@@ -129,6 +130,8 @@ export function PreviewState({
           </div>
         </div>
       )}
+
+      <ProgrammeReadNotice result={result} />
 
       <div>
         <h3 className="mb-2 text-sm font-semibold text-ink">Parsed schedule preview</h3>

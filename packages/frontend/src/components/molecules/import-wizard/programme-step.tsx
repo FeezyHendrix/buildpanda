@@ -12,10 +12,12 @@ import { MoneyInput } from "@/components/atoms/money-input";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { cn } from "@/lib/utils";
 import { CURRENCY_CODES } from "@/lib/currency";
+import { PROGRAMME_ACCEPT, PROGRAMME_FORMATS, isReadByPandaAi } from "@/lib/programme-files";
+import { PhasePreview } from "@/components/molecules/import-programme-dialog/phase-preview";
+import { ProgrammeReadNotice } from "@/components/molecules/import-programme-dialog/read-notice";
 
 const CURRENCY_CHOICES = CURRENCY_CODES.slice(0, 5);
 
-const ACCEPT = ".xml,.xls,.xlsx,text/xml,application/xml,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 interface ProgrammeStepProps {
   sessionId: string;
@@ -88,7 +90,7 @@ export function ProgrammeStep({ sessionId, projectId, onProjectCreated, onNext }
     return (
       <div className="flex flex-col max-w-xl mx-auto mt-8">
         <h2 className="text-2xl font-semibold text-ink mb-2">Upload your schedule</h2>
-        <p className="text-ink-muted mb-8">Upload a Microsoft Project (.xml) or Excel schedule to auto-generate your project.</p>
+        <p className="text-ink-muted mb-8">Upload your programme of work in the format you have it: a PDF, a photo, Excel, Word or Microsoft Project XML. Panda AI reads it and arranges it into phases and activities for you to check.</p>
         
         <div
           onDragOver={onDragOver}
@@ -113,9 +115,9 @@ export function ProgrammeStep({ sessionId, projectId, onProjectCreated, onNext }
                 </svg>
               </div>
               <p className="mb-1 text-sm font-medium text-ink">Click to upload or drag and drop</p>
-              <p className="mb-4 text-xs text-ink-muted">.xml or Excel files (in Microsoft Project: File &gt; Save As &gt; XML)</p>
+              <p className="mb-4 text-xs text-ink-muted">{PROGRAMME_FORMATS}</p>
               <Button onClick={() => fileInputRef.current?.click()} variant="secondary">Select File</Button>
-              <input type="file" className="hidden" accept={ACCEPT} ref={fileInputRef} onChange={(e) => {
+              <input type="file" className="hidden" accept={PROGRAMME_ACCEPT} ref={fileInputRef} onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (file) void handleFile(file);
                 e.target.value = "";
@@ -135,8 +137,12 @@ export function ProgrammeStep({ sessionId, projectId, onProjectCreated, onNext }
       {isPending ? (
         <div className="flex flex-col items-center p-12 text-center">
           <Spinner className="h-10 w-10 text-primary-500 mb-4" />
-          <h3 className="text-lg font-medium">Processing your schedule...</h3>
-          <p className="text-ink-muted mt-2">Extracting activities and phases. This might take a minute.</p>
+          <h3 className="text-lg font-medium">{isReadByPandaAi(job?.fileName) ? "Panda AI is reading your programme" : "Processing your schedule"}</h3>
+          <p className="text-ink-muted mt-2">
+            {isReadByPandaAi(job?.fileName)
+              ? "It copies every activity, date and link, then arranges them into phases. A long PDF can take a few minutes; you can leave this page open."
+              : "Extracting activities and phases. This might take a minute."}
+          </p>
         </div>
       ) : job?.status === "completed" && job.result ? (
         <div className="flex flex-col gap-6">
@@ -145,8 +151,8 @@ export function ProgrammeStep({ sessionId, projectId, onProjectCreated, onNext }
             <p className="text-ink-muted">
               We extracted {job.activityCount} schedule rows across {job.phaseCount} phases
               {job.summaryActivityCount > 0 ? `, including ${job.summaryActivityCount} summary rows` : ""}.
-              {job.skippedTaskCount > 0 ? ` ${job.skippedTaskCount} blank project row was skipped.` : ""}
-              Add details to create the project.
+              {job.skippedTaskCount > 0 ? " The project's own summary row was left out." : ""}
+              {" "}Add details to create the project.
             </p>
           </div>
           
@@ -194,6 +200,17 @@ export function ProgrammeStep({ sessionId, projectId, onProjectCreated, onNext }
                 <span className="text-sm font-medium text-ink">Currency</span>
                 <CurrencyPicker currencies={CURRENCY_CHOICES} value={currency} onChange={setCurrency} />
               </div>
+            </div>
+          </div>
+
+          <ProgrammeReadNotice result={job.result} />
+
+          <div>
+            <h3 className="mb-2 text-sm font-semibold text-ink">What will be created</h3>
+            <div className="max-h-72 space-y-3 overflow-y-auto border border-line-hair p-3">
+              {job.result.phases.map((phase) => (
+                <PhasePreview key={phase.key} phase={phase} activities={job.result!.activities} />
+              ))}
             </div>
           </div>
 
