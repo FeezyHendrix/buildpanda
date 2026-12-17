@@ -142,6 +142,7 @@ export function projectsRepository(db: Knex) {
       pageSize = 1000,
       readableOrgIds?: readonly string[],
       readableParticipantIds?: readonly string[],
+      memberOrgIds: readonly string[] = [],
     ): Promise<{ rows: ProjectRow[]; total: number }> {
       const activeOrgIds = [...orgRoles.keys()];
 
@@ -149,7 +150,15 @@ export function projectsRepository(db: Knex) {
         .join("projects as p", "p.id", "pp.project_id")
         .where("pp.user_id", ownerId)
         .whereNot("pp.status", "revoked");
-      if (activeOrgIds.length) participantQuery.whereIn("p.organization_id", activeOrgIds);
+      // A participant project belongs to the active workspace. With `invited`, it may
+      // also sit in a company the caller does not belong to, so it has no other way in.
+      if (activeOrgIds.length && query.invited) {
+        participantQuery.where((b) => {
+          b.whereIn("p.organization_id", activeOrgIds);
+          if (memberOrgIds.length) b.orWhereNotIn("p.organization_id", memberOrgIds);
+          else b.orWhereNotNull("p.organization_id");
+        });
+      } else if (activeOrgIds.length) participantQuery.whereIn("p.organization_id", activeOrgIds);
       if (readableParticipantIds) participantQuery.whereIn("pp.project_id", readableParticipantIds);
       const participantProjectIds = await participantQuery.pluck<string[]>("pp.project_id");
 

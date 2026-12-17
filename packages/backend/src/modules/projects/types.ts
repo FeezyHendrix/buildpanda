@@ -191,4 +191,9 @@ export interface ProjectListQuery {
   sort?: ProjectSort;
   page?: number;
   pageSize?: number;
+  /**
+   * Also list projects in companies the caller was invited into but does not
+   * belong to. A crew phone needs them; the company dashboard does not.
+   */
+  invited?: boolean;
 }

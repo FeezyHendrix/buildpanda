@@ -36,7 +36,11 @@ export function ProjectAccessProvider({ children }: {
             scope, store: projectAccess, saved,
             fetch: async () => {
                 const response = await projectAccessApi.get(scope.projectId);
-                return { ...response, verifiedAt: Date.now(), version: 1 } as AccessSnapshot;
+                if (response.userId !== scope.userId || response.projectId !== scope.projectId)
+                  throw new Error("Project access answered for someone else.");
+                // The server names the project's company. The scope names the workspace this person
+                // works from, which differs when they were invited onto another company's project.
+                return { ...response, organizationId: scope.organizationId, verifiedAt: Date.now(), version: 1 } as AccessSnapshot;
             },
             save: (snapshot) => storage.setItem(SNAPSHOT_KEY, JSON.stringify(snapshot)),
             purge: async () => {
