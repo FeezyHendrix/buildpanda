@@ -55,10 +55,11 @@ export function useProjectAccess(projectId: string | undefined) {
   return { ...query, data: session?.user.id && !query.isError && !state?.isInvalidated && query.dataUpdatedAt > Date.now() - 24 * 60 * 60_000 ? query.data : undefined };
 }
 
-export function useMyProjects() {
+export function useMyProjects(enabled = true) {
   return useQuery({
     queryKey: participantKeys.myProjects(),
     queryFn: () => participantsApi.getMyProjects(),
+    enabled,
   });
 }
 

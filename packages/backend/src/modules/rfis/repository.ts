@@ -131,6 +131,12 @@ export function rfisRepository(db: Knex) {
       return base().where("r.id", id).select(...select).first();
     },
 
+    /** The name shown for a ball-in-court person picked by id alone. */
+    async userName(userId: string): Promise<string | null> {
+      const row = await db("user").where({ id: userId }).first<{ name: string | null } | undefined>("name");
+      return row?.name ?? null;
+    },
+
     async commentCounts(rfiIds: string[]): Promise<Map<string, number>> {
       if (rfiIds.length === 0) return new Map();
       const rows = await db("rfi_comments")

@@ -95,6 +95,8 @@ export function rfisService(
       visibility: RfiVisibility,
     ): Promise<Rfi> {
       const hasAssignee = Boolean(input.ballInCourtId) || Boolean(input.ballInCourtEmail);
+      // A drawing comment names its assignee by id only; without this the RFI showed nobody in court.
+      const ballInCourtName = input.ballInCourtName ?? (input.ballInCourtId ? await repository.userName(input.ballInCourtId) : null);
       const row = await repository.create({
         id: generateId("rfi"),
         project_id: projectId,
@@ -105,7 +107,7 @@ export function rfisService(
         priority: input.priority ?? "Normal",
         visibility,
         ball_in_court_id: input.ballInCourtId ?? null,
-        ball_in_court_name: input.ballInCourtName ?? null,
+        ball_in_court_name: ballInCourtName,
         ball_in_court_email: input.ballInCourtEmail ?? null,
         assignee_role: input.assigneeRole ?? null,
         due_date: input.dueDate ?? null,

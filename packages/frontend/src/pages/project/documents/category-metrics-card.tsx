@@ -20,7 +20,7 @@ export function CategoryMetricsCard({
         {category.name}
       </p>
       <p className="mt-1 text-caption-s text-grey-450">
-        {category.fileCount} {category.fileCount <= 1 ? "File" : "Files"} • {category.totalSize}
+        {category.fileCount === 0 ? "No files" : `${category.fileCount} ${category.fileCount === 1 ? "file" : "files"} • ${category.totalSize}`}
       </p>
     </div>
   );

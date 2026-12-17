@@ -4,7 +4,8 @@ import { authClient } from "@/lib/auth-client";
 import { useFeatureFlag } from "@/hooks/use-feature-flags";
 import type { FeatureFlagKey } from "@/lib/feature-flags";
 import { useActiveOrganizationId, useOrgPermissions } from "@/hooks/use-organization";
-import { useProjectAccess } from "@/hooks/use-participants";
+import { useMyProjects, useProjectAccess } from "@/hooks/use-participants";
+import { participantsApi } from "@/api/participants";
 import { canViewResource } from "@/lib/project-types";
 import { DataCommitmentGate } from "@/components/molecules/data-commitment-gate";
 import { useOnboardingStatus } from "@/hooks/use-onboarding";
@@ -48,7 +49,13 @@ export function needsOnboarding(
   return wizardRequired(query.data);
 }
 
-type OnboardingGate = "loading" | "skip" | "required";
+/**
+ * "invited": the person's own workspace is not set up, but they were invited
+ * onto someone else's project. Their home is that work, not the setup wizard,
+ * which they can still open from My Build. A workspace that is not set up
+ * cannot own projects, so any project they can open is one they were invited to.
+ */
+type OnboardingGate = "loading" | "skip" | "required" | "invited";
 
 /**
  * The one place that decides whether a signed-in user must finish the wizard.
@@ -58,13 +65,18 @@ type OnboardingGate = "loading" | "skip" | "required";
 function useOnboardingGate(accountType: string | null | undefined): OnboardingGate {
   const orgId = useActiveOrganizationId();
   const query = useOnboardingStatus();
+  // Every hook runs before the first return, or React sees a different hook count between renders.
+  const wizard = Boolean(orgId) && needsOnboarding(accountType, query);
+  const invitedWork = useMyProjects(wizard);
   if (accountType === "project_owner") return "skip";
   // No active organization means the query is disabled, and a disabled React
   // Query reports `isPending` forever — waiting on it would strand the user on
   // a loader with nothing to resolve it. Let them through instead.
   if (!orgId) return "skip";
   if (query.isPending) return "loading";
-  return needsOnboarding(accountType, query) ? "required" : "skip";
+  if (!wizard) return "skip";
+  if (invitedWork.isPending) return "loading";
+  return (invitedWork.data?.length ?? 0) > 0 ? "invited" : "required";
 }
 
 /**
@@ -77,6 +89,10 @@ export async function resolveHomePath(
 ): Promise<string> {
   if (accountType === "project_owner") return "/my-build";
   const status = await onboardingApi.status().catch(() => null);
+  if (wizardRequired(status)) {
+    const invitedWork = await participantsApi.getMyProjects().catch(() => []);
+    if (invitedWork.length > 0) return "/my-build";
+  }
   return homePathFor(accountType, wizardRequired(status));
 }
 
@@ -116,7 +132,7 @@ function FullScreenLoader() {
 }
 
 /** Any signed-in user (owners may be participants, staff may own builds). */
-export function RequireAuth({ children, projectRoute = false }: { children: ReactNode; projectRoute?: boolean }) {
+export function RequireAuth({ children, allowWithoutSetup = false }: { children: ReactNode; allowWithoutSetup?: boolean }) {
   const { isPending, signedIn, accountType } = useGuardSession();
   const gate = useOnboardingGate(accountType);
   if (isPending) return <FullScreenLoader />;
@@ -127,10 +143,11 @@ export function RequireAuth({ children, projectRoute = false }: { children: Reac
   // The wizard names the company that brands every proposal and document, so an
   // un-onboarded workspace cannot use the app. The invite-acceptance routes are
   // deliberately NOT behind this guard, so an invitee can still join an org.
-  // A project is opened through its own participant grant. Someone invited to
-  // another company's build has an empty workspace of their own, and must not
-  // be made to set it up before they can see the job they were invited to.
-  if (gate === "required" && !projectRoute) return <Navigate to="/onboarding" replace />;
+  // Projects, My Build and messages are reached through project grants, so a
+  // person invited to another company's build is never made to set up an
+  // empty workspace of their own first.
+  if (!allowWithoutSetup && gate === "required") return <Navigate to="/onboarding" replace />;
+  if (!allowWithoutSetup && gate === "invited") return <Navigate to="/my-build" replace />;
   return (
     <>
       {children}
@@ -152,7 +169,8 @@ export function RequireOnboarding({ children }: { children: ReactNode }) {
   if (isPending) return <FullScreenLoader />;
   if (!signedIn) return <Navigate to="/auth/sign-in" replace />;
   if (gate === "loading") return <FullScreenLoader />;
-  if (gate !== "required") {
+  // An invited person may choose to set up their own company from My Build.
+  if (gate !== "required" && gate !== "invited") {
     // `false` is hardcoded so this exit can never point back at /onboarding.
     return <Navigate to={homePathFor(accountType, false)} replace />;
   }
@@ -170,6 +188,7 @@ export function RequireCompany({ children }: { children: ReactNode }) {
   }
   if (gate === "loading") return <FullScreenLoader />;
   if (gate === "required") return <Navigate to="/onboarding" replace />;
+  if (gate === "invited") return <Navigate to="/my-build" replace />;
   return <>{children}</>;
 }
 
@@ -243,5 +262,6 @@ export function HomeRedirect() {
     return <Navigate to={`/accept-invitation/${pendingOrgInvite}`} replace />;
   }
   if (gate === "loading") return <FullScreenLoader />;
+  if (gate === "invited") return <Navigate to="/my-build" replace />;
   return <Navigate to={homePathFor(accountType, gate === "required")} replace />;
 }
