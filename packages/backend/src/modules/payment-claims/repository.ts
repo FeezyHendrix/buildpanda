@@ -1,3 +1,4 @@
+import { billedVatPct } from "../../lib/company-vat.ts";
 import type { Knex } from "knex";
 import type { BillingContext } from "./deductions.ts";
 import { OPEN_CLAIM_STATUSES, type PaymentClaimRow, type PaymentClaimStatus } from "./types.ts";
@@ -109,7 +110,7 @@ export function paymentClaimsRepository(db: Knex) {
         .select("organization_id", ...(await hasColumn("projects", "estimate_id") ? ["estimate_id"] : []))
         .first();
       const org = project?.organization_id
-        ? await db("organization").where({ id: project.organization_id }).select("default_tax_pct").first()
+        ? await db("organization").where({ id: project.organization_id }).select("default_tax_pct", "charges_vat").first()
         : undefined;
 
       let whtPct = 0;
@@ -134,7 +135,8 @@ export function paymentClaimsRepository(db: Knex) {
         advanceRate: recoveryRate > 0 ? recoveryRate : advanceFraction,
         advanceTotal,
         advanceRecovered: Number(finances?.advance_recovered ?? 0),
-        vatPct: Number(org?.default_tax_pct ?? 7.5),
+        // A claim is billed to the client, so it carries VAT only if the company charges it.
+        vatPct: billedVatPct(org),
         whtPct,
       };
     },

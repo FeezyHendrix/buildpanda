@@ -5,6 +5,7 @@
 // agreed" lives here. It is a sibling plugin rather than a nested one so the two
 // register independently and neither can shadow the other's prefixes.
 
+import { billedVatPct } from "../../lib/company-vat.ts";
 import type { FastifyPluginAsync } from "fastify";
 import { estimateItemsService } from "./estimate-items-service.ts";
 import { proposalsRepository } from "./repository.ts";
@@ -137,7 +138,7 @@ const estimateRoutes: FastifyPluginAsync = async (fastify) => {
       // Pull org defaults for tax
       const org = await fastify.db("organization")
         .where({ id: orgId })
-        .select("default_tax_label", "default_tax_pct")
+        .select("default_tax_label", "default_tax_pct", "charges_vat")
         .first();
 
       const estimate = await service.createEstimateRevision(
@@ -147,7 +148,8 @@ const estimateRoutes: FastifyPluginAsync = async (fastify) => {
         {
           changeNote: request.body.changeNote,
           orgTaxLabel: org?.default_tax_label ?? "VAT",
-          orgTaxPct: Number(org?.default_tax_pct ?? 0),
+          // A company that does not charge VAT prices without it.
+          orgTaxPct: billedVatPct(org, 0),
         },
       );
       return reply.status(201).send(estimate);

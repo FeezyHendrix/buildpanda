@@ -159,6 +159,7 @@ export interface NewInvoiceStageLineRecord {
 export interface InvoiceOrgDefaultsRow {
   default_currency: string | null;
   default_tax_pct: string | null;
+  charges_vat: boolean | null;
   default_wht_pct: string | null;
   default_retention_pct: string | null;
 }
@@ -249,6 +250,7 @@ export function invoicesRepository(db: Knex) {
         .select(
           "o.default_currency",
           "o.default_tax_pct",
+          "o.charges_vat",
           "o.default_wht_pct",
           "o.default_retention_pct",
         )

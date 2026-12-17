@@ -128,7 +128,9 @@ export function PriceSection({ estimate, currency }: { estimate: Estimate; curre
         {estimate.contingencyPct > 0 ? (
           <Row label={`Contingency (${estimate.contingencyPct}%)`} value={fmt((estimate.subtotal * estimate.contingencyPct) / 100, currency)} />
         ) : null}
-        <Row label={`${estimate.taxLabel} (${estimate.taxPct}%)`} value={fmt(estimate.taxAmount, currency)} />
+        {estimate.taxPct > 0 ? (
+          <Row label={`${estimate.taxLabel} (${estimate.taxPct}%)`} value={fmt(estimate.taxAmount, currency)} />
+        ) : null}
         <div className="mt-1 flex justify-between gap-4 border-t border-line pt-3">
           <span className="font-semibold text-gray-900">Total</span>
           <span className="text-xl font-medium text-primary-600">{fmt(estimate.total, currency)}</span>

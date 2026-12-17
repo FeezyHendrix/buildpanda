@@ -16,6 +16,7 @@ const patchBody = {
     defaultCurrency: currencyCodeSchema,
     defaultTaxLabel: { type: "string", maxLength: 50 },
     defaultTaxPct: { type: "number", minimum: 0, maximum: 100 },
+    chargesVat: { type: "boolean" },
     paymentInstructions: { type: "string", maxLength: 2000 },
   },
 } as const;
@@ -29,6 +30,7 @@ interface OrgProfilePatch {
   defaultCurrency?: string;
   defaultTaxLabel?: string;
   defaultTaxPct?: number;
+  chargesVat?: boolean;
   paymentInstructions?: string;
 }
 
@@ -54,7 +56,7 @@ const orgProfileRoutes: FastifyPluginAsync = async (fastify) => {
       .select(
         "id", "name", "slug", "logo",
         "phone", "address", "contact_email", "website",
-        "default_currency", "default_tax_label", "default_tax_pct",
+        "default_currency", "default_tax_label", "default_tax_pct", "charges_vat",
         "payment_instructions",
       )
       .first();
@@ -72,6 +74,7 @@ const orgProfileRoutes: FastifyPluginAsync = async (fastify) => {
       defaultCurrency: org.default_currency ?? "NGN",
       defaultTaxLabel: org.default_tax_label ?? "VAT",
       defaultTaxPct: Number(org.default_tax_pct ?? 7.5),
+      chargesVat: Boolean(org.charges_vat),
       paymentInstructions: org.payment_instructions ?? null,
     };
   });
@@ -82,7 +85,7 @@ const orgProfileRoutes: FastifyPluginAsync = async (fastify) => {
     async (request) => {
       const orgId = request.requireOrgPermission("orgProfile", "manage");
 
-      const { name, phone, address, contactEmail, website, defaultCurrency, defaultTaxLabel, defaultTaxPct, paymentInstructions } =
+      const { name, phone, address, contactEmail, website, defaultCurrency, defaultTaxLabel, defaultTaxPct, chargesVat, paymentInstructions } =
         request.body;
 
       const patch: Record<string, unknown> = { updatedAt: new Date().toISOString() };
@@ -94,6 +97,7 @@ const orgProfileRoutes: FastifyPluginAsync = async (fastify) => {
       if (defaultCurrency !== undefined) patch["default_currency"] = defaultCurrency;
       if (defaultTaxLabel !== undefined) patch["default_tax_label"] = defaultTaxLabel;
       if (defaultTaxPct !== undefined) patch["default_tax_pct"] = defaultTaxPct;
+      if (chargesVat !== undefined) patch["charges_vat"] = chargesVat;
       if (paymentInstructions !== undefined) patch["payment_instructions"] = paymentInstructions.trim() || null;
 
       await fastify.db("organization").where({ id: orgId }).update(patch);
@@ -105,7 +109,7 @@ const orgProfileRoutes: FastifyPluginAsync = async (fastify) => {
         .select(
           "id", "name", "slug", "logo",
           "phone", "address", "contact_email", "website",
-          "default_currency", "default_tax_label", "default_tax_pct",
+          "default_currency", "default_tax_label", "default_tax_pct", "charges_vat",
           "payment_instructions",
         )
         .first();
@@ -122,6 +126,7 @@ const orgProfileRoutes: FastifyPluginAsync = async (fastify) => {
         defaultCurrency: org.default_currency ?? "NGN",
         defaultTaxLabel: org.default_tax_label ?? "VAT",
         defaultTaxPct: Number(org.default_tax_pct ?? 7.5),
+        chargesVat: Boolean(org.charges_vat),
         paymentInstructions: org.payment_instructions ?? null,
       };
     },

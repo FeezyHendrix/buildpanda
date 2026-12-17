@@ -1,3 +1,4 @@
+import { billedVatPct } from "../../lib/company-vat.ts";
 import type { Knex } from "knex";
 import type { FastifyBaseLogger } from "fastify";
 import type { CurrencyCode } from "../../lib/currencies.ts";
@@ -235,8 +236,11 @@ export async function convertProposalToProject(
       { id: buildingId, project_id: projectId, name: proposal.title, kind: "real", status: "active", sort_order: 0, progress_percent: 0 },
       { id: sharedBuildingId, project_id: projectId, name: "Shared", kind: "shared", status: "active", sort_order: -1, progress_percent: 0 },
     ]);
+    // Certificates on this project carry VAT only if the company charges it.
+    const companyVat = await trx("organization").where({ id: args.orgId }).first("charges_vat", "default_tax_pct");
     await trx("project_finances").insert({
       project_id: projectId,
+      vat_rate: billedVatPct(companyVat) / 100,
       currency,
       total_budget: total,
       amount_paid_to_date: 0,

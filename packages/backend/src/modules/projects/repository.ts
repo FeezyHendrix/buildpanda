@@ -81,6 +81,8 @@ export interface NewFinancesRecord {
   contract_sum?: number;
   variations_total?: number;
   certified_gross_to_date?: number;
+  /** A fraction, e.g. 0.075; 0 when the company does not charge VAT. */
+  vat_rate?: number;
 }
 
 /**
@@ -127,6 +129,12 @@ export interface TaskSeed {
 
 export function projectsRepository(db: Knex) {
   return {
+    /** Whether the company charges VAT, and at what rate, for a new project's contract terms. */
+    companyVat: (organizationId: string | null) =>
+      organizationId
+        ? db("organization").where({ id: organizationId }).first<{ charges_vat: boolean; default_tax_pct: string | null } | undefined>("charges_vat", "default_tax_pct")
+        : Promise.resolve(undefined),
+
     // Lists projects the user can see, scoped to the active workspace(s) passed
     // in orgRoles: projects they own (personal, or in an active org), seed rows,
     // projects in the active orgs where they have org-wide read access (all org

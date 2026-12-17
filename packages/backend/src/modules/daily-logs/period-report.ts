@@ -92,6 +92,15 @@ export interface PeriodReportActor {
   name: string | null;
 }
 
+/** An exact range to report on, with the name printed on the document. */
+export interface PeriodReportWindow {
+  from: string;
+  to: string;
+  rangeLabel: string;
+  label: string;
+  kind: string;
+}
+
 export interface PeriodReportDeps {
   logs: DailyLogsService;
 }
@@ -105,11 +114,14 @@ export function periodReportService(db: Knex, deps: PeriodReportDeps) {
     period: ReportPeriod,
     referenceDate: string,
     actor?: PeriodReportActor,
+    window?: PeriodReportWindow,
   ): Promise<PeriodReportResult> {
     const project = await projects.findById(projectId);
     if (!project) throw new NotFoundError("Project");
 
-    const range = computePeriodRange(period, referenceDate);
+    // A scheduled report covers exactly the days since the last one, not a calendar period.
+    const range = window ?? computePeriodRange(period, referenceDate);
+    const kind = window?.kind ?? period;
 
     let companyName = "BuildPanda";
     if (project.organization_id) {
@@ -217,7 +229,7 @@ export function periodReportService(db: Knex, deps: PeriodReportDeps) {
       companyName,
       projectName: project.name,
       projectAddress: project.address,
-      periodTypeLabel: REPORT_PERIOD_LABEL[period],
+      periodTypeLabel: window?.label ?? REPORT_PERIOD_LABEL[period],
       rangeLabel: range.rangeLabel,
       generatedAtLabel: formatReportTimestamp(generatedAt),
       overallProgressPercent: clampPercent(Number(project.progress_percent)),
@@ -238,7 +250,7 @@ export function periodReportService(db: Knex, deps: PeriodReportDeps) {
 
     const docx = await renderPeriodReportDocx(data);
     const slug = project.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
-    const fileName = `${period}-report-${slug}-${range.from}-to-${range.to}.docx`;
+    const fileName = `${kind}-report-${slug}-${range.from}-to-${range.to}.docx`;
 
     // Issuing a report is an event. Keeping the figures it carried lets the next
     // download be compared with the one that went to the RE (finding F12).
@@ -246,7 +258,7 @@ export function periodReportService(db: Knex, deps: PeriodReportDeps) {
       .insert({
         id: generateId("dlrep"),
         project_id: projectId,
-        period,
+        period: kind,
         range_from: range.from,
         range_to: range.to,
         file_name: fileName,

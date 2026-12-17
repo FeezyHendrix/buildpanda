@@ -1,3 +1,4 @@
+import { billedVatPct } from "../../../lib/company-vat.ts";
 import type { Knex } from "knex";
 import { generateId } from "../../../lib/ids.ts";
 import { BadRequestError } from "../../../lib/errors.ts";
@@ -174,8 +175,13 @@ export async function applyProgramme(
         },
       ]);
 
+      // Certificates on this project carry VAT only if the company charges it.
+      const companyVat = options.organizationId
+        ? await trx("organization").where({ id: options.organizationId }).first("charges_vat", "default_tax_pct")
+        : undefined;
       await trx("project_finances").insert({
         project_id: projectId,
+        vat_rate: billedVatPct(companyVat) / 100,
         currency: options.currency,
         total_budget: options.budgetTotal,
         amount_paid_to_date: 0,

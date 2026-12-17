@@ -131,7 +131,7 @@ export function InvoiceCertificatePanel({ projectId, invoiceId, currency }: Invo
             : "No recovery falls due on this certificate"
         }
       />
-      <CertificateLine label="VAT" operator="+" value={money(certificate.vat)} />
+      {certificate.vat > 0 ? <CertificateLine label="VAT" operator="+" value={money(certificate.vat)} /> : null}
       <CertificateLine label="Net payable" operator="=" value={money(certificate.netPayable)} emphasis />
     </section>
   );

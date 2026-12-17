@@ -10,6 +10,8 @@ export interface OrgProfile {
   defaultCurrency: string;
   defaultTaxLabel: string;
   defaultTaxPct: number;
+  /** Whether the company adds VAT to what it bills. */
+  chargesVat: boolean;
   paymentInstructions: string | null;
 }
 
@@ -22,6 +24,7 @@ export interface UpdateOrgProfileInput {
   defaultCurrency?: string;
   defaultTaxLabel?: string;
   defaultTaxPct?: number;
+  chargesVat?: boolean;
   paymentInstructions?: string;
 }
 

@@ -43,6 +43,10 @@ export interface StructuredProgramme {
   phases: StructuredPhase[];
   activities: StructuredActivity[];
   usedAi: boolean;
+  /** "panda-ai" when Panda AI copied the rows from a PDF, scan, photo or document. */
+  readBy?: "file" | "panda-ai";
+  /** What a person must check against the file before relying on the import. */
+  warnings?: string[];
 }
 
 function slug(value: string): string {

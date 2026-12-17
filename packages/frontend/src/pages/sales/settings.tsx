@@ -1,3 +1,4 @@
+import { ChargesVatRow } from "@/components/molecules/charges-vat-row";
 import { ImageTextarea } from "@/components/molecules/image-textarea";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -65,6 +66,7 @@ export default function SalesSettings() {
   const [defaultCurrency, setDefaultCurrency] = useState("NGN");
   const [defaultTaxLabel, setDefaultTaxLabel] = useState("VAT");
   const [defaultTaxPct, setDefaultTaxPct] = useState("7.5");
+  const [chargesVat, setChargesVat] = useState(false);
   const [paymentInstructions, setPaymentInstructions] = useState("");
 
   useEffect(() => {
@@ -76,6 +78,7 @@ export default function SalesSettings() {
       setDefaultCurrency(profile.defaultCurrency);
       setDefaultTaxLabel(profile.defaultTaxLabel);
       setDefaultTaxPct(String(profile.defaultTaxPct));
+      setChargesVat(profile.chargesVat);
       setPaymentInstructions(profile.paymentInstructions ?? "");
     }
   }, [profile]);
@@ -94,6 +97,7 @@ export default function SalesSettings() {
       defaultCurrency,
       defaultTaxLabel: defaultTaxLabel.trim(),
       defaultTaxPct: parseFloat(defaultTaxPct) || 0,
+      chargesVat,
       paymentInstructions: paymentInstructions.trim(),
     });
   }
@@ -166,7 +170,9 @@ export default function SalesSettings() {
           These defaults pre-fill new estimates. You can override them per estimate.
         </p>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <ChargesVatRow value={chargesVat} onChange={setChargesVat} />
+
+        <div className={cn("grid grid-cols-1 gap-4", chargesVat ? "sm:grid-cols-3" : "sm:grid-cols-1 sm:max-w-xs")}>
           <FieldRow label="Default currency">
             <select
               value={defaultCurrency}
@@ -180,6 +186,8 @@ export default function SalesSettings() {
               ))}
             </select>
           </FieldRow>
+          {chargesVat ? (
+          <>
           <FieldRow label="Tax label">
             <Input
               value={defaultTaxLabel}
@@ -198,6 +206,8 @@ export default function SalesSettings() {
               placeholder="7.5"
             />
           </FieldRow>
+          </>
+          ) : null}
         </div>
       </section>
 

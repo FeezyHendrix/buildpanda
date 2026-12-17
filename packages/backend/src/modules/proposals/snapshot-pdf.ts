@@ -96,7 +96,7 @@ function priceBlock(doc: ReportDoc, data: SnapshotData): void {
   doc.y += 6;
   row(doc, "Subtotal", money(estimate.subtotal, proposal.currency));
   if (estimate.contingencyPct > 0) row(doc, `Contingency (${estimate.contingencyPct} %)`, money((estimate.subtotal * estimate.contingencyPct) / 100, proposal.currency));
-  row(doc, `${estimate.taxLabel} (${estimate.taxPct} %)`, money(estimate.taxAmount, proposal.currency));
+  if (estimate.taxPct) row(doc, `${estimate.taxLabel} (${estimate.taxPct} %)`, money(estimate.taxAmount, proposal.currency));
   row(doc, "Total", money(estimate.total, proposal.currency), true);
   doc.y += RULE_GAP;
 }

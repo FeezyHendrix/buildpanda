@@ -5,6 +5,7 @@ import { Label } from "@/components/atoms/label";
 import { usePatchEstimate } from "@/hooks/use-proposals";
 import type { Estimate } from "@/api/proposals";
 import { formatWholeCurrency as fmt } from "@/lib/formatters";
+import { useOrgProfile } from "@/hooks/use-org-profile";
 
 interface Props {
   proposalId: string;
@@ -18,6 +19,10 @@ export function EstimateTotals({ proposalId, estimate, isDraft, canUpdate, curre
   const [contingencyPct, setContingencyPct] = useState(
     String(estimate.contingencyPct ?? 0),
   );
+  const { data: profile } = useOrgProfile();
+  // A company that does not charge VAT prices without it; an older estimate
+  // that still carries VAT keeps the fields so it can be taken off.
+  const showsVat = Boolean(profile?.chargesVat) || estimate.taxPct > 0;
   const [taxLabel, setTaxLabel] = useState(estimate.taxLabel ?? "VAT");
   const [taxPct, setTaxPct] = useState(String(estimate.taxPct ?? 0));
 
@@ -57,6 +62,7 @@ export function EstimateTotals({ proposalId, estimate, isDraft, canUpdate, curre
               disabled={!isDraft}
             />
           </div>
+          {showsVat ? (
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
               <Label>Tax label</Label>
@@ -80,6 +86,7 @@ export function EstimateTotals({ proposalId, estimate, isDraft, canUpdate, curre
               />
             </div>
           </div>
+          ) : null}
           {isDraft && canUpdate && (
             <Button
               variant="secondary"
@@ -105,10 +112,12 @@ export function EstimateTotals({ proposalId, estimate, isDraft, canUpdate, curre
                 <dd>{fmt(estimate.subtotal * estimate.contingencyPct / 100, currency)}</dd>
               </div>
             )}
-            <div className="flex justify-between">
-              <dt className="text-gray-500">{estimate.taxLabel} ({estimate.taxPct}%)</dt>
-              <dd className="font-medium">{fmt(estimate.taxAmount, currency)}</dd>
-            </div>
+            {estimate.taxPct > 0 ? (
+              <div className="flex justify-between">
+                <dt className="text-gray-500">{estimate.taxLabel} ({estimate.taxPct}%)</dt>
+                <dd className="font-medium">{fmt(estimate.taxAmount, currency)}</dd>
+              </div>
+            ) : null}
             <div className="mt-1 flex justify-between border-t border-line pt-2">
               <dt className="font-semibold text-gray-900">Total</dt>
               <dd className="font-semibold text-gray-900">{fmt(estimate.total, currency)}</dd>

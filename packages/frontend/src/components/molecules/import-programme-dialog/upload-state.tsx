@@ -3,8 +3,7 @@ import { ReactSVG } from "react-svg";
 import { cn } from "@/lib/utils";
 import { icons } from "@/assets/icons/icons";
 
-const ACCEPT =
-  ".xml,.xls,.xlsx,text/xml,application/xml,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+import { PROGRAMME_ACCEPT, PROGRAMME_FORMATS } from "@/lib/programme-files";
 
 export function UploadState({
   isPending,
@@ -56,7 +55,7 @@ export function UploadState({
           Drag and drop your file here, or click to browse.
         </span>
         <span className="mt-3 text-xs font-medium text-ink-muted">
-          Accepts .xml · .xls · .xlsx
+          {PROGRAMME_FORMATS}
         </span>
       </button>
 
@@ -71,8 +70,8 @@ export function UploadState({
           <li>Upload the saved <span className="font-medium text-ink">.xml</span> file here.</li>
         </ol>
         <p className="mt-2 text-xs text-ink-muted">
-          Exporting to XML preserves your tasks, dependencies, % complete and milestones. Excel
-          (.xls/.xlsx) schedules work too.
+          XML keeps your tasks, links, % complete and milestones exactly. A PDF, a photo or a Word file works too:
+          Panda AI reads it and you check the result before importing.
         </p>
       </div>
 
@@ -84,7 +83,7 @@ export function UploadState({
         type="file"
         ref={fileInputRef}
         className="hidden"
-        accept={ACCEPT}
+        accept={PROGRAMME_ACCEPT}
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) onFileSelect(file);

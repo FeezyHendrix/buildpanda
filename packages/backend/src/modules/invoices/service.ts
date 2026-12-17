@@ -1,3 +1,4 @@
+import { billedVatPct } from "../../lib/company-vat.ts";
 import { config } from "../../config/index.ts";
 import { BadRequestError, ConflictError, NotFoundError } from "../../lib/errors.ts";
 import { generateId } from "../../lib/ids.ts";
@@ -58,9 +59,12 @@ export function invoicesService(repository: InvoicesRepository, deps: InvoicesDe
     const row = await repository.orgDefaultsForProject(projectId);
     return {
       currency: row?.default_currency ?? "NGN",
+      // A supplier's bill carries the supplier's VAT, whatever the company does.
       vatRate: row?.default_tax_pct === null || row?.default_tax_pct === undefined
         ? config.finance.vatPct
         : num(row.default_tax_pct),
+      // What the company bills its client carries VAT only if the company charges it.
+      billedVatRate: billedVatPct(row, config.finance.vatPct),
       whtRate: row?.default_wht_pct === null || row?.default_wht_pct === undefined
         ? config.finance.whtPct
         : num(row.default_wht_pct),
@@ -113,8 +117,10 @@ export function invoicesService(repository: InvoicesRepository, deps: InvoicesDe
         },
       ];
       validateLineItems(lineItems);
+      const invoiceType = input.invoiceType ?? "vendor";
+      const direction = input.direction ?? directionFor(invoiceType);
       const money = computeMoney(lineItems, {
-        vatRate: optionalRate(input.vatRate) ?? defaults.vatRate,
+        vatRate: optionalRate(input.vatRate) ?? (direction === "receivable" ? defaults.billedVatRate : defaults.vatRate),
         whtRate: optionalRate(input.whtRate) ?? defaults.whtRate,
         retentionRate: optionalRate(input.retentionRate) ?? defaults.retentionRate,
       });
@@ -123,8 +129,6 @@ export function invoicesService(repository: InvoicesRepository, deps: InvoicesDe
         throw new BadRequestError("Retainage must be between 0 and 100");
       }
       const id = generateId("inv");
-      const invoiceType = input.invoiceType ?? "vendor";
-      const direction = input.direction ?? directionFor(invoiceType);
       // A certificate that names no contract bills against the main one — the
       // waterfall cannot read an invoice that belongs to nothing.
       const contractId =
@@ -208,7 +212,9 @@ export function invoicesService(repository: InvoicesRepository, deps: InvoicesDe
       );
       validateLineItems(lineItems);
       const money = computeMoney(lineItems, {
-        vatRate: optionalRate(input.vatRate) ?? (existing.vat_rate === null ? defaults.vatRate : num(existing.vat_rate)),
+        vatRate: optionalRate(input.vatRate) ?? (existing.vat_rate === null
+          ? (existing.direction === "receivable" ? defaults.billedVatRate : defaults.vatRate)
+          : num(existing.vat_rate)),
         whtRate: optionalRate(input.whtRate) ?? (existing.wht_rate === null ? defaults.whtRate : num(existing.wht_rate)),
         retentionRate: optionalRate(input.retentionRate) ?? (existing.retention_rate === null ? defaults.retentionRate : num(existing.retention_rate)),
       });
