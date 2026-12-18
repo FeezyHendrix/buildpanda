@@ -630,6 +630,7 @@ input[type="radio"] {
   --bpg-float: #8a909a;
   --bpg-muted-bar: #fffbeb;
   --bpg-muted-edge: #f0b675;
-  --bpg-today: #e8590c;
+  --bpg-deadline: #2f7d3b;
+  --bpg-today: #c2410c;
 }
 .bp-gantt-frame .bpg { border: 0; }

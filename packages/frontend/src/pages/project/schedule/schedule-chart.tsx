@@ -1,40 +1,50 @@
-import { useState, type ReactNode } from "react";
-import { Redo2, Undo2 } from "lucide-react";
-import { Gantt, type GanttCellKey, type GanttLinkRequest, type GanttRow, type GanttZoom } from "@buildpanda/gantt/react";
+import { useRef, useState } from "react";
+import {
+  DEFAULT_COLUMNS, FLOAT_COLUMN, Gantt, PROGRESS_COLUMN, RESOURCES_COLUMN,
+  type GanttCellKey, type GanttChange, type GanttColumn, type GanttHandle, type GanttLinkRequest, type GanttPreview, type GanttRow,
+} from "@buildpanda/gantt/react";
 import "@buildpanda/gantt/gantt.css";
 import { Button } from "@/components/atoms/button";
-import { ToggleSwitch } from "@/components/atoms/toggle-switch";
-import { FilterTabs } from "@/components/molecules/filter-tabs";
 import type { ProgrammeSchedule } from "@/api/programme-schedule";
+import { DEFAULT_CALENDAR } from "./schedule-gantt-data";
+import { EditButtons, ScheduleChartToolbar, ScheduleLegend, type ChartView, type OptionalColumn } from "./schedule-chart-toolbar";
+import { ScheduleTaskPanel } from "./schedule-task-panel";
+import type { TaskStory } from "./schedule-reason";
 
-const ZOOM_ITEMS = [
-  { value: "day", label: "Days" },
-  { value: "week", label: "Weeks" },
-  { value: "month", label: "Months" },
-] as const;
+const COLUMNS_KEY = "programme-columns:v1";
+const DEFAULT_OPTIONAL: OptionalColumn[] = ["predecessors"];
+const EXTRA: Record<Exclude<OptionalColumn, "predecessors">, GanttColumn> = { progress: PROGRESS_COLUMN, float: FLOAT_COLUMN, resources: RESOURCES_COLUMN };
 
-function LegendItem({ swatch, label }: { swatch: ReactNode; label: string }) {
-  return (
-    <span className="flex items-center gap-1.5">
-      {swatch}
-      {label}
-    </span>
-  );
+function savedColumns(): Set<OptionalColumn> {
+  try {
+    const raw = JSON.parse(localStorage.getItem(COLUMNS_KEY) ?? "null") as unknown;
+    if (Array.isArray(raw)) return new Set(raw.filter((k): k is OptionalColumn => ["progress", "float", "resources", "predecessors"].includes(k)));
+  } catch {
+    // Private mode or a bad value: fall back to the default columns.
+  }
+  return new Set(DEFAULT_OPTIONAL);
 }
 
-/** What each mark on the chart means; shape as well as colour, so it reads without colour. */
-function Legend() {
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-grey-450" aria-label="Chart legend">
-      <LegendItem swatch={<span className="h-2.5 w-4 rounded-[2px] bg-[var(--bpg-bar)]" />} label="Task" />
-      <LegendItem swatch={<span className="h-2.5 w-4 rounded-[2px] bg-[var(--bpg-critical)]" />} label="Critical" />
-      <LegendItem swatch={<span className="h-1.5 w-4 bg-[var(--bpg-summary)]" />} label="Summary" />
-      <LegendItem swatch={<span className="size-2.5 rotate-45 bg-[var(--bpg-milestone)]" />} label="Milestone" />
-      <LegendItem swatch={<span className="h-1 w-4 bg-[var(--bpg-baseline)]" />} label="Baseline" />
-      <LegendItem swatch={<span className="h-0.5 w-4 bg-[var(--bpg-float)]" />} label="Float" />
-      <LegendItem swatch={<span className="h-2.5 w-4 rounded-[2px] border border-[var(--bpg-muted-edge)] bg-[var(--bpg-muted-bar)]" />} label="Delay" />
-    </div>
-  );
+/** Microsoft Project's columns, with the optional ones the person picked after them. */
+function columnsFor(chosen: ReadonlySet<OptionalColumn>): GanttColumn[] {
+  const base = DEFAULT_COLUMNS.filter((c) => c.key !== "predecessors" || chosen.has("predecessors"));
+  return [...base, ...(["progress", "float", "resources"] as const).filter((k) => chosen.has(k)).map((k) => EXTRA[k])];
+}
+
+/** The critical rows and the phases they sit in, for the "Critical only" view. */
+function criticalIds(rows: GanttRow[]): Set<string> {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const keep = new Set<string>();
+  for (const row of rows) {
+    if (!row.critical) continue;
+    for (let at: GanttRow | undefined = row; at && !keep.has(at.id); at = at.parentId ? byId.get(at.parentId) : undefined) keep.add(at.id);
+  }
+  return keep;
+}
+
+function localToday(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
 function OutOfStep({ schedule, canEdit, rescheduling, onReschedule }: { schedule: ProgrammeSchedule; canEdit: boolean; rescheduling: boolean; onReschedule(): void }) {
@@ -42,14 +52,14 @@ function OutOfStep({ schedule, canEdit, rescheduling, onReschedule }: { schedule
   if (count === 0) return null;
   const names = schedule.outOfStep.slice(0, 3).map((a) => a.name).join(", ");
   return (
-    <div role="status" className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3D9A8] bg-[#FFF8EB] px-3 py-2 text-xs text-black-500">
+    <div role="status" className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3D9A8] bg-[#FFF8EB] px-3 py-2 text-sm text-black-500">
       <p>
         {count} {count === 1 ? "activity no longer follows" : "activities no longer follow"} its links or pinned date ({names}
         {count > 3 ? ` and ${count - 3} more` : ""}).
-        {canEdit ? " Reschedule to move them, as Microsoft Project would." : " A schedule manager can reschedule them."}
+        {canEdit ? " Reschedule to move them where the links put them." : " A schedule manager can reschedule them."}
       </p>
       {canEdit ? (
-        <Button size="sm" variant="secondary" loading={rescheduling} onClick={onReschedule}>
+        <Button size="md" variant="secondary" loading={rescheduling} onClick={onReschedule}>
           Reschedule
         </Button>
       ) : null}
@@ -57,96 +67,115 @@ function OutOfStep({ schedule, canEdit, rescheduling, onReschedule }: { schedule
   );
 }
 
+export interface ScheduleEditor {
+  move(id: string, start: string): void;
+  resize(id: string, finish: string): void;
+  link(request: GanttLinkRequest): void;
+  unlink(request: { predecessorId: string; successorId: string }): void;
+  editCell(id: string, key: GanttCellKey, value: string): void;
+  unpin(id: string): void;
+  undo(): void;
+  redo(): void;
+  canUndo: boolean;
+  canRedo: boolean;
+  unpinning: boolean;
+}
+
 interface ScheduleChartProps {
   rows: GanttRow[];
   schedule: ProgrammeSchedule | undefined;
   canEdit: boolean;
-  editor: {
-    move(id: string, start: string): void;
-    resize(id: string, finish: string): void;
-    link(request: GanttLinkRequest): void;
-    unlink(request: { predecessorId: string; successorId: string }): void;
-    editCell(id: string, key: GanttCellKey, value: string): void;
-    undo(): void;
-    redo(): void;
-    canUndo: boolean;
-    canRedo: boolean;
-  };
+  editor: ScheduleEditor;
   reschedule: { run(): void; pending: boolean };
+  preview?: (change: GanttChange) => GanttPreview | null;
+  storyFor(id: string): { name: string; story: TaskStory } | null;
   onAddTask?(afterId: string | null): void;
   onOpen(id: string): void;
 }
 
 /**
- * The programme chart in its frame: the controls above it (zoom, float,
- * baseline, undo, add), a notice when saved dates no longer follow their
- * links, then the chart. Editing is wired only for schedule managers.
+ * The programme chart in its frame: the controls, a notice when saved dates
+ * no longer follow their links, the legend, the chart, and the panel that
+ * says why the selected task is where it is. Editing is wired only for
+ * schedule managers.
  */
-export function ScheduleChart({ rows, schedule, canEdit, editor, reschedule, onAddTask, onOpen }: ScheduleChartProps) {
-  const [zoom, setZoom] = useState<GanttZoom>("week");
-  const [showFloat, setShowFloat] = useState(false);
-  const [showBaseline, setShowBaseline] = useState(true);
+export function ScheduleChart({ rows, schedule, canEdit, editor, reschedule, preview, storyFor, onAddTask, onOpen }: ScheduleChartProps) {
+  const gantt = useRef<GanttHandle>(null);
+  const [view, setView] = useState<ChartView>(() => ({
+    zoom: "week", criticalOnly: false, allLinks: false, showFloat: true, showBaseline: true, columns: savedColumns(),
+  }));
   const [selected, setSelected] = useState<string | null>(null);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localToday();
+  const visibleIds = view.criticalOnly ? criticalIds(rows) : null;
+  const story = selected ? storyFor(selected) : null;
+
+  function toggleColumn(key: OptionalColumn) {
+    const next = new Set(view.columns);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setView({ ...view, columns: next });
+    try {
+      localStorage.setItem(COLUMNS_KEY, JSON.stringify([...next]));
+    } catch {
+      // The choice still holds for this visit.
+    }
+  }
 
   return (
     <div className="bp-gantt-frame border-[0.5px] border-border bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEEEEE] px-3 py-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <FilterTabs items={ZOOM_ITEMS} value={zoom} onChange={setZoom} ariaLabel="Timescale" />
-          <label className="flex items-center gap-2 text-xs text-black-500">
-            <ToggleSwitch size="sm" checked={showFloat} onChange={setShowFloat} ariaLabel="Show float" />
-            Float
-          </label>
-          <label className="flex items-center gap-2 text-xs text-black-500">
-            <ToggleSwitch size="sm" checked={showBaseline} onChange={setShowBaseline} ariaLabel="Show baseline" />
-            Baseline
-          </label>
-        </div>
-        {canEdit ? (
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="ghost" onClick={editor.undo} disabled={!editor.canUndo} aria-label="Undo">
-              <Undo2 className="size-4" strokeWidth={1.5} />
-            </Button>
-            <Button size="sm" variant="ghost" onClick={editor.redo} disabled={!editor.canRedo} aria-label="Redo">
-              <Redo2 className="size-4" strokeWidth={1.5} />
-            </Button>
-            {onAddTask ? (
-              <Button size="sm" variant="secondary" onClick={() => onAddTask(selected)}>
-                Add task
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
+      <ScheduleChartToolbar
+        view={view}
+        onView={(patch) => setView((v) => ({ ...v, ...patch }))}
+        onToggleColumn={toggleColumn}
+        onToday={() => gantt.current?.scrollToDate(today)}
+        edit={canEdit ? <EditButtons undo={editor.undo} redo={editor.redo} canUndo={editor.canUndo} canRedo={editor.canRedo} onAdd={onAddTask ? () => onAddTask(selected) : undefined} /> : null}
+      />
       {schedule ? <OutOfStep schedule={schedule} canEdit={canEdit} rescheduling={reschedule.pending} onReschedule={reschedule.run} /> : null}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-        <p className="text-xs text-grey-450">
+        <p className="text-sm text-grey-450">
           {canEdit
-            ? "Drag a bar to move it, drag its right end to change its length, and drag from a dot onto another bar to link them. Double-click a cell to edit it."
-            : "Red bars are on the critical path: any slip there moves the finish."}
+            ? "Click a bar to see why it is there. Drag a bar to move it, drag its right end to change its length, and drag from a dot onto another bar to link them."
+            : "Click a bar to see why it is there. Red bars drive the finish: any slip there moves it."}
         </p>
-        <Legend />
+        <ScheduleLegend />
       </div>
-      <Gantt
-        rows={rows}
-        calendar={schedule?.calendar ?? { workingDays: [1, 2, 3, 4, 5, 6] }}
-        zoom={zoom}
-        today={today}
-        showFloat={showFloat}
-        showBaseline={showBaseline}
-        readOnly={!canEdit}
-        height="min(72dvh, 760px)"
-        selectedId={selected}
-        onSelect={setSelected}
-        onMove={editor.move}
-        onResize={editor.resize}
-        onLink={editor.link}
-        onUnlink={editor.unlink}
-        onEditCell={editor.editCell}
-        onOpen={onOpen}
-        label="Programme of work"
-      />
+      <div>
+        <Gantt
+          ref={gantt}
+          rows={rows}
+          visibleIds={visibleIds}
+          calendar={schedule?.calendar ?? DEFAULT_CALENDAR}
+          zoom={view.zoom}
+          today={today}
+          columns={columnsFor(view.columns)}
+          showFloat={view.showFloat}
+          showBaseline={view.showBaseline}
+          links={view.allLinks ? "all" : "selected"}
+          readOnly={!canEdit}
+          height={story ? "min(46dvh, 500px)" : "min(72dvh, 760px)"}
+          selectedId={selected}
+          onSelect={setSelected}
+          onMove={editor.move}
+          onResize={editor.resize}
+          onLink={editor.link}
+          onUnlink={editor.unlink}
+          onEditCell={editor.editCell}
+          onOpen={onOpen}
+          preview={canEdit ? preview : undefined}
+          label="Programme of work"
+        />
+        {selected && story ? (
+          <ScheduleTaskPanel
+            name={story.name}
+            story={story.story}
+            canEdit={canEdit}
+            unpinning={editor.unpinning}
+            onUnpin={() => editor.unpin(selected)}
+            onOpen={() => onOpen(selected)}
+            onClose={() => setSelected(null)}
+          />
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { TimeScale } from "./scale.ts";
 import { days, shortDate } from "./format.ts";
 import type { BarBox } from "./link-paths.ts";
-import type { GanttRow } from "./types.ts";
+import type { GanttMarker, GanttRow } from "./types.ts";
 
 export const ROW_HEIGHT = 32;
 const BAR_TOP = 7;
@@ -23,9 +23,29 @@ export function barBox(row: GanttRow, index: number, scale: TimeScale): BarBox {
 
 function tip(row: GanttRow): string {
   const span = row.kind === "milestone" ? shortDate(row.start) : `${shortDate(row.start)} to ${shortDate(row.finish)}, ${days(row.duration)}`;
-  const float = row.totalFloat === null || row.totalFloat === undefined ? "" : `\nTotal float: ${days(row.totalFloat)}`;
+  const float = row.critical || row.totalFloat === null || row.totalFloat === undefined || row.kind === "summary"
+    ? ""
+    : `\nCan slip ${days(row.totalFloat)} before the finish moves`;
   const progress = row.progress ? `\n${Math.round(row.progress)}% complete` : "";
-  return `${row.name}\n${span}${progress}${float}${row.critical ? "\nOn the critical path" : ""}`;
+  const marks = (row.markers ?? []).map((m) => `\n${m.label}`).join("");
+  return `${row.name}\n${span}${progress}${float}${row.critical ? "\nOn the critical path: a slip here moves the finish" : ""}${marks}`;
+}
+
+/** A deadline arrow or a hatched period on the row, drawn behind the bar. */
+function Marker({ marker, top, scale }: { marker: GanttMarker; top: number; scale: TimeScale }) {
+  if (marker.kind === "period") {
+    const x = scale.x(marker.start);
+    const w = Math.max(scale.dayWidth, scale.x(marker.finish) + scale.dayWidth - x);
+    return <rect className="bpg-period" x={x} y={top + BAR_TOP - 3} width={w} height={BAR_HEIGHT + 6} rx={2}><title>{marker.label}</title></rect>;
+  }
+  const x = scale.x(marker.date) + scale.dayWidth;
+  return (
+    <g className={`bpg-deadline${marker.missed ? " bpg-deadline--missed" : ""}`}>
+      <title>{marker.label}</title>
+      <line x1={x} x2={x} y1={top + 8} y2={top + ROW_HEIGHT - 4} />
+      <path d={`M${x - 4.5},${top + 2} H${x + 4.5} L${x},${top + 8.5} Z`} />
+    </g>
+  );
 }
 
 interface BarProps {
@@ -45,6 +65,7 @@ interface BarProps {
  * data attributes the drag handler reads, so the bar holds no pointer logic.
  */
 export function GanttBar({ row, index, scale, box, selected, showFloat, showBaseline, editable }: BarProps) {
+  if (row.kind === "group") return null;
   const top = index * ROW_HEIGHT;
   const tone = row.tone === "muted" ? "muted" : row.critical ? "critical" : "normal";
   const handles = editable && !row.locked;
@@ -59,8 +80,9 @@ export function GanttBar({ row, index, scale, box, selected, showFloat, showBase
     <g className={cls} data-bar-id={row.id} role="img" aria-label={tip(row).replace(/\n/g, ". ")}>
       <title>{tip(row)}</title>
       {baseline ? <rect className="bpg-baseline" x={baseline.x} y={top + BAR_TOP + BAR_HEIGHT + 3} width={baseline.w} height={4} /> : null}
+      {(row.markers ?? []).map((m, i) => <Marker key={i} marker={m} top={top} scale={scale} />)}
       {floatEnd && floatEnd > box.x2 ? (
-        <line className="bpg-float" x1={box.x2} x2={floatEnd} y1={box.y} y2={box.y} />
+        <path className="bpg-float" d={`M${box.x2},${top + BAR_TOP + BAR_HEIGHT - 1} H${floatEnd} M${floatEnd},${top + BAR_TOP + BAR_HEIGHT - 4} V${top + BAR_TOP + BAR_HEIGHT + 2}`} />
       ) : null}
       {row.kind === "milestone" ? (
         <path

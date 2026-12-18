@@ -153,7 +153,7 @@ export function scheduleView(programme: (ProgrammeSchedule & { calendar: Working
     calendar: programme.calendar,
     tasks: programme.result.tasks.map((t) => ({
       id: t.id, earlyStart: t.earlyStart, earlyFinish: t.earlyFinish, lateStart: t.lateStart, lateFinish: t.lateFinish,
-      totalFloat: t.totalFloat, freeFloat: t.freeFloat, critical: t.critical,
+      totalFloat: t.totalFloat, freeFloat: t.freeFloat, critical: t.critical, driver: t.driver,
     })),
     outOfStep: programme.outOfStep.map((row) => {
       const want = target(row, byId.get(row.id)!);

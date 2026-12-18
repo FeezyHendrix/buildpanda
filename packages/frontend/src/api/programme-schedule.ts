@@ -1,3 +1,4 @@
+import type { ScheduleDriver } from "@buildpanda/gantt";
 import api from "./client";
 
 /** One activity as the schedule places it. Dates are `yyyy-mm-dd`; float is in working days. */
@@ -10,6 +11,8 @@ export interface ScheduledActivity {
   totalFloat: number;
   freeFloat: number;
   critical: boolean;
+  /** What placed its start: a link, a pinned date, work begun, a manual date, or the programme start. */
+  driver?: ScheduleDriver;
 }
 
 /** An activity whose saved dates no longer follow its links and constraint. */

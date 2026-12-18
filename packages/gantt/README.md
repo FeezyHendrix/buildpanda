@@ -31,6 +31,13 @@ The engine does the following:
 - A summary task rolls up the tasks under it. A link on a summary applies to every task under it.
 - Total float and free float are in working days. If a task is not finished and its total float is zero or less, the task is critical.
 - It reports a loop of links instead of failing. It ignores the links inside the loop and schedules the rest.
+- Each task records its `driver`: the link, constraint date, actual start, manual date or programme start that placed it.
+
+`startReason(driver, nameOf, formatDate)` turns a driver into one plain
+sentence, for example "Starts after Blinding finishes, then 2 working days."
+`rippleOf(input, { id, start })` (or `{ id, finish }`) reports which tasks a
+change would move and how many working days the project finish would move.
+Use it for a preview before a change is saved.
 
 `parsePredecessors` and `formatPredecessors` read and write the Predecessors
 column as Microsoft Project writes it, for example `3`, `3FS+2d` and `5SS-1d`.
@@ -63,6 +70,12 @@ reschedules, usually with the engine, and passes the new rows back. It has these
 - To move a bar, drag it. To change its length, drag its right end. To link two bars, drag from a round handle onto another bar. The end you start from and the half of the bar you drop on set the link type.
 - To remove a link, click its arrow and then press Remove link or the Delete key.
 - On a narrow screen the table shows only the row number and the name, so the timeline stays in view.
+- Pass `preview` to show, during a drag, where other rows would land (dashed outlines) and a short note, such as the change to the finish.
+- A row can carry `markers` (a finish-by arrow, or a hatched period such as a delay) and `indicators` (icons in the first column, each with its sentence as the tooltip).
+- `links="selected"` draws only the selected row's links, or the critical path's links when no row is selected.
+- `visibleIds` filters the rows. The row numbers stay those of the full list, as task IDs do in Microsoft Project.
+- The `fit` zoom fits the whole programme in the frame. A `ref` gives `scrollToDate` and `scrollToRow`.
+- A row of kind `group` is a heading with no dates or bar.
 
 Every colour and size is a CSS variable on `.bpg`, for example `--bpg-bar`,
 `--bpg-critical` and `--bpg-row-h`. Set the variables to restyle the chart.

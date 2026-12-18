@@ -14,6 +14,8 @@ interface LinksLayerProps {
   selected: LinkKey | null;
   onSelect(link: LinkKey | null, at?: { x: number; y: number }): void;
   selectable: boolean;
+  /** Draw only this row's links; null draws only the critical path's links. Leave out to draw every link. */
+  only?: string | null;
 }
 
 const LINK_NAMES = { FS: "finish to start", SS: "start to start", FF: "finish to finish", SF: "start to finish" } as const;
@@ -23,7 +25,7 @@ const LINK_NAMES = { FS: "finish to start", SS: "start to start", FF: "finish to
  * (both ends critical) is drawn in the critical colour. Each path has a wide
  * transparent twin so a thin line is still easy to click.
  */
-export function LinksLayer({ rows, boxes, selected, onSelect, selectable }: LinksLayerProps) {
+export function LinksLayer({ rows, boxes, selected, onSelect, selectable, only }: LinksLayerProps) {
   const byId = new Map(rows.map((r) => [r.id, r]));
   const paths = rows.flatMap((row) =>
     (row.links ?? []).flatMap((link) => {
@@ -32,6 +34,7 @@ export function LinksLayer({ rows, boxes, selected, onSelect, selectable }: Link
       if (!from || !to) return [];
       const key = { predecessorId: link.predecessorId, successorId: row.id };
       const critical = Boolean(byId.get(link.predecessorId)?.critical && row.critical);
+      if (only !== undefined && (only === null ? !critical : link.predecessorId !== only && row.id !== only)) return [];
       const path = linkPath(link.type, from, to);
       const name = `${byId.get(link.predecessorId)?.name ?? "Task"} to ${row.name}, ${LINK_NAMES[link.type]}${link.lag ? `, ${link.lag > 0 ? "+" : ""}${link.lag} days` : ""}`;
       return [{ key, critical, path, name }];
