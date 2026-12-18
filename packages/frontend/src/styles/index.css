@@ -635,3 +635,13 @@ input[type="radio"] {
   --bpg-today: #c2410c;
 }
 .bp-gantt-frame .bpg { border: 0; }
+
+/* A row that was just added is tinted, then settles: it answers "where did my file go?". */
+@keyframes row-just-added {
+  from { background-color: #E6EDFD; }
+  to { background-color: transparent; }
+}
+.row-just-added { animation: row-just-added 1600ms cubic-bezier(0.23, 1, 0.32, 1) 1 both; }
+@media (prefers-reduced-motion: reduce) {
+  .row-just-added { animation: none; }
+}

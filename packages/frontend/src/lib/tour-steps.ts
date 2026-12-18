@@ -1,7 +1,6 @@
 import type { TourStep } from "@/hooks/use-tour";
 
 export const CONSTRUCTION_TOUR_KEY = "construction-dashboard";
-export const SALES_TOUR_KEY = "sales-dashboard";
 
 export const CONSTRUCTION_TOUR_STEPS: TourStep[] = [
   {
@@ -33,32 +32,5 @@ export const CONSTRUCTION_TOUR_STEPS: TourStep[] = [
     title: "Everything in one place",
     body: "Use the sidebar to manage updates, finances, documents, inspections and your whole site from one project.",
     placement: "right",
-  },
-];
-
-export const SALES_TOUR_STEPS: TourStep[] = [
-  {
-    target: "sales-metrics",
-    title: "Your pipeline at a glance",
-    body: "Pipeline value, win rate and what's awaiting a client reply, all your sales health in one row.",
-    placement: "bottom",
-  },
-  {
-    target: "sales-funnel",
-    title: "See where deals stand",
-    body: "The funnel breaks your proposals down by status, so you can spot what to push next.",
-    placement: "bottom",
-  },
-  {
-    target: "sales-attention",
-    title: "Never miss a follow-up",
-    body: "Proposals expiring soon and leads going quiet surface here so nothing slips through the cracks.",
-    placement: "left",
-  },
-  {
-    target: "sales-new",
-    title: "Win the work",
-    body: "Create a proposal, build an estimate, and convert an accepted proposal into a live construction project.",
-    placement: "bottom",
   },
 ];

@@ -1,4 +1,10 @@
 import api from "./client";
+import type { ClientResponse, PublicProposalView } from "./proposal-public";
+import type { ConvertInclude, ConvertPreview } from "./proposal-convert";
+import type { TenderBasis, TenderFields, TenderListFields, EstimateViewCounts } from "./tenders";
+
+export * from "./proposal-public";
+export * from "./proposal-convert";
 
 export const PROPOSAL_STATUSES = [
   "New",
@@ -32,7 +38,7 @@ export const PLAN_DISCIPLINES = ["architectural", "structural", "mep", "civil", 
 export type PlanDiscipline = (typeof PLAN_DISCIPLINES)[number];
 export type PlanRevisionStatus = "current" | "superseded";
 
-export interface ProposalListItem {
+export interface ProposalListItem extends TenderListFields {
   id: string;
   number: number;
   numberLabel: string;
@@ -46,7 +52,7 @@ export interface ProposalListItem {
   estimateTotal: number | null;
 }
 
-export interface Proposal {
+export interface Proposal extends TenderFields {
   id: string;
   orgId: string;
   leadId: string | null;
@@ -169,25 +175,6 @@ export interface PackSection {
   updatedAt: string;
 }
 
-export interface PublicCompany {
-  name: string;
-  logo: string | null;
-  phone: string | null;
-  address: string | null;
-  email: string | null;
-  website: string | null;
-  insuranceReference: string | null;
-}
-
-export interface BuyingListLine {
-  description: string;
-  qty: number;
-  unit: string;
-  section: string | null;
-}
-
-export type ClientResponse = "accept" | "decline" | "change_requested";
-
 export interface ProposalEvent {
   id: string;
   proposalId: string;
@@ -201,6 +188,7 @@ export interface ProposalWorkspace {
   proposal: Proposal;
   estimate: Estimate | null;
   events: ProposalEvent[];
+  basis: TenderBasis;
 }
 
 export type TakeoffStatus = "pending" | "processing" | "completed" | "failed";
@@ -230,6 +218,7 @@ export interface TakeoffJob {
 export interface PaginatedProposals {
   total: number;
   rows: ProposalListItem[];
+  viewCounts: EstimateViewCounts;
 }
 
 export interface CreateProposalInput {
@@ -266,27 +255,6 @@ export interface ProposalComment {
   authorName: string;
   body: string;
   createdAt: string;
-}
-
-/** The client's copy of an offer: the server sends these fields and no others. */
-export type PublicProposal = Pick<Proposal, "numberLabel" | "title" | "clientName" | "location" | "brief" | "currency" | "validUntil"> & { jobProfile: string };
-export type PublicEstimateLine = Pick<EstimateItem, "id" | "groupLabel" | "description" | "qty" | "unit" | "unitRate" | "total"> & { descriptionHtml: string | null };
-export type PublicScheduleLine = Pick<PaymentScheduleItem, "id" | "label" | "percent" | "description" | "kind"> & { descriptionHtml: string | null };
-export type PublicEstimate = Pick<
-  Estimate,
-  | "revisionLabel" | "status" | "clientVisibleDetail" | "contingencyPct" | "taxLabel" | "taxPct" | "subtotal" | "taxAmount" | "total"
-  | "retentionPct" | "retentionMode" | "advancePct" | "whtPct" | "paymentTermsDays" | "defectsLiabilityDays" | "acceptedAt" | "acceptedByName"
-> & { items: PublicEstimateLine[]; schedule: PublicScheduleLine[] };
-
-export type PublicPackSection = Pick<PackSection, "id" | "kind" | "bodyHtml">;
-
-export interface PublicProposalView {
-  proposal: PublicProposal;
-  estimate: PublicEstimate;
-  company: PublicCompany;
-  sections: PublicPackSection[];
-  buyingList: BuyingListLine[];
-  viewCount: number;
 }
 
 export const proposalsApi = {
@@ -392,40 +360,6 @@ export const proposalsApi = {
       .post<{ ok: boolean; action: string; acceptedAt: string | null }>(`/proposals/public/${token}/respond`, body)
       .then((r) => r.data),
 };
-
-export const CONVERT_SECTIONS = [
-  "programme",
-  "milestones",
-  "budget",
-  "materials",
-  "drawings",
-  "documents",
-  "permits",
-  "selections",
-  "safety",
-  "client",
-] as const;
-export type ConvertSection = (typeof CONVERT_SECTIONS)[number];
-export type ConvertInclude = Partial<Record<ConvertSection, boolean>>;
-
-export interface ConvertPreviewSection {
-  key: ConvertSection;
-  label: string;
-  count: number;
-  detail: string;
-  available: boolean;
-}
-
-export interface ConvertPreview {
-  proposalId: string;
-  alreadyConverted: boolean;
-  projectId: string | null;
-  sections: ConvertPreviewSection[];
-  setup: { projectType: string; buildingType: string; timeline: string; source: string };
-  contractSum: number;
-  currency: string;
-  warnings: string[];
-}
 
 export interface ProposalPlan {
   id: string;

@@ -120,7 +120,7 @@ export function homePathFor(
   if (needsWizard) return "/onboarding";
   const lastSuite = localStorage.getItem(LAST_SUITE_KEY);
   if (lastSuite === "measure") return "/measure";
-  return lastSuite === "sales" ? "/sales" : "/dashboard";
+  return lastSuite === "sales" ? "/precon" : "/dashboard";
 }
 
 function FullScreenLoader() {
@@ -238,10 +238,10 @@ export function OrgPermissionGate({
   return <>{children}</>;
 }
 
-/** Redirects to /sales if the given feature flag is disabled. */
+/** Redirects to preconstruction if the given feature flag is disabled. */
 export function SalesFeatureFlagGate({ flag, children }: { flag: FeatureFlagKey; children: ReactNode }) {
   const enabled = useFeatureFlag(flag);
-  if (!enabled) return <Navigate to="/sales" replace />;
+  if (!enabled) return <Navigate to="/precon" replace />;
   return <>{children}</>;
 }
 

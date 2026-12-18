@@ -114,7 +114,7 @@ export function PreconApplyDialog({ open, onOpenChange, sessionId, proposalId }:
         onSuccess: (result) => {
           onOpenChange(false);
           toast(`${result.written ?? result.items.length} line${(result.written ?? result.items.length) === 1 ? "" : "s"} recorded on the draft estimate.`, "success");
-          navigate(`/sales/proposals/${proposalId}?tab=estimate`);
+          navigate(`/precon/estimates/${proposalId}/boq`);
         },
         onError: (err) => {
           const conflict = getApplyConflictDetails(err);

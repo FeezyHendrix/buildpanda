@@ -142,7 +142,7 @@ export function PreconOutputPanel({ snapshot }: OutputProps) {
   const { plain } = useMeasureProfile();
   const manual = session.takeoffKind === "manual";
   const linked = Boolean(session.proposalId);
-  const applyLabel = linked ? "Bring into the estimate" : "Create proposal from this take-off";
+  const applyLabel = linked ? "Bring into the estimate" : "Open an estimate from this take-off";
 
   // The CSV comes through the axios client (credentials, 401 handling), then
   // is handed to the browser as a file — the same path the programme XML takes.
@@ -162,11 +162,11 @@ export function PreconOutputPanel({ snapshot }: OutputProps) {
       onSuccess: (result) => {
         setConfirmOpen(false);
         toast(`Proposal created with ${result.itemCount} line${result.itemCount === 1 ? "" : "s"} as its first take-off.`, "success");
-        navigate(`/sales/proposals/${result.proposalId}?tab=takeoffs`);
+        navigate(`/precon/estimates/${result.proposalId}/takeoff`);
       },
       onError: (error) => {
         setConfirmOpen(false);
-        toast(getApiErrorMessage(error, "Could not apply to the proposal."), "error");
+        toast(getApiErrorMessage(error, "The lines were not brought into the estimate."), "error");
       },
     });
 
@@ -197,13 +197,13 @@ export function PreconOutputPanel({ snapshot }: OutputProps) {
             ? null
             : "The workbook holds live formulas, not pasted figures: change a rate there and the bill adds itself up again. A Measurements sheet lists every line's sheet, tool, gross and basis."
         }
-        proposalTitle={linked ? "Estimate" : "Proposal"}
+        proposalTitle="Estimate"
         proposalNote={
           linked
-            ? "Bring the reviewed lines into the proposal's estimate. You see every change first."
+            ? "Bring the reviewed lines into the estimate's bill of quantities. You see every change first."
             : plain
-              ? "Optional. A proposal takes these measurements into a priced offer in Sales."
-              : "Optional. A proposal takes this bill into an estimate in Sales."
+              ? "Optional. An estimate takes these measurements into a priced offer in Preconstruction."
+              : "Optional. An estimate prices this bill in Preconstruction."
         }
         proposal={
           <>
@@ -213,7 +213,7 @@ export function PreconOutputPanel({ snapshot }: OutputProps) {
               </Button>
             ) : (
               <p className="text-caption-m text-ink-muted" data-no-apply-permission>
-                {linked ? "Bringing lines into the estimate" : "Starting a proposal from this take-off"} needs the take-off apply permission.
+                {linked ? "Bringing lines into the estimate" : "Opening an estimate from this take-off"} needs the take-off apply permission.
               </p>
             )}
             {!plain && unverified > 0 ? (
@@ -235,9 +235,9 @@ export function PreconOutputPanel({ snapshot }: OutputProps) {
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="Create a proposal from this take-off?"
-        description="A new proposal is created and this take-off is linked to it. Bring the lines into its estimate from there."
-        confirmLabel="Create proposal"
+        title="Open an estimate from this take-off?"
+        description="A new estimate is opened and this take-off is linked to it. Bring the lines into its bill of quantities from there."
+        confirmLabel="Open estimate"
         loading={applyToProposal.isPending}
         onConfirm={apply}
       />

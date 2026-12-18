@@ -44,7 +44,7 @@ export function WorkspaceBar({ snapshot, step, steps, reachable, reviewing, onSe
   const running = session.status === "generating" || session.status === "uploading";
   // back goes where the person came from: the proposal when there is one, else the take-off folder
   const back = session.proposalId
-    ? { to: `/sales/proposals/${session.proposalId}?tab=drawings`, label: "Back to proposal" }
+    ? { to: `/precon/estimates/${session.proposalId}/takeoff`, label: "Back to estimate" }
     : session.takeoffId
       ? { to: `/measure/${session.takeoffId}`, label: "Back to take-off" }
       : { to: "/measure", label: "Back to take-offs" };

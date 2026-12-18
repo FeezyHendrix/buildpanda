@@ -92,11 +92,11 @@ export default function TakeoffFolderPage() {
                 <Badge tone="info">{TAKEOFF_AUDIENCE_META[takeoff.audience].label}</Badge>
               )}
               {takeoff.proposalId ? (
-                <Link to={`/sales/proposals/${takeoff.proposalId}`} className="text-caption-l font-medium text-primary-600 hover:underline">
-                  Open the linked proposal
+                <Link to={`/precon/estimates/${takeoff.proposalId}`} className="text-caption-l font-medium text-primary-600 hover:underline">
+                  Open the linked estimate
                 </Link>
               ) : (
-                <Badge tone="neutral">No proposal</Badge>
+                <Badge tone="neutral">No estimate</Badge>
               )}
             </div>
           </div>
@@ -118,7 +118,7 @@ export default function TakeoffFolderPage() {
             </div>
             {canLink ? (
               <Button variant="secondary" onClick={() => (takeoff.proposalId ? setUnlinking(true) : setLinking(true))}>
-                {takeoff.proposalId ? "Unlink from the proposal" : "Link to a proposal"}
+                {takeoff.proposalId ? "Unlink from the estimate" : "Link to an estimate"}
               </Button>
             ) : null}
             {canDelete ? (
@@ -151,7 +151,7 @@ export default function TakeoffFolderPage() {
         title={`Delete ${takeoff.title}?`}
         description={
           takeoff.proposalId
-            ? "This take-off is linked to a proposal. Unlink it first, then delete it."
+            ? "This take-off is linked to an estimate. Unlink it first, then delete it."
             : "Its drawings, measurements and documents are deleted for everyone. This cannot be undone."
         }
         confirmLabel="Delete take-off"
@@ -172,15 +172,15 @@ export default function TakeoffFolderPage() {
       <ConfirmDialog
         open={unlinking}
         onOpenChange={setUnlinking}
-        title="Unlink this take-off from the proposal?"
-        description="Its drawings and measurements leave the proposal and stay here. Drawings uploaded on the proposal itself stay with the proposal."
+        title="Unlink this take-off from the estimate?"
+        description="Its drawings and measurements leave the estimate and stay here. Documents added on the estimate itself stay with the estimate."
         confirmLabel="Unlink"
         loading={unlink.isPending}
         onConfirm={() =>
           unlink.mutate(undefined, {
             onSuccess: () => {
               setUnlinking(false);
-              toast("Take-off unlinked from the proposal.", "success");
+              toast("Take-off unlinked from the estimate.", "success");
             },
             onError: (err) => {
               setUnlinking(false);

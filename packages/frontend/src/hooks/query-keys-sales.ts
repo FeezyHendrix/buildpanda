@@ -22,11 +22,13 @@ export const takeoffKeys = {
 
 export const proposalKeys = {
   all: ["proposals"] as const,
-  list: (filters?: { status?: string; limit?: number; offset?: number }) =>
+  list: (filters?: { status?: string; view?: string; q?: string; limit?: number; offset?: number }) =>
     filters
       ? ([...proposalKeys.all, "list", filters] as const)
       : ([...proposalKeys.all, "list"] as const),
   detail: (id: string) => [...proposalKeys.all, "detail", id] as const,
+  basis: (id: string) => [...proposalKeys.detail(id), "basis"] as const,
+  attention: (id: string) => [...proposalKeys.detail(id), "attention"] as const,
   comments: (id: string) => [...proposalKeys.detail(id), "comments"] as const,
   plans: (id: string) => [...proposalKeys.detail(id), "plans"] as const,
   boq: (id: string) => [...proposalKeys.detail(id), "boq"] as const,

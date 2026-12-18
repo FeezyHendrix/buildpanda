@@ -85,7 +85,7 @@ export function useAddPlan(proposalId: string) {
   return useMutation({
     mutationFn: (body: AddPlanInput) => proposalsApi.addPlan(proposalId, body),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: proposalKeys.plans(proposalId) });
+      qc.invalidateQueries({ queryKey: proposalKeys.detail(proposalId) });
     },
   });
 }
@@ -96,7 +96,7 @@ export function useUpdatePlan(proposalId: string) {
     mutationFn: ({ planId, ...body }: UpdatePlanInput & { planId: string }) =>
       proposalsApi.updatePlan(proposalId, planId, body),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: proposalKeys.plans(proposalId) });
+      qc.invalidateQueries({ queryKey: proposalKeys.detail(proposalId) });
     },
   });
 }
@@ -106,7 +106,7 @@ export function useDeletePlan(proposalId: string) {
   return useMutation({
     mutationFn: (planId: string) => proposalsApi.deletePlan(proposalId, planId),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: proposalKeys.plans(proposalId) });
+      qc.invalidateQueries({ queryKey: proposalKeys.detail(proposalId) });
     },
   });
 }

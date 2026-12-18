@@ -38,8 +38,8 @@ export function LinkProposalDialog({ takeoffId, open, onOpenChange }: Props) {
     <FormDialog
       open={open}
       onOpenChange={close}
-      title="Link to a proposal"
-      description="The drawings and measurements in this take-off move onto the proposal. You cannot unlink them afterwards."
+      title="Link to an estimate"
+      description="The drawings and measurements in this take-off move onto the estimate. You cannot unlink them afterwards."
       submitLabel="Link take-off"
       submitDisabled={!chosen}
       submitting={link.isPending}
@@ -48,21 +48,21 @@ export function LinkProposalDialog({ takeoffId, open, onOpenChange }: Props) {
         if (!chosen) return;
         link.mutate(chosen.id, {
           onSuccess: () => {
-            toast("Take-off linked to the proposal.", "success");
+            toast("Take-off linked to the estimate.", "success");
             close(false);
           },
         });
       }}
     >
-      <Label htmlFor="link-proposal">Proposal</Label>
+      <Label htmlFor="link-proposal">Estimate</Label>
       <SearchableSelect
         id="link-proposal"
         items={options.map((o) => o.text)}
         value={choice}
         onChange={setChoice}
-        placeholder={isPending ? "Loading proposals" : "Choose a proposal"}
-        searchPlaceholder="Search proposals"
-        emptyText="No proposal matches. Create one in Pre-Construction first."
+        placeholder={isPending ? "Loading estimates" : "Choose an estimate"}
+        searchPlaceholder="Search estimates"
+        emptyText="No estimate matches. Open one in Preconstruction first."
         disabled={isPending}
       />
     </FormDialog>

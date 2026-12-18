@@ -27,10 +27,10 @@ const SUITES = [
   },
   {
     id: SUITE_SALES,
-    href: "/sales",
-    label: "Pre-Construction",
+    href: "/precon",
+    label: "Preconstruction",
     icon: <DraftingCompass {...SUITE_ICON} />,
-    matches: (pathname: string) => pathname === "/sales" || pathname.startsWith("/sales/"),
+    matches: (pathname: string) => pathname === "/precon" || pathname.startsWith("/precon/"),
   },
   {
     id: SUITE_MEASURE,

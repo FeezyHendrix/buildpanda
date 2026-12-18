@@ -1,6 +1,7 @@
 // Facade for the take-off hooks. The bill-line, geometry and programme
 // mutations live in domain-scoped siblings and are re-exported here, so every
 // existing `from "@/hooks/use-precon"` import keeps resolving.
+import { useHasOrgPermission } from "@/hooks/use-organization";
 import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -33,15 +34,20 @@ export * from "./use-precon-programme";
 const RUNNING_STATUSES = new Set(["uploading", "generating"]);
 
 export function usePreconSessions(proposalId?: string) {
-  return useQuery({
+  // the server refuses this list without the take-off view permission, so it is not asked for
+  const canView = useHasOrgPermission("takeoffs", "view");
+  const query = useQuery({
     queryKey: [...preconKeys.sessions(), proposalId ?? "all"],
     queryFn: () => preconApi.listSessions(proposalId),
+    enabled: canView,
     // the list has no realtime channel of its own, so a running take-off is
     // polled until it settles; idle lists never poll
     refetchInterval: (query) =>
       query.state.data?.some((s) => RUNNING_STATUSES.has(s.status)) ? 4000 : false,
     refetchIntervalInBackground: true,
   });
+  // a disabled query keeps its cache and stays "pending": show neither once access is gone
+  return { ...query, data: canView ? query.data : undefined, isPending: canView && query.isPending };
 }
 
 export function useCreatePreconSessionFromPlan(proposalId: string) {

@@ -1,6 +1,8 @@
-import { createBrowserRouter, Navigate, RouterProvider, useLocation, useParams, useRouteError } from "react-router-dom";
+import { createBrowserRouter, Navigate, RouterProvider, useLocation, useParams } from "react-router-dom";
 import * as Sentry from "@sentry/react";
-import { lazy as reactLazy, type ComponentType, type ReactElement } from "react";
+import { type ReactElement } from "react";
+import { lazyRoute as lazy } from "@/lib/lazy-route";
+import { preconRoutes } from "@/routes/precon-routes";
 import type { FeatureFlagKey } from "@/lib/feature-flags";
 import { LEGACY_FINANCE_PATHS, resolveLegacyFinancePath } from "@/lib/finance-routes";
 import {
@@ -15,45 +17,7 @@ import {
 } from "@/lib/route-guards";
 import { Toaster } from "@/components/atoms/toaster";
 import { withMaintenanceMode } from "@/lib/with-maintenance-mode";
-import { ErrorFallback } from "@/components/atoms/error-fallback";
-
-function RouterErrorPage() {
-  const routeError = useRouteError();
-  const error =
-    routeError instanceof Error
-      ? routeError
-      : new Error(
-          typeof (routeError as { statusText?: string; message?: string })?.statusText === "string"
-            ? (routeError as { statusText: string }).statusText
-            : typeof (routeError as { message?: string })?.message === "string"
-              ? (routeError as { message: string }).message
-              : "An unexpected error occurred",
-        );
-  return <ErrorFallback error={error} reset={() => window.location.reload()} />;
-}
-
-// After a deploy, Vite emits new hashed chunk filenames. A browser holding a
-// stale index.html (or an open tab) requests an old chunk that no longer exists
-// and the dynamic import rejects. Reload once to fetch the fresh entry + chunks
-// instead of crashing the route; a session flag prevents an infinite loop.
-function lazy<T extends ComponentType<unknown>>(factory: () => Promise<{ default: T }>) {
-  const RELOAD_KEY = "buildpanda:chunk-reloaded";
-  return reactLazy(() =>
-    factory()
-      .then((mod) => {
-        sessionStorage.removeItem(RELOAD_KEY);
-        return mod;
-      })
-      .catch((error: unknown) => {
-        if (!sessionStorage.getItem(RELOAD_KEY)) {
-          sessionStorage.setItem(RELOAD_KEY, "1");
-          window.location.reload();
-          return new Promise<{ default: T }>(() => {}); // hold render until reload
-        }
-        throw error;
-      }),
-  );
-}
+import { RouterErrorPage } from "@/components/atoms/router-error-page";
 
 const AuthLayout = lazy(() => import("@/layouts/auth-layout"));
 const SignUp = lazy(() => import("@/pages/auth/sign-up"));
@@ -68,21 +32,12 @@ const OnboardingRepresentative = lazy(() => import("@/pages/onboarding/represent
 const OnboardingUsage = lazy(() => import("@/pages/onboarding/use-of-buildpanda"));
 
 const DashboardLayout = lazy(() => import("@/layouts/dashboard-layout"));
-const SalesLayout = lazy(() => import("@/layouts/sales-layout"));
 const MeasureLayout = lazy(() => import("@/layouts/measure-layout"));
 const MeasurePage = lazy(() => import("@/pages/measure/index"));
 const TakeoffFolderPage = lazy(() => import("@/pages/measure/takeoff"));
 const TakeoffDocumentPage = lazy(() => import("@/pages/measure/document"));
 const ProgrammeSheetPage = lazy(() => import("@/pages/measure/programme-sheet"));
-const SalesDashboard = lazy(() => import("@/pages/sales/index"));
-const SalesLeads = lazy(() => import("@/pages/sales/leads"));
-const SalesProposals = lazy(() => import("@/pages/sales/proposals"));
-const SalesPreconSession = lazy(() => import("@/pages/sales/precon-session"));
-const SalesProposalWorkspace = lazy(() => import("@/pages/sales/proposal-workspace"));
-const SalesSettings = lazy(() => import("@/pages/sales/settings"));
-const SalesRateLibrary = lazy(() => import("@/pages/sales/settings/rate-library"));
-const SalesComplianceDocs = lazy(() => import("@/pages/sales/settings/compliance-docs"));
-const SalesProposalTemplates = lazy(() => import("@/pages/sales/settings/templates"));
+const SalesPreconSession = lazy(() => import("@/pages/precon/precon-session"));
 const ProjectLayout = lazy(() => import("@/layouts/project-layout"));
 const Dashboard = lazy(() => import("@/pages/dashboard"));
 const SettingsPage = lazy(() => import("@/pages/dashboard/settings"));
@@ -181,11 +136,6 @@ function pfr(flag: FeatureFlagKey, resource: string, el: ReactElement) {
     </ProjectFeatureFlagGate>
   );
 }
-function TakeoffRedirect() {
-  const { sessionId = "" } = useParams<{ sessionId: string }>();
-  const { search } = useLocation();
-  return <Navigate to={`/measure/takeoff/${sessionId}${search}`} replace />;
-}
 
 function sf(flag: FeatureFlagKey, el: ReactElement) {
   return <SalesFeatureFlagGate flag={flag}>{el}</SalesFeatureFlagGate>;
@@ -253,34 +203,7 @@ export const router = sentryCreateBrowserRouter([
       { path: "settings/notifications", element: <NotificationSettings /> },
     ],
   },
-  {
-    path: "/sales",
-    element: (
-      <RequireCompany>
-        <SalesLayout />
-      </RequireCompany>
-    ),
-    children: [
-      { index: true, element: <SalesDashboard /> },
-      { path: "leads", element: sf("sales.leads", <SalesLeads />) },
-      { path: "proposals", element: sf("sales.proposals", <SalesProposals />) },
-      { path: "proposals/:id", element: sf("sales.proposals", <SalesProposalWorkspace />) },
-      // the workspace moved to Measure; old links and bookmarks still land on it
-      { path: "takeoff/:sessionId", element: <TakeoffRedirect /> },
-      {
-        path: "team",
-        element: (
-          <OrgPermissionGate resource="teamMembers" action="manage">
-            <TeamSettings />
-          </OrgPermissionGate>
-        ),
-      },
-      { path: "settings", element: <SalesSettings /> },
-      { path: "settings/rate-library", element: <SalesRateLibrary /> },
-      { path: "settings/compliance-docs", element: sf("compliance.companyDocuments", <SalesComplianceDocs />) },
-      { path: "settings/templates", element: sf("sales.proposals", <SalesProposalTemplates />) },
-    ],
-  },
+  ...preconRoutes,
   {
     // Measure: take-offs with or without a proposal. The route needs the
     // take-off view permission; each write is gated again where it happens.

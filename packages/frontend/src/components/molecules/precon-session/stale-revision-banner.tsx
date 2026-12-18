@@ -51,7 +51,7 @@ export function StaleRevisionBanner({ session }: Props) {
       }
       setOpen(false);
       if (nextId) navigate(`/measure/takeoff/${nextId}`);
-      else navigate(`/sales/proposals/${proposalId}?tab=takeoffs`);
+      else navigate(`/precon/estimates/${proposalId}/takeoff`);
     } catch (err) {
       setError(getApiErrorMessage(err, "Could not start measuring the newer revision."));
     }

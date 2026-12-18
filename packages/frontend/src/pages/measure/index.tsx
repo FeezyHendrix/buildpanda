@@ -17,8 +17,8 @@ type LinkFilter = "all" | "standalone" | "linked";
 
 const LINK_FILTERS: readonly { value: LinkFilter; label: string }[] = [
   { value: "all", label: "All" },
-  { value: "standalone", label: "No proposal" },
-  { value: "linked", label: "On a proposal" },
+  { value: "standalone", label: "No estimate" },
+  { value: "linked", label: "On an estimate" },
 ];
 
 function matches(row: TakeoffSummary, query: string, filter: LinkFilter): boolean {
@@ -43,11 +43,11 @@ function TakeoffRow({ row }: { row: TakeoffSummary }) {
       <TableCell align="right" className="tabular-nums text-ink-subtle">{row.sessionCount}</TableCell>
       <TableCell>
         {row.proposalId ? (
-          <Link to={`/sales/proposals/${row.proposalId}`} onClick={(e) => e.stopPropagation()} className="text-caption-l text-primary-600 hover:underline">
-            {row.proposalTitle ?? "Proposal"}
+          <Link to={`/precon/estimates/${row.proposalId}`} onClick={(e) => e.stopPropagation()} className="text-caption-l text-primary-600 hover:underline">
+            {row.proposalTitle ?? "Estimate"}
           </Link>
         ) : (
-          <Badge tone="neutral">No proposal</Badge>
+          <Badge tone="neutral">No estimate</Badge>
         )}
       </TableCell>
       <TableCell className="text-caption-m text-ink-muted">{formatTimeAgo(row.updatedAt)}</TableCell>
@@ -68,14 +68,14 @@ export default function MeasurePage() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6">
       <PageHeader
         title="Take-offs"
-        description="Upload a drawing and measure it. A take-off needs no proposal; link one later if the job goes ahead."
+        description="Upload a drawing and measure it. A take-off needs no estimate; link one later if the job goes ahead."
         actions={canMeasure ? <CreateButton onClick={() => setCreating(true)}>New take-off</CreateButton> : null}
       />
 
       {takeoffs.length > 0 ? (
         <div className="flex flex-wrap items-center gap-3">
-          <ListSearch value={query} onChange={setQuery} placeholder="Search by name or proposal" ariaLabel="Search take-offs" />
-          <FilterPills items={LINK_FILTERS} value={filter} onChange={setFilter} ariaLabel="Filter take-offs by proposal link" />
+          <ListSearch value={query} onChange={setQuery} placeholder="Search by name or estimate" ariaLabel="Search take-offs" />
+          <FilterPills items={LINK_FILTERS} value={filter} onChange={setFilter} ariaLabel="Filter take-offs by estimate link" />
           <p className="ml-auto text-caption-l text-ink-muted">
             {shown.length} of {takeoffs.length} take-off{takeoffs.length === 1 ? "" : "s"}
           </p>
