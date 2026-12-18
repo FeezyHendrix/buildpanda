@@ -21,6 +21,13 @@ const scheduleResponse = {
         properties: {
           id: { type: "string" }, earlyStart: { type: "string" }, earlyFinish: { type: "string" }, lateStart: { type: "string" },
           lateFinish: { type: "string" }, totalFloat: { type: "integer" }, freeFloat: { type: "integer" }, critical: { type: "boolean" },
+          // What placed the start: a link, a constraint date, work begun, a manual date, or the programme start.
+          driver: {
+            type: "object",
+            properties: {
+              kind: { type: "string" }, predecessorId: { type: "string" }, type: { type: "string" }, lag: { type: "integer" }, date: { type: "string" },
+            },
+          },
         },
       },
     },

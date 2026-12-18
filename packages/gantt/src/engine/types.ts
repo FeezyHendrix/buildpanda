@@ -56,6 +56,19 @@ export interface ScheduleInput {
   projectStart: IsoDate;
 }
 
+/**
+ * What placed a task's start, so a person can be told why it is there:
+ * a link from the task named, a constraint date, work that has begun, a
+ * manually scheduled date, or the start of the programme.
+ */
+export type ScheduleDriver =
+  | { kind: "link"; predecessorId: string; type: LinkType; lag: number }
+  | { kind: "constraint"; type: ConstraintType; date: IsoDate }
+  | { kind: "actual"; date: IsoDate }
+  | { kind: "manual" }
+  | { kind: "start" }
+  | { kind: "summary" };
+
 export interface ScheduledTask {
   id: string;
   start: IsoDate;
@@ -73,6 +86,8 @@ export interface ScheduledTask {
   critical: boolean;
   summary: boolean;
   milestone: boolean;
+  /** What placed its start. */
+  driver: ScheduleDriver;
 }
 
 export type ScheduleProblemKind = "loop" | "constraint" | "unknown-predecessor";

@@ -39,6 +39,7 @@ export function useProgrammeEditor(projectId: string, activities: Activity[], ro
   const past = useRef<Edit[]>([]);
   const future = useRef<Edit[]>([]);
   const [, setVersion] = useState(0);
+  const [unpinning, setUnpinning] = useState(false);
   const [overrides, setOverrides] = useState<Map<string, { start: string; finish: string }>>(() => new Map());
   const byId = new Map(activities.map((a) => [a.id, a]));
 
@@ -65,13 +66,21 @@ export function useProgrammeEditor(projectId: string, activities: Activity[], ro
     [canEdit, projectId, qc],
   );
 
-  function apply(activityId: string, forward: Body, back: Body) {
-    void send(activityId, forward).then(() => {
+  function apply(activityId: string, forward: Body, back: Body): Promise<void> {
+    return send(activityId, forward).then(() => {
       past.current.push({ activityId, forward, back });
       if (past.current.length > HISTORY_LIMIT) past.current.shift();
       future.current = [];
       setVersion((v) => v + 1);
     }, () => undefined);
+  }
+
+  /** Takes the pin off, so the links place the activity again; undo puts the pin back. */
+  function unpin(id: string) {
+    const activity = byId.get(id);
+    if (!activity || (activity.constraintType ?? "ASAP") === "ASAP") return;
+    setUnpinning(true);
+    void apply(id, { constraintType: "ASAP" }, datesOf(activity)).finally(() => setUnpinning(false));
   }
 
   function move(id: string, start: string) {
@@ -146,7 +155,7 @@ export function useProgrammeEditor(projectId: string, activities: Activity[], ro
 
   return {
     rows: overrides.size === 0 ? rows : rows.map((r) => (overrides.has(r.id) ? { ...r, ...overrides.get(r.id)! } : r)),
-    move, resize, link, unlink, editCell,
+    move, resize, link, unlink, editCell, unpin, unpinning,
     undo: () => step(past, future, (e) => e.back),
     redo: () => step(future, past, (e) => e.forward),
     canUndo: past.current.length > 0,

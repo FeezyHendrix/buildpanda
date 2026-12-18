@@ -1,5 +1,5 @@
 import { SplitButton } from "@/components/molecules/split-button";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Download, Upload } from "lucide-react";
 import { Badge } from "@/components/atoms/badge";
 import { Spinner } from "@/components/atoms/spinner";
@@ -24,12 +24,16 @@ import { useReportingSnapshot } from "@/hooks/use-reporting-snapshot";
 import { formatCurrency } from "@/lib/formatters";
 import { canResourceAction } from "@/lib/project-types";
 import { useFeatureFlag } from "@/hooks/use-feature-flags";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 import { buildReport } from "./schedule/schedule-utils";
 import { ScheduleAddRow, type AddRowTarget } from "./schedule/schedule-add-row";
 import { ScheduleChart } from "./schedule/schedule-chart";
-import { buildScheduleRows, isActivityRow } from "./schedule/schedule-gantt-data";
+import { buildScheduleRows, DEFAULT_CALENDAR, isActivityRow } from "./schedule/schedule-gantt-data";
 import { ScheduleReportPanel } from "./schedule/schedule-report-panel";
+import { programmePreview } from "./schedule/schedule-engine";
+import { taskStory } from "./schedule/schedule-reason";
+import { SchedulePhoneList } from "./schedule/schedule-phone-list";
 
 function todayKey(): string {
   const now = new Date();
@@ -60,11 +64,27 @@ export default function ProjectSchedule() {
   const { data: schedule } = useProgrammeSchedule(project.id);
   const reschedule = useReschedule(project.id);
 
-  const { rows, delays, criticalCount } = useMemo(
+  const { rows, delays, criticalCount, keyDatesOnActivities } = useMemo(
     () => buildScheduleRows(activities, schedule, project.timeline, stages, keyDates),
     [activities, schedule, project.timeline, stages, keyDates],
   );
   const editor = useProgrammeEditor(project.id, activities, rows, canEdit);
+  const calendar = schedule?.calendar ?? DEFAULT_CALENDAR;
+  const preview = useMemo(() => programmePreview(activities, calendar), [activities, calendar]);
+  const storyFor = useCallback(
+    (id: string) => {
+      const activity = activities.find((a) => a.id === id);
+      if (!activity) return null;
+      const byId = new Map(activities.map((a) => [a.id, a]));
+      const task = schedule?.tasks.find((t) => t.id === id);
+      return { name: activity.name, story: taskStory(activity, { byId, task, keyDates: keyDatesOnActivities.get(id) ?? [], calendar }) };
+    },
+    [activities, schedule, keyDatesOnActivities, calendar],
+  );
+  const isPhone = useMediaQuery("(max-width: 639px)");
+  const openActivity = (id: string) => {
+    if (isActivityRow(id)) navigate(`/project/${project.id}/schedules/activities/${id}`);
+  };
 
   function addTask(selected: string | null): void {
     if (selected?.startsWith("stage:")) setAddRow({ target: selected.slice("stage:".length), mode: "child" });
@@ -123,12 +143,12 @@ export default function ProjectSchedule() {
         <div className="flex flex-wrap items-center gap-2">
           {criticalCount > 0 && (
             <Badge tone="danger" size="md">
-              Critical path: {criticalCount} {criticalCount === 1 ? "activity" : "activities"}
+              Critical path: {criticalCount} {criticalCount === 1 ? "activity drives" : "activities drive"} the finish
             </Badge>
           )}
           {schedule?.projectFinish ? (
             <Badge tone="neutral" size="md">
-              Scheduled finish: {new Date(`${schedule.projectFinish}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
+              Programme finish: {new Date(`${schedule.projectFinish}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
             </Badge>
           ) : null}
           {delays.total > 0 && (
@@ -185,26 +205,32 @@ export default function ProjectSchedule() {
       ) : (
         <>
           <div className="mt-6">
+            {isPhone ? (
+              <SchedulePhoneList rows={rows} whyFor={(id) => storyFor(id)?.story.why ?? null} onOpen={openActivity} today={todayKey()} />
+            ) : (
+              <ScheduleChart
+                rows={editor.rows}
+                schedule={schedule}
+                canEdit={canEdit}
+                editor={editor}
+                reschedule={{ run: runReschedule, pending: reschedule.isPending }}
+                preview={preview}
+                storyFor={storyFor}
+                onAddTask={addTask}
+                onOpen={openActivity}
+              />
+            )}
+          </div>
+          <div className="mt-6">
             <ScheduleReportPanel
               report={report}
               loggedToday={snapshot?.schedule.dailyLogsToday ?? loggedToday}
               workItems={snapshot?.schedule.workItems}
               timelineShiftStatus={snapshot?.schedule.timelineShiftStatus}
               timelineShiftDays={snapshot?.schedule.timelineShiftDays ?? null}
-              projectedEndDate={snapshot?.schedule.revisedCompletionDate ?? snapshot?.schedule.completionDate ?? null}
-            />
-          </div>
-          <div className="mt-9">
-            <ScheduleChart
-              rows={editor.rows}
-              schedule={schedule}
-              canEdit={canEdit}
-              editor={editor}
-              reschedule={{ run: runReschedule, pending: reschedule.isPending }}
-              onAddTask={addTask}
-              onOpen={(id) => {
-                if (isActivityRow(id)) navigate(`/project/${project.id}/schedules/activities/${id}`);
-              }}
+              contractEndDate={snapshot?.schedule.revisedCompletionDate ?? snapshot?.schedule.completionDate ?? null}
+              programmeFinish={schedule?.projectFinish ?? null}
+              calendar={calendar}
             />
           </div>
         </>

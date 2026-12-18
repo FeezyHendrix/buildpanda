@@ -19,6 +19,7 @@ import { toEscalation } from "../../daily-log-records/service.ts";
 import { possibleDelaysRepository } from "../../possible-delays/repository.ts";
 import { toPossibleDelay } from "../../possible-delays/service.ts";
 import { buildActivityServices } from "../../activities/wiring.ts";
+import { startReason } from "@buildpanda/gantt";
 
 const WORK_RECORD_SECTIONS = [
   { key: "activity", resource: "schedule", action: "view" },
@@ -154,12 +155,12 @@ export function siteTools(): AgentTool[] {
       };
     }),
 
-    tool(fn("get_critical_path", "Get the programme as a schedule: the planned finish of the project, the activities on the critical path (no float, so any slip moves the finish), the activities with the least float, and the activities whose dates no longer follow their links. Float is in working days. Use for 'what is on the critical path', 'what can slip without delaying handover', 'how much float does X have', 'if X is late does the finish move', and before saying whether a delay entitles an extension of time."), async (ctx) => {
+    tool(fn("get_critical_path", "Get the programme as a schedule: the planned finish of the project, the activities on the critical path (no float, so any slip moves the finish), the activities with the least float, and the activities whose dates no longer follow their links. Float is in working days. Each activity says why it starts when it does (startsBecause). Use for 'what is on the critical path', 'why does X start then', 'what can slip without delaying handover', 'how much float does X have', 'if X is late does the finish move', and before saying whether a delay entitles an extension of time."), async (ctx) => {
       const programme = await buildActivityServices(ctx.db).scheduler.compute(ctx.projectId);
       if (!programme) return { output: { message: "The programme has no activities yet." } };
       const names = new Map(programme.rows.map((row) => [row.id, row.name]));
       const tasks = programme.result.tasks.filter((t) => !t.summary);
-      const named = (t: (typeof tasks)[number]) => ({ activity: names.get(t.id), start: t.start, finish: t.finish, totalFloatDays: t.totalFloat, freeFloatDays: t.freeFloat });
+      const named = (t: (typeof tasks)[number]) => ({ activity: names.get(t.id), start: t.start, finish: t.finish, totalFloatDays: t.totalFloat, freeFloatDays: t.freeFloat, startsBecause: startReason(t.driver, (id) => names.get(id)) });
       return {
         output: {
           projectStart: programme.result.projectStart,

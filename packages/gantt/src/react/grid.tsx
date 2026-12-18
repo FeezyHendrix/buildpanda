@@ -50,7 +50,7 @@ export function GanttGrid({ lines, columns, rowNumber, collapsed, selectedId, ed
 
   function startEdit(row: GanttRow, column: GanttColumn) {
     if (!editable || !column.edit || row.locked || !onEditCell) return;
-    if (row.kind === "summary" && column.edit !== "name") return; // a summary's dates come from its tasks
+    if ((row.kind === "summary" || row.kind === "group") && column.edit !== "name") return; // a summary's dates come from its tasks
     setEditing({ id: row.id, key: column.key });
   }
 
@@ -67,7 +67,7 @@ export function GanttGrid({ lines, columns, rowNumber, collapsed, selectedId, ed
             aria-level={line.level + 1}
             aria-expanded={line.hasChildren ? open : undefined}
             aria-selected={selectedId === row.id}
-            className={`bpg-grid-row${selectedId === row.id ? " bpg-grid-row--selected" : ""}${row.kind === "summary" ? " bpg-grid-row--summary" : ""}${row.critical ? " bpg-grid-row--critical" : ""}`}
+            className={`bpg-grid-row${selectedId === row.id ? " bpg-grid-row--selected" : ""}${row.kind === "summary" || row.kind === "group" ? " bpg-grid-row--summary" : ""}${row.critical ? " bpg-grid-row--critical" : ""}`}
             onClick={() => onSelect(row.id)}
           >
             {columns.map((column) => {

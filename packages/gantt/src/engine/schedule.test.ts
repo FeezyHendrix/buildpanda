@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { schedule } from "./schedule.ts";
+import { rippleOf } from "./ripple.ts";
+import { startReason } from "./explain.ts";
 import { workingTime } from "./calendar.ts";
 import { formatPredecessors, parsePredecessors } from "./predecessors.ts";
 import type { ScheduleTask } from "./types.ts";
@@ -134,4 +136,45 @@ test("the predecessors column reads and writes Microsoft Project's notation", ()
   ]);
   assert.deepEqual(parsed.invalid, ["9", "x"]);
   assert.equal(formatPredecessors(parsed.links, (id) => ids.indexOf(id)), "1, 2SS+3d, 3FF-1d");
+});
+
+test("each task says what placed its start", () => {
+  const { by } = run([
+    { id: "a", duration: 3 },
+    { id: "b", duration: 2, links: [fs("a", 2)] },
+    { id: "c", duration: 2, links: [fs("a")], constraint: { type: "SNET", date: "2026-01-19" } },
+    { id: "d", duration: 1, links: [fs("a")], constraint: { type: "SNET", date: "2026-01-08" } },
+    { id: "e", duration: 2, actualStart: "2026-01-06", links: [fs("a")] },
+  ]);
+  assert.deepEqual(by.get("a")!.driver, { kind: "start" });
+  assert.deepEqual(by.get("b")!.driver, { kind: "link", predecessorId: "a", type: "FS", lag: 2 });
+  assert.deepEqual(by.get("c")!.driver, { kind: "constraint", type: "SNET", date: "2026-01-19" });
+  // The pin and the link land on the same day: the link is the reason.
+  assert.deepEqual(by.get("d")!.driver, { kind: "link", predecessorId: "a", type: "FS", lag: 0 });
+  assert.deepEqual(by.get("e")!.driver, { kind: "actual", date: "2026-01-06" });
+});
+
+test("a ripple shows what a move would push and how far the finish goes", () => {
+  const tasks: ScheduleTask[] = [
+    { id: "a", duration: 3 },
+    { id: "b", duration: 2, links: [fs("a")] },
+    { id: "c", duration: 1 },
+  ];
+  const input = { tasks, calendar: WEEK, projectStart: "2026-01-05" };
+  const ripple = rippleOf(input, { id: "a", start: "2026-01-12" });
+  assert.deepEqual(ripple.moved.get("a"), { start: "2026-01-12", finish: "2026-01-14" });
+  assert.deepEqual(ripple.moved.get("b"), { start: "2026-01-15", finish: "2026-01-16" });
+  assert.equal(ripple.moved.has("c"), false);
+  assert.equal(ripple.finishDelta, 5);
+  const longer = rippleOf(input, { id: "b", finish: "2026-01-12" });
+  assert.deepEqual(longer.moved.get("b"), { start: "2026-01-08", finish: "2026-01-12" });
+  assert.equal(longer.finishDelta, 1);
+});
+
+test("the reason reads as one plain sentence", () => {
+  const names = (id: string) => ({ a: "Blinding" } as Record<string, string>)[id];
+  assert.equal(startReason({ kind: "link", predecessorId: "a", type: "FS", lag: 2 }, names), "Starts after Blinding finishes, then 2 working days.");
+  assert.equal(startReason({ kind: "link", predecessorId: "a", type: "SS", lag: -1 }, names), "Starts when Blinding starts, overlapping by 1 working day.");
+  assert.equal(startReason({ kind: "constraint", type: "SNET", date: "2026-02-27" }, names), "Held by a pinned date: not before 2026-02-27.");
+  assert.equal(startReason({ kind: "start" }, names), "Nothing comes before it, so it starts with the programme.");
 });

@@ -1,5 +1,5 @@
 import { workingTime, type WorkingTime } from "./calendar.ts";
-import type { Link, ScheduleInput, ScheduleProblem, ScheduleResult, ScheduleTask, ScheduledTask } from "./types.ts";
+import type { Link, ScheduleDriver, ScheduleInput, ScheduleProblem, ScheduleResult, ScheduleTask, ScheduledTask } from "./types.ts";
 
 /**
  * Inside the engine a task occupies working-day positions [es, ef): it starts at
@@ -17,6 +17,7 @@ interface Node {
   ef: number;
   ls: number;
   lf: number;
+  driver: ScheduleDriver;
 }
 
 const round = (n: number) => Math.round(Number.isFinite(n) ? n : 0);
@@ -127,7 +128,7 @@ export function schedule(input: ScheduleInput): ScheduleResult {
   for (const task of input.tasks) {
     if (isSummary(task.id)) continue;
     const duration = Math.max(0, round(task.duration));
-    nodes.set(task.id, { task, duration, preds: [], succs: [], es: 0, ef: 0, ls: 0, lf: 0 });
+    nodes.set(task.id, { task, duration, preds: [], succs: [], es: 0, ef: 0, ls: 0, lf: 0, driver: { kind: "start" } });
   }
   for (const task of input.tasks) {
     for (const link of task.links ?? []) {
@@ -193,25 +194,43 @@ function forwardPass(sequence: string[], nodes: Map<string, Node>, time: Working
     // A date given to a milestone means the end of that day.
     const at = (date: string) => time.index(date) + (milestone ? 1 : 0);
     let es: number;
+    let driver: ScheduleDriver = { kind: "start" };
 
     if (task.actualStart) {
       es = at(task.actualStart);
+      driver = { kind: "actual", date: task.actualStart };
     } else if (task.manual) {
       es = at(task.manual.start);
+      driver = { kind: "manual" };
     } else {
       es = projectStart + (milestone ? 1 : 0);
-      for (const link of node.preds) es = Math.max(es, earliestFrom(nodes.get(link.predecessorId)!, link, duration));
+      // A later candidate takes over; on a tie the link explains the date better than a pin does.
+      for (const link of node.preds) {
+        const from = earliestFrom(nodes.get(link.predecessorId)!, link, duration);
+        if (from > es || (from === es && driver.kind === "start")) {
+          es = from;
+          driver = { kind: "link", predecessorId: link.predecessorId, type: link.type, lag: link.lag };
+        }
+      }
       const c = task.constraint;
       if (c?.date) {
         const day = time.index(c.date);
-        if (c.type === "SNET") es = Math.max(es, at(c.date));
-        if (c.type === "FNET") es = Math.max(es, day + 1 - duration);
-        if (c.type === "MSO") es = at(c.date);
-        if (c.type === "MFO") es = day + 1 - duration;
+        const pinned = { kind: "constraint", type: c.type, date: c.date } as const;
+        const later = (candidate: number) => {
+          if (candidate > es || (candidate === es && driver.kind === "start")) {
+            es = candidate;
+            driver = pinned;
+          }
+        };
+        if (c.type === "SNET") later(at(c.date));
+        if (c.type === "FNET") later(day + 1 - duration);
+        if (c.type === "MSO") { es = at(c.date); driver = pinned; }
+        if (c.type === "MFO") { es = day + 1 - duration; driver = pinned; }
       }
     }
 
     node.es = es;
+    node.driver = driver;
     node.ef = task.actualFinish ? Math.max(es, time.index(task.actualFinish) + 1) : es + duration;
     if (task.manual && !task.actualFinish) node.ef = Math.max(es, time.index(task.manual.finish) + (milestone ? 0 : 1));
   }
@@ -260,6 +279,7 @@ function describe(node: Node, nodes: Map<string, Node>, time: WorkingTime, proje
     critical: !done && totalFloat <= 0,
     summary: false,
     milestone,
+    driver: node.driver,
   };
 }
 
@@ -287,6 +307,7 @@ function rollUp(id: string, children: Map<string, string[]>, scheduled: Map<stri
     critical: kids.some((k) => k.critical),
     summary: true,
     milestone: false,
+    driver: { kind: "summary" },
   };
   scheduled.set(id, result);
   return result;
