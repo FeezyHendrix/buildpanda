@@ -31,11 +31,8 @@ function SimpleDropdown<T extends string>({
 
   return (
     <Menu.Root>
-      <Menu.Trigger
-        aria-label={ariaLabel}
-        onMouseDown={(event) => event.preventBaseUIHandler()}
-        className={cn(FILTER_TRIGGER_CLASS, className)}
-      >
+      {/* The menu opens on press, the library's own behaviour. Cancelling that press left the menu shut for mouse and touch: the click that follows is ignored once a pointer has gone down. */}
+      <Menu.Trigger aria-label={ariaLabel} className={cn(FILTER_TRIGGER_CLASS, className)}>
         <span className="truncate">{selected.label}</span>
         <FilterChevron />
       </Menu.Trigger>
@@ -47,6 +44,8 @@ function SimpleDropdown<T extends string>({
                 <Menu.RadioItem
                   key={opt.value}
                   value={opt.value}
+                  // a filter is one choice: picking it is the end of the task, so the menu closes
+                  closeOnClick
                   className={cn(
                     "flex w-full cursor-default select-none items-center px-3 py-2 text-sm outline-none data-[highlighted]:bg-gray-100",
                     opt.value === value ? "font-semibold text-gray-900" : "text-gray-700",
