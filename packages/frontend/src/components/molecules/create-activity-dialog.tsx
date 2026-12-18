@@ -7,6 +7,7 @@ import {
   ActivityPredecessorsField,
   type PredecessorChoice,
 } from "./activity-predecessors-field";
+import { ActivityConstraintField, type ConstraintValue } from "./activity-constraint-field";
 import { Label } from "@/components/atoms/label";
 import { INPUT_CLASS } from "@/components/atoms/input";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,9 @@ export interface CreateActivityValues {
   quantityUnit: string | null;
   plannedHours: number | null;
   predecessors: ActivityDependency[];
+  /** Sent only when the person changed it, so moving the start still pins the new date. */
+  constraintType?: ConstraintValue["type"];
+  constraintDate?: string | null;
 }
 
 export interface AssigneeOption {
@@ -110,6 +114,8 @@ function CreateActivityDialog({
   const [percentComplete, setPercentComplete] = useState("0");
   const [measure, setMeasure] = useState<ActivityMeasure>(measureFrom(null));
   const [predecessors, setPredecessors] = useState<ActivityDependency[]>([]);
+  const [constraint, setConstraint] = useState<ConstraintValue>({ type: "ASAP", date: "" });
+  const [constraintTouched, setConstraintTouched] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -129,6 +135,8 @@ function CreateActivityDialog({
     setPercentComplete(String(Math.round(initial?.percentComplete ?? 0)));
     setMeasure(measureFrom(initial));
     setPredecessors(initial?.predecessors ?? []);
+    setConstraint({ type: initial?.constraintType ?? "ASAP", date: initial?.constraintDate?.slice(0, 10) ?? "" });
+    setConstraintTouched(false);
   }, [open, initial, prefill]);
 
   const actualRangeValid =
@@ -146,7 +154,8 @@ function CreateActivityDialog({
     plannedStartAt.length > 0 &&
     plannedEndAt.length > 0 &&
     new Date(plannedStartAt) <= new Date(plannedEndAt) &&
-    actualRangeValid;
+    actualRangeValid &&
+    (constraint.type === "ASAP" || constraint.date.length > 0);
 
   function handleSubmit(): void {
     if (!isValid) return;
@@ -165,6 +174,9 @@ function CreateActivityDialog({
       percentComplete: Math.max(0, Math.min(100, Math.round(Number(percentComplete) || 0))),
       ...measureTo(measure),
       predecessors,
+      ...(constraintTouched
+        ? { constraintType: constraint.type, constraintDate: constraint.type === "ASAP" ? null : `${constraint.date}T00:00:00.000Z` }
+        : {}),
     });
   }
 
@@ -301,6 +313,16 @@ function CreateActivityDialog({
       options={predecessorOptions}
       onChange={setPredecessors}
     />
+
+    {initial ? (
+      <ActivityConstraintField
+        value={constraint}
+        onChange={(next) => {
+          setConstraint(next);
+          setConstraintTouched(true);
+        }}
+      />
+    ) : null}
 
     {initial && (
       <div className="grid grid-cols-2 gap-3">

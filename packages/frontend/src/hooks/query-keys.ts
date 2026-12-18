@@ -160,6 +160,8 @@ export const teamKeys = {
 
 export const activityKeys = {
   all: (projectId: string) => ["projects", projectId, "activities"] as const,
+  /** Under `all`, so any activity change refreshes the critical path too. */
+  schedule: (projectId: string) => [...activityKeys.all(projectId), "schedule"] as const,
   list: (projectId: string, buildingId?: string) =>
     [...activityKeys.all(projectId), "list", buildingId ?? "all"] as const,
   detail: (projectId: string, activityId: string) =>

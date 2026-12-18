@@ -54,7 +54,7 @@ function FilterTabs<T extends string>({
               "outline-none focus-visible:ring-2 focus-visible:ring-gray-900/10",
               selected
                 ? "bg-white text-gray-900 shadow-sm"
-                : "text-gray-500 hover:text-gray-900",
+                : "text-gray-600 hover:text-gray-900",
             )}
           >
             {item.label}

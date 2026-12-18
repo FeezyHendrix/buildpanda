@@ -67,6 +67,8 @@ export interface ConvertProgrammeSeed {
     location: null;
     status: string;
     planned_start_at: string;
+    constraint_type: "SNET";
+    constraint_date: string;
     planned_end_at: string;
     worker_count_planned: number;
     notes: string | null;

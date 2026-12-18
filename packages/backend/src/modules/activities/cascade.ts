@@ -20,7 +20,7 @@ export interface CascadeContext {
   summary: string;
 }
 
-function predecessorsOf(row: ActivityRow): ActivityDependency[] {
+export function predecessorsOf(row: ActivityRow): ActivityDependency[] {
   const raw = row.predecessors;
   if (Array.isArray(raw)) return raw;
   if (typeof raw !== "string") return [];

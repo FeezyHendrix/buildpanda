@@ -9,15 +9,17 @@ COPY tsconfig.shared.json /tsconfig.shared.json
 FROM base AS dev
 COPY packages/rich-content /rich-content
 COPY packages/rich-text-editor /rich-text-editor
+COPY packages/gantt /gantt
 COPY packages/frontend/package.json ./
 # Railway builds each service in isolation. npm 10 can crash while resolving
 # `file:` workspace packages there, so install registry dependencies first and
 # then place the copied shared source at the package's normal resolution path.
-RUN node -e "const fs=require('fs');const p=require('./package.json');delete p.dependencies['@buildpanda/rich-content'];delete p.dependencies['@buildpanda/rich-text-editor'];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')" \
+RUN node -e "const fs=require('fs');const p=require('./package.json');delete p.dependencies['@buildpanda/rich-content'];delete p.dependencies['@buildpanda/rich-text-editor'];delete p.dependencies['@buildpanda/gantt'];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')" \
   && npm install \
   && mkdir -p node_modules/@buildpanda \
   && cp -R /rich-content node_modules/@buildpanda/rich-content \
-  && cp -R /rich-text-editor node_modules/@buildpanda/rich-text-editor
+  && cp -R /rich-text-editor node_modules/@buildpanda/rich-text-editor \
+  && cp -R /gantt node_modules/@buildpanda/gantt
 COPY packages/frontend ./
 EXPOSE 5173
 CMD ["npx", "vite", "--host", "0.0.0.0"]
@@ -28,12 +30,14 @@ ARG VITE_API_BASE_URL
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 COPY packages/rich-content /rich-content
 COPY packages/rich-text-editor /rich-text-editor
+COPY packages/gantt /gantt
 COPY packages/frontend/package.json ./
-RUN node -e "const fs=require('fs');const p=require('./package.json');delete p.dependencies['@buildpanda/rich-content'];delete p.dependencies['@buildpanda/rich-text-editor'];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')" \
+RUN node -e "const fs=require('fs');const p=require('./package.json');delete p.dependencies['@buildpanda/rich-content'];delete p.dependencies['@buildpanda/rich-text-editor'];delete p.dependencies['@buildpanda/gantt'];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')" \
   && npm install \
   && mkdir -p node_modules/@buildpanda \
   && cp -R /rich-content node_modules/@buildpanda/rich-content \
-  && cp -R /rich-text-editor node_modules/@buildpanda/rich-text-editor
+  && cp -R /rich-text-editor node_modules/@buildpanda/rich-text-editor \
+  && cp -R /gantt node_modules/@buildpanda/gantt
 COPY packages/frontend ./
 RUN npm run build
 

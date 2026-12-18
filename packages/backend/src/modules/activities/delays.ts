@@ -17,6 +17,11 @@ import type {
 export interface DelaysDeps {
   calendarFor(projectId: string): Promise<WorkingCalendar>;
   onActivitiesShifted?(projectId: string, moves: ShiftedActivity[]): Promise<void>;
+  /**
+   * After a delay moves an activity: hold it at its new start and place the
+   * rest of the programme from its links, so tasks with float absorb the delay.
+   */
+  afterShift?(projectId: string, activityId: string, context: { actorId: string | null; summary: string }): Promise<void>;
   now?(): Date;
 }
 
@@ -67,6 +72,7 @@ export function delaysService(repository: ActivitiesRepository, deps: DelaysDeps
       delta,
       { actorId, delayId, kind: "delay_shift", summary },
     );
+    await deps.afterShift?.(projectId, activityId, { actorId, summary });
   }
 
   return {

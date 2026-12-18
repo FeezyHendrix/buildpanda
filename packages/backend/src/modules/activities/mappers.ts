@@ -55,6 +55,9 @@ export function buildActivity(
       typeof row.predecessors === "string"
         ? (JSON.parse(row.predecessors) as ActivityDependency[])
         : (row.predecessors ?? []),
+    constraintType: row.constraint_type ?? "ASAP",
+    constraintDate: toIsoOrNull(row.constraint_date ?? null),
+    schedulingMode: row.scheduling_mode ?? "auto",
     percentComplete: Number(row.percent_complete ?? 0),
     plannedQuantity: numOrNull(row.planned_quantity),
     quantityUnit: row.quantity_unit ?? null,

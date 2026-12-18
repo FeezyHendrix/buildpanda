@@ -73,6 +73,8 @@ export interface ActivityDependency {
   lagDays: number;
 }
 
+export type ConstraintType = "ASAP" | "SNET" | "SNLT" | "FNET" | "FNLT" | "MSO" | "MFO";
+
 export interface Activity {
   id: string;
   projectId: string;
@@ -96,6 +98,11 @@ export interface Activity {
   outlineLevel: number | null;
   parentActivityId: string | null;
   predecessors: ActivityDependency[];
+  /** When the activity may be placed: ASAP as soon as possible, SNET start no earlier than, and so on, as in Microsoft Project. */
+  constraintType?: ConstraintType;
+  constraintDate?: string | null;
+  /** auto: placed by its links; manual: keeps its dates. */
+  schedulingMode?: "auto" | "manual";
   percentComplete: number;
   plannedQuantity?: number | null;
   quantityUnit?: string | null;

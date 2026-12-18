@@ -4,8 +4,10 @@ import type {
   ActivityEventRow,
   ActivityRow,
   ActivityStatus,
+  ConstraintType,
   Culpability,
   Currency,
+  SchedulingMode,
   DelayReasonRow,
 } from "./types.ts";
 
@@ -36,7 +38,9 @@ export interface NewActivityRecord {
   baseline_end_at?: string | null;
   is_milestone?: boolean;
   source?: string;
-  created_by_id: string | null;
+  created_by_id: string | null;  constraint_type?: ConstraintType;
+  constraint_date?: string | null;
+  scheduling_mode?: SchedulingMode;
 }
 
 export interface ActivityUpdatePatch {
@@ -61,7 +65,9 @@ export interface ActivityUpdatePatch {
   baseline_start_at?: string | null;
   baseline_end_at?: string | null;
   parent_activity_id?: string | null;
-  outline_level?: number | null;
+  outline_level?: number | null;  constraint_type?: ConstraintType;
+  constraint_date?: string | null;
+  scheduling_mode?: SchedulingMode;
 }
 
 export interface NewActivityEventRecord {

@@ -28,6 +28,9 @@
     "@aws-sdk/lib-storage": "^3.1057.0",
     "@aws-sdk/s3-request-presigner": "3.1057.0",
     "@better-auth/expo": "1.6.22",
+    "@buildpanda/gantt": "file:../gantt",
+    "@buildpanda/rich-content": "file:../rich-content",
+    "@buildpanda/voice-actions": "file:../voice-actions",
     "@byteink/mppjs": "^0.1.5",
     "@fastify/ajv-compiler": "^4.0.5",
     "@fastify/cors": "^11.0.0",
@@ -67,9 +70,7 @@
     "web-ifc": "0.0.77",
     "web-push": "^3.6.7",
     "xlsx": "^0.18.5",
-    "zod": "^4.4.3",
-    "@buildpanda/voice-actions": "file:../voice-actions",
-    "@buildpanda/rich-content": "file:../rich-content"
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/geoip-lite": "^1.4.4",

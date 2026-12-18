@@ -438,70 +438,6 @@ input[type="radio"] {
   --wx-gantt-milestone-border-radius: 3px;
 }
 
-/* ─── Programme of work chart ────────────────────────────────────────────────
-   Flat, square bars on a faint ruled grid, in the app's own type. The bars are
-   the only colour: a muted blue for milestones and summaries, a muted green for
-   work, an amber outline for a delay. Everything else stays grey so the eye
-   goes to the programme and not to the frame around it. Delay rows carry a `delay:` id
-   so they can be tinted without a custom row renderer. Scoped to the schedule
-   page; the pre-construction chart keeps the default look. */
-.bp-schedule .wx-willow-theme {
-  --wx-font-family: var(--font-sans);
-  --wx-font-size: 13px;
-  --wx-gantt-task-color: #4FAE7B;
-  --wx-gantt-task-fill-color: #4FAE7B;
-  --wx-gantt-task-border-color: #A8D9BD;
-  --wx-gantt-summary-color: #3E63B5;
-  --wx-gantt-summary-fill-color: #3E63B5;
-  --wx-gantt-summary-border-color: #8FA8DA;
-  --wx-gantt-milestone-color: #3E63B5;
-  --wx-gantt-bar-border-radius: 0px;
-  --wx-gantt-milestone-border-radius: 0px;
-  --wx-gantt-border: 1px solid #EEEEEE;
-  --wx-gantt-border-color: #EEEEEE;
-  font-family: var(--font-sans);
-}
-.bp-schedule .wx-bar:not(.e) {
-  height: 22px !important;
-  line-height: 22px !important;
-  margin-top: 5px;
-}
-.bp-schedule .wx-bar > .wx-content,
-.bp-schedule .wx-bar > [class*="-wrapper"],
-.bp-schedule .wx-bar > [class*="-marker"] {
-  display: none;
-}
-.bp-schedule .wx-bar[data-id^=":delay:"] {
-  background: #FFFBEB !important;
-  border: 1px solid #F0B675 !important;
-}
-.bp-schedule .wx-grid .wx-row[data-id^=":delay:"] {
-  background: #FFFBEB;
-}
-.bp-schedule .wx-grid .wx-row[data-id^=":delay:"] .wx-text,
-.bp-schedule .wx-grid .wx-row[data-id^=":delay:"] .wx-text > div {
-  font-style: italic;
-  color: #BB4D00;
-}
-.bp-schedule .wx-grid .wx-h-row:nth-child(2) {
-  background: #FAFAFA;
-}
-.bp-schedule .wx-grid .wx-header .wx-cell,
-.bp-schedule .wx-chart .wx-scale .wx-cell {
-  font-size: 12px;
-  font-weight: 500;
-  color: #737373;
-}
-/* the month is the one label in the header that carries weight */
-.bp-schedule .wx-chart .wx-scale .wx-row:first-child .wx-cell {
-  font-weight: 600;
-  color: #1E1E1E;
-}
-.bp-schedule .wx-grid .wx-row .wx-cell {
-  font-size: 13px;
-  color: #1E1E1E;
-}
-
 /* ─── Micro-interaction primitives ───────────────────────────────────────── */
 @keyframes search-slide-in {
   from { opacity: 0; transform: translateY(-8px) scale(0.97); }
@@ -670,3 +606,32 @@ input[type="radio"] {
     animation-duration: 1ms;
   }
 }
+
+/* The programme chart (@buildpanda/gantt) in BuildPanda's colours. Set on the frame and the Key popup too, so the key shares them. */
+.bp-gantt-frame,
+.bp-gantt-key,
+.bp-gantt-frame .bpg {
+  --bpg-font: var(--font-sans);
+  --bpg-text: #1e1e1e;
+  --bpg-muted: #737373;
+  --bpg-border: #eeeeee;
+  --bpg-line: #f3f3f3;
+  --bpg-head-bg: #fafafa;
+  --bpg-select: #e6edfd;
+  --bpg-focus: #004de7;
+  --bpg-bar: #6690e3;
+  --bpg-bar-edge: #004de7;
+  --bpg-progress: #00309a;
+  --bpg-critical: #e05252;
+  --bpg-critical-edge: #c72525;
+  --bpg-link: #4d6fb3;
+  --bpg-summary: #2b2f36;
+  --bpg-milestone: #2b2f36;
+  --bpg-baseline: #b3b8c1;
+  --bpg-float: #8a909a;
+  --bpg-muted-bar: #fffbeb;
+  --bpg-muted-edge: #f0b675;
+  --bpg-deadline: #2f7d3b;
+  --bpg-today: #c2410c;
+}
+.bp-gantt-frame .bpg { border: 0; }
