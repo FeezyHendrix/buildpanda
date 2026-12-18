@@ -31,6 +31,30 @@ function DropdownMenuItem({ children, onSelect, tone = "default", className, dis
   );
 }
 
+/** A menu item that switches something on or off and keeps the menu open, so several can be set in one go. */
+function DropdownMenuCheckboxItem({ children, checked, onCheckedChange }: { children: React.ReactNode; checked: boolean; onCheckedChange(checked: boolean): void }) {
+  return (
+    <Menu.CheckboxItem
+      checked={checked}
+      onCheckedChange={onCheckedChange}
+      closeOnClick={false}
+      className="flex w-full cursor-pointer items-center gap-2 bg-white px-4 py-2 text-caption-m text-[#1E1E1E] outline-none transition-colors hover:bg-[#F5F5F5] data-[highlighted]:bg-[#F5F5F5]"
+    >
+      <span className="flex size-4 items-center justify-center">
+        <Menu.CheckboxItemIndicator className="flex">
+          <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+        </Menu.CheckboxItemIndicator>
+      </span>
+      {children}
+    </Menu.CheckboxItem>
+  );
+}
+
+/** A small heading over a group of menu items. */
+function DropdownMenuLabel({ children }: { children: React.ReactNode }) {
+  return <div className="px-4 pb-0.5 pt-1.5 text-caption-m font-semibold text-grey-450">{children}</div>;
+}
+
 function DropdownMenuSeparator({ className }: { className?: string }) {
   return <div className={cn("my-1 h-px bg-[#EBEBEB]", className)} role="separator" />;
 }
@@ -101,5 +125,7 @@ export {
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
 };

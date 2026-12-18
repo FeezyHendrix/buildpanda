@@ -7,7 +7,7 @@ import "@buildpanda/gantt/gantt.css";
 import { Button } from "@/components/atoms/button";
 import type { ProgrammeSchedule } from "@/api/programme-schedule";
 import { DEFAULT_CALENDAR } from "./schedule-gantt-data";
-import { EditButtons, ScheduleChartToolbar, ScheduleLegend, type ChartView, type OptionalColumn } from "./schedule-chart-toolbar";
+import { EditButtons, ScheduleChartToolbar, type ChartView, type OptionalColumn } from "./schedule-chart-toolbar";
 import { ScheduleTaskPanel } from "./schedule-task-panel";
 import type { TaskStory } from "./schedule-reason";
 
@@ -94,15 +94,15 @@ interface ScheduleChartProps {
 }
 
 /**
- * The programme chart in its frame: the controls, a notice when saved dates
- * no longer follow their links, the legend, the chart, and the panel that
- * says why the selected task is where it is. Editing is wired only for
+ * The programme chart in its frame: one row of controls, a notice when saved
+ * dates no longer follow their links, the chart, and a line that says why the
+ * selected task is where it is. Editing is wired only for
  * schedule managers.
  */
 export function ScheduleChart({ rows, schedule, canEdit, editor, reschedule, preview, storyFor, onAddTask, onOpen }: ScheduleChartProps) {
   const gantt = useRef<GanttHandle>(null);
   const [view, setView] = useState<ChartView>(() => ({
-    zoom: "week", criticalOnly: false, allLinks: false, showFloat: true, showBaseline: true, columns: savedColumns(),
+    zoom: "week", criticalOnly: false, allLinks: true, showFloat: false, showBaseline: true, columns: savedColumns(),
   }));
   const [selected, setSelected] = useState<string | null>(null);
   const today = localToday();
@@ -131,14 +131,6 @@ export function ScheduleChart({ rows, schedule, canEdit, editor, reschedule, pre
         edit={canEdit ? <EditButtons undo={editor.undo} redo={editor.redo} canUndo={editor.canUndo} canRedo={editor.canRedo} onAdd={onAddTask ? () => onAddTask(selected) : undefined} /> : null}
       />
       {schedule ? <OutOfStep schedule={schedule} canEdit={canEdit} rescheduling={reschedule.pending} onReschedule={reschedule.run} /> : null}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-        <p className="text-sm text-grey-450">
-          {canEdit
-            ? "Click a bar to see why it is there. Drag a bar to move it, drag its right end to change its length, and drag from a dot onto another bar to link them."
-            : "Click a bar to see why it is there. Red bars drive the finish: any slip there moves it."}
-        </p>
-        <ScheduleLegend />
-      </div>
       <div>
         <Gantt
           ref={gantt}
@@ -152,7 +144,7 @@ export function ScheduleChart({ rows, schedule, canEdit, editor, reschedule, pre
           showBaseline={view.showBaseline}
           links={view.allLinks ? "all" : "selected"}
           readOnly={!canEdit}
-          height={story ? "min(46dvh, 500px)" : "min(72dvh, 760px)"}
+          height="min(72dvh, 760px)"
           selectedId={selected}
           onSelect={setSelected}
           onMove={editor.move}
