@@ -70,6 +70,7 @@ export const TOOL_PERMISSIONS: Record<string, ToolPermission | null> = {
   get_activity_progress: { resource: "schedule", action: "view" },
   get_escalations_and_visitors: { resource: "dailyLog", action: "view" },
   get_possible_delays: { resource: "schedule", action: "view" },
+  get_critical_path: { resource: "schedule", action: "view" },
   get_inspections: { resource: "inspections", action: "view" },
   get_risks: { resource: "risks", action: "view" },
   get_permits: { resource: "permits", action: "view" },

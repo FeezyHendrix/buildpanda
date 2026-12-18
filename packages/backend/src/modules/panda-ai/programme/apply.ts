@@ -246,6 +246,9 @@ export async function applyProgramme(
           status: activityStatus(activity.percentComplete),
           planned_start_at: activity.startAt,
           planned_end_at: activity.endAt,
+          // Kept as the file had it: start no earlier than, as a typed start is in Microsoft Project.
+          constraint_type: "SNET",
+          constraint_date: activity.startAt,
           worker_count_planned: 0,
           notes: null,
           wbs_code: activity.wbsCode,

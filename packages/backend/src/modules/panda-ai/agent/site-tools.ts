@@ -18,6 +18,7 @@ import { dailyLogRecordsRepository } from "../../daily-log-records/repository.ts
 import { toEscalation } from "../../daily-log-records/service.ts";
 import { possibleDelaysRepository } from "../../possible-delays/repository.ts";
 import { toPossibleDelay } from "../../possible-delays/service.ts";
+import { buildActivityServices } from "../../activities/wiring.ts";
 
 const WORK_RECORD_SECTIONS = [
   { key: "activity", resource: "schedule", action: "view" },
@@ -150,6 +151,24 @@ export function siteTools(): AgentTool[] {
       const rows = await possibleDelaysRepository(ctx.db).list(ctx.projectId);
       return {
         output: rows.slice(0, 40).map(toPossibleDelay).map((d) => ({ activity: d.activityName, reason: d.reasonName, summary: d.summary, words: d.evidence, writtenBy: d.writtenBy, logDate: d.logDate, daysLost: d.daysLost, status: d.status, decidedBy: d.decidedByName })),
+      };
+    }),
+
+    tool(fn("get_critical_path", "Get the programme as a schedule: the planned finish of the project, the activities on the critical path (no float, so any slip moves the finish), the activities with the least float, and the activities whose dates no longer follow their links. Float is in working days. Use for 'what is on the critical path', 'what can slip without delaying handover', 'how much float does X have', 'if X is late does the finish move', and before saying whether a delay entitles an extension of time."), async (ctx) => {
+      const programme = await buildActivityServices(ctx.db).scheduler.compute(ctx.projectId);
+      if (!programme) return { output: { message: "The programme has no activities yet." } };
+      const names = new Map(programme.rows.map((row) => [row.id, row.name]));
+      const tasks = programme.result.tasks.filter((t) => !t.summary);
+      const named = (t: (typeof tasks)[number]) => ({ activity: names.get(t.id), start: t.start, finish: t.finish, totalFloatDays: t.totalFloat, freeFloatDays: t.freeFloat });
+      return {
+        output: {
+          projectStart: programme.result.projectStart,
+          projectFinish: programme.result.projectFinish,
+          critical: tasks.filter((t) => t.critical).map(named).slice(0, 60),
+          leastFloat: tasks.filter((t) => !t.critical).sort((a, b) => a.totalFloat - b.totalFloat).slice(0, 15).map(named),
+          outOfStep: programme.outOfStep.map((row) => row.name).slice(0, 20),
+          problems: programme.result.problems.map((p) => ({ activity: names.get(p.taskId), problem: p.message })).slice(0, 20),
+        },
       };
     }),
 

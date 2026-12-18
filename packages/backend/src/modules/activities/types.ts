@@ -7,6 +7,8 @@ export interface ActivitiesDeps {
   calendarFor?(projectId: string): Promise<WorkingCalendar>;
   /** Told when a person's edit changes an activity's percentage, so the change is kept on record. */
   onPercentChange?(change: { projectId: string; activityId: string; before: number; after: number; actorId: string | null }): Promise<void>;
+  /** Places the programme from its links and constraints after an edit that can move it. */
+  reschedule?(projectId: string, context: { actorId: string | null; summary: string }): Promise<unknown>;
 }
 
 export type ActivityStatus = "Planned" | "InProgress" | "Completed" | "Cancelled";
@@ -14,6 +16,13 @@ import type { CurrencyCode } from "../../lib/currencies.ts";
 export type Currency = CurrencyCode;
 
 export type DependencyType = "FS" | "SS" | "FF" | "SF";
+
+/** When an activity may be placed, as in Microsoft Project (see @buildpanda/gantt). */
+export const CONSTRAINT_TYPES = ["ASAP", "SNET", "SNLT", "FNET", "FNLT", "MSO", "MFO"] as const;
+export type ConstraintType = (typeof CONSTRAINT_TYPES)[number];
+/** auto: placed by its links and constraint; manual: keeps the dates it was given. */
+export const SCHEDULING_MODES = ["auto", "manual"] as const;
+export type SchedulingMode = (typeof SCHEDULING_MODES)[number];
 
 export interface ActivityDependency {
   activityId: string;
@@ -80,6 +89,9 @@ export interface Activity {
   outlineLevel: number | null;
   parentActivityId: string | null;
   predecessors: ActivityDependency[];
+  constraintType: ConstraintType;
+  constraintDate: string | null;
+  schedulingMode: SchedulingMode;
   percentComplete: number;
   /** What the activity will produce, e.g. 140 m2 of blockwork; drives progress when the project measures by quantity. */
   plannedQuantity: number | null;
@@ -119,6 +131,9 @@ export interface ActivityRow {
   outline_level: number | null;
   parent_activity_id: string | null;
   predecessors: ActivityDependency[] | string;
+  constraint_type?: ConstraintType;
+  constraint_date?: Date | string | null;
+  scheduling_mode?: SchedulingMode;
   percent_complete: string | number;
   planned_quantity?: string | number | null;
   quantity_unit?: string | null;
@@ -205,6 +220,9 @@ export interface CreateActivityInput {
   baselineEndAt?: string | null;
   isMilestone?: boolean;
   source?: string;
+  constraintType?: ConstraintType;
+  constraintDate?: string | null;
+  schedulingMode?: SchedulingMode;
 }
 
 export interface UpdateActivityInput {
@@ -228,6 +246,11 @@ export interface UpdateActivityInput {
   quantityUnit?: string | null;
   plannedHours?: number | null;
   isMilestone?: boolean;
+  constraintType?: ConstraintType;
+  constraintDate?: string | null;
+  schedulingMode?: SchedulingMode;
+  /** Working days; the planned finish is worked out on the project's calendar. */
+  durationWorkingDays?: number;
 }
 
 export interface RaiseDelayInput {

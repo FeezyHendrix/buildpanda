@@ -51,6 +51,12 @@ export const predecessorsSchema = {
   },
 } as const;
 
+const constraintProps = {
+  constraintType: { type: "string", enum: ["ASAP", "SNET", "SNLT", "FNET", "FNLT", "MSO", "MFO"] },
+  constraintDate: { type: ["string", "null"], minLength: 1, maxLength: 40 },
+  schedulingMode: { type: "string", enum: ["auto", "manual"] },
+} as const;
+
 export const createActivityBody = {
   type: "object",
   required: ["name", "activityType", "plannedStartAt", "plannedEndAt"],
@@ -73,6 +79,7 @@ export const createActivityBody = {
     quantityUnit: { type: ["string", "null"], maxLength: 30 },
     plannedHours: { type: ["number", "null"], minimum: 0 },
     isMilestone: { type: "boolean" },
+    ...constraintProps,
   },
 } as const;
 
@@ -98,6 +105,8 @@ export const updateActivityBody = {
     quantityUnit: { type: ["string", "null"], maxLength: 30 },
     plannedHours: { type: ["number", "null"], minimum: 0 },
     isMilestone: { type: "boolean" },
+    ...constraintProps,
+    durationWorkingDays: { type: "integer", minimum: 0, maximum: 3650 },
   },
 } as const;
 

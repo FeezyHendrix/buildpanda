@@ -1,0 +1,41 @@
+{
+  "name": "@buildpanda/gantt",
+  "version": "0.1.0",
+  "description": "A critical path scheduling engine and a Microsoft Project style Gantt chart for React.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react/index.ts",
+    "./gantt.css": "./src/react/gantt.css"
+  },
+  "typesVersions": {
+    "*": {
+      "react": [
+        "./src/react/index.ts"
+      ]
+    }
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/engine/schedule.test.ts"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "~5.7.0",
+    "@types/node": "^22.0.0"
+  }
+}

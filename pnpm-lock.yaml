@@ -130,6 +130,9 @@ importers:
       '@better-auth/expo':
         specifier: 1.6.22
         version: 1.6.22(ee02ecd6cb0d1f3424a2aa822cb77072)
+      '@buildpanda/gantt':
+        specifier: file:../gantt
+        version: file:packages/gantt(react@19.2.4)
       '@buildpanda/rich-content':
         specifier: file:../rich-content
         version: link:../rich-content
@@ -372,6 +375,9 @@ importers:
       '@base-ui/react':
         specifier: ^1.6.0
         version: 1.6.0(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      '@buildpanda/gantt':
+        specifier: file:../gantt
+        version: file:packages/gantt(react@19.2.4)
       '@buildpanda/rich-content':
         specifier: file:../rich-content
         version: link:../rich-content
@@ -520,6 +526,22 @@ importers:
       vite:
         specifier: ^6.4.4
         version: 6.4.5(@types/node@26.0.0)(jiti@2.6.1)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1)
+
+  packages/gantt:
+    dependencies:
+      react:
+        specifier: '>=18'
+        version: 19.2.3
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.19.15
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.2.14
+      typescript:
+        specifier: ~5.7.0
+        version: 5.7.3
 
   packages/mobile:
     dependencies:
@@ -1842,6 +1864,14 @@ packages:
 
   '@better-fetch/fetch@1.3.1':
     resolution: {integrity: sha512-ABkD1WhyfPZprKRQI3bhATjeiFuNWC9PXhfGWqL+sg/gKrM977oFrYkdb4msM3hgUGonr7KlOsOFT5TU2rht9g==}
+
+  '@buildpanda/gantt@file:packages/gantt':
+    resolution: {directory: packages/gantt, type: directory}
+    peerDependencies:
+      react: '>=18'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@buildpanda/rich-content@file:packages/rich-content':
     resolution: {directory: packages/rich-content, type: directory}
@@ -11575,6 +11605,10 @@ snapshots:
       '@noble/hashes': 2.0.1
 
   '@better-fetch/fetch@1.3.1': {}
+
+  '@buildpanda/gantt@file:packages/gantt(react@19.2.4)':
+    optionalDependencies:
+      react: 19.2.4
 
   '@buildpanda/rich-content@file:packages/rich-content': {}
 

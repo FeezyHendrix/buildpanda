@@ -3,7 +3,12 @@ import { CreateActivityDialog } from "@/components/molecules/create-activity-dia
 import { useCreateActivity } from "@/hooks/use-activities";
 import { errorMessage } from "@/lib/api-error";
 import type { Activity, ProjectPhase } from "@/lib/project-types";
-import type { AddRowTarget } from "../use-schedule-editor";
+
+/** The row a new task goes beside (an activity) or under (a stage). */
+export interface AddRowTarget {
+  target?: string | number;
+  mode?: string;
+}
 
 /**
  * The form behind the chart's "+": a new work item under (or beside) the row it

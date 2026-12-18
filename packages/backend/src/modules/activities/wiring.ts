@@ -9,6 +9,8 @@ import { keyDatesService } from "../key-dates/service.ts";
 import { activitiesRepository } from "./repository.ts";
 import { activitiesService } from "./service.ts";
 import { delaysService } from "./delays.ts";
+import { programmeScheduler } from "./scheduler.ts";
+import type { ShiftedActivity } from "./types.ts";
 import { runProgressRecompute } from "./progress-job.ts";
 import { activityProgressRepository } from "../activity-progress/repository.ts";
 import { recordManualChange } from "../activity-progress/service.ts";
@@ -27,6 +29,12 @@ export function buildActivityServices(db: Knex, queue?: Pick<QueueManager, "enqu
     const row = await repository.projectCalendar(projectId);
     return toCalendar(row?.working_days, row?.holidays);
   };
+  // A programme move carries its non-contractual key dates with it; the
+  // key-dates module owns that rule, so it runs through its service.
+  const onActivitiesShifted = async (projectId: string, moves: ShiftedActivity[]) => {
+    await keyDates.shiftForActivityMoves(projectId, moves.map((m) => ({ id: m.id, days: m.days })));
+  };
+  const scheduler = programmeScheduler({ repository, calendarFor, onActivitiesShifted });
   const service = activitiesService(
     repository,
     // Synchronous on purpose: interactive edits must see progress_percent
@@ -39,19 +47,17 @@ export function buildActivityServices(db: Knex, queue?: Pick<QueueManager, "enqu
       calendarFor,
       // A person's edit to the % joins the progress record next to the log readings.
       onPercentChange: (change) => recordManualChange(activityProgressRepository(db), change),
+      reschedule: (projectId, context) => scheduler.reschedule(projectId, context),
     },
   );
   const delays = delaysService(repository, {
     calendarFor,
-    // A programme move carries its non-contractual key dates with it; the
-    // key-dates module owns that rule, so it runs through its service.
-    onActivitiesShifted: async (projectId, moves) => {
-      await keyDates.shiftForActivityMoves(
-        projectId,
-        moves.map((m) => ({ id: m.id, days: m.days })),
-      );
+    onActivitiesShifted,
+    afterShift: async (projectId, activityId, context) => {
+      await scheduler.pinStart(activityId);
+      await scheduler.reschedule(projectId, context);
     },
   });
 
-  return { service, delays, repository, calendarFor, flush: notifications.flush };
+  return { service, delays, scheduler, repository, calendarFor, flush: notifications.flush };
 }

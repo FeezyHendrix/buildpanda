@@ -145,6 +145,8 @@ export function programmeToSeed(
         status: "Planned",
         planned_start_at: task.startAt,
         planned_end_at: task.finishAt,
+        constraint_type: "SNET" as const,
+        constraint_date: task.startAt,
         worker_count_planned: 0,
         notes: task.basis,
         wbs_code: task.wbsCode,

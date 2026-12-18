@@ -5,6 +5,7 @@ import type {
   ActivityDependency,
   ActivityEvent,
   ActivityStatus,
+  ConstraintType,
   Culpability,
   Currency,
 } from "@/lib/project-types";
@@ -49,6 +50,11 @@ export interface UpdateActivityInput {
   quantityUnit?: string | null;
   plannedHours?: number | null;
   isMilestone?: boolean;
+  constraintType?: ConstraintType;
+  constraintDate?: string | null;
+  schedulingMode?: "auto" | "manual";
+  /** Working days; the server sets the finish on the project's calendar. */
+  durationWorkingDays?: number;
 }
 export interface DeleteActivityInput {
   projectId: string;

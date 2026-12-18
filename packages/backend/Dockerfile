@@ -14,15 +14,17 @@ COPY tsconfig.shared.json /tsconfig.shared.json
 FROM base AS dev
 COPY packages/rich-content /rich-content
 COPY packages/voice-actions /voice-actions
+COPY packages/gantt /gantt
 COPY packages/backend/package.json ./
 # Railway builds each service in isolation. npm 10 can crash while resolving
 # `file:` workspace packages there, so install registry dependencies first and
 # then place the copied shared source at the package's normal resolution path.
-RUN node -e "const fs=require('fs');const p=require('./package.json');delete p.dependencies['@buildpanda/rich-content'];delete p.dependencies['@buildpanda/voice-actions'];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')" \
+RUN node -e "const fs=require('fs');const p=require('./package.json');delete p.dependencies['@buildpanda/rich-content'];delete p.dependencies['@buildpanda/voice-actions'];delete p.dependencies['@buildpanda/gantt'];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')" \
   && npm install --include=optional --os=linux --cpu=x64 --libc=glibc --legacy-peer-deps \
   && mkdir -p node_modules/@buildpanda \
   && cp -R /rich-content node_modules/@buildpanda/rich-content \
-  && cp -R /voice-actions node_modules/@buildpanda/voice-actions
+  && cp -R /voice-actions node_modules/@buildpanda/voice-actions \
+  && cp -R /gantt node_modules/@buildpanda/gantt
 COPY packages/backend ./
 EXPOSE 3000
 CMD ["npx", "tsx", "watch", "src/server.ts"]
@@ -30,12 +32,14 @@ CMD ["npx", "tsx", "watch", "src/server.ts"]
 FROM base AS build
 COPY packages/rich-content /rich-content
 COPY packages/voice-actions /voice-actions
+COPY packages/gantt /gantt
 COPY packages/backend/package.json ./
-RUN node -e "const fs=require('fs');const p=require('./package.json');delete p.dependencies['@buildpanda/rich-content'];delete p.dependencies['@buildpanda/voice-actions'];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')" \
+RUN node -e "const fs=require('fs');const p=require('./package.json');delete p.dependencies['@buildpanda/rich-content'];delete p.dependencies['@buildpanda/voice-actions'];delete p.dependencies['@buildpanda/gantt'];fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')" \
   && npm install --include=optional --os=linux --cpu=x64 --libc=glibc --legacy-peer-deps \
   && mkdir -p node_modules/@buildpanda \
   && cp -R /rich-content node_modules/@buildpanda/rich-content \
-  && cp -R /voice-actions node_modules/@buildpanda/voice-actions
+  && cp -R /voice-actions node_modules/@buildpanda/voice-actions \
+  && cp -R /gantt node_modules/@buildpanda/gantt
 COPY packages/backend ./
 # No entry list here: a positional argument replaces the `entry` map in
 # tsup.config.ts, which is what silently dropped the calculation worker from a
@@ -50,11 +54,13 @@ ENV NODE_ENV=production
 COPY --from=build /app/package.json ./
 COPY --from=build /rich-content /rich-content
 COPY --from=build /voice-actions /voice-actions
+COPY --from=build /gantt /gantt
 RUN npm install --omit=dev --include=optional --os=linux --cpu=x64 --libc=glibc \
   && rm -rf node_modules/@buildpanda \
   && mkdir -p node_modules/@buildpanda
 COPY --from=build /app/node_modules/@buildpanda/rich-content ./node_modules/@buildpanda/rich-content
 COPY --from=build /app/node_modules/@buildpanda/voice-actions ./node_modules/@buildpanda/voice-actions
+COPY --from=build /app/node_modules/@buildpanda/gantt ./node_modules/@buildpanda/gantt
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/knexfile.ts ./knexfile.ts
 COPY --from=build /app/src ./src

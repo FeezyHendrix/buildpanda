@@ -6,6 +6,7 @@ import { baselineOnFirstMove, plannedDatesMove, recordProgrammeEdit } from "./pr
 import { programmeToMspdiXml } from "./programme-export.ts";
 import { buildDelay } from "./delay-mapper.ts";
 import { createsDependencyLoop } from "./cascade.ts";
+import { constraintForCreate, constraintForUpdate, finishForDuration, touchesSchedule } from "./constraint-input.ts";
 import type {
   Activity,
   ActivityDelay,
@@ -192,6 +193,7 @@ export function activitiesService(
         outline_level: input.outlineLevel ?? (parent ? (parent.outline_level ?? 1) + 1 : null),
         parent_activity_id: parent?.id ?? null,
         predecessors: JSON.stringify(input.predecessors ?? []),
+        ...constraintForCreate(input),
         percent_complete: input.percentComplete ?? 0,
         planned_quantity: input.plannedQuantity ?? null,
         quantity_unit: input.quantityUnit?.trim() || null,
@@ -203,6 +205,9 @@ export function activitiesService(
         source: input.source ?? "manual",
         created_by_id: actor.id,
       });
+      if ((input.predecessors?.length ?? 0) > 0) {
+        await deps.reschedule?.(projectId, { actorId: actor.id, summary: `Placed after its links when ${row.name} was added` });
+      }
       await enqueueRecompute(projectId);
       notifyAssignee(row.assignee_id, projectId, row.name, actor.id, row.id);
       return buildOne(await loadProjectActivity(projectId, row.id));
@@ -215,6 +220,9 @@ export function activitiesService(
       actorId?: string,
     ): Promise<Activity> {
       const existing = await loadProjectActivity(projectId, activityId);
+      if (input.durationWorkingDays !== undefined) {
+        input = { ...input, plannedEndAt: finishForDuration(input.plannedStartAt ?? toIso(existing.planned_start_at), input.durationWorkingDays, await calendarFor(projectId)) };
+      }
 
       if (input.plannedStartAt && input.plannedEndAt) {
         assertChronology(input.plannedStartAt, input.plannedEndAt, "Planned");
@@ -259,6 +267,7 @@ export function activitiesService(
         }
         patch.predecessors = JSON.stringify(input.predecessors);
       }
+      Object.assign(patch, constraintForUpdate(existing, input));
       if (input.percentComplete !== undefined) patch.percent_complete = input.percentComplete;
       if (input.plannedQuantity !== undefined) patch.planned_quantity = input.plannedQuantity;
       if (input.quantityUnit !== undefined) patch.quantity_unit = input.quantityUnit?.trim() || null;
@@ -292,6 +301,10 @@ export function activitiesService(
         notifyAssignee(updated.assignee_id, projectId, updated.name, actorId ?? "", updated.id);
       }
 
+      if (touchesSchedule(existing, input)) {
+        await deps.reschedule?.(projectId, { actorId: actorId ?? null, summary: `Moved by its links after ${updated.name} changed` });
+      }
+
       const affectsSchedule =
         input.plannedStartAt !== undefined ||
         input.plannedEndAt !== undefined ||
@@ -308,6 +321,7 @@ export function activitiesService(
     async remove(projectId: string, activityId: string): Promise<void> {
       await loadProjectActivity(projectId, activityId);
       await repository.deleteActivity(activityId);
+      await deps.reschedule?.(projectId, { actorId: null, summary: "Moved by its links after an activity was removed" });
       await enqueueRecompute(projectId);
     },
 
