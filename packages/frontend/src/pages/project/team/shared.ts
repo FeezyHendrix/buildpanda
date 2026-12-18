@@ -2,6 +2,12 @@ import type { ProjectParticipant } from "@/lib/project-types";
 
 export const TEAM_PAGE_SIZE = 10;
 
+/** What the person looking at the team may do: manage the team, and (company owner or admin) change a company member's access. */
+export interface TeamViewer {
+  canManage: boolean;
+  isCompanyAdmin: boolean;
+}
+
 export type TeamTabId = "team" | "contacts";
 export const TEAM_TABS: readonly { id: TeamTabId; label: string }[] = [
   { id: "team", label: "Project Team" },

@@ -1,10 +1,7 @@
-import type { FastifyPluginAsync } from "fastify";
+import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import { ForbiddenError } from "../../lib/errors.ts";
 import { isWorkspaceAdmin } from "../../lib/authorization.ts";
-import { notificationsRepository } from "../notifications/repository.ts";
-import { notificationsService } from "../notifications/service.ts";
-import { projectMembersRepository } from "./repository.ts";
-import { projectMembersService } from "./service.ts";
+import { buildProjectMembers } from "./wiring.ts";
 
 const projectParams = { type: "object", required: ["id"], properties: { id: { type: "string" } }, additionalProperties: false } as const;
 const memberParams = {
@@ -16,18 +13,19 @@ const personSchema = {
   properties: { userId: { type: "string" }, name: { type: "string" }, email: { type: "string" }, workspaceRole: { type: "string" } },
 } as const;
 
+const grantsMap = { type: "object", additionalProperties: { type: "array", items: { type: "string" } } } as const;
+
+// Changing what one person can do on one project is the company's call: owner or admin only.
+async function requireCompanyAdmin(request: FastifyRequest<{ Params: { id: string } }>) {
+  const project = await request.requireProjectPermission(request.params.id, "participants", "manage");
+  if (!project.organization_id || !isWorkspaceAdmin(request.orgRoles.get(project.organization_id))) {
+    throw new ForbiddenError("Only a company owner or admin can change what someone can do on a project.");
+  }
+  return project;
+}
+
 const projectMembersRoutes: FastifyPluginAsync = async (fastify) => {
-  const notifications = notificationsService(notificationsRepository(fastify.db), fastify.queue);
-  const service = projectMembersService(projectMembersRepository(fastify.db), {
-    invalidateAccess: (userId) => fastify.accessCache.invalidate(userId),
-    notifyAdded: (userId, project, actorName) =>
-      notifications.notify(userId, "team_member_added", {
-        title: `${actorName} added you to ${project.name}`,
-        body: "You can now open the project and work on it with what your role allows.",
-        projectId: project.id,
-        ctaUrl: `/project/${project.id}/overview`,
-      }),
-  });
+  const service = buildProjectMembers(fastify.db, fastify.queue, (userId) => fastify.accessCache.invalidate(userId));
 
   fastify.get<{ Params: { id: string } }>(
     "/projects/:id/members/candidates",
@@ -62,12 +60,35 @@ const projectMembersRoutes: FastifyPluginAsync = async (fastify) => {
     { schema: { params: memberParams } },
     async (request) => {
       const project = await request.requireProjectPermission(request.params.id, "participants", "manage");
-      await service.remove(project.id, request.params.userId);
+      const user = request.requireAuth();
+      await service.remove(project.id, request.params.userId, { id: user.id, name: user.name });
       return { ok: true };
     },
   );
 
-  // Changing what one person can do on one project is the company's call: owner or admin only.
+  fastify.get<{ Params: { id: string; userId: string } }>(
+    "/projects/:id/members/:userId/access",
+    {
+      schema: {
+        params: memberParams,
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              userId: { type: "string" }, name: { type: "string" }, email: { type: "string" }, workspaceRole: { type: "string" },
+              grants: { anyOf: [grantsMap, { type: "null" }] },
+              rolePermissions: grantsMap,
+            },
+          },
+        },
+      },
+    },
+    async (request) => {
+      const project = await requireCompanyAdmin(request);
+      return service.access(project.id, request.params.userId);
+    },
+  );
+
   fastify.patch<{ Params: { id: string; userId: string }; Body: { grants: Record<string, string[]> | null } }>(
     "/projects/:id/members/:userId",
     {
@@ -80,11 +101,9 @@ const projectMembersRoutes: FastifyPluginAsync = async (fastify) => {
       },
     },
     async (request) => {
-      const project = await request.requireProjectPermission(request.params.id, "participants", "manage");
-      if (!project.organization_id || !isWorkspaceAdmin(request.orgRoles.get(project.organization_id))) {
-        throw new ForbiddenError("Only a company owner or admin can change what someone can do on a project.");
-      }
-      await service.adjust(project.id, request.params.userId, request.body.grants);
+      const project = await requireCompanyAdmin(request);
+      const user = request.requireAuth();
+      await service.adjust(project.id, request.params.userId, request.body.grants, { id: user.id, name: user.name });
       return { ok: true };
     },
   );

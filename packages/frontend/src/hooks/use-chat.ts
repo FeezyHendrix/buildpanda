@@ -1,16 +1,19 @@
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { channelKeys, messageKeys } from "./query-keys";
 import { chatApi } from "@/api/chat";
+import { useCanViewResource } from "./use-participants";
 import type { SendMessageInput, UpdateMembershipInput, CreateChannelInput } from "@/api/chat";
 
 const MESSAGE_PAGE_SIZE = 50;
 
 export function useProjectChannels(projectId: string | undefined | null) {
-  return useQuery({
+  const canView = useCanViewResource(projectId, "messages");
+  const query = useQuery({
     queryKey: channelKeys.project(projectId!),
     queryFn: () => chatApi.getProjectChannels(projectId!),
-    enabled: Boolean(projectId),
+    enabled: Boolean(projectId) && canView,
   });
+  return { ...query, data: canView ? query.data : undefined };
 }
 
 export function useChannelMessages(channelId: string | undefined | null) {

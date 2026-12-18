@@ -10,7 +10,7 @@ import { SimpleDropdown } from "@/components/molecules/simple-dropdown";
 import { useParticipants } from "@/hooks/use-participants";
 import type { ProjectParticipant } from "@/lib/project-types";
 import { ParticipantRow } from "./participant-row";
-import { TEAM_PAGE_SIZE, matchesTeamSearch, roleLabel } from "./shared";
+import { TEAM_PAGE_SIZE, matchesTeamSearch, roleLabel, type TeamViewer } from "./shared";
 
 type StatusFilter = "all" | "active" | "invited";
 const ALL_ROLES = "__all__";
@@ -22,11 +22,15 @@ const ALL_ROLES = "__all__";
  */
 export function ProjectTeamTab({
   projectId,
+  viewer,
   onEdit,
+  onEditAccess,
   onInvite,
 }: {
   projectId: string;
+  viewer: TeamViewer;
   onEdit: (participant: ProjectParticipant) => void;
+  onEditAccess: (participant: ProjectParticipant) => void;
   onInvite: () => void;
 }) {
   const { data: participants = [], isPending } = useParticipants(projectId);
@@ -113,7 +117,7 @@ export function ProjectTeamTab({
             icon={<Users />}
             title="No one else is on this project yet"
             description="Invite the client, your site team and consultants, and choose what each of them can see."
-            action={{ label: "Invite member", onClick: onInvite }}
+            action={viewer.canManage ? { label: "Invite member", onClick: onInvite } : undefined}
           />
         ) : (
           <EmptyState
@@ -140,7 +144,14 @@ export function ProjectTeamTab({
             </TableHead>
             <TableBody>
               {visible.map((p) => (
-                <ParticipantRow key={p.id} projectId={projectId} participant={p} onEdit={() => onEdit(p)} />
+                <ParticipantRow
+                  key={p.id}
+                  projectId={projectId}
+                  participant={p}
+                  viewer={viewer}
+                  onEdit={() => onEdit(p)}
+                  onEditAccess={() => onEditAccess(p)}
+                />
               ))}
             </TableBody>
           </Table>

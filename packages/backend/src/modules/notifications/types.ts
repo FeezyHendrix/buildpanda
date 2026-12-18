@@ -47,6 +47,8 @@ export const NOTIFICATION_TYPES = [
   { type: "risk_high_added", label: "A high-severity risk was added", group: "Project" },
   { type: "budget_overrun", label: "A budget category is over plan", group: "Payments" },
   { type: "team_member_added", label: "You were added to a project", group: "Project" },
+  { type: "project_access_changed", label: "What you can do on a project changed", group: "Project" },
+  { type: "project_access_removed", label: "You were taken off a project", group: "Project" },
   { type: "ai_health_drop", label: "Project health score dropped", group: "Project" },
   { type: "material_negative_stock", label: "Material stock went negative", group: "Materials" },
   { type: "material_low_stock", label: "Material is running low", group: "Materials" },

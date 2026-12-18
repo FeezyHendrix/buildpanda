@@ -14,3 +14,17 @@ export function companyPeopleOnProject(db: Knex, projectId: string, organization
         .orWhereExists(db("project_members as pm").whereRaw('pm.user_id = m."userId"').where("pm.project_id", projectId)),
     );
 }
+
+/**
+ * Someone who stops being a company owner or admin keeps the company projects
+ * they could see, as an added member of each, so a role change never takes a
+ * project away without anyone choosing to.
+ */
+export async function keepCompanyProjects(db: Knex, organizationId: string, userId: string): Promise<void> {
+  await db.raw(
+    `INSERT INTO project_members (project_id, user_id, organization_id)
+     SELECT p.id, ?, p.organization_id FROM projects p WHERE p.organization_id = ?
+     ON CONFLICT DO NOTHING`,
+    [userId, organizationId],
+  );
+}

@@ -226,7 +226,7 @@ export function OverviewKpis({ project, className }: { project: Project; classNa
       />
       <OverviewStatCard
         dataTour="construction-approvals"
-        pending={rfis.isPending}
+        pending={rfis.isLoading}
         label="Open Items"
         value={openItems}
         helper={

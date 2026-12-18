@@ -53,7 +53,8 @@ export function PermissionGroupCard({ title, rows, onToggle }: PermissionGroupCa
                   className={cn(
                     "h-6 rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-gray-900/10 disabled:cursor-not-allowed disabled:opacity-50",
                     action.selected
-                      ? "border-transparent bg-[#E6EDFD] text-primary"
+                      ? // A granted action that cannot be changed still reads as granted.
+                        "border-transparent bg-[#E6EDFD] text-primary disabled:bg-[#E6EDFD] disabled:!text-primary disabled:opacity-100"
                       : "border-[#EEEEEE] bg-white text-[#1E1E1E] hover:bg-[#F5F5F5]",
                   )}
                 >
