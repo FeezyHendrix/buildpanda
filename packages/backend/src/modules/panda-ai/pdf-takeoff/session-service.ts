@@ -128,7 +128,7 @@ export function sessionService({ repo, audit, staleLookup }: Deps) {
     async listSessionsForTakeoff(orgId: string, takeoffId: string, proposalId: string | null) {
       const rows = await repo.sessionsByTakeoff(orgId, takeoffId, proposalId);
       const counts = await repo.lineCountsForSessions(rows.map((r: PreconSessionRow) => r.id));
-      const sessions = rows.map((r: PreconSessionRow): PreconSession => ({ ...toSession(r), lines: counts.get(r.id) ?? { total: 0, verified: 0, attention: 0 } }));
+      const sessions = rows.map((r: PreconSessionRow): PreconSession => ({ ...toSession(r), lines: counts.get(r.id) ?? { total: 0, verified: 0, attention: 0, awaiting: 0 } }));
       return withStale(sessions, staleLookup);
     },
 
@@ -139,7 +139,7 @@ export function sessionService({ repo, audit, staleLookup }: Deps) {
     async listSessions(orgId: string, proposalId?: string) {
       const rows = await repo.sessionsByOrg(orgId, proposalId);
       const counts = await repo.lineCountsForSessions(rows.map((r: PreconSessionRow) => r.id));
-      const sessions = rows.map((r: PreconSessionRow): PreconSession => ({ ...toSession(r), lines: counts.get(r.id) ?? { total: 0, verified: 0, attention: 0 } }));
+      const sessions = rows.map((r: PreconSessionRow): PreconSession => ({ ...toSession(r), lines: counts.get(r.id) ?? { total: 0, verified: 0, attention: 0, awaiting: 0 } }));
       return withStale(sessions, staleLookup);
     },
 

@@ -14,5 +14,6 @@ export interface UploadedFileRow {
   mime_type: string;
   size_bytes: number | string;
   storage_path: string;
+  content_sha256?: string | null;
   created_at: Date | string;
 }

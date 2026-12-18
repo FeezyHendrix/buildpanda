@@ -9,6 +9,7 @@ export interface NewUploadedFileRecord {
   mime_type: string;
   size_bytes: number;
   storage_path: string;
+  content_sha256?: string | null;
 }
 
 export function filesRepository(db: Knex) {

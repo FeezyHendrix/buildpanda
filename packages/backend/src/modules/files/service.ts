@@ -99,6 +99,7 @@ export function filesService(repository: FilesRepository) {
         mime_type: incoming.mimeType,
         size_bytes: stored.sizeBytes,
         storage_path: stored.storagePath,
+        content_sha256: stored.contentSha256,
       });
       return toFile(row);
     },

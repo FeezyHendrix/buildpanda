@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 import {
   AbortMultipartUploadCommand,
@@ -61,6 +62,8 @@ export async function throughStorage<T>(operation: () => Promise<T>, message: st
 export interface StoredFile {
   storagePath: string;
   sizeBytes: number;
+  /** sha256 of the bytes as stored, in hex: how two uploads of one file are recognised. */
+  contentSha256: string;
 }
 
 let clientPromise: Promise<S3Client> | null = null;
@@ -124,10 +127,12 @@ async function getClient(): Promise<S3Client> {
 
 class CountingPassThrough extends Readable {
   bytes = 0;
+  readonly hash = createHash("sha256");
   constructor(source: NodeJS.ReadableStream) {
     super();
     source.on("data", (chunk: Buffer) => {
       this.bytes += chunk.length;
+      this.hash.update(chunk);
       this.push(chunk);
     });
     source.on("end", () => this.push(null));
@@ -162,7 +167,7 @@ export async function saveStream(
     throw new PayloadTooLargeError(`The file is larger than the ${Math.round(config.uploads.maxFileBytes / 1024 / 1024)} MB limit.`);
   }
 
-  return { storagePath: key, sizeBytes: counter.bytes };
+  return { storagePath: key, sizeBytes: counter.bytes, contentSha256: counter.hash.digest("hex") };
 }
 
 export async function openStoredFile(

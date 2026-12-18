@@ -1,3 +1,5 @@
+import type { TenderColumns, TenderFields } from "./tender-types.ts";
+
 export const PROPOSAL_STATUSES = [
   "New",
   "Preparing",
@@ -63,7 +65,7 @@ export type PlanDiscipline = (typeof PLAN_DISCIPLINES)[number];
 export const PLAN_REVISION_STATUSES = ["current", "superseded"] as const;
 export type PlanRevisionStatus = (typeof PLAN_REVISION_STATUSES)[number];
 
-export interface ProposalRow {
+export interface ProposalRow extends TenderColumns {
   id: string;
   org_id: string;
   lead_id: string | null;
@@ -84,7 +86,7 @@ export interface ProposalRow {
   updated_at: string;
 }
 
-export interface Proposal {
+export interface Proposal extends TenderFields {
   id: string;
   orgId: string;
   leadId: string | null;
@@ -344,6 +346,8 @@ export interface ResponseEvidence {
 // here so every importer keeps its existing path.
 export type * from "./plan-types.ts";
 export * from "./plan-types.ts";
+export type * from "./tender-types.ts";
+export * from "./tender-types.ts";
 export type * from "./convert-types.ts";
 export * from "./convert-types.ts";
 export type * from "./template-types.ts";

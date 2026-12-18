@@ -12,7 +12,7 @@ import type {
 
 type WhtRate = (typeof WHT_RATES)[number];
 
-const PERCENT_TOLERANCE = 0.01;
+export const PERCENT_TOLERANCE = 0.01;
 
 // Pure rules, exported so the tests can hit them without a repository.
 

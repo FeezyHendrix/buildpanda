@@ -47,6 +47,9 @@ export function preconstructionAgentRepository(db: Knex) {
           "p.id as proposal_id",
           "p.title as proposal_title",
           "p.currency",
+          "p.bid_decision",
+          "p.due_at",
+          "p.due_timezone",
         )
         .first();
       if (!estimate) return null;

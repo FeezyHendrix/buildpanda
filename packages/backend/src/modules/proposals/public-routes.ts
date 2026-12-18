@@ -145,7 +145,7 @@ const publicProposalRoutes: FastifyPluginAsync = async (fastify) => {
         await notifications.notify(userId, "proposal_responded", {
           title: `${responderName} ${verb} ${proposal.numberLabel}`,
           body: message ? `${proposal.title}: "${message}"` : proposal.title,
-          ctaUrl: `/sales/proposals/${proposal.id}`,
+          ctaUrl: `/precon/estimates/${proposal.id}/proposal`,
           entityId: proposal.id,
         }).catch((err) => fastify.log.error({ err }, "Failed to notify about the proposal response"));
       }
@@ -158,7 +158,7 @@ const publicProposalRoutes: FastifyPluginAsync = async (fastify) => {
           clientName: responderName,
           proposalTitle: proposal.title,
           proposalNumber: proposal.numberLabel,
-          shareUrl: `${config.mail.appUrl}/sales/proposals/${proposal.id}`,
+          shareUrl: `${config.mail.appUrl}/precon/estimates/${proposal.id}/proposal`,
         });
         void sendEmail({ to: notifyEmail, ...tpl }).catch((err) =>
           fastify.log.error({ err }, "Failed to send proposal response email"),

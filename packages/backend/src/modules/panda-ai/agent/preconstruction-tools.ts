@@ -1,3 +1,6 @@
+import { basisOf, manifestOf } from "../../proposals/basis.ts";
+import { plansRepository } from "../../proposals/plans-repository.ts";
+import { tenderRepository } from "../../proposals/tender-repository.ts";
 import { GET_PRECON_BOQ_DESCRIPTION, preconBoqLines } from "./precon-boq.ts";
 import { preconWorkbookNotes } from "./precon-workbook.ts";
 import { agentRepository } from "./repository.ts";
@@ -49,13 +52,29 @@ export function preconstructionTools(): AgentTool[] {
       };
     }),
 
-    tool(fn("get_estimate", "Get the accepted estimate this project was converted from: revision, status, contract total, contingency and tax, every priced line (group, description, quantity, unit, rate, total) and the agreed payment stages (label and percent of contract). Use for 'what did we agree with the client', 'what was priced for X', 'what are the payment stages', or contract sum questions. Rates here are the client-facing agreed rates, not live spend."), async (ctx) => {
+    tool(fn("get_estimate", "Get the accepted estimate this project was converted from: revision, status, contract total, contingency and tax, every priced line (group, description, quantity, unit, rate, total) and the agreed payment stages (label and percent of contract). Also the tender record behind it: the bid decision, when the tender was due, and whether the document basis it was priced on was confirmed (and by whom, when, on how many documents). Use for 'what did we agree with the client', 'what was priced for X', 'what are the payment stages', 'was the drawing set confirmed', or contract sum questions. Rates here are the client-facing agreed rates, not live spend."), async (ctx) => {
       const repo = agentRepository(ctx.db);
       const result = await repo.acceptedEstimate(ctx.projectId);
       if (!result) return { output: { estimate: null, note: "No estimate is linked to this project." } };
       const { estimate, items, schedule } = result;
+      const [plans, confirmed] = await Promise.all([
+        plansRepository(ctx.db).listPlans(estimate.proposal_id),
+        tenderRepository(ctx.db).latestBasisConfirmation(estimate.proposal_id),
+      ]);
+      const basis = basisOf(manifestOf(plans), confirmed);
       return {
         output: {
+          bidDecision: estimate.bid_decision ?? null,
+          tenderDueAt: estimate.due_at ? new Date(estimate.due_at).toISOString() : null,
+          tenderDueTimezone: estimate.due_timezone ?? null,
+          documentBasis: {
+            state: basis.state,
+            currentDocuments: basis.currentCount,
+            confirmedAt: basis.confirmation?.confirmedAt ?? null,
+            confirmedBy: basis.confirmation?.confirmedByName ?? null,
+            confirmedDocuments: basis.confirmation?.documentCount ?? null,
+            changedSinceConfirmed: basis.changes,
+          },
           proposalTitle: estimate.proposal_title,
           revision: `Rev ${estimate.revision_no}`,
           status: estimate.status,

@@ -8,12 +8,14 @@ import { plansRepository } from "./plans-repository.ts";
 import { estimateItemsRepository } from "./estimate-items-repository.ts";
 import { estimatesRepository } from "./estimates-repository.ts";
 import { proposalCommentsRepository } from "./proposal-comments-repository.ts";
+import { proposalListRepository } from "./proposal-list-repository.ts";
+import { tenderRepository } from "./tender-repository.ts";
 import type {
   Proposal,
   ProposalRow,
   ProposalStatus,
-  EstimateRow,
   JobProfile,
+  TenderPatch,
   ProposalBoqItem,
   ProposalBoqItemRow,
   CreateBoqItemInput,
@@ -47,6 +49,22 @@ function toProposal(row: ProposalRow): Proposal {
     createdBy: row.created_by,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    country: row.country ?? null,
+    units: row.units ?? "metric",
+    contractBasis: row.contract_basis ?? null,
+    dueAt: row.due_at ? new Date(row.due_at).toISOString() : null,
+    dueTimezone: row.due_timezone ?? null,
+    ownerId: row.owner_id ?? null,
+    ownerName: row.owner_name ?? null,
+    clientContact: row.client_contact ?? null,
+    targetTrades: row.target_trades ?? [],
+    constraints: row.constraints ?? null,
+    bidDecision: row.bid_decision ?? null,
+    bidDecisionReason: row.bid_decision_reason ?? null,
+    bidReviewOn: row.bid_review_on ?? null,
+    bidDecidedBy: row.bid_decided_by ?? null,
+    bidDecidedByName: row.bid_decided_by_name ?? null,
+    bidDecidedAt: row.bid_decided_at ? new Date(row.bid_decided_at).toISOString() : null,
   };
 }
 
@@ -76,9 +94,12 @@ export function proposalsRepository(db: Knex) {
     leadId?: string;
     jobProfile?: JobProfile;
     createdBy: string;
+    /** Set when the act that opens the tender is already pricing it (a template, a take-off): the decision is implied. */
+    pursue?: { reason: string };
   }): Promise<Proposal> {
     return db.transaction(async (trx) => {
       const number = data.number;
+      const now = new Date().toISOString();
       const rows = await trx<ProposalRow>("proposals")
         .insert({
           id: data.id,
@@ -95,6 +116,11 @@ export function proposalsRepository(db: Knex) {
           lead_id: data.leadId ?? null,
           job_profile: data.jobProfile ?? "full_contract",
           created_by: data.createdBy,
+          // Whoever opens a tender is responsible for it until someone else is named.
+          owner_id: data.createdBy,
+          ...(data.pursue
+            ? { bid_decision: "pursue" as const, bid_decision_reason: data.pursue.reason, bid_decided_by: data.createdBy, bid_decided_at: now }
+            : {}),
         })
         .returning("*");
       await trx("proposal_events").insert({
@@ -104,6 +130,15 @@ export function proposalsRepository(db: Knex) {
         actor: data.createdBy,
         metadata: null,
       });
+      if (data.pursue) {
+        await trx("proposal_events").insert({
+          id: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          proposal_id: data.id,
+          type: "bid_decision",
+          actor: data.createdBy,
+          metadata: { decision: "pursue", reason: data.pursue.reason, previous: null, implied: true },
+        });
+      }
       return toProposal(rows[0]!);
     });
   }
@@ -112,73 +147,14 @@ export function proposalsRepository(db: Knex) {
     return db.transaction((trx) => nextNumber(orgId, trx));
   }
 
-  async function listByOrg(
-    orgId: string,
-    params: { status?: string; limit: number; offset: number },
-  ) {
-    const base = db<ProposalRow>("proposals as p")
-      .where("p.org_id", orgId)
-      .leftJoin(
-        db<EstimateRow>("estimates as e")
-          .whereNotIn("e.status", ["Superseded"])
-          .select(
-            "e.proposal_id",
-            db.raw("MAX(e.revision_no) as latest_rev"),
-            db.raw("MAX(e.total) as latest_total"),
-          )
-          .groupBy("e.proposal_id")
-          .as("est"),
-        "est.proposal_id",
-        "p.id",
-      );
-
-    if (params.status) base.where("p.status", params.status);
-
-    const totalRow = await base
-      .clone()
-      .clearSelect()
-      .count<{ count: string }[]>("p.id as count")
-      .first();
-
-    const rows = await base
-      .clone()
-      .select(
-        "p.id",
-        "p.number",
-        "p.title",
-        "p.client_name",
-        "p.location",
-        "p.status",
-        "p.currency",
-        "p.valid_until",
-        "p.created_at",
-        db.raw("est.latest_total as estimate_total"),
-      )
-      .orderBy("p.created_at", "desc")
-      .limit(params.limit)
-      .offset(params.offset);
-
-    return {
-      total: Number(totalRow?.count ?? 0),
-      rows: rows.map((r) => ({
-        id: r.id as string,
-        number: r.number as number,
-        numberLabel: `BP-${String(r.number).padStart(4, "0")}`,
-        title: r.title as string,
-        clientName: r.client_name as string,
-        location: r.location as string | null,
-        status: r.status as ProposalStatus,
-        currency: r.currency as string,
-        validUntil: (r.valid_until as string | null) ?? null,
-        createdAt: r.created_at as string,
-        estimateTotal: r.estimate_total != null ? Number(r.estimate_total) : null,
-      })),
-    };
-  }
-
+  // Read with the two names the tender shows: who is responsible, who decided.
   async function getById(id: string, orgId: string): Promise<ProposalRow | null> {
-    const row = await db<ProposalRow>("proposals").where({ id, org_id: orgId }).first();
-    return row ?? null;
+    const row = await db<ProposalRow>("proposals as p")
+      .leftJoin("user as ow", "ow.id", "p.owner_id")
+      .leftJoin("user as bd", "bd.id", "p.bid_decided_by")
+      .where({ "p.id": id, "p.org_id": orgId })
+      .first("p.*", "ow.name as owner_name", "bd.name as bid_decided_by_name");
+    return (row as ProposalRow | undefined) ?? null;
   }
 
   async function updateProposal(id: string, orgId: string, patch: Partial<{
@@ -192,7 +168,7 @@ export function proposalsRepository(db: Knex) {
     currency: string;
     validUntil: string | null;
     jobProfile: JobProfile;
-  }>): Promise<ProposalRow | null> {
+  }> & TenderPatch): Promise<ProposalRow | null> {
     const dbPatch: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if (patch.title !== undefined) dbPatch["title"] = patch.title;
     if (patch.clientName !== undefined) dbPatch["client_name"] = patch.clientName;
@@ -204,6 +180,15 @@ export function proposalsRepository(db: Knex) {
     if (patch.currency !== undefined) dbPatch["currency"] = patch.currency;
     if (patch.validUntil !== undefined) dbPatch["valid_until"] = patch.validUntil;
     if (patch.jobProfile !== undefined) dbPatch["job_profile"] = patch.jobProfile;
+    if (patch.country !== undefined) dbPatch["country"] = patch.country;
+    if (patch.units !== undefined) dbPatch["units"] = patch.units;
+    if (patch.contractBasis !== undefined) dbPatch["contract_basis"] = patch.contractBasis;
+    if (patch.dueAt !== undefined) dbPatch["due_at"] = patch.dueAt;
+    if (patch.dueTimezone !== undefined) dbPatch["due_timezone"] = patch.dueTimezone;
+    if (patch.ownerId !== undefined) dbPatch["owner_id"] = patch.ownerId;
+    if (patch.clientContact !== undefined) dbPatch["client_contact"] = patch.clientContact;
+    if (patch.targetTrades !== undefined) dbPatch["target_trades"] = JSON.stringify(patch.targetTrades);
+    if (patch.constraints !== undefined) dbPatch["constraints"] = patch.constraints;
     await db("proposals").where({ id, org_id: orgId }).update(dbPatch);
     return getById(id, orgId);
   }
@@ -254,7 +239,8 @@ export function proposalsRepository(db: Knex) {
   return {
     allocateNumber,
     insertProposal,
-    listByOrg,
+    ...proposalListRepository(db),
+    ...tenderRepository(db),
     getById,
     updateProposal,
     deleteProposal,

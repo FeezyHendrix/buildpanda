@@ -132,6 +132,8 @@ export interface SessionLineCounts {
   total: number;
   verified: number;
   attention: number;
+  /** Lines no person has verified or rejected yet. */
+  awaiting: number;
 }
 
 /**

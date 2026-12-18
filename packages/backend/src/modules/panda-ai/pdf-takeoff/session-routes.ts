@@ -5,6 +5,7 @@ import { estimateItemsService } from "../../proposals/estimate-items-service.ts"
 import { proposalsRepository } from "../../proposals/repository.ts";
 import { filesRepository } from "../../files/repository.ts";
 import { proposalsService } from "../../proposals/service.ts";
+import { assertPursued } from "../../proposals/tender-service.ts";
 import { composeTakeoffs } from "../../takeoffs/compose.ts";
 import type { preconService } from "./service.ts";
 import { PRECON_GENERATE_QUEUE, type PreconGenerateJobData } from "./job.ts";
@@ -233,11 +234,13 @@ export const sessionRoutes: FastifyPluginAsync<SessionRoutesOptions> = async (fa
       let proposalId = session.proposalId;
       if (!proposalId) {
         const proposals = proposalsService(proposalsRepository(fastify.db), estimateItemsService(fastify.db));
-        const proposal = await proposals.createProposal(orgId, user.id, {
-          title: session.title,
-          clientName: session.title,
-          brief: `Generated from preconstruction session ${session.id}`,
-        });
+        // Turning measured quantities into an estimate is deciding to price it, so the proposal is opened pursued.
+        const proposal = await proposals.createProposal(
+          orgId,
+          user.id,
+          { title: session.title, clientName: session.title, brief: `Generated from preconstruction session ${session.id}` },
+          "Opened from a take-off.",
+        );
         proposalId = proposal.id;
         const newProposalId = proposal.id;
         // the whole folder follows its session onto the new proposal
@@ -245,6 +248,9 @@ export const sessionRoutes: FastifyPluginAsync<SessionRoutesOptions> = async (fa
           const folderId = session.takeoffId;
           await fastify.db.transaction((trx) => composeTakeoffs(trx).linkProposal(folderId, orgId, newProposalId));
         } else await service.linkToProposal(session.id, newProposalId);
+      } else {
+        // A tender that already exists is priced only once someone decided to pursue it.
+        assertPursued(await proposalsRepository(fastify.db).getById(proposalId, orgId));
       }
       // BOQ copy uses the proposals module's own repository method — the
       // proposals service does not expose BOQ item writes yet.

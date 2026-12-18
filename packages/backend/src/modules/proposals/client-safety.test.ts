@@ -20,6 +20,10 @@ test("the client's copy carries only the named fields", () => {
     clientName: "Ada Obi", clientEmail: SECRET, clientPhone: SECRET, location: "Ikoyi, Lagos", brief: "Fit-out",
     status: "Sent", currency: "NGN", validUntil: "2027-01-31", jobProfile: "full_contract", createdBy: SECRET,
     createdAt: SECRET, updatedAt: SECRET,
+    // The tender basis and the bid decision are the contractor's own business.
+    country: SECRET, units: "metric", contractBasis: "lump_sum", dueAt: SECRET, dueTimezone: SECRET, ownerId: SECRET, ownerName: SECRET,
+    clientContact: SECRET, targetTrades: [SECRET], constraints: SECRET, bidDecision: "pursue", bidDecisionReason: SECRET, bidReviewOn: SECRET,
+    bidDecidedBy: SECRET, bidDecidedByName: SECRET, bidDecidedAt: SECRET,
   };
   const estimate: Estimate = {
     id: SECRET, proposalId: SECRET, revisionNo: 1, revisionLabel: "Rev 1", status: "Sent", contingencyPct: 5, taxLabel: "VAT", taxPct: 7.5,

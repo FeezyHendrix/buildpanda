@@ -55,11 +55,12 @@ export function preconSessionRepository(db: Knex) {
         .select("precon_bills.session_id as session_id", "precon_boq_rows.status as status")
         .count("* as count")) as unknown as { session_id: string; status: RowStatus | null; count: string }[];
       for (const r of rows) {
-        const c = out.get(r.session_id) ?? { total: 0, verified: 0, attention: 0 };
+        const c = out.get(r.session_id) ?? { total: 0, verified: 0, attention: 0, awaiting: 0 };
         const n = Number(r.count);
         c.total += n;
         if (r.status === "verified") c.verified += n;
         if (r.status === "needs_review") c.attention += n;
+        if (r.status !== "verified" && r.status !== "rejected") c.awaiting += n;
         out.set(r.session_id, c);
       }
       return out;

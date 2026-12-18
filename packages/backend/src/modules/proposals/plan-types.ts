@@ -4,6 +4,7 @@
 // Split from `types.ts` at the house 400-line ceiling. `types.ts` re-exports
 // the lot, so no importer had to move.
 
+import type { DocumentKind } from "./tender-types.ts";
 import type { PlanDiscipline, PlanRevisionStatus } from "./types.ts";
 
 export interface ProposalPlanRow {
@@ -21,6 +22,13 @@ export interface ProposalPlanRow {
   uploaded_by: string | null;
   uploaded_at: string;
   sort: number;
+  // What the document is and where it came from, as the issuer described it.
+  kind: DocumentKind;
+  issue_name: string | null;
+  issue_date: string | null;
+  design_stage: string | null;
+  received_on: string | null;
+  origin: string | null;
 }
 
 export interface ProposalPlan {
@@ -37,20 +45,48 @@ export interface ProposalPlan {
   revision: string | null;
   revisionStatus: PlanRevisionStatus;
   supersedesPlanId: string | null;
+  /** The plan that replaced this one, when it has been superseded. */
+  supersededByPlanId: string | null;
   uploadedBy: string | null;
+  uploadedByName: string | null;
   uploadedAt: string;
   sort: number;
+  kind: DocumentKind;
+  issueName: string | null;
+  issueDate: string | null;
+  designStage: string | null;
+  receivedOn: string | null;
+  origin: string | null;
+  /** sha256 of the file's bytes; null for files stored before uploads were hashed. */
+  contentSha256: string | null;
 }
 
-export interface CreateProposalPlanInput {
+/** The descriptive fields a person fills in on a registered document. */
+export interface PlanMetadata {
+  kind?: DocumentKind;
+  issueName?: string | null;
+  issueDate?: string | null;
+  designStage?: string | null;
+  receivedOn?: string | null;
+  origin?: string | null;
+}
+
+export interface CreateProposalPlanInput extends PlanMetadata {
   fileId: string;
   label?: string;
   sheetCode?: string;
   discipline?: PlanDiscipline;
   revision?: string;
+  /**
+   * The decision that comes with a revised sheet: the plan id it replaces, or
+   * null to keep both as separate documents. Absent means no decision yet.
+   */
+  replaces?: string | null;
+  /** Register the file even though the same bytes are already in the register. */
+  allowDuplicate?: boolean;
 }
 
-export interface UpdateProposalPlanInput {
+export interface UpdateProposalPlanInput extends PlanMetadata {
   label?: string | null;
   sheetCode?: string | null;
   discipline?: PlanDiscipline | null;

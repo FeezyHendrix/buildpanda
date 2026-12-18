@@ -13,6 +13,7 @@ import type {
 
 /** The two proposal-service calls a template needs; injected so tests can fake them. */
 export interface ProposalFactory {
+  /** Opens the proposal already pursued: starting from a priced template is deciding to price. */
   createProposal(orgId: string, userId: string, input: CreateFromTemplateInput): Promise<Proposal>;
   createEstimateRevision(
     proposalId: string,

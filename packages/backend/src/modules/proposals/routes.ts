@@ -4,16 +4,20 @@ import { estimateItemsService } from "./estimate-items-service.ts";
 import { proposalsRepository } from "./repository.ts";
 import { proposalsService } from "./service.ts";
 import planRoutes from "./plan-routes.ts";
-import { JOB_PROFILES, PROPOSAL_STATUSES } from "./types.ts";
+import tenderRoutes from "./tender-routes.ts";
+import { tenderService } from "./tender-service.ts";
+import { CONTRACT_BASES, JOB_PROFILES, PROPOSAL_STATUSES, PROPOSAL_VIEWS, UNIT_SYSTEMS } from "./types.ts";
 import { NotFoundError } from "../../lib/errors.ts";
 import { idParams, paginationProperties } from "../../lib/schemas.ts";
-import type { CreateProposalInput } from "./types.ts";
+import type { CreateProposalInput, ProposalStatus, ProposalView, TenderPatch } from "./types.ts";
 
 const listQuery = {
   type: "object",
   additionalProperties: false,
   properties: {
     status: { type: "string", enum: PROPOSAL_STATUSES },
+    view: { type: "string", enum: PROPOSAL_VIEWS },
+    q: { type: "string", maxLength: 100 },
     ...paginationProperties,
   },
 } as const;
@@ -51,23 +55,38 @@ const patchProposalBody = {
     currency: { type: "string", maxLength: 10 },
     validUntil: { type: ["string", "null"], maxLength: 30 },
     jobProfile: { type: "string", enum: JOB_PROFILES },
+    // The tender basis.
+    country: { type: "string", pattern: "^[A-Za-z]{2}$" },
+    units: { type: "string", enum: UNIT_SYSTEMS },
+    contractBasis: { type: ["string", "null"], enum: [...CONTRACT_BASES, null] },
+    dueAt: { type: ["string", "null"], maxLength: 40 },
+    dueTimezone: { type: ["string", "null"], maxLength: 64 },
+    ownerId: { type: ["string", "null"], maxLength: 100 },
+    clientContact: { type: ["string", "null"], maxLength: 200 },
+    targetTrades: { type: "array", maxItems: 30, items: { type: "string", minLength: 1, maxLength: 60 } },
+    constraints: { type: ["string", "null"], maxLength: 2000 },
   },
 } as const;
+
+type PatchProposalBody = Partial<CreateProposalInput & { status: ProposalStatus; validUntil: string | null }> & TenderPatch;
 
 const proposalRoutes: FastifyPluginAsync = async (fastify) => {
   const repo = proposalsRepository(fastify.db);
   const estimates = estimateItemsService(fastify.db);
   const service = proposalsService(repo, estimates);
+  const tender = tenderService(fastify.db);
 
   // --- Proposals ---
 
-  fastify.get<{ Querystring: { status?: string; limit?: number; offset?: number } }>(
+  fastify.get<{ Querystring: { status?: string; view?: ProposalView; q?: string; limit?: number; offset?: number } }>(
     "/proposals",
     { schema: { querystring: listQuery } },
     async (request) => {
-      const orgId = request.requireOrgScope();
+      const orgId = request.requireOrgPermission("proposals", "view");
       return repo.listByOrg(orgId, {
         status: request.query.status,
+        view: request.query.view,
+        q: request.query.q,
         limit: request.query.limit ?? 25,
         offset: request.query.offset ?? 0,
       });
@@ -89,33 +108,20 @@ const proposalRoutes: FastifyPluginAsync = async (fastify) => {
     "/proposals/:id",
     { schema: { params: idParams } },
     async (request) => {
-      const orgId = request.requireOrgScope();
+      const orgId = request.requireOrgPermission("proposals", "view");
       const workspace = await service.getWorkspace(request.params.id, orgId);
       if (!workspace) throw new NotFoundError("Proposal");
       return workspace;
     },
   );
 
-  fastify.patch<{ Params: { id: string }; Body: Partial<CreateProposalInput & { status: string; validUntil: string | null }> }>(
+  fastify.patch<{ Params: { id: string }; Body: PatchProposalBody }>(
     "/proposals/:id",
     { schema: { params: idParams, body: patchProposalBody } },
     async (request) => {
       const orgId = request.requireOrgPermission("proposals", "update");
-      const { id } = request.params;
-      const updated = await repo.updateProposal(id, orgId, {
-        title: request.body.title,
-        clientName: request.body.clientName,
-        clientEmail: request.body.clientEmail as string | null | undefined,
-        clientPhone: request.body.clientPhone as string | null | undefined,
-        location: request.body.location as string | null | undefined,
-        brief: request.body.brief as string | null | undefined,
-        status: request.body.status as import("./types.ts").ProposalStatus | undefined,
-        currency: request.body.currency,
-        validUntil: (request.body as { validUntil?: string | null }).validUntil,
-        jobProfile: request.body.jobProfile,
-      });
-      if (!updated) throw new NotFoundError("Proposal");
-      return repo.toProposal(updated);
+      const user = request.requireAuth();
+      return tender.updateProposal(request.params.id, orgId, user.id, request.body);
     },
   );
 
@@ -133,7 +139,8 @@ const proposalRoutes: FastifyPluginAsync = async (fastify) => {
     "/proposals/:id/events",
     { schema: { params: idParams } },
     async (request) => {
-      const orgId = request.requireOrgScope();
+      // The trail now carries bid decisions and their reasons, so it needs the same right as the tender itself.
+      const orgId = request.requireOrgPermission("proposals", "view");
       const exists = await repo.getById(request.params.id, orgId);
       if (!exists) throw new NotFoundError("Proposal");
       return repo.listEvents(request.params.id);
@@ -141,6 +148,7 @@ const proposalRoutes: FastifyPluginAsync = async (fastify) => {
   );
 
   await fastify.register(planRoutes);
+  await fastify.register(tenderRoutes);
 
   // --- BoQ items ---
 
@@ -148,7 +156,7 @@ const proposalRoutes: FastifyPluginAsync = async (fastify) => {
     "/proposals/:id/boq",
     { schema: { params: idParams } },
     async (request) => {
-      const orgId = request.requireOrgScope();
+      const orgId = request.requireOrgPermission("proposals", "view");
       const exists = await repo.getById(request.params.id, orgId);
       if (!exists) throw new NotFoundError("Proposal");
       return repo.listBoqItems(request.params.id);
@@ -200,7 +208,7 @@ const proposalRoutes: FastifyPluginAsync = async (fastify) => {
     "/proposals/:id/boq/export",
     { schema: { params: idParams } },
     async (request, reply) => {
-      const orgId = request.requireOrgScope();
+      const orgId = request.requireOrgPermission("proposals", "view");
       const proposal = await repo.getById(request.params.id, orgId);
       if (!proposal) throw new NotFoundError("Proposal");
       const items = await repo.listBoqItems(request.params.id);

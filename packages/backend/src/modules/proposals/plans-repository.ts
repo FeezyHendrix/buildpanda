@@ -1,5 +1,5 @@
 import type { Knex } from "knex";
-import type { PlanDiscipline, ProposalPlan, ProposalPlanRow, UpdateProposalPlanInput } from "./types.ts";
+import type { PlanDiscipline, PlanMetadata, ProposalPlan, ProposalPlanRow, UpdateProposalPlanInput } from "./types.ts";
 
 // Drawings on a proposal, with revision control. A drawing revision is never
 // deleted by a newer one: the current revision is marked superseded and the
@@ -20,6 +20,7 @@ export function plansRepository(db: Knex) {
     const rows = await db<ProposalPlanRow>("proposal_plans as pp")
       .modify(scope)
       .leftJoin("uploaded_files as f", "f.id", "pp.file_id")
+      .leftJoin("user as up", "up.id", "pp.uploaded_by")
       .orderBy("pp.sort", "asc")
       .orderBy("pp.uploaded_at", "asc")
       .select(
@@ -36,15 +37,28 @@ export function plansRepository(db: Knex) {
         "pp.uploaded_by",
         "pp.uploaded_at",
         "pp.sort",
+        "pp.kind",
+        "pp.issue_name",
+        "pp.issue_date",
+        "pp.design_stage",
+        "pp.received_on",
+        "pp.origin",
         "f.file_name as file_name",
         "f.size_bytes as size_bytes",
         "f.mime_type as mime_type",
+        "f.content_sha256 as content_sha256",
+        "up.name as uploaded_by_name",
+        // A subquery, not a join: a sheet replaced twice by mistake must still be one row.
+        db.raw("(SELECT nx.id FROM proposal_plans nx WHERE nx.supersedes_plan_id = pp.id ORDER BY nx.uploaded_at DESC LIMIT 1) AS superseded_by_plan_id"),
       );
     return (rows as ProposalPlanRow[]).map((r) => {
       const joined = r as unknown as ProposalPlanRow & {
         file_name: string | null;
         size_bytes: string | number | null;
         mime_type: string | null;
+        content_sha256: string | null;
+        uploaded_by_name: string | null;
+        superseded_by_plan_id: string | null;
       };
       return {
         id: joined.id,
@@ -60,22 +74,51 @@ export function plansRepository(db: Knex) {
         revision: joined.revision ?? null,
         revisionStatus: joined.revision_status ?? "current",
         supersedesPlanId: joined.supersedes_plan_id ?? null,
+        supersededByPlanId: joined.superseded_by_plan_id ?? null,
         uploadedBy: joined.uploaded_by,
+        uploadedByName: joined.uploaded_by_name ?? null,
         uploadedAt: joined.uploaded_at,
         sort: joined.sort,
+        kind: joined.kind ?? "drawing",
+        issueName: joined.issue_name ?? null,
+        issueDate: joined.issue_date ?? null,
+        designStage: joined.design_stage ?? null,
+        receivedOn: joined.received_on ?? null,
+        origin: joined.origin ?? null,
+        contentSha256: joined.content_sha256 ?? null,
       };
     });
   }
 
-  // The current revision of a sheet is the one a new upload with the same
-  // sheet code supersedes. Never deleted: take-offs measured on it stay valid.
-  async function findCurrentPlanBySheetCode(proposalId: string, sheetCode: string): Promise<ProposalPlanRow | null> {
-    const row = await db<ProposalPlanRow>("proposal_plans")
-      .where({ proposal_id: proposalId, sheet_code: sheetCode, revision_status: "current" })
-      .orderBy("uploaded_at", "desc")
-      .first();
-    return row ?? null;
+  // The current revision of a sheet is the one a revised upload may replace.
+  // Sheet numbers are matched as people type them: "a-101 " is "A-101".
+  // Never deleted: take-offs measured on it stay valid.
+  async function findCurrentPlanBySheetCode(proposalId: string, sheetCode: string): Promise<(ProposalPlanRow & { file_name: string }) | null> {
+    const row = await db("proposal_plans as pp")
+      .leftJoin("uploaded_files as f", "f.id", "pp.file_id")
+      .where({ "pp.proposal_id": proposalId, "pp.revision_status": "current" })
+      .whereRaw("lower(btrim(pp.sheet_code)) = ?", [sheetCode.trim().toLowerCase()])
+      .orderBy("pp.uploaded_at", "desc")
+      .first("pp.*", db.raw("coalesce(f.file_name, '(missing file)') as file_name"));
+    return (row as (ProposalPlanRow & { file_name: string }) | undefined) ?? null;
   }
+
+  /** A plan of the proposal whose file holds exactly these bytes; a current one first. */
+  async function findPlanByContentHash(proposalId: string, sha256: string): Promise<(ProposalPlanRow & { file_name: string }) | null> {
+    const row = await db("proposal_plans as pp")
+      .join("uploaded_files as f", "f.id", "pp.file_id")
+      .where({ "pp.proposal_id": proposalId, "f.content_sha256": sha256 })
+      .orderByRaw("CASE WHEN pp.revision_status = 'current' THEN 0 ELSE 1 END")
+      .orderBy("pp.uploaded_at", "desc")
+      .first("pp.*", "f.file_name as file_name");
+    return (row as (ProposalPlanRow & { file_name: string }) | undefined) ?? null;
+  }
+
+  const getProposalPlan = async (planId: string, proposalId: string): Promise<ProposalPlanRow | null> =>
+    (await db<ProposalPlanRow>("proposal_plans").where({ id: planId, proposal_id: proposalId }).first()) ?? null;
+
+  const countProposalPlans = async (proposalId: string): Promise<number> =>
+    Number((await db("proposal_plans").where({ proposal_id: proposalId }).count<{ count: string }[]>("id as count").first())?.count ?? 0);
 
   async function findCurrentTakeoffPlanBySheetCode(takeoffId: string, proposalId: string | null, sheetCode: string): Promise<ProposalPlanRow | null> {
     const row = await db<ProposalPlanRow>("proposal_plans")
@@ -106,7 +149,19 @@ export function plansRepository(db: Knex) {
     if (patch.sheetCode !== undefined) dbPatch["sheet_code"] = patch.sheetCode;
     if (patch.discipline !== undefined) dbPatch["discipline"] = patch.discipline;
     if (patch.revision !== undefined) dbPatch["revision"] = patch.revision;
+    Object.assign(dbPatch, metadataColumns(patch));
     return dbPatch;
+  }
+
+  function metadataColumns(meta: PlanMetadata): Record<string, unknown> {
+    const columns: Record<string, unknown> = {};
+    if (meta.kind !== undefined) columns["kind"] = meta.kind;
+    if (meta.issueName !== undefined) columns["issue_name"] = meta.issueName;
+    if (meta.issueDate !== undefined) columns["issue_date"] = meta.issueDate;
+    if (meta.designStage !== undefined) columns["design_stage"] = meta.designStage;
+    if (meta.receivedOn !== undefined) columns["received_on"] = meta.receivedOn;
+    if (meta.origin !== undefined) columns["origin"] = meta.origin;
+    return columns;
   }
 
   async function updatePlan(planId: string, proposalId: string, patch: UpdateProposalPlanInput): Promise<number> {
@@ -135,8 +190,10 @@ export function plansRepository(db: Knex) {
     revision: string | null;
     uploadedBy: string;
     sort: number;
+    metadata?: PlanMetadata;
   }): Promise<void> {
-    await db<ProposalPlanRow>("proposal_plans").insert({
+    await db("proposal_plans").insert({
+      ...metadataColumns(data.metadata ?? {}),
       id: data.id,
       proposal_id: data.proposalId,
       takeoff_id: data.takeoffId ?? null,
@@ -182,7 +239,10 @@ export function plansRepository(db: Knex) {
     return out;
   }
 
-  return { listPlans, listTakeoffPlans, updateTakeoffPlan, deleteTakeoffPlan, findCurrentTakeoffPlanBySheetCode, movePlansToProposal, detachPlansFromProposal, insertPlan, findCurrentPlanBySheetCode, supersedePlan, updatePlan, deletePlan, newestSupersedingPlans };
+  return {
+    listPlans, listTakeoffPlans, updateTakeoffPlan, deleteTakeoffPlan, findCurrentTakeoffPlanBySheetCode, movePlansToProposal, detachPlansFromProposal,
+    insertPlan, findCurrentPlanBySheetCode, findPlanByContentHash, getProposalPlan, countProposalPlans, supersedePlan, updatePlan, deletePlan, newestSupersedingPlans,
+  };
 }
 
 export type PlansRepository = ReturnType<typeof plansRepository>;

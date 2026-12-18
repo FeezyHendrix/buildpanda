@@ -1,9 +1,10 @@
 import type { ProposalsRepository } from "./repository.ts";
 import type { EstimateItemsService } from "./estimate-items-service.ts";
+import { basisOf, manifestOf } from "./basis.ts";
+import { assertPursued } from "./tender-service.ts";
 import type {
   CreateProposalInput,
   CreateEstimateItemInput,
-  CreateProposalPlanInput,
   UpdateProposalPlanInput,
 } from "./types.ts";
 import { generateId } from "../../lib/ids.ts";
@@ -13,13 +14,19 @@ import { BadRequestError, NotFoundError } from "../../lib/errors.ts";
 // estimate's lines, meta and status. This service never writes them directly:
 // doing so would step outside the estimate's row lock.
 export function proposalsService(repo: ProposalsRepository, estimates: EstimateItemsService) {
+  /**
+   * Opens a tender. It starts undecided, unless the act that opens it is
+   * already pricing it (from a template, from a take-off): then
+   * `impliedPursueReason` records the decision to pursue with the proposal.
+   */
   async function createProposal(
     orgId: string,
     userId: string,
     input: CreateProposalInput,
+    impliedPursueReason?: string,
   ) {
     const number = await repo.allocateNumber(orgId);
-    return repo.insertProposal({
+    const created = await repo.insertProposal({
       id: generateId("prop"),
       orgId,
       number,
@@ -34,42 +41,28 @@ export function proposalsService(repo: ProposalsRepository, estimates: EstimateI
       leadId: input.leadId,
       jobProfile: input.jobProfile,
       createdBy: userId,
+      pursue: impliedPursueReason ? { reason: impliedPursueReason } : undefined,
     });
-  }
-
-  // A drawing revision never replaces a file: uploading the same sheet code
-  // marks the previous current revision superseded and links the pair, so a
-  // take-off measured on the old revision keeps pointing at what it measured.
-  async function addPlan(proposalId: string, orgId: string, userId: string, input: CreateProposalPlanInput) {
-    const proposal = await repo.getById(proposalId, orgId);
-    if (!proposal) throw new NotFoundError("Proposal");
-    const sheetCode = input.sheetCode?.trim() || null;
-    const previous = sheetCode ? await repo.findCurrentPlanBySheetCode(proposalId, sheetCode) : null;
-    const existing = await repo.listPlans(proposalId);
-    const id = generateId("plan");
-    await repo.insertPlan({
-      id,
-      proposalId,
-      fileId: input.fileId,
-      label: input.label?.trim() || null,
-      sheetCode,
-      discipline: input.discipline ?? null,
-      revision: input.revision?.trim() || null,
-      uploadedBy: userId,
-      sort: existing.length,
-    });
-    if (previous) await repo.supersedePlan(previous.id, id);
-    return repo.listPlans(proposalId);
+    // Read back so the answer carries the name of the person responsible.
+    const row = await repo.getById(created.id, orgId);
+    return row ? repo.toProposal(row) : created;
   }
 
   async function updatePlan(proposalId: string, orgId: string, planId: string, input: UpdateProposalPlanInput) {
     const proposal = await repo.getById(proposalId, orgId);
     if (!proposal) throw new NotFoundError("Proposal");
+    const text = (value: string | null | undefined) => (value === undefined ? undefined : value?.trim() || null);
     const updated = await repo.updatePlan(planId, proposalId, {
-      label: input.label === undefined ? undefined : input.label?.trim() || null,
-      sheetCode: input.sheetCode === undefined ? undefined : input.sheetCode?.trim() || null,
+      label: text(input.label),
+      sheetCode: text(input.sheetCode),
       discipline: input.discipline,
-      revision: input.revision === undefined ? undefined : input.revision?.trim() || null,
+      revision: text(input.revision),
+      kind: input.kind,
+      issueName: text(input.issueName),
+      issueDate: text(input.issueDate),
+      designStage: text(input.designStage),
+      receivedOn: text(input.receivedOn),
+      origin: text(input.origin),
     });
     if (updated === 0) throw new NotFoundError("Plan");
     return repo.listPlans(proposalId);
@@ -79,19 +72,22 @@ export function proposalsService(repo: ProposalsRepository, estimates: EstimateI
     const row = await repo.getById(proposalId, orgId);
     if (!row) return null;
     const proposal = repo.toProposal(row);
-    const [activeEstimate, events] = await Promise.all([
+    const [activeEstimate, events, plans, confirmed] = await Promise.all([
       repo.getActiveEstimate(proposalId),
       repo.listEvents(proposalId),
+      repo.listPlans(proposalId),
+      repo.latestBasisConfirmation(proposalId),
     ]);
+    const basis = basisOf(manifestOf(plans), confirmed);
 
     if (activeEstimate) {
       const [items, schedule] = await Promise.all([
         repo.getItems(activeEstimate.id),
         repo.getSchedule(activeEstimate.id),
       ]);
-      return { proposal, estimate: { ...activeEstimate, items, schedule }, events };
+      return { proposal, estimate: { ...activeEstimate, items, schedule }, events, basis };
     }
-    return { proposal, estimate: null, events };
+    return { proposal, estimate: null, events, basis };
   }
 
   async function createEstimateRevision(
@@ -107,6 +103,9 @@ export function proposalsService(repo: ProposalsRepository, estimates: EstimateI
     // held under the proposal's revision locks so two concurrent callers cannot
     // both read the same revision number and both claim to supersede.
     return estimates.withProposalEstimatesLock(proposalId, async (ctx) => {
+      // Only a tender the contractor decided to pursue is priced. Read under
+      // the proposal's lock, so a decision changing at this moment is seen.
+      assertPursued(await ctx.proposals.lockProposal(proposalId, orgId));
       const existing = await ctx.proposals.getActiveEstimate(proposalId);
       const revisionNo = existing ? existing.revisionNo + 1 : 1;
 
@@ -158,7 +157,6 @@ export function proposalsService(repo: ProposalsRepository, estimates: EstimateI
 
   return {
     createProposal,
-    addPlan,
     updatePlan,
     getWorkspace,
     createEstimateRevision,

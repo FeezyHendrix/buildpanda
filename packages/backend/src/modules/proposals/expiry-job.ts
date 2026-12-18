@@ -41,7 +41,7 @@ export async function runExpirySweep(db: Knex): Promise<void> {
 
       const notifyEmail: string | null = (proposal.org_email as string | null) ?? null;
       if (notifyEmail) {
-        const workspaceUrl = `${config.mail.appUrl}/sales/proposals/${proposal.id as string}`;
+        const workspaceUrl = `${config.mail.appUrl}/precon/estimates/${proposal.id as string}/proposal`;
         const tpl = proposalExpiredEmail({
           proposalTitle: proposal.title as string,
           proposalNumber: `BP-${String(proposal.number as number).padStart(4, "0")}`,
@@ -60,7 +60,7 @@ export async function runExpirySweep(db: Knex): Promise<void> {
   for (const { proposal, orgEmail, orgName } of expiringSoon) {
     if (!orgEmail) continue;
 
-    const workspaceUrl = `${config.mail.appUrl}/sales/proposals/${proposal.id}`;
+    const workspaceUrl = `${config.mail.appUrl}/precon/estimates/${proposal.id}/proposal`;
     const tpl = proposalExpiryNudgeEmail({
       companyEmail: orgEmail,
       proposalTitle: proposal.title,

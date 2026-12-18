@@ -54,7 +54,7 @@ const proposalTemplateRoutes: FastifyPluginAsync = async (fastify) => {
   const proposalsRepo = proposalsRepository(fastify.db);
   const proposals = proposalsService(proposalsRepo, estimateItemsService(fastify.db));
   const service = proposalTemplatesService(proposalTemplatesRepository(fastify.db), proposalsRepo, {
-    createProposal: (orgId, userId, input) => proposals.createProposal(orgId, userId, input),
+    createProposal: (orgId, userId, input) => proposals.createProposal(orgId, userId, input, "Opened from a template."),
     createEstimateRevision: (proposalId, orgId, userId, opts) =>
       proposals.createEstimateRevision(proposalId, orgId, userId, opts),
   });

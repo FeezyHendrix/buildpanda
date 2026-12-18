@@ -170,7 +170,7 @@ function resolveUrl(
   entityId: string | null,
 ): string {
   const base = config.mail.appUrl.replace(/\/+$/, "");
-  if (type === "proposal_responded" && entityId) return `${base}/sales/proposals/${encodeURIComponent(entityId)}`;
+  if (type === "proposal_responded" && entityId) return `${base}/precon/estimates/${encodeURIComponent(entityId)}/proposal`;
   if (!projectId) return `${base}/dashboard`;
   const section = SECTION[type];
   if (!section) return `${base}/project/${projectId}/overview`;

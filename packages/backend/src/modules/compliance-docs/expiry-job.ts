@@ -44,7 +44,7 @@ export async function runComplianceExpirySweep(db: Knex, queue?: QueueManager): 
       await notifications.notify(userId, "compliance_doc_expiring", {
         title: `${label} expires soon`,
         body: `${doc.file_name}${doc.reference ? ` (${doc.reference})` : ""} expires on ${String(doc.expiry_date).slice(0, 10)}.`,
-        ctaUrl: "/sales/settings/compliance-docs",
+        ctaUrl: "/precon/settings/compliance-docs",
       });
     }
     await repo.update(doc.id, { expiring_notified_at: new Date() });
@@ -56,7 +56,7 @@ export async function runComplianceExpirySweep(db: Knex, queue?: QueueManager): 
       await notifications.notify(userId, "compliance_doc_expired", {
         title: `${label} has expired`,
         body: `${doc.file_name}${doc.reference ? ` (${doc.reference})` : ""} expired on ${String(doc.expiry_date).slice(0, 10)}. Proposals that reference it should be updated.`,
-        ctaUrl: "/sales/settings/compliance-docs",
+        ctaUrl: "/precon/settings/compliance-docs",
       });
     }
     await repo.update(doc.id, { expired_notified_at: new Date() });
