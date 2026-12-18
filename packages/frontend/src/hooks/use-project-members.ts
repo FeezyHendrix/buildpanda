@@ -4,6 +4,12 @@ import { participantKeys, useProjectAccess } from "@/hooks/use-participants";
 import { canResourceAction } from "@/lib/project-types";
 
 const candidateKey = (projectId: string) => ["projects", projectId, "member-candidates"] as const;
+const memberAccessKey = (projectId: string, userId: string) => ["projects", projectId, "member-access", userId] as const;
+
+/** True when the company role holds owner or admin; a role can read "employee,foreman". */
+export function isCompanyAdminRole(role: string | null | undefined): boolean {
+  return (role ?? "").split(",").map((t) => t.trim()).some((t) => t === "owner" || t === "admin");
+}
 
 function useCanManageTeam(projectId: string): boolean {
   const { data: access, isError } = useProjectAccess(projectId);
@@ -49,5 +55,35 @@ export function useRemoveProjectMember(projectId: string) {
       return projectMembersApi.remove(projectId, userId);
     },
     onSuccess: invalidate,
+  });
+}
+
+/** Only a company owner or admin changes what a company member can do on a project; the API checks the same. */
+export function useCanAdjustMemberAccess(projectId: string): boolean {
+  const { data: access, isError } = useProjectAccess(projectId);
+  return !isError && Boolean(access && canResourceAction(access, "participants", "manage") && isCompanyAdminRole(access.orgRole));
+}
+
+export function useMemberAccess(projectId: string, userId: string | undefined) {
+  const canAdjust = useCanAdjustMemberAccess(projectId);
+  const query = useQuery({
+    queryKey: memberAccessKey(projectId, userId ?? ""),
+    queryFn: () => projectMembersApi.access(projectId, userId!),
+    enabled: Boolean(userId) && canAdjust,
+  });
+  return { ...query, data: canAdjust ? query.data : undefined };
+}
+
+export function useAdjustMemberAccess(projectId: string) {
+  const canAdjust = useCanAdjustMemberAccess(projectId);
+  const queryClient = useQueryClient();
+  const invalidate = useInvalidateTeam(projectId);
+  return useMutation({
+    mutationFn: ({ userId, grants }: { userId: string; grants: Record<string, string[]> | null }) => {
+      if (!canAdjust) throw new Error("Only a company owner or admin can change what someone can do on a project.");
+      return projectMembersApi.adjust(projectId, userId, grants);
+    },
+    onSuccess: (_data, { userId }) =>
+      Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: memberAccessKey(projectId, userId) })]),
   });
 }

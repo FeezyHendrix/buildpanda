@@ -66,7 +66,7 @@ export function ProgrammeCard({ project, className }: { project: Project; classN
   const snapshot = useReportingSnapshot(project.id);
   const keyDates = useKeyDates(project.id);
   const upcoming = nextKeyDates(keyDates.data ?? [], startOfToday());
-  const isPending = snapshot.isPending || keyDates.isPending;
+  const isPending = snapshot.isPending || keyDates.isLoading;
 
   return (
     <OverviewCard

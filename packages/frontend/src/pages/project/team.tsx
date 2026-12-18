@@ -2,6 +2,8 @@ import { useState } from "react";
 import { CreateButton } from "@/components/molecules/create-button";
 import { InviteParticipantDrawer } from "@/components/molecules/invite-participant-drawer";
 import { AddCompanyMembersDrawer } from "@/components/molecules/add-company-members-drawer";
+import { MemberAccessDrawer, type MemberAccessTarget } from "@/components/molecules/member-access-drawer";
+import { useCanAdjustMemberAccess } from "@/hooks/use-project-members";
 import { Button } from "@/components/atoms/button";
 import { canResourceAction } from "@/lib/project-types";
 import { useSetPageTitle } from "@/contexts/page-title-context";
@@ -24,6 +26,8 @@ export default function ProjectTeam() {
   const { project, access } = useProjectContext();
   const canManageTeam = Boolean(access && canResourceAction(access, "participants", "manage"));
   const isCompanyProject = Boolean(access?.organizationId);
+  const isCompanyAdmin = useCanAdjustMemberAccess(project.id);
+  const [accessTarget, setAccessTarget] = useState<MemberAccessTarget | undefined>();
   const [addOpen, setAddOpen] = useState(false);
   const [tab, setTab] = useUrlState<TeamTabId>("tab", "team", TAB_IDS);
 
@@ -49,19 +53,34 @@ export default function ProjectTeam() {
           {tab === "team" && canManageTeam && isCompanyProject ? (
             <Button variant="secondary" size="lg" onClick={() => setAddOpen(true)}>Add member</Button>
           ) : null}
-          <CreateButton size="lg" onClick={tab === "team" ? openInvite : () => setCreateOpen(true)}>
-            {tab === "team" ? "Invite member" : "Add Contact"}
-          </CreateButton>
+          {tab === "team" && !canManageTeam ? null : (
+            <CreateButton size="lg" onClick={tab === "team" ? openInvite : () => setCreateOpen(true)}>
+              {tab === "team" ? "Invite member" : "Add Contact"}
+            </CreateButton>
+          )}
         </div>
       </div>
 
       {tab === "team" ? (
-        <ProjectTeamTab projectId={project.id} onEdit={openEdit} onInvite={openInvite} />
+        <ProjectTeamTab
+          projectId={project.id}
+          viewer={{ canManage: canManageTeam, isCompanyAdmin }}
+          onEdit={openEdit}
+          onEditAccess={(p) => (p.userId ? setAccessTarget({ userId: p.userId, name: p.name?.trim() || p.email }) : undefined)}
+          onInvite={openInvite}
+        />
       ) : (
         <ContactsTab projectId={project.id} createOpen={createOpen} onCreateOpenChange={setCreateOpen} />
       )}
 
       <AddCompanyMembersDrawer projectId={project.id} open={addOpen} onOpenChange={setAddOpen} />
+
+      <MemberAccessDrawer
+        key={accessTarget?.userId ?? "none"}
+        projectId={project.id}
+        target={accessTarget}
+        onClose={() => setAccessTarget(undefined)}
+      />
 
       <InviteParticipantDrawer
         key={editTarget ? editTarget.id : "invite"}

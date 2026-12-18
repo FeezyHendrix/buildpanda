@@ -1,8 +1,11 @@
 import { BadRequestError, NotFoundError } from "../../lib/errors.ts";
-import { isWorkspaceAdmin } from "../../lib/authorization.ts";
+import { grantableCatalog, isWorkspaceAdmin } from "../../lib/authorization.ts";
 import { statement } from "../../lib/permissions.ts";
 import type { ProjectMembersRepository } from "./repository.ts";
-import type { MemberCandidate, MemberProject, MembersDeps, ProjectMember } from "./types.ts";
+import type { MemberAccess, MemberCandidate, MemberProject, MembersDeps, ProjectMember } from "./types.ts";
+
+/** Opening a project reads the project and the caller's own access, which needs team view; an adjustment never takes these away. */
+const ALWAYS_KEPT: Record<string, string[]> = { project: ["view"], participants: ["view"] };
 
 function companyProject(project: MemberProject | undefined): MemberProject & { organization_id: string } {
   if (!project) throw new NotFoundError("Project");
@@ -22,6 +25,32 @@ function validGrants(grants: Record<string, string[]>): Record<string, string[]>
     out[resource] = [...new Set(actions)];
   }
   return out;
+}
+
+/** Only what a project grant can hold; company surfaces such as leads are not per project. */
+function projectScoped(map: Record<string, string[]>): Record<string, string[]> {
+  const catalog = grantableCatalog();
+  const out: Record<string, string[]> = {};
+  for (const [resource, actions] of Object.entries(map)) {
+    const allowed = (catalog[resource] ?? []).filter((a) => actions.includes(a));
+    if (allowed.length > 0) out[resource] = allowed;
+  }
+  return out;
+}
+
+function withKept(grants: Record<string, string[]>): Record<string, string[]> {
+  const out = { ...grants };
+  for (const [resource, actions] of Object.entries(ALWAYS_KEPT)) out[resource] = [...new Set([...(out[resource] ?? []), ...actions])];
+  return out;
+}
+
+function sameAccess(a: Record<string, string[]>, b: Record<string, string[]>): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const key of keys) {
+    const left = [...(a[key] ?? [])].sort().join(",");
+    if (left !== [...(b[key] ?? [])].sort().join(",")) return false;
+  }
+  return true;
 }
 
 export function projectMembersService(repo: ProjectMembersRepository, deps: MembersDeps) {
@@ -55,18 +84,45 @@ export function projectMembersService(repo: ProjectMembersRepository, deps: Memb
       return { added: added.length };
     },
 
-    async remove(projectId: string, userId: string): Promise<void> {
-      companyProject(await repo.project(projectId));
-      await repo.remove(projectId, userId);
+    async remove(projectId: string, userId: string, actor: { id: string; name: string }): Promise<void> {
+      const project = companyProject(await repo.project(projectId));
+      const removed = await repo.remove(projectId, userId);
       await deps.invalidateAccess(userId);
+      if (removed && userId !== actor.id) await deps.notifyRemoved(userId, project, actor.name).catch(() => undefined);
     },
 
-    /** Exactly what this member gets on this project, or null for their company role. */
-    async adjust(projectId: string, userId: string, grants: Record<string, string[]> | null): Promise<void> {
-      companyProject(await repo.project(projectId));
-      const updated = await repo.setGrants(projectId, userId, grants === null ? null : validGrants(grants));
+    /** Where the access editor starts: their adjustment if they have one, and what their company role gives. */
+    async access(projectId: string, userId: string): Promise<MemberAccess> {
+      const project = companyProject(await repo.project(projectId));
+      const row = await repo.member(project.id, userId);
+      if (!row) throw new NotFoundError("Project member");
+      return {
+        userId: row.user_id,
+        name: row.name?.trim() || row.email,
+        email: row.email,
+        workspaceRole: row.role ?? "member",
+        grants: row.grants,
+        rolePermissions: withKept(projectScoped(await deps.rolePermissions(userId, project.organization_id))),
+      };
+    },
+
+    /**
+     * Exactly what this member gets on this project, or null for their company
+     * role. A set that matches their role is stored as null, so they keep
+     * following the role when it changes.
+     */
+    async adjust(projectId: string, userId: string, grants: Record<string, string[]> | null, actor: { id: string; name: string }): Promise<void> {
+      const project = companyProject(await repo.project(projectId));
+      let stored: Record<string, string[]> | null = null;
+      if (grants !== null) {
+        const chosen = withKept(validGrants(grants));
+        const role = withKept(projectScoped(await deps.rolePermissions(userId, project.organization_id)));
+        stored = sameAccess(chosen, role) ? null : chosen;
+      }
+      const updated = await repo.setGrants(project.id, userId, stored);
       if (!updated) throw new NotFoundError("Project member");
       await deps.invalidateAccess(userId);
+      if (userId !== actor.id) await deps.notifyAccessChanged(userId, project, actor.name).catch(() => undefined);
     },
   };
 }

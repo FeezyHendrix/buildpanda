@@ -6,15 +6,18 @@ import {
   type DeleteRiskVariables,
 } from "@/api/risks";
 import { riskKeys } from "./query-keys";
+import { useCanViewResource } from "./use-participants";
 
 export type { CreateRiskVariables, EditRiskVariables, DeleteRiskVariables };
 
 export function useProjectRiskFactors(projectId: string | undefined) {
-  return useQuery({
+  const canView = useCanViewResource(projectId, "risks");
+  const query = useQuery({
     queryKey: projectId ? riskKeys.all(projectId) : riskKeys.all("__none__"),
     queryFn: () => risksApi.list(projectId!),
-    enabled: Boolean(projectId),
+    enabled: Boolean(projectId) && canView,
   });
+  return { ...query, data: canView ? query.data : undefined };
 }
 
 export function useCreateRiskFactor() {

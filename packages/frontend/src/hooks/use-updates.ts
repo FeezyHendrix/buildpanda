@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { updateKeys } from "./query-keys";
+import { useCanViewResource } from "./use-participants";
 import {
   updatesApi,
   type UpdateMediaInput,
@@ -12,11 +13,13 @@ import type {
 export type { UpdateMediaInput };
 
 export function useProjectUpdates(projectId: string | undefined, stageId?: string) {
-  return useQuery({
+  const canView = useCanViewResource(projectId, "updates");
+  const query = useQuery({
     queryKey: updateKeys.list(projectId ?? "__none__", stageId),
     queryFn: () => updatesApi.list(projectId!, stageId),
-    enabled: Boolean(projectId),
+    enabled: Boolean(projectId) && canView,
   });
+  return { ...query, data: canView ? query.data : undefined };
 }
 
 export function useUpdateComments(

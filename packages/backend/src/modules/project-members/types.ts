@@ -30,7 +30,22 @@ export interface ProjectMember {
   grants: Record<string, string[]> | null;
 }
 
+/** What the access editor starts from: their adjusted access, or what their company role gives on a project. */
+export interface MemberAccess {
+  userId: string;
+  name: string;
+  email: string;
+  workspaceRole: string;
+  /** Null while they have what their company role allows. */
+  grants: Record<string, string[]> | null;
+  rolePermissions: Record<string, string[]>;
+}
+
 export interface MembersDeps {
   invalidateAccess(userId: string): Promise<void>;
   notifyAdded(userId: string, project: MemberProject, actorName: string): Promise<void>;
+  /** What this person's company role allows on a company project. */
+  rolePermissions(userId: string, organizationId: string): Promise<Record<string, string[]>>;
+  notifyAccessChanged(userId: string, project: MemberProject, actorName: string): Promise<void>;
+  notifyRemoved(userId: string, project: MemberProject, actorName: string): Promise<void>;
 }

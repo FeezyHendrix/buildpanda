@@ -34,3 +34,11 @@ export async function projectPeopleWith(db: Knex, projectId: string, resource: s
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 }
+
+/** What one person's company role allows, as resource -> actions, before any project adjustment. */
+export async function companyRolePermissions(db: Knex, userId: string, organizationId: string): Promise<Record<string, string[]>> {
+  const rows = (await accessContextRepository(db).loadMany([userId])).get(userId);
+  if (!rows) return {};
+  const map = resolveAccessContext(userId, rows).orgPermissions.get(organizationId);
+  return map ? Object.fromEntries([...map].map(([resource, actions]) => [resource, [...actions]])) : {};
+}
