@@ -607,8 +607,9 @@ input[type="radio"] {
   }
 }
 
-/* The programme chart (@buildpanda/gantt) in BuildPanda's colours. Set on the frame too, so the legend beside the chart shares them. */
+/* The programme chart (@buildpanda/gantt) in BuildPanda's colours. Set on the frame and the Key popup too, so the key shares them. */
 .bp-gantt-frame,
+.bp-gantt-key,
 .bp-gantt-frame .bpg {
   --bpg-font: var(--font-sans);
   --bpg-text: #1e1e1e;

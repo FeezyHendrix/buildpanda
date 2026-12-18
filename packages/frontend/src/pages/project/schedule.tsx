@@ -64,7 +64,7 @@ export default function ProjectSchedule() {
   const { data: schedule } = useProgrammeSchedule(project.id);
   const reschedule = useReschedule(project.id);
 
-  const { rows, delays, criticalCount, keyDatesOnActivities } = useMemo(
+  const { rows, delays, criticalCount } = useMemo(
     () => buildScheduleRows(activities, schedule, project.timeline, stages, keyDates),
     [activities, schedule, project.timeline, stages, keyDates],
   );
@@ -77,9 +77,9 @@ export default function ProjectSchedule() {
       if (!activity) return null;
       const byId = new Map(activities.map((a) => [a.id, a]));
       const task = schedule?.tasks.find((t) => t.id === id);
-      return { name: activity.name, story: taskStory(activity, { byId, task, keyDates: keyDatesOnActivities.get(id) ?? [], calendar }) };
+      return { name: activity.name, story: taskStory(activity, { byId, task }) };
     },
-    [activities, schedule, keyDatesOnActivities, calendar],
+    [activities, schedule],
   );
   const isPhone = useMediaQuery("(max-width: 639px)");
   const openActivity = (id: string) => {
@@ -143,24 +143,20 @@ export default function ProjectSchedule() {
         <div className="flex flex-wrap items-center gap-2">
           {criticalCount > 0 && (
             <Badge tone="danger" size="md">
-              Critical path: {criticalCount} {criticalCount === 1 ? "activity drives" : "activities drive"} the finish
+              {criticalCount} critical {criticalCount === 1 ? "activity" : "activities"}
             </Badge>
           )}
           {schedule?.projectFinish ? (
             <Badge tone="neutral" size="md">
-              Programme finish: {new Date(`${schedule.projectFinish}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
+              Finish {new Date(`${schedule.projectFinish}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
             </Badge>
           ) : null}
-          {delays.total > 0 && (
-            <>
-              <Badge tone={delays.open > 0 ? "danger" : "neutral"} size="md" dot>
-                {delays.open} open delay{delays.open === 1 ? "" : "s"}
-              </Badge>
-              <Badge tone="warning" size="md">
-                {formatCurrency(delays.cost, project.currency, { compact: true })} delay cost
-              </Badge>
-            </>
-          )}
+          {delays.open > 0 ? (
+            <Badge tone="danger" size="md" dot>
+              {delays.open} open delay{delays.open === 1 ? "" : "s"}
+              {delays.cost > 0 ? `, ${formatCurrency(delays.cost, project.currency, { compact: true })}` : ""}
+            </Badge>
+          ) : null}
         </div>
         <SplitButton
           size="md"
