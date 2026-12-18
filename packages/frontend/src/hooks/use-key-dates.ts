@@ -1,13 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { keyDatesApi, type KeyDateInput } from "@/api/key-dates";
 import { keyDateKeys } from "./query-keys";
+import { useCanViewResource } from "./use-participants";
 
 export function useKeyDates(projectId: string | undefined, buildingId?: string) {
-  return useQuery({
+  const canView = useCanViewResource(projectId, "key-dates");
+  const query = useQuery({
     queryKey: keyDateKeys.list(projectId ?? "__none__", buildingId),
     queryFn: () => keyDatesApi.list(projectId!, buildingId),
-    enabled: Boolean(projectId),
+    enabled: Boolean(projectId) && canView,
   });
+  return { ...query, data: canView ? query.data : undefined };
 }
 
 export function useCreateKeyDate() {

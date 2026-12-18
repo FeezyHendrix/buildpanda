@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Avatar } from "@/components/atoms/avatar";
 import { Badge } from "@/components/atoms/badge";
 import { ConfirmDialog } from "@/components/atoms/confirm-dialog";
@@ -9,25 +10,33 @@ import { useRemoveProjectMember } from "@/hooks/use-project-members";
 import { formatShortDate } from "@/lib/formatters";
 import type { ProjectParticipant } from "@/lib/project-types";
 import { toast } from "@/lib/toast";
-import { SIDE_LABEL, displayName, roleLabel } from "./shared";
+import { SIDE_LABEL, displayName, roleLabel, type TeamViewer } from "./shared";
 
 /** One person with access: who they are, their role and side, whether they have accepted, and what can be done with them. */
 export function ParticipantRow({
   projectId,
   participant,
+  viewer,
   onEdit,
+  onEditAccess,
 }: {
   projectId: string;
   participant: ProjectParticipant;
+  viewer: TeamViewer;
   onEdit: () => void;
+  onEditAccess: () => void;
 }) {
+  const navigate = useNavigate();
   const [removeOpen, setRemoveOpen] = useState(false);
+  const [adminInfoOpen, setAdminInfoOpen] = useState(false);
   const remove = useRemoveParticipant();
   const removeMember = useRemoveProjectMember(projectId);
   const isOwner = participant.role === "owner";
   const fromCompany = participant.source === "workspace";
   // An owner or admin sees every company project; only an added member can be taken off one.
   const companyWide = fromCompany && !participant.addedToProject;
+  const companyOwner = participant.role === "workspace_owner";
+  const adjusted = fromCompany && !companyWide && participant.grants !== null;
   const name = displayName(participant);
   const label = name ?? participant.email;
   const inviteUrl = participant.inviteUrl ?? null;
@@ -41,8 +50,15 @@ export function ParticipantRow({
     );
   }
 
-  const actions: RowActionItem[] = fromCompany
-    ? [{ label: "Remove from project", onSelect: () => setRemoveOpen(true), tone: "danger" }]
+  const actions: RowActionItem[] = companyWide
+    ? viewer.isCompanyAdmin && !companyOwner
+      ? [{ label: "Take off this project", onSelect: () => setAdminInfoOpen(true) }]
+      : []
+    : fromCompany
+    ? [
+        ...(viewer.isCompanyAdmin ? [{ label: "Edit access", onSelect: onEditAccess }] : []),
+        { label: "Remove from project", onSelect: () => setRemoveOpen(true), tone: "danger" as const },
+      ]
     : [
         { label: "Edit role & access", onSelect: onEdit },
         ...(inviteUrl ? [{ label: "Copy invite link", onSelect: copyInviteLink }] : []),
@@ -66,7 +82,10 @@ export function ParticipantRow({
           </div>
         </div>
       </TableCell>
-      <TableCell className="whitespace-nowrap">{roleLabel(participant.role)}</TableCell>
+      <TableCell className="whitespace-nowrap">
+        {roleLabel(participant.role)}
+        {adjusted ? <p className="text-xs text-grey-450">Access changed for this project</p> : null}
+      </TableCell>
       <TableCell className="whitespace-nowrap text-grey-450">{participant.side ? SIDE_LABEL[participant.side] : "Not set"}</TableCell>
       <TableCell>
         <Badge tone={invited ? "warning" : "success"} size="sm" dot>
@@ -75,9 +94,17 @@ export function ParticipantRow({
       </TableCell>
       <TableCell className="whitespace-nowrap text-grey-450 tabular-nums">{isOwner ? "Project owner" : companyWide ? "Sees every project" : formatShortDate(participant.createdAt)}</TableCell>
       <TableCell align="right">
-        {isOwner || companyWide ? null : (
+        {isOwner || !viewer.canManage || actions.length === 0 ? null : (
           <>
             <RowActionsMenu appearance="house" ariaLabel={`Actions for ${label}`} items={actions} />
+            <ConfirmDialog
+              open={adminInfoOpen}
+              onOpenChange={setAdminInfoOpen}
+              onConfirm={() => navigate("/dashboard/settings/team")}
+              title={`${label} sees every project`}
+              description={`Company owners and admins see every company project. To take ${label} off this one, change their company role to Member on the company Team page. They keep every project they see now, and you can then remove them here.`}
+              confirmLabel="Open company Team"
+            />
             <ConfirmDialog
               open={removeOpen}
               onOpenChange={setRemoveOpen}

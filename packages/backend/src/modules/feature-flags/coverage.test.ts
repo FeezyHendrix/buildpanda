@@ -15,6 +15,7 @@ const ALWAYS_ON = [
   "/data-commitment", "/product-discovery", "/project-templates", "/files", "/search", "/references", "/link-preview", "/delay-reasons",
   "/telegram/webhook", "/whatsapp/webhook", // the provider retries a refusal; the bot's own setting stops it
   "/api/auth", "/projects/:id/access", "/projects/:id/currency", "/projects/:id/settings", "/projects/:id/progress", "/projects/:id/attention-areas", "/projects/:id/schedule-of-values",
+  "/projects/:id/members", // company people's access to a project, like /access: a switched-off module must not lock them out
 ];
 /** The project record itself, and nothing below it. */
 const ALWAYS_ON_EXACT = ["/projects", "/projects/:id"];

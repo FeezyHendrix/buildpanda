@@ -5,6 +5,10 @@ import { FormDrawer } from "@/components/molecules/form-drawer";
 import { WEATHER_LABEL } from "@/components/molecules/weather-condition-icon";
 import { RichTextField } from "@/components/molecules/rich-text-field";
 import { useAddDailyLogEntry, useUpsertDailyLog } from "@/hooks/use-daily-logs";
+import { useEscalationRecipients } from "@/hooks/use-daily-log-records";
+import type { EscalationDraft, VisitorDraft } from "@/api/daily-log-records";
+import { EscalationFields } from "./escalation-fields";
+import { VisitorFields } from "./visitor-fields";
 import { useCurrentWeather } from "@/hooks/use-weather";
 import { getApiErrorMessage } from "@/lib/api-error";
 import type { DailyLogDay } from "@/lib/project-types";
@@ -70,11 +74,14 @@ export function LogDayDrawer({ open, onOpenChange, projectId, today, date, days,
   const [conditionsTouched, setConditionsTouched] = useState(false);
   const [html, setHtml] = useState("");
   const [text, setText] = useState("");
+  const [visitors, setVisitors] = useState<VisitorDraft[]>([]);
+  const [escalations, setEscalations] = useState<EscalationDraft[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const upsert = useUpsertDailyLog();
   const addEntry = useAddDailyLogEntry();
   const weather = useCurrentWeather(projectId, open);
+  const recipients = useEscalationRecipients(projectId, escalations.length > 0);
 
   const day = days.find((d) => d.logDate === logDate);
   const recorded = hasConditions(day);
@@ -89,6 +96,8 @@ export function LogDayDrawer({ open, onOpenChange, projectId, today, date, days,
     setLogDate(date);
     setHtml("");
     setText("");
+    setVisitors([]);
+    setEscalations([]);
     setError(null);
   }, [open, date]);
 
@@ -110,13 +119,16 @@ export function LogDayDrawer({ open, onOpenChange, projectId, today, date, days,
   }, [open, logDate, recorded, Boolean(live), workersPresent]);
 
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(logDate) && logDate <= today;
-  const hasEntry = text.trim().length > 0;
+  const listedVisitors = visitors.filter((v) => v.name.trim());
+  const listedEscalations = escalations.filter((e) => e.title.trim());
+  const hasLists = listedVisitors.length > 0 || listedEscalations.length > 0;
+  const hasEntry = text.trim().length > 0 || hasLists;
   // Conditions are saved when the person changed them, and today's forecast is
   // saved with the first entry of the day so the weather is on record with no typing.
   const saveConditions = (showFields && conditionsTouched) || (!recorded && Boolean(live) && hasEntry);
   const canSubmit = validDate && (hasEntry || (showFields && conditionsTouched));
   const submitting = upsert.isPending || addEntry.isPending;
-  const dirty = hasEntry || conditionsTouched;
+  const dirty = hasEntry || conditionsTouched || visitors.length > 0 || escalations.length > 0;
 
   async function handleSubmit() {
     if (!canSubmit) return;
@@ -124,7 +136,14 @@ export function LogDayDrawer({ open, onOpenChange, projectId, today, date, days,
     try {
       if (saveConditions) await upsert.mutateAsync({ projectId, logDate, ...conditionsPayload(conditions) });
       if (hasEntry) {
-        const entry = await addEntry.mutateAsync({ projectId, logDate, bodyHtml: html, bodyText: text });
+        const entry = await addEntry.mutateAsync({
+          projectId,
+          logDate,
+          bodyHtml: text.trim() ? html : null,
+          bodyText: text,
+          ...(listedVisitors.length > 0 ? { visitors: listedVisitors } : {}),
+          ...(listedEscalations.length > 0 ? { escalations: listedEscalations } : {}),
+        });
         onEntrySaved?.({ id: entry.id, logDate });
       }
       toast(hasEntry ? `Your log for ${shortDate(logDate)} was added` : `${shortDate(logDate)} was updated`, "success");
@@ -200,8 +219,16 @@ export function LogDayDrawer({ open, onOpenChange, projectId, today, date, days,
           onChange={setHtml}
           onChangeText={setText}
           projectId={projectId}
-          placeholder="The work done, deliveries, visitors, and anything that held the job up. Use the picture button to add photos."
+          placeholder="The work done, deliveries, and anything that held the job up. Use the picture button to add photos."
         />
+      </Section>
+
+      <Section title="Visitors" hint="Optional. People who came to site and were not on the crew.">
+        <VisitorFields value={visitors} onChange={setVisitors} />
+      </Section>
+
+      <Section title="Escalations" hint="Optional. Each issue goes to the person you pick, or to the project managers, and stays open until someone resolves it.">
+        <EscalationFields value={escalations} onChange={setEscalations} recipients={recipients.data ?? []} />
       </Section>
 
       <Section title="Weather, crew and hours" hint={showFields ? "Optional. One record for the whole team." : undefined}>

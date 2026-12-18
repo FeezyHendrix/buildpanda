@@ -1,4 +1,5 @@
 import type { TemplateField, TemplateResponses } from "../daily-log-templates/types.ts";
+import type { DailyLogEscalation, DailyLogVisitor, EscalationInput, VisitorInput } from "../daily-log-records/types.ts";
 
 export type WeatherCondition =
   | "Sunny"
@@ -119,6 +120,10 @@ export interface DailyLogEntry {
   responses: TemplateResponses | null;
   voids: DailyLogEntryVoid[];
   voided: boolean;
+  /** People who came to site, listed with the entry. */
+  visitors: DailyLogVisitor[];
+  /** Issues raised above site level, each its own item with its own status. */
+  escalations: DailyLogEscalation[];
   createdAt: string;
   updatedAt: string;
 }
@@ -157,6 +162,8 @@ export interface CreateDailyLogEntryInput {
   buildingId?: string | null;
   templateId?: string | null;
   responses?: TemplateResponses;
+  visitors?: VisitorInput[];
+  escalations?: EscalationInput[];
 }
 
 /** What the template module hands back for a filled form, as stored on the entry. */

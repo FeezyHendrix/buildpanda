@@ -16,7 +16,7 @@ import {
 import type { ProjectParticipant } from "@/lib/project-types";
 import { Button } from "../atoms";
 
-import { PERMISSION_GROUPS, humanizeAction, humanizeResource, pagesFor } from "./invite-participant-drawer/permission-labels";
+import { groupPermissionResources, humanizeAction, humanizeResource, pagesFor } from "./invite-participant-drawer/permission-labels";
 
 export interface InviteParticipantDrawerProps {
   open: boolean;
@@ -160,26 +160,7 @@ export function InviteParticipantDrawer({
 
 const LABEL_CLASS = "text-caption-m! font-semibold text-[#1E1E1E]";
 
-  const resourceKeys = Object.keys(resources);
-
-  const resourceGroups: { name: string; resources: string[] }[] = PERMISSION_GROUPS.map(g => ({ name: g.name, resources: [] }));
-  const moreGroup = { name: "More", resources: [] as string[] };
-
-  const knownKeys = new Set(PERMISSION_GROUPS.flatMap(g => g.keys));
-
-  for (const r of resourceKeys) {
-    if (knownKeys.has(r)) {
-      const group = resourceGroups.find(g => PERMISSION_GROUPS.find(gr => gr.name === g.name)?.keys.includes(r));
-      if (group) group.resources.push(r);
-    } else {
-      moreGroup.resources.push(r);
-    }
-  }
-
-  const finalGroups = [...resourceGroups.filter(g => g.resources.length > 0)];
-  if (moreGroup.resources.length > 0) {
-    finalGroups.push(moreGroup);
-  }
+  const finalGroups = groupPermissionResources(Object.keys(resources));
 
   const presetKeys = Object.keys(presets);
   const presetLabels = presetKeys.map(getPresetLabel);

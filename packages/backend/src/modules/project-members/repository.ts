@@ -26,6 +26,13 @@ export function projectMembersRepository(db: Knex) {
         .orderBy("u.name")
         .select<MemberRow[]>("pm.user_id", "u.name", "u.email", "m.role", "pm.grants"),
 
+    member: (projectId: string, userId: string) =>
+      db("project_members as pm")
+        .join("user as u", "u.id", "pm.user_id")
+        .leftJoin("member as m", (j) => j.on("m.userId", "pm.user_id").andOn("m.organizationId", "pm.organization_id"))
+        .where({ "pm.project_id": projectId, "pm.user_id": userId })
+        .first<MemberRow | undefined>("pm.user_id", "u.name", "u.email", "m.role", "pm.grants"),
+
     /** The company roles of these people, for checking they belong to the project's company. */
     rolesIn: (organizationId: string, userIds: string[]) =>
       db("member").where({ organizationId }).whereIn("userId", userIds).select<{ userId: string; role: string }[]>("userId", "role"),

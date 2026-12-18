@@ -269,7 +269,7 @@ export const insightKeys = {
   insights: (projectId: string) => ["projects", projectId, "insights"] as const,
 };
 
-export { activityProgressKeys, dailyLogKeys, dailyLogReportScheduleKeys, dailyLogTemplateKeys } from "./daily-log-keys";
+export { activityProgressKeys, dailyLogKeys, dailyLogRecordKeys, dailyLogReportScheduleKeys, dailyLogTemplateKeys, possibleDelayKeys } from "./daily-log-keys";
 
 export const notificationKeys = {
   all: ["notifications"] as const,

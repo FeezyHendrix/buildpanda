@@ -1,4 +1,5 @@
 import type { RiskLevel, Currency, ActivityStatus, WeatherCondition } from "./general";
+import type { DailyLogEscalation, DailyLogVisitor } from "@/api/daily-log-records";
 export const RISK_STATUSES = ["open", "mitigated", "closed", "occurred"] as const;
 export type RiskStatus = (typeof RISK_STATUSES)[number];
 
@@ -126,6 +127,8 @@ export interface DailyLogActivityLink {
   activityId: string;
   activityName: string;
   hoursLogged: number;
+  /** Quantity put in place that day, in the activity's unit, when it was recorded. */
+  quantityDone?: number | null;
 }
 
 export interface DailyLog {
@@ -168,6 +171,8 @@ export interface DailyLogEntry {
   bodyText: string | null;
   voids: DailyLogEntryVoid[];
   voided: boolean;
+  visitors?: DailyLogVisitor[];
+  escalations?: DailyLogEscalation[];
   createdAt: string;
   updatedAt: string;
 }

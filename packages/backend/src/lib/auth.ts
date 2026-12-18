@@ -23,6 +23,8 @@ import { sampleProjectRepository } from "../modules/sample-project/repository.ts
 import { sampleProjectService } from "../modules/sample-project/service.ts";
 import { displayNameFromEmail } from "./display-name.ts";
 import { invalidateAccessContext } from "../plugins/access-cache.ts";
+import { isWorkspaceAdmin } from "./authorization.ts";
+import { keepCompanyProjects } from "./project-company-people.ts";
 
 const pool =
   "connectionString" in config.db
@@ -424,7 +426,10 @@ export const auth = betterAuth({
         await sendEmail({ to: data.email, subject, html });
       },
       organizationHooks: {
-        afterUpdateMemberRole: async ({ member }) => {
+        afterUpdateMemberRole: async ({ member, previousRole }) => {
+          if (isWorkspaceAdmin(previousRole) && !isWorkspaceAdmin(member.role)) {
+            await keepCompanyProjects(db, member.organizationId, member.userId);
+          }
           await invalidateAccessContext(member.userId);
         },
         afterAcceptInvitation: async ({ member }) => {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useSession } from "@/stores/auth";
+import { canResourceAction } from "@/lib/project-types";
 import { notifyManager, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   participantsApi,
@@ -38,6 +39,12 @@ export function useProjectAccessKey(projectId: string | undefined) {
   const { data: session } = useSession();
   const identity = `${session?.user.id ?? ""}:${session?.session.activeOrganizationId ?? ""}`;
   return [...participantKeys.access(projectId ?? "__none__"), identity];
+}
+
+/** True only when this caller's loaded access allows viewing `resource`; unknown or failed access denies. */
+export function useCanViewResource(projectId: string | undefined | null, resource: string): boolean {
+  const { data: access, isError } = useProjectAccess(projectId ?? undefined);
+  return !isError && Boolean(access && canResourceAction(access, resource, "view"));
 }
 
 export function useProjectAccess(projectId: string | undefined) {

@@ -25,3 +25,14 @@ export const activityProgressKeys = {
   all: (projectId: string) => ["projects", projectId, "activity-progress"] as const,
   history: (projectId: string, activityId: string) => [...activityProgressKeys.all(projectId), "history", activityId] as const,
 };
+
+export const dailyLogRecordKeys = {
+  escalations: (projectId: string, status?: string) => ["projects", projectId, "daily-log-escalations", status ?? "all"] as const,
+  allEscalations: (projectId: string) => ["projects", projectId, "daily-log-escalations"] as const,
+  recipients: (projectId: string) => ["projects", projectId, "daily-log-escalation-recipients"] as const,
+};
+
+export const possibleDelayKeys = {
+  all: (projectId: string) => ["projects", projectId, "possible-delays"] as const,
+  list: (projectId: string, status?: string) => ["projects", projectId, "possible-delays", status ?? "all"] as const,
+};

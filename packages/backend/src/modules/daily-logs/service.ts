@@ -2,6 +2,7 @@ import { BadRequestError, NotFoundError } from "../../lib/errors.ts";
 import type { DailyLogsRepository } from "./repository.ts";
 import { assertDate, assertLoggableDate, buildEntry, buildLog, stripHtml, toDay, toLogDateString } from "./mappers.ts";
 import type { TemplateResponses } from "../daily-log-templates/types.ts";
+import type { EntryRecords, EntryRecordsInput, PreparedRecords } from "../daily-log-records/types.ts";
 import type {
   CreateDailyLogEntryInput,
   DailyLog,
@@ -27,6 +28,12 @@ export interface DailyLogActivityHooks {
   readProgress?: (data: { projectId: string; logDate: string; entryId?: string; activityId?: string }) => Promise<void>;
   /** Validates answers against a project's template and renders them (daily-log-templates module). */
   fillTemplate?: (projectId: string, templateId: string, responses: TemplateResponses) => Promise<FilledEntryForm>;
+  /** Visitors and escalations written with an entry (daily-log-records module). */
+  records?: {
+    prepare(projectId: string, input: EntryRecordsInput): Promise<PreparedRecords>;
+    saveForEntry(entry: { id: string; projectId: string; logDate: string }, author: { id: string; name: string }, prepared: PreparedRecords): Promise<EntryRecords>;
+    forEntries(entryIds: string[]): Promise<Map<string, EntryRecords>>;
+  };
 }
 
 export function dailyLogsService(
@@ -85,11 +92,12 @@ export function dailyLogsService(
     if (keys.length === 0) return map;
     const entryRows = await repository.entriesForDays(keys);
     if (entryRows.length === 0) return map;
-    const voidRows = await repository.voidsForEntries(entryRows.map((e) => e.id));
+    const ids = entryRows.map((e) => e.id);
+    const [voidRows, records] = await Promise.all([repository.voidsForEntries(ids), hooks.records?.forEntries(ids)]);
     for (const row of entryRows) {
       const key = `${row.project_id}|${row.building_id}|${toLogDateString(row.log_date)}`;
       const list = map.get(key) ?? [];
-      list.push(buildEntry(row, voidRows));
+      list.push({ ...buildEntry(row, voidRows), ...records?.get(row.id) });
       map.set(key, list);
     }
     return map;
@@ -269,11 +277,14 @@ export function dailyLogsService(
       // Under a form, a photo with no caption is still worth keeping.
       const notes = hasText || /<img\b/i.test(raw) ? raw : null;
 
+      const prepared = hooks.records ? await hooks.records.prepare(projectId, input) : { visitors: [], escalations: [] };
+      const hasRecords = prepared.visitors.length > 0 || prepared.escalations.length > 0;
+
       let form: FilledEntryForm | null = null;
       if (input.templateId) {
         if (!hooks.fillTemplate) throw new BadRequestError("Daily log templates are not available");
         form = await hooks.fillTemplate(projectId, input.templateId, input.responses ?? {});
-      } else if (!hasText) {
+      } else if (!hasText && !hasRecords) {
         throw new BadRequestError("Your daily log entry cannot be empty");
       }
 
@@ -302,8 +313,11 @@ export function dailyLogsService(
         bodyText,
         form,
       });
+      const saved = hasRecords && hooks.records
+        ? await hooks.records.saveForEntry({ id: row.id, projectId, logDate }, author, prepared)
+        : undefined;
       await hooks.readProgress?.({ projectId, logDate, entryId: row.id }).catch(() => undefined);
-      return buildEntry(row, []);
+      return { ...buildEntry(row, []), ...saved };
     },
 
     async voidEntry(

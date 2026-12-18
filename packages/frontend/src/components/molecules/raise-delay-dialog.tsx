@@ -39,6 +39,8 @@ interface RaiseDelayDialogProps {
   reasons: DelayReason[];
   /** Set to amend an existing delay instead of raising a new one. */
   initial?: ActivityDelay | null;
+  /** Values to start a new delay from, such as a delay Panda AI read in a daily log. */
+  prefill?: Partial<Pick<RaiseDelayValues, "reasonCode" | "description" | "startedAt" | "daysLost">>;
   links?: DelayLinkOptions;
   onSubmit: (values: RaiseDelayValues) => void;
   isSubmitting?: boolean;
@@ -54,6 +56,7 @@ function RaiseDelayDialog({
   activityName,
   reasons,
   initial,
+  prefill,
   links,
   onSubmit,
   isSubmitting = false,
@@ -75,18 +78,21 @@ function RaiseDelayDialog({
 
   useEffect(() => {
     if (!open) return;
-    setReasonCode(initial?.reasonCode ?? "");
-    setDescription(initial?.description ?? "");
-    setStartedAt(toLocalDateTimeInput(initial ? new Date(initial.startedAt) : new Date()));
+    const fromReason = !initial && prefill?.reasonCode ? reasons.find((r) => r.code === prefill.reasonCode) : undefined;
+    setReasonCode(initial?.reasonCode ?? prefill?.reasonCode ?? "");
+    setDescription(initial?.description ?? prefill?.description ?? "");
+    const start = initial?.startedAt ?? prefill?.startedAt;
+    setStartedAt(toLocalDateTimeInput(start ? new Date(start) : new Date()));
     setEndedAt(initial?.endedAt ? toLocalDateTimeInput(new Date(initial.endedAt)) : "");
-    setDaysLost(String(initial?.daysLost ?? 0));
-    setCulpability(initial?.culpability ?? "neutral");
-    setEotClaimable(initial?.eotClaimable ?? false);
+    setDaysLost(String(initial?.daysLost ?? prefill?.daysLost ?? 0));
+    setCulpability(initial?.culpability ?? fromReason?.default_culpability ?? "neutral");
+    setEotClaimable(initial?.eotClaimable ?? (fromReason?.default_culpability === "contractor" ? false : (fromReason?.default_eot_claimable ?? false)));
     setLinkedRfiId(initial?.linkedRfiId ?? "");
     setLinkedChangeRequestId(initial?.linkedChangeRequestId ?? "");
     setLinkedMaterialOrderId(initial?.linkedMaterialOrderId ?? "");
     setCostImpact(String(initial?.costImpact ?? 0));
     setPreventionNotes(initial?.preventionNotes ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the form starts once per opening
   }, [open, initial]);
 
   /** Picking a reason carries its contractual default; the PM can still override. */

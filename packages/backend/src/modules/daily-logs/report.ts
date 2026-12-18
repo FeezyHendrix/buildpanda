@@ -1,6 +1,7 @@
 import type { Knex } from "knex";
 import { NotFoundError } from "../../lib/errors.ts";
 import { renderDailyReportPdf, type DailyReportPdfData } from "../../lib/report-pdf.ts";
+import { entryRecordsHtml } from "../daily-log-records/report-html.ts";
 import { makeReportImageResolver } from "../../lib/report-image-resolver.ts";
 import { renderEmail, calloutBox, metaTable, infoRow } from "../../lib/email-templates.ts";
 import { sendEmail } from "../../lib/mail.ts";
@@ -173,7 +174,7 @@ export function dailyReportService(db: Knex, deps: DailyReportDeps) {
           authorName: e.authorName,
           authorRole: e.authorRole,
           addedAt: formatReportTimestamp(e.createdAt),
-          bodyHtml: e.bodyHtml,
+          bodyHtml: (e.bodyHtml ?? "") + entryRecordsHtml(e) || null,
           voided: e.voided,
           voidReason: lastVoid?.reason ?? null,
           voidedBy: lastVoid?.voidedByName ?? null,

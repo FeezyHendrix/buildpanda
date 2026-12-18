@@ -56,6 +56,14 @@ export const PERMISSION_GROUPS: readonly { name: string; keys: readonly string[]
   { name: "Organisation", keys: ["organization", "member", "invitation", "team", "ac"] },
 ];
 
+/** The editor's sections for these resources, in PERMISSION_GROUPS order, with anything unplaced under "More". */
+export function groupPermissionResources(resourceKeys: string[]): { name: string; resources: string[] }[] {
+  const placed = new Set(PERMISSION_GROUPS.flatMap((g) => g.keys));
+  const groups = PERMISSION_GROUPS.map((g) => ({ name: g.name, resources: resourceKeys.filter((r) => g.keys.includes(r)) }));
+  const more = resourceKeys.filter((r) => !placed.has(r));
+  return [...groups, { name: "More", resources: more }].filter((g) => g.resources.length > 0);
+}
+
 /**
  * The pages each permission opens, read from the sidebar's own list so the two
  * can never disagree. It answers "which switch controls the Media Library?"

@@ -56,6 +56,8 @@ const PRESENTATION: Record<NotificationType, TypePresentation> = {
   risk_high_added: { eyebrow: "High-severity risk", accent: "danger", ctaLabel: "View Risk" },
   budget_overrun: { eyebrow: "Budget over plan", accent: "warning", ctaLabel: "View Budget" },
   team_member_added: { eyebrow: "Added to project", accent: "brand", ctaLabel: "Open Project" },
+  project_access_changed: { eyebrow: "Access changed", accent: "brand", ctaLabel: "Open Project" },
+  project_access_removed: { eyebrow: "Taken off a project", accent: "warning", ctaLabel: "Open BuildPanda" },
   ai_health_drop: { eyebrow: "Project health dropped", accent: "warning", ctaLabel: "View Insights" },
   material_negative_stock: { eyebrow: "Negative stock", accent: "warning", ctaLabel: "View Materials" },
   material_low_stock: { eyebrow: "Low stock", accent: "warning", ctaLabel: "View Materials" },
@@ -72,6 +74,9 @@ const PRESENTATION: Record<NotificationType, TypePresentation> = {
   change_request_submitted: { eyebrow: "Change submitted", accent: "brand", ctaLabel: "View Change" },
   change_request_approved: { eyebrow: "Change approved", accent: "success", ctaLabel: "View Change" },
   change_request_rejected: { eyebrow: "Change rejected", accent: "danger", ctaLabel: "View Change" },
+  daily_log_escalation: { eyebrow: "Escalated to you", accent: "warning", ctaLabel: "Open the Daily Log" },
+  daily_log_escalation_resolved: { eyebrow: "Escalation resolved", accent: "success", ctaLabel: "Open the Daily Log" },
+  possible_delay_found: { eyebrow: "Possible delay", accent: "warning", ctaLabel: "Review the Delay" },
 };
 
 const GENERIC: TypePresentation = {
@@ -140,6 +145,8 @@ const SECTION: Record<NotificationType, (entityId: string | null) => string> = {
   chat_dm: () => "chat",
   bim_issue_assigned: () => "bim",
   team_member_added: () => "team",
+  project_access_changed: () => "overview",
+  project_access_removed: () => "overview",
   ai_health_drop: () => "panda-ai",
   compliance_doc_expiring: () => "permits",
   compliance_doc_expired: () => "permits",
@@ -152,6 +159,9 @@ const SECTION: Record<NotificationType, (entityId: string | null) => string> = {
   change_request_submitted: () => "change-requests",
   change_request_approved: () => "change-requests",
   change_request_rejected: () => "change-requests",
+  daily_log_escalation: () => "schedules/daily-log",
+  daily_log_escalation_resolved: () => "schedules/daily-log",
+  possible_delay_found: () => "schedules/daily-log",
 };
 
 function resolveUrl(

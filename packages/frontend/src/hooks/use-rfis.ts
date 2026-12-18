@@ -2,25 +2,30 @@ import { personalWorkKeys } from "./personal-work-keys";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rfisApi, type RfiCreateInput, type RfiPageQuery, type RfiUpdateInput, type RfiRespondInput } from "@/api/rfis";
 import { rfiKeys } from "./query-keys";
+import { useCanViewResource } from "./use-participants";
 import type { RfiStatus } from "@/lib/project-types";
 
 export type { RfiCreateInput, RfiUpdateInput };
 
 export function useProjectRfis(projectId: string | undefined, status?: RfiStatus, stageId?: string) {
-  return useQuery({
+  const canView = useCanViewResource(projectId, "rfis");
+  const query = useQuery({
     queryKey: rfiKeys.list(projectId ?? "__none__", status, stageId),
     queryFn: () => rfisApi.list(projectId!, status, stageId),
-    enabled: Boolean(projectId),
+    enabled: Boolean(projectId) && canView,
   });
+  return { ...query, data: canView ? query.data : undefined };
 }
 
 export function useRfiPage(projectId: string | undefined, query: RfiPageQuery) {
-  return useQuery({
+  const canView = useCanViewResource(projectId, "rfis");
+  const result = useQuery({
     queryKey: rfiKeys.page(projectId ?? "__none__", query),
     queryFn: () => rfisApi.page(projectId!, query),
-    enabled: Boolean(projectId),
+    enabled: Boolean(projectId) && canView,
     placeholderData: keepPreviousData,
   });
+  return { ...result, data: canView ? result.data : undefined };
 }
 
 export function useProjectRfi(projectId: string | undefined, rfiId: string | undefined) {

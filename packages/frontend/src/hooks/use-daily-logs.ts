@@ -133,10 +133,9 @@ export function useLinkDailyLogActivity() {
         ...(quantityDone !== undefined ? { quantityDone } : {}),
         postUpdate: postUpdate ?? false,
       }),
-    onSuccess: (_data, { projectId, logDate }) => {
-      queryClient.invalidateQueries({
-        queryKey: dailyLogKeys.detail(projectId, logDate),
-      });
+    // the diary list shows each day's activity hours, not only the day's detail
+    onSuccess: (_data, { projectId }) => {
+      queryClient.invalidateQueries({ queryKey: dailyLogKeys.all(projectId) });
     },
   });
 }

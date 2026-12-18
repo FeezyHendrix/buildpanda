@@ -29,6 +29,7 @@ import { registerWeatherImpactWorker } from "../modules/weather/impact-job.ts";
 import { registerWeeklyUpdateDraftWorker } from "../modules/updates/weekly-draft-job.ts";
 import { registerDailyLogReportScheduleWorker } from "../modules/daily-log-report-schedules/job.ts";
 import { registerActivityProgressWorker } from "../modules/activity-progress/job.ts";
+import { registerPossibleDelaysWorker } from "../modules/possible-delays/job.ts";
 import { registerDailyDigestWorker } from "../modules/updates/daily-digest-job.ts";
 import { registerMessagingWorker } from "../modules/messaging-agent/jobs.ts";
 
@@ -72,6 +73,7 @@ const queuePlugin: FastifyPluginAsync = async (fastify) => {
     registerWeeklyUpdateDraftWorker(fastify.db, manager, fastify.log);
     registerDailyLogReportScheduleWorker(fastify.db, manager, fastify.log);
     registerActivityProgressWorker(fastify.db, manager);
+    registerPossibleDelaysWorker(fastify.db, manager);
     registerDailyDigestWorker(fastify.db, manager, fastify.log);
     registerMessagingWorker(fastify.db, manager, fastify.log);
     manager.startWorkers();

@@ -9,6 +9,7 @@ interface MemberRow {
   email: string;
   role: string;
   added_at: Date | string | null;
+  grants: Record<string, string[]> | null;
 }
 
 /** "employee,foreman" shows as the custom role it carries; a built-in role as itself. */
@@ -33,7 +34,7 @@ export async function workspaceTeamEntries(
   const rows = await companyPeopleOnProject(db, project.id, project.organization_id)
     .leftJoin("project_members as added", (j) => j.on("added.user_id", "m.userId").andOnVal("added.project_id", project.id))
     .orderBy("u.name")
-    .select<MemberRow[]>("u.id as user_id", "u.name", "u.email", "m.role", "added.created_at as added_at");
+    .select<MemberRow[]>("u.id as user_id", "u.name", "u.email", "m.role", "added.created_at as added_at", "added.grants");
   return rows
     .filter((row) => !alreadyListed.has(row.user_id))
     .map((row) => ({
@@ -46,7 +47,8 @@ export async function workspaceTeamEntries(
       side: "contractor",
       status: "active",
       permissions: {},
-      grants: null,
+      // Set when an owner or admin changed what they can do on this project.
+      grants: row.grants ?? null,
       source: "workspace",
       // An owner or admin is on every project by their role; only an added member can be taken off.
       addedToProject: !isWorkspaceAdmin(row.role),

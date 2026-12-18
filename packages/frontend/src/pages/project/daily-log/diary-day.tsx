@@ -8,6 +8,7 @@ import type { DailyLogDay } from "@/lib/project-types";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { DiaryEntry } from "./diary-entry";
+import { DayActivities } from "./day-activities";
 
 interface DiaryDayProps {
   projectId: string;
@@ -16,6 +17,8 @@ interface DiaryDayProps {
   userProfession: string | null;
   canVoidEntry: boolean;
   canGenerateReport: boolean;
+  /** May log hours and quantities against activities. */
+  canLogWork: boolean;
   initiallyOpen: boolean;
   onEditHeader: () => void;
 }
@@ -32,7 +35,7 @@ const ICON_BUTTON =
  * so two weeks can be compared down the page, and the row opens to the entries
  * the team wrote.
  */
-export function DiaryDay({ projectId, day, userId, userProfession, canVoidEntry, canGenerateReport, initiallyOpen, onEditHeader }: DiaryDayProps) {
+export function DiaryDay({ projectId, day, userId, userProfession, canVoidEntry, canGenerateReport, canLogWork, initiallyOpen, onEditHeader }: DiaryDayProps) {
   const [open, setOpen] = useState(initiallyOpen);
   const downloadReport = useDownloadDailyReport();
   const date = new Date(`${day.logDate}T00:00:00`);
@@ -131,6 +134,7 @@ export function DiaryDay({ projectId, day, userId, userProfession, canVoidEntry,
                 ))}
               </ul>
             )}
+            <DayActivities projectId={projectId} day={day} canLog={canLogWork} />
           </td>
         </tr>
       ) : null}
