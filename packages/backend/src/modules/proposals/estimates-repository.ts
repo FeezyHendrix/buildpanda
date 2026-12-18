@@ -70,6 +70,15 @@ export function estimatesRepository(db: EstimateDb) {
     return row ? toEstimate(row) : null;
   }
 
+  /** The revision the client accepted, or null when none was. */
+  async function getAcceptedEstimate(proposalId: string): Promise<Estimate | null> {
+    const row = await db<EstimateRow>("estimates")
+      .where({ proposal_id: proposalId, status: "Accepted" })
+      .orderBy("revision_no", "desc")
+      .first();
+    return row ? toEstimate(row) : null;
+  }
+
   async function getEstimate(estimateId: string): Promise<Estimate | null> {
     const row = await db<EstimateRow>("estimates").where({ id: estimateId }).first();
     return row ? toEstimate(row) : null;
@@ -226,6 +235,7 @@ export function estimatesRepository(db: EstimateDb) {
     lockEstimate,
     lockProposalEstimates,
     getActiveEstimate,
+    getAcceptedEstimate,
     getEstimate,
     listEstimateRevisions,
     insertEstimate,

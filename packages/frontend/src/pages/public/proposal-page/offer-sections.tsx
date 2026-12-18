@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { ContentText, RichContent } from "@/components/molecules/rich-content";
-import type { BuyingListLine, Estimate, PackSection, PublicCompany } from "@/api/proposals";
+import type { BuyingListLine, PackSection, PublicCompany, PublicEstimate, PublicPackSection } from "@/api/proposals";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "@/components/atoms/table";
 import { formatWholeCurrency as fmt } from "@/lib/formatters";
 import { Badge } from "@/components/atoms/badge";
@@ -40,7 +40,7 @@ export function CompanyBlock({ company }: { company: PublicCompany }) {
 }
 CompanyBlock.displayName = "CompanyBlock";
 
-export function ScopeSection({ sections, brief }: { sections: PackSection[]; brief: string | null }) {
+export function ScopeSection({ sections, brief }: { sections: PublicPackSection[]; brief: string | null }) {
   const scope = sections.find((s) => s.kind === "scope");
   if (!scope && !brief) return null;
   return (
@@ -56,8 +56,8 @@ export function ScopeSection({ sections, brief }: { sections: PackSection[]; bri
 }
 ScopeSection.displayName = "ScopeSection";
 
-export function ProseSections({ sections, kinds }: { sections: PackSection[]; kinds: PackSection["kind"][] }) {
-  const present = kinds.map((k) => sections.find((s) => s.kind === k)).filter((s): s is PackSection => Boolean(s && s.bodyHtml.trim()));
+export function ProseSections({ sections, kinds }: { sections: PublicPackSection[]; kinds: PackSection["kind"][] }) {
+  const present = kinds.map((k) => sections.find((s) => s.kind === k)).filter((s): s is PublicPackSection => Boolean(s && s.bodyHtml.trim()));
   if (present.length === 0) return null;
   return (
     <>
@@ -85,7 +85,7 @@ Row.displayName = "Row";
 /** Cell padding that leaves room for every column on a phone. */
 const TIGHT = "px-3 sm:px-6";
 
-export function PriceSection({ estimate, currency }: { estimate: Estimate; currency: string }) {
+export function PriceSection({ estimate, currency }: { estimate: PublicEstimate; currency: string }) {
   const grouped = estimate.clientVisibleDetail === "groups";
   return (
     <div>
@@ -141,7 +141,7 @@ export function PriceSection({ estimate, currency }: { estimate: Estimate; curre
 }
 PriceSection.displayName = "PriceSection";
 
-export function StagesSection({ estimate, currency }: { estimate: Estimate; currency: string }) {
+export function StagesSection({ estimate, currency }: { estimate: PublicEstimate; currency: string }) {
   if (estimate.schedule.length === 0) return null;
   const terms: string[] = [];
   if (estimate.retentionPct) terms.push(`${estimate.retentionPct}% retention, half released at handover and the rest after ${estimate.defectsLiabilityDays ?? 365} days`);

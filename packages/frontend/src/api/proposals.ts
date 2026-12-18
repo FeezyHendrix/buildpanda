@@ -268,11 +268,23 @@ export interface ProposalComment {
   createdAt: string;
 }
 
+/** The client's copy of an offer: the server sends these fields and no others. */
+export type PublicProposal = Pick<Proposal, "numberLabel" | "title" | "clientName" | "location" | "brief" | "currency" | "validUntil"> & { jobProfile: string };
+export type PublicEstimateLine = Pick<EstimateItem, "id" | "groupLabel" | "description" | "qty" | "unit" | "unitRate" | "total"> & { descriptionHtml: string | null };
+export type PublicScheduleLine = Pick<PaymentScheduleItem, "id" | "label" | "percent" | "description" | "kind"> & { descriptionHtml: string | null };
+export type PublicEstimate = Pick<
+  Estimate,
+  | "revisionLabel" | "status" | "clientVisibleDetail" | "contingencyPct" | "taxLabel" | "taxPct" | "subtotal" | "taxAmount" | "total"
+  | "retentionPct" | "retentionMode" | "advancePct" | "whtPct" | "paymentTermsDays" | "defectsLiabilityDays" | "acceptedAt" | "acceptedByName"
+> & { items: PublicEstimateLine[]; schedule: PublicScheduleLine[] };
+
+export type PublicPackSection = Pick<PackSection, "id" | "kind" | "bodyHtml">;
+
 export interface PublicProposalView {
-  proposal: Proposal & { jobProfile: string };
-  estimate: Estimate;
+  proposal: PublicProposal;
+  estimate: PublicEstimate;
   company: PublicCompany;
-  sections: PackSection[];
+  sections: PublicPackSection[];
   buyingList: BuyingListLine[];
   viewCount: number;
 }

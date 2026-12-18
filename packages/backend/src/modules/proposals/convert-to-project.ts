@@ -185,7 +185,8 @@ export async function previewConversion(
  * Converts an Accepted proposal into a construction project in one
  * transaction, seeding every project section from the pre-construction
  * records it came from and stamping each row with its source id.
- * Idempotent — a proposal already holding a project_id returns it untouched.
+ * A proposal already holding a project returns it untouched, including when
+ * two requests race: the proposal row is locked before anything is written.
  */
 export async function convertProposalToProject(
   deps: { db: Knex; repo: ProposalsRepository; log: FastifyBaseLogger },
@@ -211,7 +212,15 @@ export async function convertProposalToProject(
   const clientEmail = include.client ? proposal.client_email?.trim().toLowerCase() || null : null;
   const inviteToken = clientEmail ? generateId("pinv") : null;
 
+  // Two convert requests can arrive together. The first to take the proposal's
+  // row lock creates the project; the second waits here, then finds it done.
+  let existingProjectId: string | null = null;
   await db.transaction(async (trx) => {
+    const locked = await trx("proposals").where({ id: proposalId, org_id: orgId }).forUpdate().first<{ project_id: string | null }>("project_id");
+    if (locked?.project_id) {
+      existingProjectId = locked.project_id;
+      return;
+    }
     await trx("projects").insert({
       id: projectId,
       owner_id: user.id,
@@ -373,6 +382,8 @@ export async function convertProposalToProject(
       created_at: now,
     });
   });
+
+  if (existingProjectId) return { projectId: existingProjectId, created: false, clientInvited: false };
 
   if (clientEmail && inviteToken) {
     const { subject, html } = projectInviteEmail({

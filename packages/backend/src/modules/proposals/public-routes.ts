@@ -46,9 +46,9 @@ const publicProposalRoutes: FastifyPluginAsync = async (fastify) => {
     "/proposals/public/:token",
     { schema: { params: tokenParams }, config: { rateLimit: publicTokenRateLimit } },
     async (request) => {
-      const { view, estimateId } = await views.byToken(request.params.token);
+      const { view, estimateId, proposal } = await views.byToken(request.params.token);
       // every open is logged, so the workspace can show a count and a last-viewed time
-      await repo.logEvent(view.proposal.id, "client_viewed", null, {
+      await repo.logEvent(proposal.id, "client_viewed", null, {
         estimateId,
         ip: request.ip,
         userAgent: request.headers["user-agent"] ?? null,
@@ -75,8 +75,7 @@ const publicProposalRoutes: FastifyPluginAsync = async (fastify) => {
     "/proposals/public/:token/respond",
     { schema: { params: tokenParams, body: respondBody }, config: { rateLimit: publicTokenRateLimit } },
     async (request, reply) => {
-      const { view, estimateId, orgId } = await views.byToken(request.params.token);
-      const { proposal, estimate } = view;
+      const { view, estimateId, orgId, proposal, estimate } = await views.byToken(request.params.token);
       const published = new Set(referencedFileIds(view));
       if (referencedFileIds(request.body).some((id) => !published.has(id))) throw new NotFoundError("Attachment");
 

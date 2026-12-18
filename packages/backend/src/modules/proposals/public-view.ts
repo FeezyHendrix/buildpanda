@@ -26,13 +26,125 @@ export interface BuyingListLine {
   section: string | null;
 }
 
+// The client sees only these fields. Every value is copied by name, so a new
+// internal column on proposals or estimates never reaches a client's browser.
+export interface PublicProposal {
+  numberLabel: string;
+  title: string;
+  clientName: string;
+  location: string | null;
+  brief: string | null;
+  currency: string;
+  validUntil: string | null;
+  jobProfile: string;
+}
+
+export interface PublicEstimateLine {
+  id: string;
+  groupLabel: string;
+  description: string;
+  descriptionHtml: string | null;
+  qty: number;
+  unit: string;
+  unitRate: number;
+  total: number;
+}
+
+export interface PublicScheduleLine {
+  id: string;
+  label: string;
+  percent: number;
+  description: string | null;
+  descriptionHtml: string | null;
+  kind: PaymentScheduleItem["kind"];
+}
+
+export interface PublicEstimate {
+  revisionLabel: string;
+  status: Estimate["status"];
+  clientVisibleDetail: Estimate["clientVisibleDetail"];
+  contingencyPct: number;
+  taxLabel: string;
+  taxPct: number;
+  subtotal: number;
+  taxAmount: number;
+  total: number;
+  retentionPct: number | null;
+  retentionMode: Estimate["retentionMode"];
+  advancePct: number | null;
+  whtPct: number | null;
+  paymentTermsDays: number | null;
+  defectsLiabilityDays: number | null;
+  acceptedAt: string | null;
+  acceptedByName: string | null;
+  items: PublicEstimateLine[];
+  schedule: PublicScheduleLine[];
+}
+
+export interface PublicPackSection {
+  id: string;
+  kind: PackSection["kind"];
+  bodyHtml: string;
+}
+
 export interface PublicProposalView {
-  proposal: Proposal & { jobProfile: string };
-  estimate: Estimate & { items: EstimateItem[]; schedule: PaymentScheduleItem[] };
+  proposal: PublicProposal;
+  estimate: PublicEstimate;
   company: PublicCompany;
-  sections: PackSection[];
+  sections: PublicPackSection[];
   buyingList: BuyingListLine[];
   viewCount: number;
+}
+
+/** The client's copy of an offer, built field by field from the internal records. */
+export function toClientView(
+  proposal: Proposal,
+  jobProfile: string,
+  estimate: Estimate,
+  items: EstimateItem[],
+  schedule: PaymentScheduleItem[],
+  sections: PackSection[],
+): Pick<PublicProposalView, "proposal" | "estimate" | "sections"> {
+  const lines = estimate.clientVisibleDetail === "groups" ? groupItems(items) : items;
+  return {
+    proposal: {
+      numberLabel: proposal.numberLabel,
+      title: proposal.title,
+      clientName: proposal.clientName,
+      location: proposal.location,
+      brief: proposal.brief,
+      currency: proposal.currency,
+      validUntil: proposal.validUntil,
+      jobProfile,
+    },
+    estimate: {
+      revisionLabel: estimate.revisionLabel,
+      status: estimate.status,
+      clientVisibleDetail: estimate.clientVisibleDetail,
+      contingencyPct: estimate.contingencyPct,
+      taxLabel: estimate.taxLabel,
+      taxPct: estimate.taxPct,
+      subtotal: estimate.subtotal,
+      taxAmount: estimate.taxAmount,
+      total: estimate.total,
+      retentionPct: estimate.retentionPct,
+      retentionMode: estimate.retentionMode,
+      advancePct: estimate.advancePct,
+      whtPct: estimate.whtPct,
+      paymentTermsDays: estimate.paymentTermsDays,
+      defectsLiabilityDays: estimate.defectsLiabilityDays,
+      acceptedAt: estimate.acceptedAt,
+      acceptedByName: estimate.acceptedByName,
+      items: lines.map((i) => ({
+        id: i.id, groupLabel: i.groupLabel, description: i.description, descriptionHtml: i.descriptionHtml,
+        qty: i.qty, unit: i.unit, unitRate: i.unitRate, total: i.total,
+      })),
+      schedule: schedule.map((s) => ({
+        id: s.id, label: s.label, percent: s.percent, description: s.description, descriptionHtml: s.descriptionHtml, kind: s.kind,
+      })),
+    },
+    sections: sections.filter((s) => CLIENT_SECTIONS.includes(s.kind)).map((s) => ({ id: s.id, kind: s.kind, bodyHtml: s.bodyHtml })),
+  };
 }
 
 const CLIENT_SECTIONS: PackSection["kind"][] = ["scope", "exclusions", "assumptions", "provisional_sums", "warranties", "terms"];
@@ -89,7 +201,11 @@ export function publicViewService(db: Knex, repo: ProposalsRepository, terms: Pr
   }
 
   return {
-    async byToken(token: string): Promise<{ view: PublicProposalView; orgId: string; estimateId: string }> {
+    /**
+     * The client's view of a link's offer, plus the internal records the
+     * public routes need for logging and responses. Only `view` may be sent.
+     */
+    async byToken(token: string): Promise<{ view: PublicProposalView; orgId: string; estimateId: string; proposal: Proposal; estimate: Estimate }> {
       const result = await repo.getByShareToken(token);
       if (!result) throw new NotFoundError("Proposal");
       const { proposal: proposalRow, estimate: estimateRow } = result;
@@ -110,18 +226,9 @@ export function publicViewService(db: Knex, repo: ProposalsRepository, terms: Pr
       return {
         orgId: proposalRow.org_id,
         estimateId: estimate.id,
-        view: {
-          proposal: { ...proposal, jobProfile },
-          estimate: {
-            ...estimate,
-            items: estimate.clientVisibleDetail === "groups" ? groupItems(items) : items,
-            schedule,
-          },
-          company: identity,
-          sections: sections.filter((s) => CLIENT_SECTIONS.includes(s.kind)),
-          buyingList: list,
-          viewCount,
-        },
+        proposal,
+        estimate,
+        view: { ...toClientView(proposal, jobProfile, estimate, items, schedule, sections), company: identity, buyingList: list, viewCount },
       };
     },
   };

@@ -48,7 +48,9 @@ export async function loadConvertSources(
   proposal: ProposalRow,
   orgId: string,
 ): Promise<ConvertSources> {
-  const estimate = await repo.getActiveEstimate(proposal.id);
+  // The project is built from the revision the client accepted. A draft opened
+  // after acceptance is not the agreed price, so it is never the source.
+  const estimate = (await repo.getAcceptedEstimate(proposal.id)) ?? (await repo.getActiveEstimate(proposal.id));
   const [items, schedule, plans] = await Promise.all([
     estimate ? repo.getItems(estimate.id) : Promise.resolve([]),
     estimate ? loadSchedule(db, repo, estimate.id) : Promise.resolve([]),
